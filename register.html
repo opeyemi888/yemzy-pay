@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,7 +26,9 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 .auth-submit{width:100%}.auth-footer-text{text-align:center;margin-top:18px;color:#64748B;font-size:.9rem}
 .auth-footer-text a{color:#0F9D75;font-weight:700}
 .pass-wrap{position:relative}.pass-wrap input{padding-right:52px}.toggle-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;padding:6px 10px;font-size:.8rem;font-weight:700;cursor:pointer;color:#142B4A}
-.strength{height:6px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:8px}.strength-fill{height:100%;width:0%;background:#E11D48;transition:width .3s}.strength-text{font-size:.8rem;color:#64748B;margin-top:5px}
+.strength{height:6px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:8px}
+.strength-fill{height:100%;width:0%;background:#E11D48;transition:width .3s}
+.strength-text{font-size:.8rem;color:#64748B;margin-top:5px}
 .msg{display:none;padding:12px;border-radius:6px;font-size:.9rem;margin-bottom:16px}.msg-error{display:block;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}.msg-success{display:block;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
 .site-footer{padding:36px 0;background:#F4F7FA;border-top:1px solid #E2E8F0}.footer-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.footer-content p{margin:0}.copyright{color:#64748B;font-size:.85rem}
 @media(max-width:560px){.auth-card{padding:20px}.nav-login{display:none}}
@@ -33,81 +36,245 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 </head>
 <body>
 <header class="site-header"><nav class="navbar container"><a href="index.html" class="brand">YEMZY <span>PAY</span></a><div class="nav-actions"><a href="login.html" class="nav-login">Log in</a><a href="register.html" class="btn btn-primary">Get Started</a></div></nav></header>
+
 <main class="auth-section"><div class="container auth-wrap">
 <div class="auth-heading"><h1>Create your account</h1><p>Start organising your business payroll today.</p></div>
 <div class="auth-card">
-<div id="msg" class="msg" role="alert" aria-live="polite"></div>
+<div id="msg" class="msg" role="alert"></div>
 <form id="registerForm" novalidate>
-<div class="form-group"><label for="name">Full name</label><input type="text" id="name" placeholder="Opeyemi Yemzy" autocomplete="name" required></div>
-<div class="form-group"><label for="business">Business name</label><input type="text" id="business" placeholder="Your business name" autocomplete="organization" required></div>
-<div class="form-group"><label for="email">Email address</label><input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" required></div>
-<div class="form-group"><label for="password">Password</label><div class="pass-wrap"><input type="password" id="password" placeholder="Create a password" autocomplete="new-password" required><button type="button" class="toggle-btn" id="togglePass">Show</button></div><div class="strength"><div id="strengthFill" class="strength-fill"></div></div><span id="strengthText" class="strength-text">Use at least 8 characters, with letters and numbers.</span></div>
-<div class="form-group"><label for="confirmPassword">Confirm password</label><input type="password" id="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required></div>
+<div class="form-group">
+<label for="name">Full name</label>
+<input type="text" id="name" placeholder="Opeyemi Yemzy" autocomplete="name" required>
+</div>
+<div class="form-group">
+<label for="business">Business name</label>
+<input type="text" id="business" placeholder="Your business name" autocomplete="organization" required>
+</div>
+<div class="form-group">
+<label for="email">Email address</label>
+<input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" required>
+</div>
+<div class="form-group">
+<label for="password">Password</label>
+<div class="pass-wrap">
+<input type="password" id="password" placeholder="Create a password" autocomplete="new-password" required>
+<button type="button" class="toggle-btn" id="togglePass" aria-label="Show password" aria-pressed="false">Show</button>
+</div>
+<div class="strength" role="progressbar" aria-label="Estimated password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+<div id="strengthFill" class="strength-fill"></div>
+</div>
+<span id="strengthText" class="strength-text">Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.</span>
+</div>
+<div class="form-group">
+<label for="confirmPassword">Confirm password</label>
+<input type="password" id="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required>
+</div>
 <button type="submit" id="registerBtn" class="btn btn-primary auth-submit">Create Account</button>
 </form>
 <p class="auth-footer-text">Already have an account? <a href="login.html">Log in</a></p>
 </div>
 </div></main>
+
 <footer class="site-footer"><div class="container footer-content"><a href="index.html" class="brand">YEMZY <span>PAY</span></a><p>Simplifying payroll management for businesses.</p><p class="copyright">&copy; 2026 YEMZY PAY. All rights reserved.</p></div></footer>
+
 <script>
-const SUPABASE_URL = ""; // <-- PASTE YOUR SUPABASE URL HERE
-const SUPABASE_ANON_KEY = ""; // <-- PASTE YOUR ANON KEY HERE, NEVER service-role key
+const SUPABASE_URL = ""; // Paste your Supabase project URL here.
+const SUPABASE_ANON_KEY = ""; // Paste your anon/publishable key here. NEVER use the service-role key.
+
 let supabaseClient = null;
+
 function getSupabaseClient(){
-  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){ return null; }
-  if(typeof window.supabase === "undefined"){ return null; }
-  if(!supabaseClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
-  return supabaseClient;
-}
-function isRequired(v){ return v!==null && v!==undefined && String(v).trim()!==""; }
-function isValidEmail(e){ if(!isRequired(e)) return false; return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim()); }
-function isStrongPassword(p){ return typeof p==="string" && p.length>=8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p); }
-function showMsg(text, type){ const el=document.getElementById("msg"); el.textContent=text; el.className="msg msg-"+type; }
-document.getElementById("togglePass").addEventListener("click", function(){
-  const p=document.getElementById("password");
-  const isHidden=p.type==="password"; p.type=isHidden?"text":"password"; this.textContent=isHidden?"Hide":"Show";
-});
-document.getElementById("password").addEventListener("input", function(){
-  const p=this.value; const fill=document.getElementById("strengthFill"); const txt=document.getElementById("strengthText");
-  let score=0; if(p.length>=8) score++; if(/[A-Z]/.test(p)) score++; if(/[0-9]/.test(p)) score++; if(/[^A-Za-z0-9]/.test(p)) score++;
-  if(p.length===0){ fill.style.width="0%"; txt.textContent="Use at least 8 characters, with letters and numbers."; }
-  else if(score<=1){ fill.style.width="33%"; fill.style.background="#E11D48"; txt.textContent="Weak password"; }
-  else if(score===2){ fill.style.width="66%"; fill.style.background="#F59E0B"; txt.textContent="Good password"; }
-  else{ fill.style.width="100%"; fill.style.background="#0F9D75"; txt.textContent="Strong password"; }
-});
-// If already logged in, don't show register again
-(async function(){
-  const client=getSupabaseClient(); if(!client) return;
-  const { data } = await client.auth.getSession();
-  if(data && data.session){ window.location.href="index.html"; }
-})();
-document.getElementById("registerForm").addEventListener("submit", async function(e){
-  e.preventDefault();
-  const name=document.getElementById("name").value.trim();
-  const business=document.getElementById("business").value.trim();
-  const email=document.getElementById("email").value.trim().toLowerCase();
-  const password=document.getElementById("password").value;
-  const confirmPassword=document.getElementById("confirmPassword").value;
-  const btn=document.getElementById("registerBtn");
-  const GENERIC_ERROR = "Unable to create account. Please try again.";
-  if(!isRequired(name) || !isRequired(business)){ showMsg("Please fill in all fields.","error"); return; }
-  if(!isValidEmail(email)){ showMsg("Please enter a valid email address.","error"); return; }
-  if(!isStrongPassword(password)){ showMsg("Password must be at least 8 characters with letters and numbers.","error"); return; }
-  if(password!==confirmPassword){ showMsg("Passwords do not match. Please try again.","error"); return; }
-  const client=getSupabaseClient();
-  if(!client){ showMsg("System is not configured yet. Please try again later.","error"); return; }
-  if(btn.disabled) return;
-  btn.disabled=true; btn.textContent="Creating account...";
+  if(supabaseClient) return supabaseClient;
+
+  if(!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  if(typeof window.supabase === "undefined") return null;
+
   try{
-    const { error } = await client.auth.signUp({ email, password, options:{ data:{ full_name:name, business_name:business } } });
-    if(error){ showMsg(GENERIC_ERROR,"error"); btn.disabled=false; btn.textContent="Create Account"; }
-    else{
-      // Keep button disabled while redirect is pending - fixes GPT point 7
-      showMsg("Account created. Please check your email to confirm, then log in.","success");
-      setTimeout(()=>{ window.location.href="login.html"; }, 2500);
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return supabaseClient;
+  }catch(error){
+    console.error("Supabase client initialization failed.");
+    return null;
+  }
+}
+
+function isRequired(value){
+  return value !== null && value !== undefined && String(value).trim() !== "";
+}
+
+function isValidEmail(email){
+  if(!isRequired(email)) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
+}
+
+// Front-end validation is an additional check, not a replacement
+// for Supabase's configured password policy.
+function isStrongPassword(password){
+  return typeof password === "string" &&
+    password.length >= 8 &&
+    /[A-Za-z]/.test(password) &&
+    /[0-9]/.test(password);
+}
+
+function showMsg(message, type){
+  const element = document.getElementById("msg");
+  element.textContent = message;
+  element.className = "msg msg-" + type;
+}
+
+document.getElementById("togglePass").addEventListener("click", function(){
+  const passwordInput = document.getElementById("password");
+  const isHidden = passwordInput.type === "password";
+
+  passwordInput.type = isHidden ? "text" : "password";
+  this.textContent = isHidden ? "Hide" : "Show";
+  this.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+  this.setAttribute("aria-pressed", String(isHidden));
+});
+
+document.getElementById("password").addEventListener("input", function(){
+  const password = this.value;
+  const fill = document.getElementById("strengthFill");
+  const text = document.getElementById("strengthText");
+  const meter = document.querySelector(".strength");
+
+  let score = 0;
+
+  if(password.length >= 8) score++;
+  if(/[A-Za-z]/.test(password)) score++;
+  if(/[0-9]/.test(password)) score++;
+  if(/[A-Z]/.test(password) && /[a-z]/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
+
+  meter.setAttribute("aria-valuenow", String(score));
+
+  if(password.length === 0){
+    fill.style.width = "0%";
+    fill.style.background = "#E11D48";
+    text.textContent = "Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.";
+  }else if(score <= 1){
+    fill.style.width = "25%";
+    fill.style.background = "#E11D48";
+    text.textContent = "Weak password (estimate).";
+  }else if(score === 2){
+    fill.style.width = "50%";
+    fill.style.background = "#F59E0B";
+    text.textContent = "Fair password (estimate).";
+  }else if(score === 3){
+    fill.style.width = "75%";
+    fill.style.background = "#0F9D75";
+    text.textContent = "Good password (estimate).";
+  }else{
+    fill.style.width = "100%";
+    fill.style.background = "#0F9D75";
+    text.textContent = "Strong password (estimate).";
+  }
+});
+
+// This is a user-experience redirect only, NOT an authorization check.
+// Protected pages and database access must independently enforce authentication and RLS.
+(async function(){
+  const client = getSupabaseClient();
+  if(!client) return;
+
+  try{
+    const { data, error } = await client.auth.getSession();
+
+    if(!error && data && data.session){
+      window.location.href = "index.html";
     }
-  }catch(err){ showMsg(GENERIC_ERROR,"error"); btn.disabled=false; btn.textContent="Create Account"; }
+  }catch(error){
+    console.error("Unable to check the current session.");
+  }
+})();
+
+document.getElementById("registerForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const business = document.getElementById("business").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  const button = document.getElementById("registerBtn");
+
+  const GENERIC_ERROR = "Unable to create account. Please try again.";
+
+  if(!isRequired(name) || !isRequired(business)){
+    showMsg("Please fill in all fields.", "error");
+    return;
+  }
+
+  if(!isValidEmail(email)){
+    showMsg("Please enter a valid email address.", "error");
+    return;
+  }
+
+  if(!isStrongPassword(password)){
+    showMsg("Password must be at least 8 characters and contain letters and numbers.", "error");
+    return;
+  }
+
+  if(password !== confirmPassword){
+    showMsg("Passwords do not match. Please try again.", "error");
+    return;
+  }
+
+  if(button.disabled) return;
+
+  const client = getSupabaseClient();
+
+  if(!client){
+    showMsg("System is temporarily unavailable. Please try again later.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  try{
+    const { data, error } = await client.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: name,
+          business_name: business
+        }
+      }
+    });
+
+    if(error){
+      // Keep registration failures generic to avoid exposing account existence.
+      showMsg(GENERIC_ERROR, "error");
+      button.disabled = false;
+      button.textContent = "Create Account";
+      return;
+    }
+
+    if(data && data.session){
+      // Supabase returned an active session: email confirmation is not
+      // currently blocking this signup. index.html is a temporary destination
+      // until the protected business setup page is implemented.
+      showMsg("Account created successfully. Redirecting...", "success");
+      window.location.href = "index.html";
+      return;
+    }
+
+    // No active session was returned. This can occur when email confirmation
+    // is enabled. Keep the message neutral so it does not reveal whether an
+    // email address already belongs to an account.
+    showMsg("If registration can be completed, you will receive an email with the next steps. Please check your inbox and spam folder. You can then log in.", "success");
+
+    button.disabled = false;
+    button.textContent = "Create Account";
+
+  }catch(error){
+    showMsg(GENERIC_ERROR, "error");
+    button.disabled = false;
+    button.textContent = "Create Account";
+  }
 });
 </script>
 </body>
-                                                                                                                                                                            </html>
+                                                        </html>
+  
