@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,60 +33,146 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 </head>
 <body>
 <header class="site-header"><nav class="navbar container"><a href="index.html" class="brand">YEMZY <span>PAY</span></a><div class="nav-actions"><a href="login.html" class="nav-login">Log in</a><a href="register.html" class="btn btn-primary">Get Started</a></div></nav></header>
+
 <main class="auth-section"><div class="container auth-wrap">
 <div class="auth-heading"><h1>Welcome back</h1><p>Log in to manage your business payroll.</p></div>
 <div class="auth-card">
-<div id="msg" class="msg" role="alert" aria-live="polite"></div>
+<div id="msg" class="msg" role="alert"></div>
 <form id="loginForm" novalidate>
-<div class="form-group"><label for="email">Email address</label><input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" required></div>
-<div class="form-group"><label for="password">Password</label><div class="pass-wrap"><input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" class="toggle-btn" id="togglePass">Show</button></div></div>
+<div class="form-group">
+<label for="email">Email address</label>
+<input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" required>
+</div>
+<div class="form-group">
+<label for="password">Password</label>
+<div class="pass-wrap">
+<input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+<button type="button" class="toggle-btn" id="togglePass" aria-label="Show password" aria-pressed="false">Show</button>
+</div>
+</div>
 <div class="forgot-row"><a href="forgot-password.html">Forgot password?</a></div>
 <button type="submit" id="loginBtn" class="btn btn-primary auth-submit">Log in</button>
 </form>
 <p class="auth-footer-text">No account yet? <a href="register.html">Create an account</a></p>
 </div>
 </div></main>
+
 <footer class="site-footer"><div class="container footer-content"><a href="index.html" class="brand">YEMZY <span>PAY</span></a><p>Simplifying payroll management for businesses.</p><p class="copyright">&copy; 2026 YEMZY PAY. All rights reserved.</p></div></footer>
+
 <script>
-const SUPABASE_URL = ""; // <-- PASTE YOUR SUPABASE URL HERE
-const SUPABASE_ANON_KEY = ""; // <-- PASTE YOUR ANON KEY HERE, NEVER service-role key
+const SUPABASE_URL = ""; // Paste your Supabase project URL here.
+const SUPABASE_ANON_KEY = ""; // Paste your anon/publishable key here. NEVER use the service-role key.
+
 let supabaseClient = null;
+
 function getSupabaseClient(){
-  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){ return null; }
-  if(typeof window.supabase === "undefined"){ return null; }
-  if(!supabaseClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
-  return supabaseClient;
-}
-function isRequired(v){ return v!==null && v!==undefined && String(v).trim()!==""; }
-function isValidEmail(e){ if(!isRequired(e)) return false; return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim()); }
-function showMsg(text, type){ const el=document.getElementById("msg"); el.textContent=text; el.className="msg msg-"+type; }
-document.getElementById("togglePass").addEventListener("click", function(){
-  const p=document.getElementById("password");
-  const isHidden=p.type==="password"; p.type=isHidden?"text":"password"; this.textContent=isHidden?"Hide":"Show";
-});
-// If already logged in, don't show login again
-(async function(){
-  const client=getSupabaseClient(); if(!client) return;
-  const { data } = await client.auth.getSession();
-  if(data && data.session){ window.location.href="index.html"; }
-})();
-document.getElementById("loginForm").addEventListener("submit", async function(e){
-  e.preventDefault();
-  const email=document.getElementById("email").value.trim().toLowerCase();
-  const password=document.getElementById("password").value;
-  const btn=document.getElementById("loginBtn");
-  const GENERIC_ERROR = "Invalid email or password. Please try again.";
-  if(!isValidEmail(email) || !isRequired(password)){ showMsg(GENERIC_ERROR,"error"); return; }
-  const client=getSupabaseClient();
-  if(!client){ showMsg("System is not configured yet. Please try again later.","error"); return; }
-  if(btn.disabled) return;
-  btn.disabled=true; btn.textContent="Logging in...";
+  if(supabaseClient) return supabaseClient;
+
+  if(!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  if(typeof window.supabase === "undefined") return null;
+
   try{
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if(error){ showMsg(GENERIC_ERROR,"error"); btn.disabled=false; btn.textContent="Log in"; }
-    else{ showMsg("Login successful. Redirecting...","success"); window.location.href="index.html"; }
-  }catch(err){ showMsg(GENERIC_ERROR,"error"); btn.disabled=false; btn.textContent="Log in"; }
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return supabaseClient;
+  }catch(error){
+    console.error("Supabase client initialization failed.");
+    return null;
+  }
+}
+
+function isRequired(value){
+  return value !== null && value !== undefined && String(value).trim() !== "";
+}
+
+function isValidEmail(email){
+  if(!isRequired(email)) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
+}
+
+function showMsg(message, type){
+  const element = document.getElementById("msg");
+  element.textContent = message;
+  element.className = "msg msg-" + type;
+}
+
+document.getElementById("togglePass").addEventListener("click", function(){
+  const passwordInput = document.getElementById("password");
+  const isHidden = passwordInput.type === "password";
+
+  passwordInput.type = isHidden ? "text" : "password";
+  this.textContent = isHidden ? "Hide" : "Show";
+  this.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+  this.setAttribute("aria-pressed", String(isHidden));
+});
+
+// This is a user-experience redirect only, NOT an authorization check.
+// Protected pages and database access must independently enforce authentication and RLS.
+(async function(){
+  const client = getSupabaseClient();
+  if(!client) return;
+
+  try{
+    const { data, error } = await client.auth.getSession();
+
+    if(!error && data && data.session){
+      window.location.href = "index.html";
+    }
+  }catch(error){
+    // Keep the login page available if session lookup fails.
+    console.error("Unable to check the current session.");
+  }
+})();
+
+document.getElementById("loginForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+  const button = document.getElementById("loginBtn");
+
+  const GENERIC_ERROR = "Invalid email or password. Please try again.";
+
+  if(!isValidEmail(email) || !isRequired(password)){
+    showMsg(GENERIC_ERROR, "error");
+    return;
+  }
+
+  if(button.disabled) return;
+
+  const client = getSupabaseClient();
+
+  if(!client){
+    showMsg("System is temporarily unavailable. Please try again later.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Logging in...";
+
+  try{
+    const { error } = await client.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if(error){
+      // Same message for unknown email and incorrect password.
+      showMsg(GENERIC_ERROR, "error");
+      button.disabled = false;
+      button.textContent = "Log in";
+      return;
+    }
+
+    showMsg("Login successful. Redirecting...", "success");
+    window.location.href = "index.html";
+
+  }catch(error){
+    showMsg(GENERIC_ERROR, "error");
+    button.disabled = false;
+    button.textContent = "Log in";
+  }
 });
 </script>
 </body>
   </html>
+  
