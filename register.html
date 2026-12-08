@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Account | YEMZY PAY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#263445;background:#F4F7FA;line-height:1.6}
-h1,h2{color:#142B4A;line-height:1.2} p{color:#64748B} a{color:inherit;text-decoration:none}
+h1{color:#142B4A;line-height:1.2} p{color:#64748B} a{color:inherit;text-decoration:none}
 .container{width:100%;max-width:1180px;margin:0 auto;padding:0 20px}
 .brand{display:inline-flex;align-items:center;color:#142B4A;font-size:1.35rem;font-weight:800}.brand span{color:#0F9D75}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;border:1px solid transparent;border-radius:6px;font-weight:700;cursor:pointer}
-.btn-primary{color:#fff;background:#0F9D75}.btn-primary:hover{background:#0C7F5F}
+.btn-primary{color:#fff;background:#0F9D75}.btn-primary:hover{background:#0C7F5F}.btn:disabled{opacity:.6;cursor:not-allowed}
 .site-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #E2E8F0}
 .navbar{display:flex;align-items:center;justify-content:space-between;min-height:72px}
 .nav-actions{display:flex;align-items:center;gap:18px}.nav-login{color:#142B4A;font-weight:600}
@@ -23,6 +24,7 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 .form-group{margin-bottom:16px}.form-hint{display:block;margin-top:7px;color:#64748B;font-size:.8rem}
 .auth-submit{width:100%}.auth-footer-text{text-align:center;margin-top:18px;color:#64748B;font-size:.9rem}
 .auth-footer-text a{color:#0F9D75;font-weight:700}
+.msg{display:none;padding:12px;border-radius:6px;font-size:.9rem;margin-bottom:16px}.msg-error{display:block;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}.msg-success{display:block;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
 .site-footer{padding:36px 0;background:#F4F7FA;border-top:1px solid #E2E8F0}.footer-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.footer-content p{margin:0}.copyright{color:#64748B;font-size:.85rem}
 @media(max-width:560px){.auth-card{padding:20px}.nav-login{display:none}}
 </style>
@@ -32,16 +34,55 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 <main class="auth-section"><div class="container auth-wrap">
 <div class="auth-heading"><h1>Create your account</h1><p>Start organising your business payroll today.</p></div>
 <div class="auth-card">
-<form>
+<div id="msg" class="msg"></div>
+<form id="registerForm">
 <div class="form-group"><label for="name">Full name</label><input type="text" id="name" placeholder="Opeyemi Yemzy" required></div>
 <div class="form-group"><label for="business">Business name</label><input type="text" id="business" placeholder="Your business name" required></div>
 <div class="form-group"><label for="email">Email address</label><input type="email" id="email" placeholder="you@company.com" required></div>
-<div class="form-group"><label for="password">Password</label><input type="password" id="password" placeholder="Create a password" required><span class="form-hint">Use at least 8 characters.</span></div>
-<button type="submit" class="btn btn-primary auth-submit">Create Account</button>
+<div class="form-group"><label for="password">Password</label><input type="password" id="password" placeholder="Create a password" required><span class="form-hint">Use at least 8 characters, with letters and numbers.</span></div>
+<button type="submit" id="registerBtn" class="btn btn-primary auth-submit">Create Account</button>
 </form>
 <p class="auth-footer-text">Already have an account? <a href="login.html">Log in</a></p>
 </div>
 </div></main>
 <footer class="site-footer"><div class="container footer-content"><a href="index.html" class="brand">YEMZY <span>PAY</span></a><p>Simplifying payroll management for businesses.</p><p class="copyright">&copy; 2026 YEMZY PAY. All rights reserved.</p></div></footer>
+<script>
+// === YEMZY PAY - Merged from supabase.js + validation.js ===
+const SUPABASE_URL = ""; // <-- PASTE YOUR SUPABASE URL HERE
+const SUPABASE_ANON_KEY = ""; // <-- PASTE YOUR ANON KEY HERE, NEVER service-role key
+let supabaseClient = null;
+function getSupabaseClient(){
+  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){ console.warn("YEMZY PAY: Supabase config not available yet."); return null; }
+  if(typeof window.supabase === "undefined"){ console.error("YEMZY PAY: Supabase library not loaded."); return null; }
+  if(!supabaseClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+  return supabaseClient;
+}
+function isRequired(v){ return v!==null && v!==undefined && String(v).trim()!==""; }
+function isValidEmail(e){ if(!isRequired(e)) return false; return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim()); }
+function isStrongPassword(p){ return typeof p==="string" && p.length>=8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p); }
+function isValidNigerianPhone(phone){ if(!isRequired(phone)) return false; const c=String(phone).replace(/[\s()-]/g,""); return /^(?:0[789][01]\d{8}|\+?234[789][01]\d{8})$/.test(c); }
+function showMsg(text, type){ const el=document.getElementById("msg"); el.textContent=text; el.className="msg msg-"+type; }
+document.getElementById("registerForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const name=document.getElementById("name").value.trim();
+  const business=document.getElementById("business").value.trim();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const btn=document.getElementById("registerBtn");
+  const GENERIC_ERROR = "Unable to create account. Please try again.";
+  if(!isRequired(name) || !isRequired(business)){ showMsg("Please fill in all fields.","error"); return; }
+  if(!isValidEmail(email)){ showMsg("Please enter a valid email address.","error"); return; }
+  if(!isStrongPassword(password)){ showMsg("Password must be at least 8 characters with letters and numbers.","error"); return; }
+  const client=getSupabaseClient();
+  if(!client){ showMsg("System is not configured yet. Please try again later.","error"); return; }
+  btn.disabled=true; btn.textContent="Creating account...";
+  try{
+    const { data, error } = await client.auth.signUp({ email, password, options:{ data:{ full_name:name, business_name:business } } });
+    if(error){ showMsg(GENERIC_ERROR,"error"); }
+    else{ showMsg("Account created. Please check your email to confirm, then log in.","success"); setTimeout(()=>{ window.location.href="login.html"; }, 2000); }
+  }catch(err){ showMsg(GENERIC_ERROR,"error"); }
+  btn.disabled=false; btn.textContent="Create Account";
+});
+</script>
 </body>
-</html>
+                                                                                                              </html>
