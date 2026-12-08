@@ -23,6 +23,8 @@ input{width:100%;min-height:46px;padding:11px 13px;color:#263445;background:#fff
 input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 .form-group{margin-bottom:16px}.auth-submit{width:100%}.auth-footer-text{text-align:center;margin-top:18px;color:#64748B;font-size:.9rem}
 .auth-footer-text a{color:#0F9D75;font-weight:700}
+.forgot-row{display:flex;justify-content:flex-end;margin:-8px 0 16px}.forgot-row a{color:#0F9D75;font-size:.85rem;font-weight:700}
+.pass-wrap{position:relative}.pass-wrap input{padding-right:52px}.toggle-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;padding:6px 10px;font-size:.8rem;font-weight:700;cursor:pointer;color:#142B4A}
 .msg{display:none;padding:12px;border-radius:6px;font-size:.9rem;margin-bottom:16px}.msg-error{display:block;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}.msg-success{display:block;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
 .site-footer{padding:36px 0;background:#F4F7FA;border-top:1px solid #E2E8F0}.footer-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.footer-content p{margin:0}.copyright{color:#64748B;font-size:.85rem}
 @media(max-width:560px){.auth-card{padding:20px}.nav-login{display:none}}
@@ -33,10 +35,11 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 <main class="auth-section"><div class="container auth-wrap">
 <div class="auth-heading"><h1>Welcome back</h1><p>Log in to manage your business payroll.</p></div>
 <div class="auth-card">
-<div id="msg" class="msg"></div>
-<form id="loginForm">
-<div class="form-group"><label for="email">Email address</label><input type="email" id="email" placeholder="you@company.com" required></div>
-<div class="form-group"><label for="password">Password</label><input type="password" id="password" placeholder="Enter your password" required></div>
+<div id="msg" class="msg" role="alert" aria-live="polite"></div>
+<form id="loginForm" novalidate>
+<div class="form-group"><label for="email">Email address</label><input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" required></div>
+<div class="form-group"><label for="password">Password</label><div class="pass-wrap"><input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" class="toggle-btn" id="togglePass">Show</button></div></div>
+<div class="forgot-row"><a href="forgot-password.html">Forgot password?</a></div>
 <button type="submit" id="loginBtn" class="btn btn-primary auth-submit">Log in</button>
 </form>
 <p class="auth-footer-text">No account yet? <a href="register.html">Create an account</a></p>
@@ -44,37 +47,45 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 </div></main>
 <footer class="site-footer"><div class="container footer-content"><a href="index.html" class="brand">YEMZY <span>PAY</span></a><p>Simplifying payroll management for businesses.</p><p class="copyright">&copy; 2026 YEMZY PAY. All rights reserved.</p></div></footer>
 <script>
-// === YEMZY PAY - Merged from supabase.js + validation.js ===
 const SUPABASE_URL = ""; // <-- PASTE YOUR SUPABASE URL HERE
 const SUPABASE_ANON_KEY = ""; // <-- PASTE YOUR ANON KEY HERE, NEVER service-role key
 let supabaseClient = null;
 function getSupabaseClient(){
-  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){ console.warn("YEMZY PAY: Supabase config not available yet."); return null; }
-  if(typeof window.supabase === "undefined"){ console.error("YEMZY PAY: Supabase library not loaded."); return null; }
+  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){ return null; }
+  if(typeof window.supabase === "undefined"){ return null; }
   if(!supabaseClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
   return supabaseClient;
 }
 function isRequired(v){ return v!==null && v!==undefined && String(v).trim()!==""; }
 function isValidEmail(e){ if(!isRequired(e)) return false; return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim()); }
 function showMsg(text, type){ const el=document.getElementById("msg"); el.textContent=text; el.className="msg msg-"+type; }
+document.getElementById("togglePass").addEventListener("click", function(){
+  const p=document.getElementById("password");
+  const isHidden=p.type==="password"; p.type=isHidden?"text":"password"; this.textContent=isHidden?"Hide":"Show";
+});
+// If already logged in, don't show login again
+(async function(){
+  const client=getSupabaseClient(); if(!client) return;
+  const { data } = await client.auth.getSession();
+  if(data && data.session){ window.location.href="index.html"; }
+})();
 document.getElementById("loginForm").addEventListener("submit", async function(e){
   e.preventDefault();
-  const email=document.getElementById("email").value.trim();
+  const email=document.getElementById("email").value.trim().toLowerCase();
   const password=document.getElementById("password").value;
   const btn=document.getElementById("loginBtn");
-  // Generic error only - prevents username enumeration
   const GENERIC_ERROR = "Invalid email or password. Please try again.";
   if(!isValidEmail(email) || !isRequired(password)){ showMsg(GENERIC_ERROR,"error"); return; }
   const client=getSupabaseClient();
   if(!client){ showMsg("System is not configured yet. Please try again later.","error"); return; }
+  if(btn.disabled) return;
   btn.disabled=true; btn.textContent="Logging in...";
   try{
     const { error } = await client.auth.signInWithPassword({ email, password });
-    if(error){ showMsg(GENERIC_ERROR,"error"); }
+    if(error){ showMsg(GENERIC_ERROR,"error"); btn.disabled=false; btn.textContent="Log in"; }
     else{ showMsg("Login successful. Redirecting...","success"); window.location.href="index.html"; }
-  }catch(err){ showMsg(GENERIC_ERROR,"error"); }
-  btn.disabled=false; btn.textContent="Log in";
+  }catch(err){ showMsg(GENERIC_ERROR,"error"); btn.disabled=false; btn.textContent="Log in"; }
 });
 </script>
 </body>
-    </html>
+  </html>
