@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -194,6 +193,7 @@ document.getElementById("togglePass").addEventListener("click", function () {
 // This redirect is for user experience only.
 // It is NOT an authorization boundary.
 // Protected pages and Supabase RLS must enforce access.
+// Stage 2: authenticated users go to business setup, not homepage.
 
 (async function checkExistingSession() {
   if (!auth) {
@@ -205,7 +205,7 @@ document.getElementById("togglePass").addEventListener("click", function () {
     const session = await auth.getSession();
 
     if (session) {
-      window.location.replace("index.html");
+      window.location.replace("setup.html");
     }
   } catch (error) {
     // Keep the login page available if session lookup fails.
@@ -277,9 +277,9 @@ loginForm.addEventListener("submit", async function (event) {
       "success"
     );
 
-    // Temporary redirect. Business setup/dashboard routing
-    // will be implemented as Stage 2 and Stage 3 progress.
-    window.location.replace("index.html");
+    // Stage 2: after login, go to business setup.
+    // Setup page itself enforces auth via YemzyAuth.requireAuth().
+    window.location.replace("setup.html");
 
   } catch (error) {
     console.error("Login request failed.");
@@ -293,5 +293,4 @@ loginForm.addEventListener("submit", async function (event) {
 </script>
 
 </body>
-              </html>
-  
+  </html>
