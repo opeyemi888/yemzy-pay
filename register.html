@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,7 +62,6 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 <header class="site-header">
   <nav class="navbar container">
     <a href="index.html" class="brand">YEMZY <span>PAY</span></a>
-
     <div class="nav-actions">
       <a href="login.html" class="nav-login">Log in</a>
       <a href="register.html" class="btn btn-primary">Get Started</a>
@@ -73,114 +71,43 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 
 <main class="auth-section">
   <div class="container auth-wrap">
-
     <div class="auth-heading">
       <h1>Create your account</h1>
       <p>Start organising your business payroll today.</p>
     </div>
-
     <div class="auth-card">
-
       <div id="msg" class="msg" role="alert" aria-live="polite"></div>
-
       <form id="registerForm" novalidate>
-
         <div class="form-group">
           <label for="name">Full name</label>
-          <input
-            type="text"
-            id="name"
-            placeholder="Opeyemi Yemzy"
-            autocomplete="name"
-            required
-          >
+          <input type="text" id="name" placeholder="Opeyemi Yemzy" autocomplete="name" required>
         </div>
-
         <div class="form-group">
           <label for="business">Business name</label>
-          <input
-            type="text"
-            id="business"
-            placeholder="Your business name"
-            autocomplete="organization"
-            required
-          >
+          <input type="text" id="business" placeholder="Your business name" autocomplete="organization" required>
         </div>
-
         <div class="form-group">
           <label for="email">Email address</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="you@company.com"
-            autocomplete="email"
-            inputmode="email"
-            required
-          >
+          <input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" required>
         </div>
-
         <div class="form-group">
           <label for="password">Password</label>
-
           <div class="pass-wrap">
-            <input
-              type="password"
-              id="password"
-              placeholder="Create a password"
-              autocomplete="new-password"
-              required
-            >
-
-            <button
-              type="button"
-              class="toggle-btn"
-              id="togglePass"
-              aria-label="Show password"
-              aria-pressed="false"
-            >Show</button>
+            <input type="password" id="password" placeholder="Create a password" autocomplete="new-password" required>
+            <button type="button" class="toggle-btn" id="togglePass" aria-label="Show password" aria-pressed="false">Show</button>
           </div>
-
-          <div
-            class="strength"
-            role="progressbar"
-            aria-label="Estimated password strength"
-            aria-valuemin="0"
-            aria-valuemax="4"
-            aria-valuenow="0"
-          >
+          <div class="strength" role="progressbar" aria-label="Estimated password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
             <div id="strengthFill" class="strength-fill"></div>
           </div>
-
-          <span id="strengthText" class="strength-text">
-            Use at least 8 characters, including letters and numbers.
-            Strength is an estimate; Supabase enforces the actual password policy.
-          </span>
+          <span id="strengthText" class="strength-text">Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.</span>
         </div>
-
         <div class="form-group">
           <label for="confirmPassword">Confirm password</label>
-          <input
-            type="password"
-            id="confirmPassword"
-            placeholder="Repeat your password"
-            autocomplete="new-password"
-            required
-          >
+          <input type="password" id="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required>
         </div>
-
-        <button
-          type="submit"
-          id="registerBtn"
-          class="btn btn-primary auth-submit"
-        >Create Account</button>
-
+        <button type="submit" id="registerBtn" class="btn btn-primary auth-submit">Create Account</button>
       </form>
-
-      <p class="auth-footer-text">
-        Already have an account?
-        <a href="login.html">Log in</a>
-      </p>
-
+      <p class="auth-footer-text">Already have an account? <a href="login.html">Log in</a></p>
     </div>
   </div>
 </main>
@@ -188,12 +115,8 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 <footer class="site-footer">
   <div class="container footer-content">
     <a href="index.html" class="brand">YEMZY <span>PAY</span></a>
-
     <p>Simplifying payroll management for businesses.</p>
-
-    <p class="copyright">
-      &copy; <span data-current-year>2026</span> YEMZY PAY. All rights reserved.
-    </p>
+    <p class="copyright">&copy; <span data-current-year>2026</span> YEMZY PAY. All rights reserved.</p>
   </div>
 </footer>
 
@@ -203,274 +126,104 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 
 <script>
 "use strict";
-
-// ----------------------------------------
-// 1. ACCESS SHARED AUTHENTICATION MODULE
-// ----------------------------------------
-
 const auth = window.YemzyAuth;
-
 const messageElement = document.getElementById("msg");
 const registerForm = document.getElementById("registerForm");
 const registerButton = document.getElementById("registerBtn");
 
-// ----------------------------------------
-// 2. PASSWORD VISIBILITY TOGGLE
-// ----------------------------------------
-
 document.getElementById("togglePass").addEventListener("click", function () {
   const passwordInput = document.getElementById("password");
   const isHidden = passwordInput.type === "password";
-
   passwordInput.type = isHidden ? "text" : "password";
-
   this.textContent = isHidden ? "Hide" : "Show";
-
-  this.setAttribute(
-    "aria-label",
-    isHidden ? "Hide password" : "Show password"
-  );
-
+  this.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
   this.setAttribute("aria-pressed", String(isHidden));
 });
 
-// ----------------------------------------
-// 3. PASSWORD STRENGTH INDICATOR
-// ----------------------------------------
-
 document.getElementById("password").addEventListener("input", function () {
   const password = this.value;
-
   const fill = document.getElementById("strengthFill");
   const text = document.getElementById("strengthText");
   const meter = document.querySelector(".strength");
-
   let score = 0;
-
   if (password.length >= 8) score++;
   if (/[A-Za-z]/.test(password)) score++;
   if (/[0-9]/.test(password)) score++;
-
-  if (
-    (/[A-Z]/.test(password) && /[a-z]/.test(password)) ||
-    /[^A-Za-z0-9]/.test(password)
-  ) {
-    score++;
-  }
-
+  if ((/[A-Z]/.test(password) && /[a-z]/.test(password)) || /[^A-Za-z0-9]/.test(password)) score++;
   meter.setAttribute("aria-valuenow", String(score));
-
   if (password.length === 0) {
-    fill.style.width = "0%";
-    fill.style.background = "#E11D48";
-
-    text.textContent =
-      "Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.";
-
+    fill.style.width = "0%"; fill.style.background = "#E11D48";
+    text.textContent = "Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.";
   } else if (score <= 1) {
-    fill.style.width = "25%";
-    fill.style.background = "#E11D48";
-    text.textContent = "Weak password (estimate).";
-
+    fill.style.width = "25%"; fill.style.background = "#E11D48"; text.textContent = "Weak password (estimate).";
   } else if (score === 2) {
-    fill.style.width = "50%";
-    fill.style.background = "#F59E0B";
-    text.textContent = "Fair password (estimate).";
-
+    fill.style.width = "50%"; fill.style.background = "#F59E0B"; text.textContent = "Fair password (estimate).";
   } else if (score === 3) {
-    fill.style.width = "75%";
-    fill.style.background = "#0F9D75";
-    text.textContent = "Good password (estimate).";
-
+    fill.style.width = "75%"; fill.style.background = "#0F9D75"; text.textContent = "Good password (estimate).";
   } else {
-    fill.style.width = "100%";
-    fill.style.background = "#0F9D75";
-    text.textContent = "Strong password (estimate).";
+    fill.style.width = "100%"; fill.style.background = "#0F9D75"; text.textContent = "Strong password (estimate).";
   }
 });
 
-// ----------------------------------------
-// 4. CHECK EXISTING SESSION
-// ----------------------------------------
-
-// This redirect is for user experience only.
-// It is NOT an authorization boundary.
-// Protected pages and Supabase RLS must enforce access.
-
 (async function checkExistingSession() {
-  if (!auth) {
-    console.error("Authentication module is unavailable.");
-    return;
-  }
-
+  if (!auth) { console.error("Authentication module is unavailable."); return; }
   try {
     const session = await auth.getSession();
-
-    if (session) {
-      window.location.replace("index.html");
-    }
-
-  } catch (error) {
-    console.error("Unable to check the current session.");
-  }
+    if (session) { window.location.replace("setup.html"); }
+  } catch (error) { console.error("Unable to check the current session."); }
 })();
-
-// ----------------------------------------
-// 5. REGISTRATION FORM SUBMISSION
-// ----------------------------------------
 
 registerForm.addEventListener("submit", async function (event) {
   event.preventDefault();
-
-  if (registerButton.disabled) {
-    return;
-  }
-
+  if (registerButton.disabled) return;
   if (!auth) {
-    messageElement.textContent =
-      "System is temporarily unavailable. Please try again later.";
-
+    messageElement.textContent = "System is temporarily unavailable. Please try again later.";
     messageElement.className = "msg msg-error";
     return;
   }
-
   const name = document.getElementById("name").value.trim();
   const business = document.getElementById("business").value.trim();
-
-  const email = document.getElementById("email")
-    .value.trim().toLowerCase();
-
+  const email = document.getElementById("email").value.trim().toLowerCase();
   const password = document.getElementById("password").value;
-
-  const confirmPassword =
-    document.getElementById("confirmPassword").value;
-
-  const GENERIC_ERROR =
-    "Unable to create account. Please try again.";
-
-  // Validate required fields.
-  if (!name || !business) {
-    auth.showMsg(
-      messageElement,
-      "Please fill in all fields.",
-      "error"
-    );
-    return;
-  }
-
-  // Validate email format.
-  if (!auth.isValidEmail(email)) {
-    auth.showMsg(
-      messageElement,
-      "Please enter a valid email address.",
-      "error"
-    );
-    return;
-  }
-
-  // Validate password.
-  if (!auth.isStrongPassword(password)) {
-    auth.showMsg(
-      messageElement,
-      "Password must be at least 8 characters and contain letters and numbers.",
-      "error"
-    );
-    return;
-  }
-
-  // Confirm password.
-  if (password !== confirmPassword) {
-    auth.showMsg(
-      messageElement,
-      "Passwords do not match. Please try again.",
-      "error"
-    );
-    return;
-  }
-
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  const GENERIC_ERROR = "Unable to create account. Please try again.";
+  if (!name || !business) { auth.showMsg(messageElement, "Please fill in all fields.", "error"); return; }
+  if (!auth.isValidEmail(email)) { auth.showMsg(messageElement, "Please enter a valid email address.", "error"); return; }
+  if (!auth.isStrongPassword(password)) { auth.showMsg(messageElement, "Password must be at least 8 characters and contain letters and numbers.", "error"); return; }
+  if (password !== confirmPassword) { auth.showMsg(messageElement, "Passwords do not match. Please try again.", "error"); return; }
   registerButton.disabled = true;
   registerButton.textContent = "Creating account...";
-
   try {
     const client = auth.getSupabaseClient();
-
     const { data, error } = await client.auth.signUp({
       email: email,
       password: password,
-
       options: {
-        emailRedirectTo:
-          "https://opeyemi888.github.io/yemzy-pay/",
-
-        data: {
-          full_name: name,
-          business_name: business
-        }
+        emailRedirectTo: "https://opeyemi888.github.io/yemzy-pay/setup.html",
+        data: { full_name: name, business_name: business }
       }
     });
-
     if (error) {
-      // Operational email rate limits can be explained.
-      // Other registration errors remain generic to avoid
-      // revealing whether an email address already exists.
-
       const errorCode = String(error.code || "").toLowerCase();
       const errorMessage = String(error.message || "").toLowerCase();
-
-      const isEmailRateLimit =
-        errorCode === "over_email_send_rate_limit" ||
-        errorMessage.includes("email rate limit exceeded") ||
-        errorMessage.includes("over_email_send_rate_limit");
-
-      const userMessage = isEmailRateLimit
-        ? auth.getAuthErrorMessage(error)
-        : GENERIC_ERROR;
-
+      const isEmailRateLimit = errorCode === "over_email_send_rate_limit" || errorMessage.includes("email rate limit exceeded") || errorMessage.includes("over_email_send_rate_limit");
+      const userMessage = isEmailRateLimit ? auth.getAuthErrorMessage(error) : GENERIC_ERROR;
       auth.showMsg(messageElement, userMessage, "error");
-
       registerButton.disabled = false;
       registerButton.textContent = "Create Account";
-
       return;
     }
-
     if (data && data.session) {
-      // An active session was returned.
-      // index.html remains a temporary destination until
-      // the protected business setup page is implemented.
-
-      auth.showMsg(
-        messageElement,
-        "Account created successfully. Redirecting...",
-        "success"
-      );
-
-      window.location.replace("index.html");
+      auth.showMsg(messageElement, "Account created successfully. Redirecting...", "success");
+      window.location.replace("setup.html");
       return;
     }
-
-    // No active session was returned. This commonly happens
-    // when email confirmation is enabled.
-    // Keep the response neutral to avoid account enumeration.
-
-    auth.showMsg(
-      messageElement,
-      "If registration can be completed, you will receive an email with the next steps. Please check your inbox and spam folder. You can then log in.",
-      "success"
-    );
-
+    auth.showMsg(messageElement, "If registration can be completed, you will receive an email with the next steps. Please check your inbox and spam folder. You can then log in.", "success");
     registerButton.disabled = false;
     registerButton.textContent = "Create Account";
-
   } catch (error) {
     console.error("Registration request failed.");
-
-    auth.showMsg(
-      messageElement,
-      GENERIC_ERROR,
-      "error"
-    );
-
+    auth.showMsg(messageElement, GENERIC_ERROR, "error");
     registerButton.disabled = false;
     registerButton.textContent = "Create Account";
   }
@@ -479,4 +232,3 @@ registerForm.addEventListener("submit", async function (event) {
 
 </body>
   </html>
-            
