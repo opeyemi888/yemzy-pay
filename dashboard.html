@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Dashboard | YEMZY PAY</title>
+  <style>
+    :root {
+      --navy: #142B4A;
+      --green: #0F9D75;
+      --white: #FFFFFF;
+      --background: #FFFFFF;
+      --light: #F4F7FA;
+      --text: #263445;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --soft-green: #E5F6EF;
+      --soft-red: #FFF1F1;
+      --red: #C62828;
+      --radius: 17px;
+      --shadow: 0 5px 20px rgba(20, 43, 74, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--background); color: var(--text); font-family: Arial, Helvetica, sans-serif; min-height: 100vh; padding-bottom: 105px; }
+    button, a { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .app { width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px 25px; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo { width: 58px; height: 58px; flex-shrink: 0; }
+    .brand-name { color: var(--navy); font-size: 25px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1; }
+    .brand-motto { color: var(--text); font-size: 13px; margin-top: 4px; }
+    .header-actions { display: flex; align-items: center; gap: 13px; flex-shrink: 0; }
+    .icon-button { position: relative; width: 40px; height: 40px; border: 0; background: transparent; color: var(--navy); display: grid; place-items: center; cursor: pointer; }
+    .notification-count { position: absolute; top: -2px; right: -2px; width: 19px; height: 19px; border-radius: 50%; background: #D9364B; color: white; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+    .profile-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--navy); color: white; display: grid; place-items: center; font-weight: 700; font-size: 17px; }
+    .business-switcher { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 15px; background: var(--light); color: var(--navy); margin-bottom: 15px; }
+    .business-icon { width: 28px; height: 28px; flex-shrink: 0; }
+    .business-name { flex: 1; font-size: 15px; font-weight: 700; text-align: left; }
+    .verification-notice { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid #F3C6C6; border-radius: 11px; background: var(--soft-red); color: var(--red); font-size: 11px; line-height: 1.45; margin-bottom: 15px; }
+    .verification-notice svg { flex-shrink: 0; }
+    .welcome-card { position: relative; overflow: hidden; min-height: 132px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 22px 20px; border-radius: 21px; background: linear-gradient(115deg, #142B4A, #183B62); color: white; margin-bottom: 17px; }
+    .welcome-copy { position: relative; z-index: 2; min-width: 0; }
+    .welcome-copy h1 { font-size: clamp(19px, 5vw, 25px); line-height: 1.3; margin-bottom: 7px; font-weight: 700; }
+    .welcome-copy p { color: #E7EDF5; font-size: 13px; line-height: 1.5; }
+    .welcome-graph { width: 115px; height: 92px; flex-shrink: 0; position: relative; z-index: 1; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-bottom: 24px; }
+    .stat-card { min-height: 106px; display: flex; align-items: center; gap: 11px; padding: 13px 12px; border: 1px solid var(--border); border-radius: 17px; background: #F8FAFD; box-shadow: var(--shadow); min-width: 0; }
+    .stat-icon { width: 43px; height: 43px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: #E4F5EF; color: var(--green); }
+    .stat-icon.navy { background: #E9EEF6; color: var(--navy); }
+    .stat-info { min-width: 0; }
+    .stat-value { color: var(--navy); font-size: clamp(21px, 5.5vw, 29px); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+    .stat-value.salary { font-size: clamp(16px, 4.1vw, 23px); }
+    .stat-label { color: var(--muted); font-size: 11px; line-height: 1.35; margin-top: 4px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .section-title { color: var(--navy); font-size: 19px; font-weight: 800; }
+    .see-all { color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .employee-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 17px; }
+    .employee-card { display: flex; align-items: center; gap: 10px; min-height: 78px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 15px; background: #F7F9FC; box-shadow: var(--shadow); }
+    .employee-avatar { width: 43px; height: 43px; border-radius: 50%; background: var(--navy); color: white; display: grid; place-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+    .employee-details { flex: 1; min-width: 0; }
+    .employee-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .employee-name { color: var(--navy); font-size: 13px; font-weight: 700; }
+    .employee-role { color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .status { padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .status.active { background: #DDF5E9; color: #087B55; }
+    .status.inactive { background: #E5EAF2; color: #42536B; }
+    .employee-salary { color: var(--navy); font-size: 12px; font-weight: 800; white-space: nowrap; text-align: right; margin-left: auto; }
+    .employee-arrow { color: var(--navy); font-size: 22px; line-height: 1; margin-left: 2px; }
+    .security-notice { display: flex; align-items: center; gap: 11px; padding: 14px 13px; border: 1px solid #BCE8D8; border-radius: 15px; background: #E3F6EE; margin-bottom: 12px; }
+    .security-icon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: var(--green); color: white; display: grid; place-items: center; }
+    .security-copy { flex: 1; min-width: 0; }
+    .security-copy strong { display: block; color: var(--navy); font-size: 12px; margin-bottom: 4px; }
+    .security-copy p { color: #426052; font-size: 10px; line-height: 1.4; }
+    .learn-more { border: 1px solid var(--green); border-radius: 22px; padding: 8px 10px; color: #087B55; background: transparent; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .bottom-nav { position: fixed; z-index: 20; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; min-height: 76px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 1px solid var(--border); border-bottom: 0; border-radius: 19px 19px 0 0; background: rgba(255, 255, 255, 0.98); box-shadow: 0 -5px 20px rgba(20, 43, 74, 0.08); }
+    .nav-item { min-width: 0; min-height: 59px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #53647D; font-size: 10px; font-weight: 600; border: 0; background: transparent; cursor: pointer; position: relative; }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item.active { color: var(--green); }
+    .nav-item.active::after { content: ""; position: absolute; bottom: -7px; width: 65%; height: 3px; border-radius: 5px; background: var(--green); }
+    .coming-soon { display: none; }
+    .coming-soon:target { position: fixed; z-index: 50; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(12, 28, 48, 0.48); }
+    .coming-soon-card { width: 100%; max-width: 320px; padding: 25px 20px; border-radius: 19px; background: white; text-align: center; box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18); }
+    .coming-soon-card h2 { color: var(--navy); font-size: 20px; margin-bottom: 8px; }
+    .coming-soon-card p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 17px; }
+    .close-message { display: inline-block; padding: 10px 22px; border-radius: 22px; background: var(--green); color: white; font-size: 13px; font-weight: 700; }
+    @media (max-width: 370px) {
+      .app { padding-left: 11px; padding-right: 11px; }
+      .brand-logo { width: 48px; height: 48px; }
+      .brand-name { font-size: 21px; }
+      .header-actions { gap: 7px; }
+      .stat-card { gap: 7px; padding: 10px 8px; }
+      .stat-icon { width: 35px; height: 35px; }
+      .employee-card { gap: 7px; padding: 9px; }
+      .employee-avatar { width: 37px; height: 37px; }
+      .employee-salary { font-size: 10px; }
+      .security-notice { gap: 7px; padding: 11px 9px; }
+      .learn-more { padding: 7px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="dashboard">
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YEMZY PAY logo">
+          <path d="M8 19 L35 19 L51 43 L68 19 L91 19 L61 57 L61 88 L39 88 L39 57 Z" fill="#142B4A"/>
+          <path d="M8 19 L35 19 L51 43 L39 57 Z" fill="#0F9D75"/>
+          <path d="M61 57 L91 19 L68 19 L51 43 Z" fill="#142B4A"/>
+          <path d="M39 57 L51 43 L61 57 L61 88 L39 88 Z" fill="#142B4A"/>
+        </svg>
+        <div>
+          <div class="brand-name">YEMZY PAY</div>
+          <div class="brand-motto">Payroll. Simplified.</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span class="notification-count">2</span>
+        </button>
+        <div class="profile-avatar" aria-label="Profile">O</div>
+      </div>
+    </header>
+    <button class="business-switcher" type="button">
+      <svg class="business-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V9h6v12M3 9h18M8 6h.01M12 6h.01M16 6h.01"/></svg>
+      <span class="business-name">Yemzy Technologies Ltd.</span>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="verification-notice">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+      <span>Verify your business in Settings to unlock Payroll.</span>
+    </div>
+    <section class="welcome-card">
+      <div class="welcome-copy">
+        <h1>Good morning, Opeyemi 👋</h1>
+        <p>Here's your business overview for today.</p>
+      </div>
+      <svg class="welcome-graph" viewBox="0 0 130 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Decorative growth illustration">
+        <rect x="9" y="68" width="19" height="25" rx="4" fill="#0F9D75"/>
+        <rect x="39" y="48" width="19" height="45" rx="4" fill="#0F9D75"/>
+        <rect x="69" y="31" width="19" height="62" rx="4" fill="#20B98B"/>
+        <rect x="99" y="13" width="19" height="80" rx="4" fill="#20B98B"/>
+        <path d="M8 54 C39 54 66 33 103 5" stroke="#20D6A0" stroke-width="5" stroke-linecap="round"/>
+        <path d="M91 7 L105 4 L102 18" stroke="#20D6A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </section>
+    <section class="stats-grid" aria-label="Business statistics">
+      <article class="stat-card">
+        <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7s7 3 7 7v1H2z"/><circle cx="17" cy="8" r="3"/><path d="M17 13c3 0 5 2 5 5v2h-5v-1c0-2-1-4-2-5z"/></svg></div>
+        <div class="stat-info"><div class="stat-value">48</div><div class="stat-label">Total Employees</div></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2"/><path d="M5 5V3h13"/></svg></div>
+        <div class="stat-info"><div class="stat-value salary">₦4,800,000</div><div class="stat-label">Monthly Salary</div></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></div>
+        <div class="stat-info"><div class="stat-value">42</div><div class="stat-label">Active Employees</div></div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon navy"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 8v8M15 8v8"/></svg></div>
+        <div class="stat-info"><div class="stat-value">6</div><div class="stat-label">Inactive Employees</div></div>
+      </article>
+    </section>
+    <section aria-labelledby="employee-heading">
+      <div class="section-heading">
+        <h2 class="section-title" id="employee-heading">Employee Directory</h2>
+        <a class="see-all" href="#coming-soon">See all →</a>
+      </div>
+      <div class="employee-list">
+        <article class="employee-card">
+          <div class="employee-avatar">JD</div>
+          <div class="employee-details">
+            <div class="employee-name-line"><span class="employee-name">John Doe</span><span class="status active">Active</span></div>
+            <div class="employee-role">Finance Manager · Finance</div>
+          </div>
+          <div class="employee-salary">₦120,000 / month</div>
+          <span class="employee-arrow">›</span>
+        </article>
+        <article class="employee-card">
+          <div class="employee-avatar">DO</div>
+          <div class="employee-details">
+            <div class="employee-name-line"><span class="employee-name">David Okoro</span><span class="status active">Active</span></div>
+            <div class="employee-role">Accountant · Finance</div>
+          </div>
+          <div class="employee-salary">₦95,000 / month</div>
+          <span class="employee-arrow">›</span>
+        </article>
+        <article class="employee-card">
+          <div class="employee-avatar">AY</div>
+          <div class="employee-details">
+            <div class="employee-name-line"><span class="employee-name">Amaka Yusuf</span><span class="status inactive">Inactive</span></div>
+            <div class="employee-role">Sales Lead · Sales</div>
+          </div>
+          <div class="employee-salary">₦80,000 / month</div>
+          <span class="employee-arrow">›</span>
+        </article>
+      </div>
+    </section>
+    <section class="security-notice">
+      <div class="security-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V7a7 7 0 0 1 14 0v4"/><rect x="3" y="11" width="18" height="11" rx="2"/><circle cx="12" cy="16" r="1"/></svg>
+      </div>
+      <div class="security-copy">
+        <strong>Bank details are securely encrypted</strong>
+        <p>Only authorised owners can view full details.</p>
+      </div>
+      <a class="learn-more" href="#coming-soon">Learn More →</a>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a class="nav-item active" href="#dashboard" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5 12 3l9 7.5v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Dashboard</span>
+    </a>
+    <a class="nav-item" href="#coming-soon">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7s7 3 7 7v1H2z"/><circle cx="17" cy="8" r="3"/><path d="M17 13c3 0 5 2 5 5v2h-5v-1c0-2-1-4-2-5z"/></svg>
+      <span>Employees</span>
+    </a>
+    <a class="nav-item" href="#coming-soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2M5 5V3h13"/></svg>
+      <span>Payroll</span>
+    </a>
+    <a class="nav-item" href="#coming-soon">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3h-6l-.3 3a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.5L4.6 11a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 1.7 1l.3 3h6l.3-3a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+  <div class="coming-soon" id="coming-soon">
+    <div class="coming-soon-card">
+      <h2>Coming Soon</h2>
+      <p>We're working on this section of YEMZY PAY. It will be available soon.</p>
+      <a class="close-message" href="#dashboard">Back to Dashboard</a>
+    </div>
+  </div>
+</body>
+  </html>
