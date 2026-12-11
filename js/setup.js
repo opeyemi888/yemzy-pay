@@ -1,314 +1,251 @@
+/*
+ * YEMZY PAY — BUSINESS SETUP
+ * File: js/setup.js
+ *
+ * Creates the user's first business through the secure
+ * create_business_with_owner() RPC.
+ *
+ * Does not directly insert into businesses or business_members.
+ * Does not use profiles.business_name.
+ */
 
-"use strict";
+(() => {
+  "use strict";
 
-// ========================================
-// YEMZY PAY - BUSINESS SETUP
-// ========================================
+  const auth = window.YemzyAuth;
 
-// 1. ACCESS SHARED MODULES
+  const form = document.getElementById("setupForm");
+  const fullNameInput = document.getElementById("fullName");
+  const businessNameInput = document.getElementById("businessName");
+  const submitButton = document.getElementById("setupButton");
+  const messageBox = document.getElementById("setupMessage");
 
-const auth = window.YemzyAuth;
-
-const setupForm = document.getElementById("setupForm");
-const setupButton = document.getElementById("setupButton");
-const messageElement = document.getElementById("setupMessage");
-
-const fullNameInput = document.getElementById("fullName");
-const businessNameInput = document.getElementById("businessName");
-
-let supabaseClient = null;
-let currentUserId = null;
-let isSaving = false;
-let isSetupReady = false;
-
-
-// ========================================
-// 2. DISPLAY MESSAGES
-// ========================================
-
-function showSetupMessage(message, type) {
-
-  if (auth && typeof auth.showMsg === "function") {
-    auth.showMsg(messageElement, message, type);
+  if (
+    !auth ||
+    !form ||
+    !fullNameInput ||
+    !businessNameInput ||
+    !submitButton ||
+    !messageBox
+  ) {
+    console.error("YEMZY PAY: Setup page elements are missing.");
     return;
   }
 
-  messageElement.textContent = message;
-  messageElement.className = "msg msg-" + (type || "error");
-  messageElement.setAttribute("role", "alert");
+  const supabase = auth.getSupabaseClient();
 
-}
+  let currentUser = null;
+  let isSetupReady = false;
+  let isSaving = false;
+  let creationAttempted = false;
 
+  const originalButtonText = submitButton.textContent;
 
-// ========================================
-// 3. INITIALIZE BUSINESS SETUP
-// ========================================
+  function showMessage(message, type = "info") {
+    messageBox.textContent = message;
+    messageBox.className = `message ${type}`;
+    messageBox.style.display = "block";
+  }
 
-async function initializeSetup() {
+  function setSaving(saving) {
+    isSaving = saving;
+    submitButton.disabled = saving || !isSetupReady;
+    submitButton.textContent = saving
+      ? "Creating business..."
+      : originalButtonText;
+  }
 
-  setupButton.disabled = true;
-  setupButton.textContent = "Loading...";
+  function goToDashboard() {
+    window.location.replace("dashboard.html");
+  }
 
-  try {
+  async function getMyBusinesses() {
+    const { data, error } = await supabase.rpc("get_my_businesses");
 
-    // Confirm that the shared authentication module exists.
-
-    if (!auth) {
-      throw new Error("Authentication module unavailable.");
+    if (error) {
+      console.error("YEMZY PAY: Business lookup failed.", error);
+      throw new Error("BUSINESS_LOOKUP_FAILED");
     }
 
-    // Require an authenticated session.
-    // Unauthenticated users are redirected to login.html.
-
-    const session = await auth.requireAuth();
-
-    if (!session) {
-      return;
+    if (!Array.isArray(data)) {
+      throw new Error("INVALID_BUSINESS_RESPONSE");
     }
 
-    // Get the shared Supabase client.
+    return data;
+  }
 
-    supabaseClient = auth.getSupabaseClient();
+  async function initializeSetup() {
+    try {
+      submitButton.disabled = true;
 
-    if (!supabaseClient) {
-      throw new Error("Supabase client unavailable.");
-    }
+      const session = await auth.requireAuth();
 
-    // Verify the current user with Supabase Auth.
+      if (!session || !session.user) {
+        return;
+      }
 
-    const {
-      data: { user },
-      error: userError
-    } = await supabaseClient.auth.getUser();
+      currentUser = session.user;
 
-    if (userError || !user) {
-      window.location.replace("login.html");
-      return;
-    }
+      showMessage("Checking your account...", "info");
 
-    currentUserId = user.id;
+      const businesses = await getMyBusinesses();
 
-    // Load only the profile fields needed by this page.
-    // RLS restricts access to the authenticated user's row.
+      if (businesses.length > 0) {
+        goToDashboard();
+        return;
+      }
 
-    const {
-      data: profile,
-      error: profileError
-    } = await supabaseClient
-      .from("profiles")
-      .select("full_name, business_name")
-      .eq("id", currentUserId)
-      .maybeSingle();
+      isSetupReady = true;
+      submitButton.disabled = false;
 
-    if (profileError) {
-      throw profileError;
-    }
+      messageBox.style.display = "none";
 
-    // The signup trigger should already have created this row.
-    // Do not attempt a client-side INSERT because the current
-    // database permissions do not grant users INSERT access.
+      // Pre-fill the owner's name when available.
+      const metadataName =
+        currentUser.user_metadata?.full_name ||
+        currentUser.user_metadata?.name ||
+        "";
 
-    if (!profile) {
+      if (!fullNameInput.value.trim() && metadataName) {
+        fullNameInput.value = metadataName;
+      }
 
-      showSetupMessage(
-        "Your account profile is not ready yet. Please sign out and sign in again. If the problem continues, contact support.",
+    } catch (error) {
+      console.error("YEMZY PAY: Setup initialization failed.", error);
+
+      isSetupReady = false;
+      submitButton.disabled = true;
+
+      showMessage(
+        "We couldn't verify your account setup. Please refresh the page and try again.",
         "error"
       );
+    }
+  }
 
-      setupButton.textContent = "Save and continue";
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!isSetupReady || isSaving || creationAttempted || !currentUser) {
       return;
     }
 
-    // Populate the form with existing profile information.
+    const fullName = fullNameInput.value.trim();
+    const businessName = businessNameInput.value.trim();
 
-    fullNameInput.value = profile.full_name || "";
-    businessNameInput.value = profile.business_name || "";
-
-    // Setup is now ready for submission.
-
-    isSetupReady = true;
-
-    setupButton.disabled = false;
-    setupButton.textContent = "Save and continue";
-
-  } catch (error) {
-
-    console.error("Business setup initialization failed.");
-
-    showSetupMessage(
-      "We could not load your business information. Please refresh the page and try again.",
-      "error"
-    );
-
-    setupButton.disabled = true;
-    setupButton.textContent = "Try again after refreshing";
-
-  }
-
-}
-
-
-// ========================================
-// 4. VALIDATE BUSINESS INFORMATION
-// ========================================
-
-function validateSetupDetails(fullName, businessName) {
-
-  if (!fullName || !businessName) {
-
-    showSetupMessage(
-      "Please complete both fields before continuing.",
-      "error"
-    );
-
-    return false;
-  }
-
-  if (fullName.length > 100) {
-
-    showSetupMessage(
-      "Your full name must not exceed 100 characters.",
-      "error"
-    );
-
-    return false;
-  }
-
-  if (businessName.length > 150) {
-
-    showSetupMessage(
-      "Your business name must not exceed 150 characters.",
-      "error"
-    );
-
-    return false;
-  }
-
-  return true;
-
-}
-
-
-// ========================================
-// 5. SAVE BUSINESS INFORMATION
-// ========================================
-
-async function saveBusinessInformation(event) {
-
-  event.preventDefault();
-
-  // Prevent unauthorized or duplicate submissions.
-
-  if (!isSetupReady || isSaving || !currentUserId) {
-    return;
-  }
-
-  const fullName = fullNameInput.value.trim();
-  const businessName = businessNameInput.value.trim();
-
-  // Validate submitted information.
-
-  if (!validateSetupDetails(fullName, businessName)) {
-    return;
-  }
-
-  isSaving = true;
-
-  setupButton.disabled = true;
-  setupButton.textContent = "Saving...";
-
-  try {
-
-    // Reconfirm the authenticated user before saving.
-
-    const {
-      data: { user },
-      error: userError
-    } = await supabaseClient.auth.getUser();
-
-    if (userError || !user || user.id !== currentUserId) {
-
-      window.location.replace("login.html");
-      return;
-    }
-
-    // Update only the two permitted profile columns.
-    //
-    // Never accept the profile ID from a form field.
-    // The ID comes from the verified authenticated user.
-    //
-    // RLS independently enforces ownership in the database.
-
-    const {
-      data: updatedProfile,
-      error: updateError
-    } = await supabaseClient
-      .from("profiles")
-      .update({
-        full_name: fullName,
-        business_name: businessName
-      })
-      .eq("id", user.id)
-      .select("id")
-      .maybeSingle();
-
-    if (updateError) {
-      throw updateError;
-    }
-
-    // An UPDATE that matches no row may return no data
-    // without producing a database error.
-
-    if (!updatedProfile) {
-
-      showSetupMessage(
-        "We could not find your business profile to update. Please refresh the page or contact support.",
+    if (!fullName || !businessName) {
+      showMessage(
+        "Please enter your full name and business name.",
         "error"
       );
-
       return;
     }
 
-    // Profile information has been saved successfully.
+    setSaving(true);
+    showMessage("Checking your account before creating your business...", "info");
 
-    showSetupMessage(
-      "Your business information has been saved successfully. The next setup step will be available soon.",
-      "success"
-    );
+    try {
+      // Recheck to prevent duplicate business creation.
+      const existingBusinesses = await getMyBusinesses();
 
-    setupButton.textContent = "Save changes";
+      if (existingBusinesses.length > 0) {
+        goToDashboard();
+        return;
+      }
 
-  } catch (error) {
+      showMessage("Creating your business securely...", "info");
 
-    console.error("Business profile update failed.");
+      const { data: businessId, error: createError } =
+        await supabase.rpc("create_business_with_owner", {
+          p_name: businessName,
+          p_email: null,
+          p_phone: null,
+          p_address: null,
+          p_city: null,
+          p_state: null,
+          p_industry: null,
+          p_company_size: null
+        });
 
-    showSetupMessage(
-      "We could not save your business information. Please check your connection and try again.",
-      "error"
-    );
+      if (createError) {
+        console.error("YEMZY PAY: Business creation failed.", createError);
 
-  } finally {
+        showMessage(
+          "We couldn't create your business. Please try again.",
+          "error"
+        );
 
-    isSaving = false;
-    setupButton.disabled = false;
+        setSaving(false);
+        return;
+      }
 
-  }
+      // The RPC succeeded. Never call it again automatically.
+      creationAttempted = true;
 
-}
+      if (typeof businessId !== "string" || !businessId.trim()) {
+        showMessage(
+          "Your business may have been created, but we couldn't confirm it. Please refresh the page before trying again.",
+          "error"
+        );
+        return;
+      }
 
+      showMessage("Verifying your new business...", "info");
 
-// ========================================
-// 6. CONNECT THE FORM
-// ========================================
+      // Confirm that the returned UUID belongs to this user.
+      const businesses = await getMyBusinesses();
 
-setupForm.addEventListener(
-  "submit",
-  saveBusinessInformation
-);
+      const createdBusiness = businesses.find(
+        (business) => business.business_id === businessId
+      );
 
+      if (!createdBusiness) {
+        showMessage(
+          "Your business was created, but we couldn't verify it yet. Please refresh the page. Do not submit the form again.",
+          "error"
+        );
+        return;
+      }
 
-// ========================================
-// 7. START THE SETUP PROCESS
-// ========================================
+      // Update the owner's display name.
+      // A profile update failure must not trigger another business creation.
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ full_name: fullName })
+        .eq("id", currentUser.id);
 
-initializeSetup();
+      if (profileError) {
+        console.error(
+          "YEMZY PAY: Business created, but profile name update failed.",
+          profileError
+        );
+      }
+
+      showMessage(
+        "Your business setup is complete. Redirecting...",
+        "success"
+      );
+
+      goToDashboard();
+
+    } catch (error) {
+      console.error("YEMZY PAY: Setup submission failed.", error);
+
+      if (creationAttempted) {
+        showMessage(
+          "Your business may already have been created, but verification could not finish. Please refresh the page before trying again.",
+          "error"
+        );
+      } else {
+        showMessage(
+          "Something went wrong. Please try again.",
+          "error"
+        );
+
+        setSaving(false);
+      }
+    }
+  });
+
+  initializeSetup();
+})();
