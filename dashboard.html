@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#FFFFFF">
   <title>Dashboard | YEMZY PAY</title>
+
+  <!-- Supabase JavaScript library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
       --navy: #142B4A;
@@ -26,7 +30,6 @@
     body { background: var(--background); color: var(--text); font-family: Arial, Helvetica, sans-serif; min-height: 100vh; padding-bottom: 105px; }
     button, a { font: inherit; }
     a { color: inherit; text-decoration: none; }
-    /* PHONE FIRST - FULL SCREEN, NO CENTER COLUMN */
     .app { width: 100%; max-width: 100%; margin: 0 auto; padding: 18px 16px 25px; }
     .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 18px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -55,7 +58,6 @@
     .stat-value { color: var(--navy); font-size: clamp(21px, 5.5vw, 29px); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
     .stat-value.salary { font-size: clamp(16px, 4.1vw, 23px); }
     .stat-label { color: var(--muted); font-size: 11px; line-height: 1.35; margin-top: 4px; }
-    /* DESKTOP 2-COLUMN WRAPPER - stacks on phone, side-by-side on laptop */
     .main-grid { display: flex; flex-direction: column; gap: 0; }
     .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .section-title { color: var(--navy); font-size: 19px; font-weight: 800; }
@@ -78,7 +80,6 @@
     .security-copy strong { display: block; color: var(--navy); font-size: 12px; margin-bottom: 4px; }
     .security-copy p { color: #426052; font-size: 10px; line-height: 1.4; }
     .learn-more { border: 1px solid var(--green); border-radius: 22px; padding: 8px 10px; color: #087B55; background: transparent; font-size: 10px; font-weight: 700; white-space: nowrap; }
-    /* BOTTOM NAV - FULL WIDTH ON PHONE AND LAPTOP */
     .bottom-nav { position: fixed; z-index: 20; bottom: 0; left: 0; transform: none; width: 100%; max-width: 100%; min-height: 76px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 1px solid var(--border); border-bottom: 0; border-radius: 0; background: rgba(255, 255, 255, 0.98); box-shadow: 0 -5px 20px rgba(20, 43, 74, 0.08); }
     .nav-item { min-width: 0; min-height: 59px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #53647D; font-size: 10px; font-weight: 600; border: 0; background: transparent; cursor: pointer; position: relative; }
     .nav-item svg { width: 22px; height: 22px; }
@@ -103,7 +104,6 @@
       .security-notice { gap: 7px; padding: 11px 9px; }
       .learn-more { padding: 7px 8px; }
     }
-    /* TABLET 768px+ - FULL WIDTH, WIDER PADDING */
     @media (min-width: 768px) {
       body { padding-bottom: 90px; }
       .app { max-width: 1180px; padding: 28px 28px 32px; }
@@ -116,7 +116,6 @@
       .business-switcher { max-width: 420px; }
       .verification-notice { font-size: 13px; padding: 12px 14px; }
     }
-    /* LAPTOP 1024px+ - 2 COLUMNS, USE FULL SCREEN */
     @media (min-width: 1024px) {
       .app { max-width: 1280px; padding: 32px 36px 40px; }
       .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
@@ -267,5 +266,9 @@
       <a class="close-message" href="#dashboard">Back to Dashboard</a>
     </div>
   </div>
+
+  <!-- YEMZY PAY dashboard scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
 </body>
   </html>
