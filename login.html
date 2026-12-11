@@ -166,6 +166,9 @@ const messageElement = document.getElementById("msg");
 const loginForm = document.getElementById("loginForm");
 const loginButton = document.getElementById("loginBtn");
 
+const GENERIC_ERROR =
+  "Invalid email or password. Please try again.";
+
 // ----------------------------------------
 // 2. PASSWORD VISIBILITY TOGGLE
 // ----------------------------------------
@@ -187,13 +190,33 @@ document.getElementById("togglePass").addEventListener("click", function () {
 });
 
 // ----------------------------------------
-// 3. CHECK EXISTING SESSION
+// 3. ROUTE AUTHENTICATED USER
 // ----------------------------------------
 
-// This redirect is for user experience only.
-// It is NOT an authorization boundary.
-// Protected pages and Supabase RLS must enforce access.
-// Stage 2: authenticated users go to business setup, not homepage.
+async function routeAuthenticatedUser() {
+  const client = auth.getSupabaseClient();
+
+  const { data, error } = await client.rpc("get_my_businesses");
+
+  if (error) {
+    console.error("Business lookup failed.", error);
+    throw new Error("BUSINESS_LOOKUP_FAILED");
+  }
+
+  if (!Array.isArray(data)) {
+    throw new Error("INVALID_BUSINESS_RESPONSE");
+  }
+
+  if (data.length > 0) {
+    window.location.replace("dashboard.html");
+  } else {
+    window.location.replace("setup.html");
+  }
+}
+
+// ----------------------------------------
+// 4. CHECK EXISTING SESSION
+// ----------------------------------------
 
 (async function checkExistingSession() {
   if (!auth) {
@@ -205,16 +228,27 @@ document.getElementById("togglePass").addEventListener("click", function () {
     const session = await auth.getSession();
 
     if (session) {
-      window.location.replace("setup.html");
+      loginButton.disabled = true;
+      loginButton.textContent = "Checking account...";
+
+      await routeAuthenticatedUser();
     }
   } catch (error) {
-    // Keep the login page available if session lookup fails.
-    console.error("Unable to check the current session.");
+    console.error("Unable to route existing session.", error);
+
+    auth.showMsg(
+      messageElement,
+      "We couldn't verify your business setup. Please try again.",
+      "error"
+    );
+
+    loginButton.disabled = false;
+    loginButton.textContent = "Log in";
   }
 })();
 
 // ----------------------------------------
-// 4. LOGIN FORM SUBMISSION
+// 5. LOGIN FORM SUBMISSION
 // ----------------------------------------
 
 loginForm.addEventListener("submit", async function (event) {
@@ -229,10 +263,6 @@ loginForm.addEventListener("submit", async function (event) {
 
   const password = document.getElementById("password").value;
 
-  const GENERIC_ERROR =
-    "Invalid email or password. Please try again.";
-
-  // Validate email format and required password.
   if (
     !auth ||
     !auth.isValidEmail(email) ||
@@ -262,7 +292,6 @@ loginForm.addEventListener("submit", async function (event) {
     });
 
     if (error) {
-      // Same message for unknown email and incorrect password.
       auth.showMsg(messageElement, GENERIC_ERROR, "error");
 
       loginButton.disabled = false;
@@ -273,18 +302,21 @@ loginForm.addEventListener("submit", async function (event) {
 
     auth.showMsg(
       messageElement,
-      "Login successful. Redirecting...",
+      "Login successful. Checking your business...",
       "success"
     );
 
-    // Stage 2: after login, go to business setup.
-    // Setup page itself enforces auth via YemzyAuth.requireAuth().
-    window.location.replace("setup.html");
+    // Route according to actual business membership.
+    await routeAuthenticatedUser();
 
   } catch (error) {
-    console.error("Login request failed.");
+    console.error("Login or business lookup failed.", error);
 
-    auth.showMsg(messageElement, GENERIC_ERROR, "error");
+    auth.showMsg(
+      messageElement,
+      "Login succeeded, but we couldn't verify your business setup. Please try again.",
+      "error"
+    );
 
     loginButton.disabled = false;
     loginButton.textContent = "Log in";
