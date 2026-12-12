@@ -4,1198 +4,462 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#142B4A">
-
   <title>Add Employee | YEMZY PAY</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/auth.js"></script>
   <style>
-    :root {
-      --navy: #142B4A;
-      --green: #0F9D75;
-      --green-dark: #0B805F;
-      --background: #F4F7FA;
-      --white: #FFFFFF;
-      --text: #263445;
-      --muted: #64748B;
-      --border: #E2E8F0;
-      --red: #C62828;
-      --shadow: 0 2px 10px rgba(20, 43, 74, 0.045);
-      --radius: 12px;
-      --sidebar-width: 248px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      background: var(--background);
-      color: var(--text);
-      font-family: "Inter", sans-serif;
-      font-size: 14px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input, select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .mobile-header {
-      height: 62px;
-      background: var(--navy);
-      color: var(--white);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 18px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .back-link {
-      width: 38px;
-      height: 38px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9px;
-      color: white;
-      transition: background .2s;
-    }
-
-    .back-link:hover {
-      background: rgba(255,255,255,.12);
-    }
-
-    .back-link svg {
-      width: 21px;
-      height: 21px;
-    }
-
-    .brand {
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 3px;
-      color: white;
-    }
-
-    .header-spacer {
-      width: 38px;
-    }
-
-    .sidebar {
-      display: none;
-    }
-
-    .desktop-topbar {
-      display: none;
-    }
-
-    .main-content {
-      width: 100%;
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 27px 17px 185px;
-    }
-
-    .page-heading {
-      margin-bottom: 22px;
-    }
-
-    .page-heading h1 {
-      font-size: 25px;
-      line-height: 1.3;
-      font-weight: 650;
-      letter-spacing: -0.7px;
-      color: var(--text);
-      margin-bottom: 7px;
-    }
-
-    .page-heading p {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.65;
-    }
-
-    .form-card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 21px 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-heading {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 21px;
-      letter-spacing: -0.2px;
-    }
-
-    .field {
-      margin-bottom: 17px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
-
-    .field label {
-      display: block;
-      margin-bottom: 7px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .required {
-      color: var(--red);
-      margin-left: 2px;
-    }
-
-    .input-wrap {
-      position: relative;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      height: 46px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #FFFFFF;
-      padding: 0 13px;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    .field input::placeholder {
-      color: #94A3B8;
-    }
-
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(15,157,117,.10);
-    }
-
-    .field input[aria-invalid="true"],
-    .field select[aria-invalid="true"] {
-      border-color: var(--red);
-    }
-
-    .field-error {
-      display: none;
-      color: var(--red);
-      font-size: 11.5px;
-      margin-top: 6px;
-      line-height: 1.45;
-    }
-
-    .field-error.visible {
-      display: block;
-    }
-
-    .field-hint {
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 6px;
-      line-height: 1.5;
-    }
-
-    .employment-type-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-    }
-
-    .employment-type-row label {
-      margin: 0;
-      flex: 1;
-    }
-
-    .employment-type-row select {
-      width: 155px;
-      flex-shrink: 0;
-      background-color: #FFFFFF;
-    }
-
-    .salary-input-wrap {
-      position: relative;
-    }
-
-    .currency-symbol {
-      position: absolute;
-      top: 50%;
-      left: 13px;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-weight: 600;
-      pointer-events: none;
-    }
-
-    #monthlySalary {
-      padding-left: 32px;
-    }
-
-    .salary-frequency {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 3px 8px;
-      border-radius: 5px;
-      background: #F1F5F9;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      vertical-align: middle;
-    }
-
-    .form-actions {
-      display: flex;
-      gap: 11px;
-      width: 100%;
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 13px 17px;
-      background: rgba(255,255,255,.97);
-      border-top: 1px solid var(--border);
-      position: fixed;
-      bottom: 66px;
-      left: 0;
-      right: 0;
-      z-index: 25;
-    }
-
-    .btn {
-      min-height: 46px;
-      border-radius: 8px;
-      padding: 0 16px;
-      font-size: 13px;
-      font-weight: 600;
-      flex: 1;
-      transition: background .2s, border-color .2s;
-    }
-
-    .btn-cancel {
-      background: white;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .btn-cancel:hover {
-      background: #F8FAFC;
-    }
-
-    .btn-save {
-      background: var(--green);
-      border: 1px solid var(--green);
-      color: white;
-    }
-
-    .btn-save:hover:not(:disabled) {
-      background: var(--green-dark);
-      border-color: var(--green-dark);
-    }
-
-    .btn:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
-
-    .mobile-bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 66px;
-      padding-bottom: env(safe-area-inset-bottom);
-      background: white;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      z-index: 30;
-    }
-
-    .nav-item {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 500;
-    }
-
-    .nav-item svg {
-      width: 19px;
-      height: 19px;
-      stroke: currentColor;
-    }
-
-    .nav-item.active {
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .nav-item.coming-soon {
-      opacity: .55;
-    }
-
-    .toast {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 145px;
-      max-width: 450px;
-      margin: 0 auto;
-      background: var(--navy);
-      color: white;
-      padding: 13px 16px;
-      border-radius: 9px;
-      font-size: 12px;
-      line-height: 1.5;
-      box-shadow: 0 5px 20px rgba(20,43,74,.2);
-      z-index: 100;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(8px);
-      transition: all .2s;
-    }
-
-    .toast.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    .success-panel {
-      display: none;
-      background: white;
-      border: 1px solid #B7E4D5;
-      border-radius: var(--radius);
-      padding: 25px 20px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-
-    .success-panel.visible {
-      display: block;
-    }
-
-    .success-icon {
-      width: 48px;
-      height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 15px;
-      border-radius: 50%;
-      background: #E8F7F1;
-      color: var(--green);
-    }
-
-    .success-icon svg {
-      width: 25px;
-      height: 25px;
-    }
-
-    .success-panel h2 {
-      font-size: 19px;
-      font-weight: 650;
-      margin-bottom: 9px;
-    }
-
-    .success-panel p {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-      margin-bottom: 20px;
-    }
-
-    .success-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .success-actions button {
-      width: 100%;
-      min-height: 45px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .success-bank {
-      background: var(--green);
-      color: white;
-      border: 1px solid var(--green);
-    }
-
-    .success-later {
-      background: white;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    @media (min-width: 768px) {
-      .mobile-header,
-      .mobile-bottom-nav {
-        display: none;
-      }
-
-      .sidebar {
-        display: flex;
-        flex-direction: column;
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: var(--sidebar-width);
-        background: var(--navy);
-        color: white;
-        padding: 27px 17px;
-        z-index: 40;
-      }
-
-      .sidebar-brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 0 10px;
-        margin-bottom: 43px;
-        font-size: 15px;
-        font-weight: 600;
-        letter-spacing: 2px;
-      }
-
-      .brand-mark {
-        width: 25px;
-        height: 25px;
-      }
-
-      .sidebar-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .side-link {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 13px;
-        color: rgba(255,255,255,.75);
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 500;
-      }
-
-      .side-link svg {
-        width: 19px;
-        height: 19px;
-      }
-
-      .side-link.active {
-        background: rgba(255,255,255,.12);
-        color: white;
-      }
-
-      .side-link.soon {
-        opacity: .48;
-        cursor: default;
-      }
-
-      .desktop-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 66px;
-        background: white;
-        border-bottom: 1px solid var(--border);
-        padding: 0 35px;
-        margin-left: var(--sidebar-width);
-      }
-
-      .desktop-topbar a {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 500;
-      }
-
-      .desktop-topbar a:hover {
-        color: var(--green);
-      }
-
-      .desktop-topbar svg {
-        width: 17px;
-        height: 17px;
-      }
-
-      .desktop-topbar span {
-        font-size: 12px;
-        color: var(--muted);
-      }
-
-      .main-content {
-        margin-left: var(--sidebar-width);
-        max-width: 880px;
-        padding: 38px 35px 55px;
-      }
-
-      .page-heading {
-        margin-bottom: 26px;
-      }
-
-      .page-heading h1 {
-        font-size: 26px;
-      }
-
-      .form-card {
-        padding: 25px 27px;
-        margin-bottom: 17px;
-      }
-
-      .card-heading {
-        font-size: 16px;
-      }
-
-      .form-actions {
-        position: static;
-        border: 0;
-        background: transparent;
-        padding: 8px 0 30px;
-        margin: 0;
-        max-width: 100%;
-        justify-content: flex-end;
-      }
-
-      .form-actions .btn {
-        flex: 0 0 150px;
-      }
-
-      .success-actions {
-        flex-direction: row;
-        justify-content: center;
-      }
-
-      .success-actions button {
-        width: auto;
-        min-width: 180px;
-        padding: 0 18px;
-      }
-
-      .toast {
-        bottom: 25px;
-      }
-    }
-
-    @media (max-width: 380px) {
-      .main-content {
-        padding-left: 13px;
-        padding-right: 13px;
-      }
-
-      .form-card {
-        padding: 19px 14px;
-      }
-
-      .employment-type-row {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 9px;
-      }
-
-      .employment-type-row select {
-        width: 100%;
-      }
-
-      .form-actions {
-        padding-left: 13px;
-        padding-right: 13px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-      }
+    :root { --navy:#142B4A; --green:#0F9D75; --green-dark:#0B805F; --background:#F4F7FA; --white:#FFFFFF; --text:#263445; --muted:#64748B; --border:#E2E8F0; --red:#C62828; --shadow:0 2px 10px rgba(20,43,74,0.045); --radius:12px; --sidebar-width:248px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; background:var(--background); color:var(--text); font-family:"Inter",sans-serif; font-size:14px; -webkit-font-smoothing:antialiased; }
+    button, input, select { font:inherit; }
+    button { cursor:pointer; }
+    a { color:inherit; text-decoration:none; }
+    .mobile-header { height:62px; background:var(--navy); color:var(--white); display:flex; align-items:center; justify-content:space-between; padding:0 18px; position:sticky; top:0; z-index:20; }
+    .back-link { width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:9px; color:white; }
+    .back-link:hover { background:rgba(255,255,255,.12); }
+    .back-link svg { width:21px; height:21px; }
+    .brand { font-size:14px; font-weight:600; letter-spacing:3px; color:white; }
+    .header-spacer { width:38px; }
+    .sidebar { display:none; }
+    .desktop-topbar { display:none; }
+    .main-content { width:100%; max-width:760px; margin:0 auto; padding:27px 17px 185px; }
+    .page-heading { margin-bottom:22px; }
+    .page-heading h1 { font-size:25px; line-height:1.3; font-weight:650; letter-spacing:-0.7px; margin-bottom:7px; }
+    .page-heading p { color:var(--muted); font-size:13px; line-height:1.65; }
+    .form-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:21px 18px; margin-bottom:16px; box-shadow:var(--shadow); }
+    .card-heading { font-size:16px; font-weight:600; margin-bottom:21px; letter-spacing:-0.2px; }
+    .field { margin-bottom:17px; }
+    .field:last-child { margin-bottom:0; }
+    .field label { display:block; margin-bottom:7px; font-size:12.5px; font-weight:600; }
+    .required { color:var(--red); margin-left:2px; }
+    .field input, .field select { width:100%; height:46px; border:1px solid var(--border); border-radius:8px; background:#FFFFFF; padding:0 13px; color:var(--text); font-size:13px; outline:none; transition:border-color .2s, box-shadow .2s; }
+    .field input::placeholder { color:#94A3B8; }
+    .field input:focus, .field select:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(15,157,117,.10); }
+    .field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color:var(--red); }
+    .field-error { display:none; color:var(--red); font-size:11.5px; margin-top:6px; line-height:1.45; }
+    .field-error.visible { display:block; }
+    .field-hint { color:var(--muted); font-size:11px; margin-top:6px; line-height:1.5; }
+    .employment-type-row { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+    .employment-type-row label { margin:0; flex:1; }
+    .employment-type-row select { width:155px; flex-shrink:0; background-color:#FFFFFF; }
+    .salary-input-wrap { position:relative; }
+    .currency-symbol { position:absolute; top:50%; left:13px; transform:translateY(-50%); color:var(--muted); font-weight:600; pointer-events:none; }
+    #monthlySalary { padding-left:32px; }
+    .salary-frequency { display:inline-flex; align-items:center; margin-left:7px; padding:3px 8px; border-radius:5px; background:#F1F5F9; color:var(--muted); font-size:10px; font-weight:600; vertical-align:middle; }
+    .form-actions { display:flex; gap:11px; width:100%; max-width:760px; margin:0 auto; padding:13px 17px; background:rgba(255,255,255,.97); border-top:1px solid var(--border); position:fixed; bottom:66px; left:0; right:0; z-index:25; }
+    .btn { min-height:46px; border-radius:8px; padding:0 16px; font-size:13px; font-weight:600; flex:1; }
+    .btn-cancel { background:white; border:1px solid var(--border); color:var(--text); }
+    .btn-cancel:hover { background:#F8FAFC; }
+    .btn-save { background:var(--green); border:1px solid var(--green); color:white; }
+    .btn-save:hover:not(:disabled) { background:var(--green-dark); border-color:var(--green-dark); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .mobile-bottom-nav { position:fixed; bottom:0; left:0; right:0; height:66px; padding-bottom:env(safe-area-inset-bottom); background:white; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; z-index:30; }
+    .nav-item { flex:1; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:var(--muted); font-size:10px; font-weight:500; }
+    .nav-item svg { width:19px; height:19px; stroke:currentColor; }
+    .nav-item.active { color:var(--green); font-weight:600; }
+    .nav-item.coming-soon { opacity:.55; }
+    .toast { position:fixed; left:16px; right:16px; bottom:145px; max-width:450px; margin:0 auto; background:var(--navy); color:white; padding:13px 16px; border-radius:9px; font-size:12px; line-height:1.5; box-shadow:0 5px 20px rgba(20,43,74,.2); z-index:100; opacity:0; visibility:hidden; transform:translateY(8px); transition:all .2s; }
+    .toast.show { opacity:1; visibility:visible; transform:translateY(0); }
+    .success-panel { display:none; background:white; border:1px solid #B7E4D5; border-radius:var(--radius); padding:25px 20px; text-align:center; box-shadow:var(--shadow); }
+    .success-panel.visible { display:block; }
+    .success-icon { width:48px; height:48px; display:flex; align-items:center; justify-content:center; margin:0 auto 15px; border-radius:50%; background:#E8F7F1; color:var(--green); }
+    .success-icon svg { width:25px; height:25px; }
+    .success-panel h2 { font-size:19px; font-weight:650; margin-bottom:9px; }
+    .success-panel p { color:var(--muted); font-size:13px; line-height:1.6; margin-bottom:20px; }
+    .success-actions { display:flex; flex-direction:column; gap:10px; }
+    .success-actions button { width:100%; min-height:45px; border-radius:8px; font-size:13px; font-weight:600; }
+    .success-bank { background:var(--green); color:white; border:1px solid var(--green); }
+    .success-later { background:white; color:var(--text); border:1px solid var(--border); }
+    @media (min-width:768px) {
+      .mobile-header, .mobile-bottom-nav { display:none; }
+      .sidebar { display:flex; flex-direction:column; position:fixed; top:0; bottom:0; left:0; width:var(--sidebar-width); background:var(--navy); color:white; padding:27px 17px; z-index:40; }
+      .sidebar-brand { display:flex; align-items:center; gap:10px; padding:0 10px; margin-bottom:43px; font-size:15px; font-weight:600; letter-spacing:2px; }
+      .brand-mark { width:25px; height:25px; }
+      .sidebar-nav { display:flex; flex-direction:column; gap:8px; }
+      .side-link { display:flex; align-items:center; gap:12px; padding:12px 13px; color:rgba(255,255,255,.75); border-radius:8px; font-size:13px; font-weight:500; }
+      .side-link svg { width:19px; height:19px; }
+      .side-link.active { background:rgba(255,255,255,.12); color:white; }
+      .side-link.soon { opacity:.48; cursor:default; }
+      .desktop-topbar { display:flex; align-items:center; justify-content:space-between; height:66px; background:white; border-bottom:1px solid var(--border); padding:0 35px; margin-left:var(--sidebar-width); }
+      .desktop-topbar a { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; font-weight:500; }
+      .desktop-topbar a:hover { color:var(--green); }
+      .desktop-topbar svg { width:17px; height:17px; }
+      .desktop-topbar span { font-size:12px; color:var(--muted); }
+      .main-content { margin-left:var(--sidebar-width); max-width:880px; padding:38px 35px 55px; }
+      .page-heading { margin-bottom:26px; }
+      .page-heading h1 { font-size:26px; }
+      .form-card { padding:25px 27px; margin-bottom:17px; }
+      .form-actions { position:static; border:0; background:transparent; padding:8px 0 30px; margin:0; max-width:100%; justify-content:flex-end; }
+      .form-actions .btn { flex:0 0 150px; }
+      .success-actions { flex-direction:row; justify-content:center; }
+      .success-actions button { width:auto; min-width:180px; padding:0 18px; }
+      .toast { bottom:25px; }
+    }
+    @media (max-width:380px) {
+      .main-content { padding-left:13px; padding-right:13px; }
+      .form-card { padding:19px 14px; }
+      .employment-type-row { align-items:flex-start; flex-direction:column; gap:9px; }
+      .employment-type-row select { width:100%; }
+      .form-actions { padding-left:13px; padding-right:13px; }
     }
   </style>
 </head>
-
 <body>
-
-  <!-- MOBILE HEADER -->
   <header class="mobile-header">
-    <a href="employees.html" class="back-link" aria-label="Back to employees">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m15 18-6-6 6-6"/>
-      </svg>
-    </a>
-
+    <a href="employees.html" class="back-link" aria-label="Back to employees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a>
     <div class="brand">Y E M Z Y&nbsp; P A Y</div>
     <div class="header-spacer"></div>
   </header>
-
-  <!-- DESKTOP SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-brand">
-      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <path d="M5 26C13 9 22 8 35 13" stroke="#0F9D75"
-          stroke-width="5" stroke-linecap="round"/>
-        <path d="M5 32C14 20 25 18 35 22" stroke="#FFFFFF"
-          stroke-width="4" stroke-linecap="round"/>
-      </svg>
-      YEMZY PAY
-    </div>
-
+    <div class="sidebar-brand"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 26C13 9 22 8 35 13" stroke="#0F9D75" stroke-width="5" stroke-linecap="round"/><path d="M5 32C14 20 25 18 35 22" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg>YEMZY PAY</div>
     <nav class="sidebar-nav" aria-label="Main navigation">
-      <a href="dashboard.html" class="side-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="8" height="8" rx="1"/>
-          <rect x="13" y="3" width="8" height="5" rx="1"/>
-          <rect x="13" y="10" width="8" height="11" rx="1"/>
-          <rect x="3" y="13" width="8" height="8" rx="1"/>
-        </svg>
-        Dashboard
-      </a>
-
-      <a href="employees.html" class="side-link active" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-          <circle cx="10" cy="7" r="4"/>
-          <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-        </svg>
-        Employees
-      </a>
-
-      <span class="side-link soon" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="5" width="18" height="16" rx="2"/>
-          <path d="M16 3v4M8 3v4M3 10h18"/>
-        </svg>
-        Payroll
-      </span>
-
-      <span class="side-link soon" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L5.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L9 7.4h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2z"/>
-        </svg>
-        Settings
-      </span>
+      <a href="dashboard.html" class="side-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>Dashboard</a>
+      <a href="employees.html" class="side-link active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees</a>
+      <span class="side-link soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Payroll</span>
+      <span class="side-link soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L5.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L9 7.4h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2z"/></svg>Settings</span>
     </nav>
   </aside>
-
-  <!-- DESKTOP TOPBAR -->
-  <div class="desktop-topbar">
-    <a href="employees.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m15 18-6-6 6-6"/>
-      </svg>
-      Back to Employees
-    </a>
-    <span>Employee Management</span>
-  </div>
-
-  <!-- MAIN CONTENT -->
+  <div class="desktop-topbar"><a href="employees.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to Employees</a><span>Employee Management</span></div>
   <main class="main-content">
-
-    <div class="page-heading">
-      <h1>Add Employee</h1>
-      <p>Enter the employee's information to add them to your business.</p>
-    </div>
-
+    <div class="page-heading"><h1>Add Employee</h1><p>Enter the employee's information to add them to your business.</p></div>
     <form id="employeeForm" novalidate>
-
-      <!-- PERSONAL INFORMATION -->
+      <section class="form-card" aria-labelledby="businessHeading">
+        <h2 class="card-heading" id="businessHeading">Business</h2>
+        <div class="field">
+          <label for="businessSelect">Business<span class="required">*</span></label>
+          <select id="businessSelect" name="business_id" required><option value="">Loading businesses...</option></select>
+          <p class="field-hint" id="businessHint">Only businesses where you are the owner can add employees.</p>
+          <p class="field-error" id="businessError"></p>
+        </div>
+      </section>
       <section class="form-card" aria-labelledby="personalHeading">
-        <h2 class="card-heading" id="personalHeading">
-          Personal Information
-        </h2>
-
-        <div class="field">
-          <label for="fullName">
-            Full Name<span class="required">*</span>
-          </label>
-          <input
-            type="text"
-            id="fullName"
-            name="full_name"
-            placeholder="John Doe"
-            autocomplete="name"
-            maxlength="150"
-            required
-          >
-          <p class="field-error" id="fullNameError"></p>
-        </div>
-
-        <div class="field">
-          <label for="email">Email Address</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="john.doe@company.com"
-            autocomplete="email"
-            maxlength="254"
-          >
-          <p class="field-error" id="emailError"></p>
-        </div>
-
-        <div class="field">
-          <label for="phone">Phone Number</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            placeholder="+234 801 234 5678"
-            autocomplete="tel"
-            maxlength="30"
-          >
-          <p class="field-error" id="phoneError"></p>
-        </div>
+        <h2 class="card-heading" id="personalHeading">Personal Information</h2>
+        <div class="field"><label for="fullName">Full Name<span class="required">*</span></label><input type="text" id="fullName" name="full_name" placeholder="John Doe" autocomplete="name" maxlength="150" required><p class="field-error" id="fullNameError"></p></div>
+        <div class="field"><label for="email">Email Address</label><input type="email" id="email" name="email" placeholder="john.doe@company.com" autocomplete="email" maxlength="254"><p class="field-error" id="emailError"></p></div>
+        <div class="field"><label for="phone">Phone Number</label><input type="tel" id="phone" name="phone" placeholder="+234 801 234 5678" autocomplete="tel" maxlength="30"><p class="field-error" id="phoneError"></p></div>
       </section>
-
-      <!-- EMPLOYMENT INFORMATION -->
       <section class="form-card" aria-labelledby="employmentHeading">
-        <h2 class="card-heading" id="employmentHeading">
-          Employment Information
-        </h2>
-
-        <div class="field">
-          <label for="jobTitle">Job Title</label>
-          <input
-            type="text"
-            id="jobTitle"
-            name="job_title"
-            placeholder="e.g. Sales Associate"
-            maxlength="120"
-          >
-        </div>
-
-        <div class="field">
-          <label for="department">Department</label>
-          <input
-            type="text"
-            id="department"
-            name="department"
-            placeholder="e.g. Sales"
-            maxlength="120"
-          >
-        </div>
-
-        <div class="field">
-          <div class="employment-type-row">
-            <label for="employmentType">
-              Employment Type<span class="required">*</span>
-            </label>
-
-            <select
-              id="employmentType"
-              name="employment_type"
-              required
-            >
-              <option value="full-time" selected>Full-time</option>
-              <option value="part-time">Part-time</option>
-              <option value="contract">Contract</option>
-            </select>
-          </div>
-          <p class="field-error" id="employmentTypeError"></p>
-        </div>
-
-        <div class="field">
-          <label for="startDate">Employment Start Date</label>
-          <input
-            type="date"
-            id="startDate"
-            name="start_date"
-          >
-          <p class="field-hint">
-            Optional. Leave blank if the start date is not yet available.
-          </p>
-        </div>
+        <h2 class="card-heading" id="employmentHeading">Employment Information</h2>
+        <div class="field"><label for="jobTitle">Job Title</label><input type="text" id="jobTitle" name="job_title" placeholder="e.g. Sales Associate" maxlength="120"></div>
+        <div class="field"><label for="department">Department</label><input type="text" id="department" name="department" placeholder="e.g. Sales" maxlength="120"></div>
+        <div class="field"><div class="employment-type-row"><label for="employmentType">Employment Type<span class="required">*</span></label><select id="employmentType" name="employment_type" required><option value="full-time" selected>Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option></select></div><p class="field-error" id="employmentTypeError"></p></div>
+        <div class="field"><label for="startDate">Employment Start Date</label><input type="date" id="startDate" name="start_date"><p class="field-hint">Optional. Leave blank if the start date is not yet available.</p></div>
       </section>
-
-      <!-- SALARY INFORMATION -->
       <section class="form-card" aria-labelledby="salaryHeading">
-        <h2 class="card-heading" id="salaryHeading">
-          Salary Information
-        </h2>
-
+        <h2 class="card-heading" id="salaryHeading">Salary Information</h2>
         <div class="field">
-          <label for="monthlySalary">
-            Monthly Salary<span class="required">*</span>
-            <span class="salary-frequency">Monthly</span>
-          </label>
-
+          <label for="monthlySalary">Monthly Salary<span class="required">*</span><span class="salary-frequency">Monthly</span></label>
           <div class="salary-input-wrap">
             <span class="currency-symbol" aria-hidden="true">₦</span>
-            <input
-              type="text"
-              id="monthlySalary"
-              name="monthly_salary"
-              inputmode="decimal"
-              autocomplete="off"
-              placeholder="150,000"
-              maxlength="15"
-              required
-              aria-describedby="salaryHint salaryError"
-              required
-              aria-describedby="salaryHint salaryError"
-            >
-          </div>
-
-          <p class="field-hint" id="salaryHint">
-            Enter the employee's monthly salary in Nigerian Naira (₦).
-          </p>
+            <input type="text" id="monthlySalary" name="monthly_salary" inputmode="decimal" autocomplete="off" placeholder="150,000" maxlength="15" required aria-describedby="salaryHint salaryError">
+                      </div>
+          <p class="field-hint" id="salaryHint">Enter the employee's monthly salary in Nigerian Naira (₦).</p>
           <p class="field-error" id="salaryError"></p>
         </div>
       </section>
-
-      <!-- FORM ACTIONS -->
       <div class="form-actions">
-        <button type="button" class="btn btn-cancel" id="cancelButton">
-          Cancel
-        </button>
-
-        <button type="submit" class="btn btn-save" id="saveButton">
-          Save Employee
-        </button>
+        <button type="button" class="btn btn-cancel" id="cancelButton">Cancel</button>
+        <button type="submit" class="btn btn-save" id="saveButton">Save Employee</button>
       </div>
-
     </form>
-
-    <!-- SUCCESS PANEL: SHOWN ONLY AFTER A REAL SAVE SUCCEEDS -->
-    <section
-      class="success-panel"
-      id="successPanel"
-      aria-live="polite"
-      aria-labelledby="successHeading"
-    >
-      <div class="success-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m5 12 4 4L19 6"/>
-        </svg>
-      </div>
-
+    <section class="success-panel" id="successPanel" aria-live="polite" aria-labelledby="successHeading">
+      <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
       <h2 id="successHeading">Employee added successfully</h2>
-
-      <p>
-        Would you like to add bank details for this employee now?
-      </p>
-
+      <p>Would you like to add bank details for this employee now?</p>
       <div class="success-actions">
-        <button type="button" class="success-bank" id="addBankButton">
-          Add Bank Details
-        </button>
-
-        <button type="button" class="success-later" id="laterButton">
-          I'll Do This Later
-        </button>
+        <button type="button" class="success-bank" id="addBankButton">Add Bank Details</button>
+        <button type="button" class="success-later" id="laterButton">I'll Do This Later</button>
       </div>
     </section>
-
   </main>
-
-  <!-- MOBILE BOTTOM NAVIGATION -->
   <nav class="mobile-bottom-nav" aria-label="Main navigation">
-
-    <a href="dashboard.html" class="nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="8" height="8" rx="1"/>
-        <rect x="13" y="3" width="8" height="5" rx="1"/>
-        <rect x="13" y="10" width="8" height="11" rx="1"/>
-        <rect x="3" y="13" width="8" height="8" rx="1"/>
-      </svg>
-      <span>Dashboard</span>
-    </a>
-
-    <a href="employees.html" class="nav-item active" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-        <circle cx="10" cy="7" r="4"/>
-        <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-      </svg>
-      <span>Employees</span>
-    </a>
-
-    <span class="nav-item coming-soon" aria-disabled="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="5" width="18" height="16" rx="2"/>
-        <path d="M16 3v4M8 3v4M3 10h18"/>
-      </svg>
-      <span>Payroll</span>
-    </span>
-
-    <span class="nav-item coming-soon" aria-disabled="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L5.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L9 7.4h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2z"/>
-      </svg>
-      <span>Settings</span>
-    </span>
-
+    <a href="dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg><span>Dashboard</span></a>
+    <a href="employees.html" class="nav-item active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Employees</span></a>
+    <span class="nav-item coming-soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Payroll</span></span>
+    <span class="nav-item coming-soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L5.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L9 7.4h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2z"/></svg><span>Settings</span></span>
   </nav>
-
-  <!-- TOAST MESSAGE -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
   <script>
     (() => {
       "use strict";
-
       const form = document.getElementById("employeeForm");
+      const businessSelect = document.getElementById("businessSelect");
       const fullName = document.getElementById("fullName");
       const email = document.getElementById("email");
       const phone = document.getElementById("phone");
+      const jobTitle = document.getElementById("jobTitle");
+      const department = document.getElementById("department");
       const employmentType = document.getElementById("employmentType");
       const monthlySalary = document.getElementById("monthlySalary");
       const startDate = document.getElementById("startDate");
-
       const saveButton = document.getElementById("saveButton");
       const cancelButton = document.getElementById("cancelButton");
       const successPanel = document.getElementById("successPanel");
       const addBankButton = document.getElementById("addBankButton");
       const laterButton = document.getElementById("laterButton");
       const toast = document.getElementById("toast");
-
       let toastTimeout = null;
+      let supabase = null;
+      let createdEmployeeId = null;
+      let isSubmitting = false;
+      let lockedUncertain = false;
+      let isAuthed = false;
 
       function showToast(message) {
         toast.textContent = message;
         toast.classList.add("show");
-
         clearTimeout(toastTimeout);
-
-        toastTimeout = setTimeout(() => {
-          toast.classList.remove("show");
-        }, 3500);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 5000);
       }
-
       function setError(input, errorId, message) {
         const error = document.getElementById(errorId);
-
+        if (!error) return;
         input.setAttribute("aria-invalid", "true");
         error.textContent = message;
         error.classList.add("visible");
       }
-
       function clearError(input, errorId) {
         const error = document.getElementById(errorId);
-
+        if (!error) return;
         input.removeAttribute("aria-invalid");
         error.textContent = "";
         error.classList.remove("visible");
       }
+      function getSupabase() {
+        if (supabase) return supabase;
+        if (window.YemzyAuth && typeof window.YemzyAuth.getSupabaseClient === "function") {
+          supabase = window.YemzyAuth.getSupabaseClient();
+          return supabase;
+        }
+        return null;
+      }
+      function lockUncertain() {
+        lockedUncertain = true;
+        isSubmitting = true;
+        saveButton.disabled = true;
+        saveButton.textContent = "Check Employees Page";
+        [businessSelect, fullName, email, phone, jobTitle, department, employmentType, monthlySalary, startDate].forEach((el) => { if (el) el.disabled = true; });
+        showToast("We could not confirm if the employee was saved. Please check the Employees page before trying again. Do not submit again.");
+      }
 
+      // FIX 2: Strengthened auth — check requireAuth() return + session, stop if no session.
+      async function initAuthAndBusinesses() {
+        saveButton.disabled = true;
+        try {
+          let guardResult = true;
+          if (window.auth && typeof window.auth.requireAuth === "function") {
+            guardResult = await window.auth.requireAuth();
+          } else if (window.YemzyAuth && typeof window.YemzyAuth.requireAuth === "function") {
+            guardResult = await window.YemzyAuth.requireAuth();
+          }
+          // If guard returns false / null / undefined-falsy that means no valid session, stop. Guard will redirect to login.
+          if (guardResult === false || guardResult === null) {
+            showToast("Please log in to add an employee.");
+            return;
+          }
+        } catch (e) {
+          // Guard threw / redirected — stop, do not load businesses.
+          return;
+        }
+
+        supabase = getSupabase();
+        if (!supabase) {
+          setError(businessSelect, "businessError", "Authentication is not ready. Please refresh and try again.");
+          return;
+        }
+
+        // Independent session check — same pattern as js/dashboard.js: never trust guard alone.
+        try {
+          const { data: sess } = await supabase.auth.getSession();
+          if (!sess || !sess.session) {
+            showToast("Please log in to add an employee.");
+            return;
+          }
+        } catch {
+          showToast("Please log in to add an employee.");
+          return;
+        }
+
+        isAuthed = true;
+        businessSelect.innerHTML = '<option value="">Loading businesses...</option>';
+        const { data, error } = await supabase.rpc("get_my_businesses", {});
+        if (error) {
+          businessSelect.innerHTML = '<option value="">Could not load businesses</option>';
+          setError(businessSelect, "businessError", "Could not load your businesses. Please refresh and try again.");
+          return;
+        }
+        const rows = Array.isArray(data) ? data : [];
+        const owners = rows.filter((r) => {
+          const role = (r.member_role || r.role || r.membership_role || "").toString().toLowerCase();
+          return role === "owner";
+        });
+        if (owners.length === 0) {
+          businessSelect.innerHTML = '<option value="">No owner business found</option>';
+          setError(businessSelect, "businessError", "You are not an owner of any business. Only owners can add employees.");
+          return;
+        }
+        businessSelect.innerHTML = "";
+        if (owners.length > 1) {
+          const ph = document.createElement("option");
+          ph.value = "";
+          ph.textContent = "Select a business";
+          businessSelect.appendChild(ph);
+        }
+        owners.forEach((b) => {
+          const id = b.business_id || b.id || b.businessId;
+          const name = b.business_name || b.name || b.businessName || "My Business";
+          if (!id) return;
+          const opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = name;
+          businessSelect.appendChild(opt);
+        });
+        if (owners.length === 1) {
+          const onlyId = owners[0].business_id || owners[0].id || owners[0].businessId;
+          if (onlyId) businessSelect.value = onlyId;
+          const hint = document.getElementById("businessHint");
+          if (hint) hint.textContent = "Adding employee to your business.";
+        }
+        saveButton.disabled = false;
+      }
+
+      function parseSalaryToKobo(salaryValue) {
+        const normalized = salaryValue.replace(/,/g, "").trim();
+        if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+        const [nairaPart, koboPart = ""] = normalized.split(".");
+        try {
+          return BigInt(nairaPart) * 100n + BigInt((koboPart + "00").slice(0, 2));
+        } catch { return null; }
+      }
       function validateForm() {
         let valid = true;
-
         const nameValue = fullName.value.trim();
         const emailValue = email.value.trim();
         const salaryValue = monthlySalary.value.trim();
-
         clearError(fullName, "fullNameError");
         clearError(email, "emailError");
         clearError(phone, "phoneError");
         clearError(employmentType, "employmentTypeError");
         clearError(monthlySalary, "salaryError");
-
-        if (!nameValue) {
-          setError(
-            fullName,
-            "fullNameError",
-            "Please enter the employee's full name."
-          );
-          valid = false;
-        }
-
-        if (
-          emailValue &&
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)
-        ) {
-          setError(
-            email,
-            "emailError",
-            "Please enter a valid email address."
-          );
-          valid = false;
-        }
-
+        clearError(businessSelect, "businessError");
+        if (!isAuthed) { showToast("Please log in to add an employee."); return false; }
+        if (lockedUncertain) { showToast("Please check the Employees page before trying again. Do not submit again."); return false; }
+        if (!businessSelect.value) { setError(businessSelect, "businessError", "Please select a business."); valid = false; }
+        if (!nameValue) { setError(fullName, "fullNameError", "Please enter the employee's full name."); valid = false; }
+        if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) { setError(email, "emailError", "Please enter a valid email address."); valid = false; }
         const allowedTypes = ["full-time", "part-time", "contract"];
-
-        if (!allowedTypes.includes(employmentType.value)) {
-          setError(
-            employmentType,
-            "employmentTypeError",
-            "Please select a valid employment type."
-          );
-          valid = false;
-        }
-
-        if (!salaryValue) {
-          setError(
-            monthlySalary,
-            "salaryError",
-            "Please enter the employee's monthly salary."
-          );
-          valid = false;
-        } else {
-          const normalizedSalary = salaryValue.replace(/,/g, "");
-
-          if (!/^\d+(\.\d{1,2})?$/.test(normalizedSalary)) {
-            setError(
-              monthlySalary,
-              "salaryError",
-              "Enter a valid salary amount. Maximum two decimal places."
-            );
-            valid = false;
-          } else {
-            const [nairaPart, koboPart = ""] = normalizedSalary.split(".");
-            const kobo = BigInt(nairaPart) * 100n +
-              BigInt((koboPart + "00").slice(0, 2));
-
-            if (kobo < 0n) {
-              setError(
-                monthlySalary,
-                "salaryError",
-                "Salary cannot be negative."
-              );
-              valid = false;
-            }
-          }
-        }
-
+        if (!allowedTypes.includes(employmentType.value)) { setError(employmentType, "employmentTypeError", "Please select a valid employment type."); valid = false; }
+        if (!salaryValue) { setError(monthlySalary, "salaryError", "Please enter the employee's monthly salary."); valid = false; }
+        else if (parseSalaryToKobo(salaryValue) === null) { setError(monthlySalary, "salaryError", "Enter a valid salary amount. Maximum two decimal places."); valid = false; }
         return valid;
       }
-
       function formatSalaryInput() {
         const original = monthlySalary.value;
         const cleaned = original.replace(/[^\d.]/g, "");
         const parts = cleaned.split(".");
-
         const naira = parts[0] || "";
-        const decimal = parts.length > 1
-          ? "." + parts.slice(1).join("").slice(0, 2)
-          : "";
-
-        if (!naira && !decimal) {
-          monthlySalary.value = "";
-          return;
-        }
-
-        const formattedNaira = naira
-          ? BigInt(naira).toLocaleString("en-NG")
-          : "";
-
+        const decimal = parts.length > 1 ? "." + parts.slice(1).join("").slice(0, 2) : "";
+        if (!naira && !decimal) { monthlySalary.value = ""; return; }
+        let formattedNaira = "";
+        try { formattedNaira = naira ? BigInt(naira).toLocaleString("en-NG") : ""; } catch { formattedNaira = naira; }
         monthlySalary.value = formattedNaira + decimal;
       }
+      function friendlyRpcError(err) {
+        const msg = (err && (err.message || "")) || "";
+        const code = (err && (err.code || "")) || "";
+        if (code === "23505" || /already exists/i.test(msg)) return "An employee with this email already exists in this business. Please use a different email or leave email blank.";
+        if (code === "42501" || /not authorised|not authorized/i.test(msg)) return "You are not authorised to add employees to this business.";
+        if (code === "28000" || /authentication|log in|session/i.test(msg)) return "Please log in again to add an employee.";
+        if (code === "22023" || /required|invalid|valid email|salary/i.test(msg)) return msg || "Please check the form and try again.";
+        return "Could not save the employee. Please check the form and try again.";
+      }
 
-      monthlySalary.addEventListener("input", () => {
-        formatSalaryInput();
-        clearError(monthlySalary, "salaryError");
-      });
+      monthlySalary.addEventListener("input", () => { formatSalaryInput(); clearError(monthlySalary, "salaryError"); });
+      fullName.addEventListener("input", () => clearError(fullName, "fullNameError"));
+      email.addEventListener("input", () => clearError(email, "emailError"));
+      phone.addEventListener("input", () => clearError(phone, "phoneError"));
+      employmentType.addEventListener("change", () => clearError(employmentType, "employmentTypeError"));
+      businessSelect.addEventListener("change", () => clearError(businessSelect, "businessError"));
+      cancelButton.addEventListener("click", () => { window.location.href = "employees.html"; });
 
-      fullName.addEventListener("input", () => {
-        clearError(fullName, "fullNameError");
-      });
-
-      email.addEventListener("input", () => {
-        clearError(email, "emailError");
-      });
-
-      phone.addEventListener("input", () => {
-        clearError(phone, "phoneError");
-      });
-
-      employmentType.addEventListener("change", () => {
-        clearError(employmentType, "employmentTypeError");
-      });
-
-      cancelButton.addEventListener("click", () => {
-        window.location.href = "employees.html";
-      });
-
-      form.addEventListener("submit", (event) => {
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
-
-        if (!validateForm()) {
-          const firstInvalid = form.querySelector('[aria-invalid="true"]');
-
-          if (firstInvalid) {
-            firstInvalid.focus();
-          }
-
+        if (isSubmitting || lockedUncertain) {
+          if (lockedUncertain) showToast("Please check the Employees page before trying again. Do not submit again.");
           return;
         }
+        if (!validateForm()) {
+          const firstInvalid = form.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+        supabase = getSupabase();
+        if (!supabase || !isAuthed) { showToast("Please log in again to add an employee."); return; }
+        const salaryKoboBig = parseSalaryToKobo(monthlySalary.value.trim());
+        if (salaryKoboBig === null) { setError(monthlySalary, "salaryError", "Enter a valid salary amount."); return; }
+        if (salaryKoboBig > 9007199254740991n) { setError(monthlySalary, "salaryError", "Salary is too large."); return; }
 
-        /*
-         * IMPORTANT:
-         * This page is not connected to employee-creation backend yet.
-         * Do not show a false success message or pretend an employee
-         * has been saved. The real RPC must be implemented and reviewed
-         * before this submit handler can save employee records.
-         */
+        isSubmitting = true;
+        saveButton.disabled = true;
+        const originalSaveText = saveButton.textContent;
+        saveButton.textContent = "Saving...";
+        let uncertain = false;
 
-        showToast(
-          "Employee creation is not connected yet. Your information has not been saved."
-        );
+        try {
+          const { data, error } = await supabase.rpc("create_employee", {
+            p_business_id: businessSelect.value,
+            p_full_name: fullName.value.trim(),
+            p_email: email.value.trim() ? email.value.trim() : null,
+            p_phone: phone.value.trim() ? phone.value.trim() : null,
+            p_job_title: jobTitle.value.trim() ? jobTitle.value.trim() : null,
+            p_department: department.value.trim() ? department.value.trim() : null,
+            p_employment_type: employmentType.value,
+            p_salary_kobo: Number(salaryKoboBig),
+            p_start_date: startDate.value ? startDate.value : null
+          });
+
+          if (error) {
+            showToast(friendlyRpcError(error));
+            return;
+          }
+          const returnedId = typeof data === "string" ? data : (data && (data.id || data.employee_id));
+          if (!returnedId || !/^[0-9a-fA-F-]{36}$/.test(returnedId)) {
+            // FIX 3: Uncertain — RPC returned but no UUID, may have committed. Lock, do not re-enable.
+            uncertain = true;
+            lockUncertain();
+            return;
+          }
+          createdEmployeeId = returnedId;
+          form.style.display = "none";
+          const actions = document.querySelector(".form-actions");
+          if (actions) actions.style.display = "none";
+          successPanel.classList.add("visible");
+          successPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (e) {
+          // FIX 3: Network interruption — may have committed. Lock, do not re-enable.
+          uncertain = true;
+          lockUncertain();
+        } finally {
+          // FIX 3: Only re-enable if NOT uncertain and form still visible. Never re-enable after uncertain.
+          if (!uncertain && !lockedUncertain && form.style.display !== "none") {
+            isSubmitting = false;
+            saveButton.disabled = false;
+            saveButton.textContent = originalSaveText;
+          }
+          // If uncertain, keep isSubmitting=true + lockedUncertain=true + Save disabled.
+        }
       });
 
       addBankButton.addEventListener("click", () => {
-        showToast("Bank details will be available in the separate bank details step.");
+        if (createdEmployeeId) { showToast("Bank details for this employee will be added in the separate bank-details step."); }
+        else { showToast("Bank details will be available in the separate bank details step."); }
       });
-
-      laterButton.addEventListener("click", () => {
-        window.location.href = "employees.html";
-      });
-
+      laterButton.addEventListener("click", () => { window.location.href = "employees.html"; });
+      initAuthAndBusinesses();
     })();
   </script>
-
 </body>
-  </html>
-              
+                        </html>
