@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142B4A">
+  <title>Employees | YEMZY PAY</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #142B4A;
+      --emerald: #0F9D75;
+      --emerald-dark: #0C7F5E;
+      --white: #FFFFFF;
+      --bg: #F4F7FA;
+      --text: #263445;
+      --border: #E2E8F0;
+      --muted: #64748B;
+      --red: #C62828;
+      --amber: #F59E0B;
+      --sidebar-width: 250px;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .icon-sm {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* MOBILE HEADER */
+
+    .mobile-header {
+      height: 64px;
+      padding: 0 18px;
+      background: var(--navy);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      color: #CBD5E1;
+      font-size: 10px;
+      margin-top: 2px;
+    }
+
+    /* DESKTOP SIDEBAR */
+
+    .sidebar {
+      display: none;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-width);
+      background: var(--navy);
+      color: var(--white);
+      padding: 24px 15px;
+      z-index: 30;
+      flex-direction: column;
+    }
+
+    .sidebar .brand {
+      padding: 0 8px 30px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-link {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #D8E1EB;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      transition: background 0.2s ease;
+    }
+
+    .side-link:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .side-link.active {
+      background: var(--emerald);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .side-link.disabled {
+      opacity: 0.65;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 15px 10px 0;
+      color: #94A3B8;
+      font-size: 11px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* MAIN CONTENT */
+
+    .app {
+      min-height: 100vh;
+    }
+
+    .main-content {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 25px 18px 110px;
+    }
+
+    .page-heading {
+      margin-bottom: 22px;
+    }
+
+    .page-heading h1 {
+      color: var(--navy);
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: 600;
+    }
+
+    .page-heading p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    /* SUMMARY CARDS */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      min-width: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .stat-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #E8EEF5;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-icon.green {
+      background: #E6F7F0;
+      color: var(--emerald);
+    }
+
+    .stat-value {
+      color: var(--navy);
+      font-size: 21px;
+      font-weight: 600;
+      margin-top: 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-description {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    /* DIRECTORY HEADER */
+
+    .directory-section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .directory-top {
+      padding: 17px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .directory-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .directory-title {
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .employee-count {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .add-button {
+      min-height: 44px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--emerald);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.2s ease;
+    }
+
+    .add-button:hover {
+      background: var(--emerald-dark);
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      margin-bottom: 13px;
+    }
+
+    .search-box .icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      background: var(--white);
+      padding: 0 12px 0 40px;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .search-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(15,157,117,0.09);
+    }
+
+    .search-input::placeholder {
+      color: #94A3B8;
+    }
+
+    /* FILTERS */
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .filter-button {
+      min-height: 35px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .filter-button.active {
+      background: #E6F7F0;
+      border-color: #B7E8D5;
+      color: var(--emerald-dark);
+      font-weight: 600;
+    }
+
+    /* EMPLOYEE DIRECTORY */
+
+    .employee-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 15px;
+    }
+
+    .employee-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      background: var(--white);
+      min-width: 0;
+    }
+
+    .employee-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .employee-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #E8EEF5;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .employee-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .employee-name {
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .employee-role {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .employee-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 20px;
+      padding: 5px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .employee-status.active {
+      background: #E6F7F0;
+      color: var(--emerald-dark);
+    }
+
+    .employee-status.inactive {
+      background: #F1F5F9;
+      color: #64748B;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .employee-details {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .employee-department {
+      color: var(--muted);
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+
+    .employee-salary {
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* EMPTY STATE */
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      grid-column: 1 / -1;
+    }
+
+    .empty-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 15px;
+      border-radius: 16px;
+      background: #E8EEF5;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-icon .icon {
+      width: 27px;
+      height: 27px;
+    }
+
+    .empty-state h3 {
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      max-width: 300px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .empty-add {
+      margin-top: 17px;
+      width: auto;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION */
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-link {
+      min-height: 49px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .bottom-link.active {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* TOAST */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 85px;
+      transform: translate(-50%, 15px);
+      opacity: 0;
+      visibility: hidden;
+      z-index: 100;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      padding: 12px 16px;
+      border-radius: 9px;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 12px;
+      box-shadow: 0 8px 25px rgba(20,43,74,0.18);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    /* TABLET AND DESKTOP */
+
+    @media (min-width: 768px) {
+      .mobile-header,
+      .bottom-nav {
+        display: none;
+      }
+
+      .sidebar {
+        display: flex;
+      }
+
+      .app {
+        margin-left: var(--sidebar-width);
+      }
+
+      .main-content {
+        padding: 35px 30px 50px;
+      }
+
+      .page-heading {
+        margin-bottom: 25px;
+      }
+
+      .page-heading h1 {
+        font-size: 26px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .stat-card {
+        padding: 17px;
+      }
+
+      .stat-value {
+        font-size: 23px;
+      }
+
+      .directory-top {
+        padding: 20px;
+      }
+
+      .directory-title-row {
+        margin-bottom: 18px;
+      }
+
+      .directory-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+      }
+
+      .search-box {
+        max-width: 340px;
+        margin-bottom: 0;
+      }
+
+      .employee-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 20px;
+        gap: 15px;
+      }
+
+      .toast {
+        bottom: 25px;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .main-content {
+        padding: 40px 38px 55px;
+      }
+
+      .employee-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 380px) {
+      .main-content {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .stat-card {
+        padding: 12px;
+      }
+
+      .stat-value {
+        font-size: 18px;
+      }
+
+      .directory-top {
+        padding: 13px;
+      }
+
+      .add-button {
+        padding: 0 11px;
+        font-size: 11px;
+      }
+
+      .employee-list {
+        padding: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Reusable outline icons -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/>
+      <rect x="14" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+    </symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="20" height="15" rx="2"/>
+      <path d="M2 9h20M16 14h2"/>
+      <path d="M5 5V3h14v2"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m20 20-4-4"/>
+    </symbol>
+    <symbol id="i-people" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3"/>
+      <path d="M3 20v-1a6 6 0 0 1 12 0v1"/>
+      <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24">
+      <rect x="3" y="7" width="18" height="14" rx="2"/>
+      <path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>
+    </symbol>
+  </svg>
+
+  <!-- MOBILE HEADER -->
+  <header class="mobile-header">
+    <div class="brand">
+      <div class="logo-mark">
+        <svg width="35" height="35" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <path d="M2 26 C10 18 16 12 32 4" stroke="#0F9D75" stroke-width="3" stroke-linecap="round"/>
+          <path d="M2 30 C12 22 20 16 32 10" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">YEMZY PAY</div>
+        <div class="brand-sub">Payroll. Simplified.</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo-mark">
+        <svg width="35" height="35" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <path d="M2 26 C10 18 16 12 32 4" stroke="#0F9D75" stroke-width="3" stroke-linecap="round"/>
+          <path d="M2 30 C12 22 20 16 32 10" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">YEMZY PAY</div>
+        <div class="brand-sub">Payroll. Simplified.</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <button class="side-link" type="button" onclick="goToDashboard()">
+        <svg class="icon"><use href="#i-grid"/></svg>
+        Dashboard
+      </button>
+
+      <button class="side-link active" type="button" aria-current="page">
+        <svg class="icon"><use href="#i-users"/></svg>
+        Employees
+      </button>
+
+      <button class="side-link disabled" type="button" onclick="showComingSoon('Payroll')">
+        <svg class="icon"><use href="#i-wallet"/></svg>
+        Payroll
+      </button>
+
+      <button class="side-link disabled" type="button" onclick="showComingSoon('Settings')">
+        <svg class="icon"><use href="#i-settings"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      YEMZY PAY<br>
+      Payroll management
+    </div>
+  </aside>
+
+  <!-- MAIN APP -->
+  <div class="app">
+    <main class="main-content">
+
+      <section class="page-heading">
+        <h1>Employees</h1>
+        <p>Manage your workforce and employee records.</p>
+      </section>
+
+      <!-- SUMMARY -->
+      <section class="stats-grid" aria-label="Employee summary">
+
+        <article class="stat-card">
+          <div class="stat-heading">
+            <span class="stat-icon">
+              <svg class="icon icon-sm"><use href="#i-people"/></svg>
+            </span>
+            Total Employees
+          </div>
+          <div class="stat-value" id="totalEmployees">0</div>
+          <div class="stat-description">Non-archived employees</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-heading">
+            <span class="stat-icon green">
+              <svg class="icon icon-sm"><use href="#i-check"/></svg>
+            </span>
+            Active
+          </div>
+          <div class="stat-value" id="activeEmployees">0</div>
+          <div class="stat-description">Currently active</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-heading">
+            <span class="stat-icon">
+              <svg class="icon icon-sm"><use href="#i-clock"/></svg>
+            </span>
+            Inactive
+          </div>
+          <div class="stat-value" id="inactiveEmployees">0</div>
+          <div class="stat-description">Currently inactive</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-heading">
+            <span class="stat-icon green">
+              <svg class="icon icon-sm"><use href="#i-wallet"/></svg>
+            </span>
+            Monthly Salary
+          </div>
+          <div class="stat-value" id="monthlySalary">₦0</div>
+          <div class="stat-description">Active employees only</div>
+        </article>
+
+      </section>
+
+      <!-- DIRECTORY -->
+      <section class="directory-section">
+
+        <div class="directory-top">
+
+          <div class="directory-title-row">
+            <div>
+              <h2 class="directory-title">Employee Directory</h2>
+              <p class="employee-count" id="directoryCount">0 employees</p>
+            </div>
+
+            <button class="add-button" type="button" onclick="goToAddEmployee()">
+              <svg class="icon icon-sm"><use href="#i-plus"/></svg>
+              Add Employee
+    </button>
+    </div>
+
+          <div class="directory-controls">
+
+            <div class="search-box">
+              <svg class="icon icon-sm"><use href="#i-search"/></svg>
+              <input
+                class="search-input"
+                id="employeeSearch"
+                type="search"
+                placeholder="Search employees..."
+                aria-label="Search employees"
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="filters" role="group" aria-label="Filter employees">
+              <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter-button" type="button" data-filter="active" aria-pressed="false">Active</button>
+              <button class="filter-button" type="button" data-filter="inactive" aria-pressed="false">Inactive</button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="employee-list" id="employeeList" aria-live="polite">
+          <!-- Employee records will be rendered here after backend integration. -->
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+
+    <button class="bottom-link" type="button" onclick="goToDashboard()">
+      <svg class="icon"><use href="#i-grid"/></svg>
+      <span>Dashboard</span>
+    </button>
+
+    <button class="bottom-link active" type="button" aria-current="page">
+      <svg class="icon"><use href="#i-users"/></svg>
+      <span>Employees</span>
+    </button>
+
+    <button class="bottom-link" type="button" onclick="showComingSoon('Payroll')">
+      <svg class="icon"><use href="#i-wallet"/></svg>
+      <span>Payroll</span>
+    </button>
+
+    <button class="bottom-link" type="button" onclick="showComingSoon('Settings')">
+      <svg class="icon"><use href="#i-settings"/></svg>
+      <span>Settings</span>
+    </button>
+
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    /*
+      YEMZY PAY — EMPLOYEES DIRECTORY
+
+      File: employees.html
+
+      CURRENT STATUS:
+      Visual prototype only.
+      Not connected to Supabase.
+      No employee records are fabricated.
+      No database writes are performed.
+
+      FUTURE BACKEND REQUIREMENTS:
+      - Authenticate the logged-in user.
+      - Identify the currently selected business.
+      - Restrict employee reads to that business_id.
+      - Use authorised RPCs for employee creation and editing.
+      - Never expose bank details in the directory.
+    */
+
+    let employees = [];
+    let currentFilter = "all";
+    let toastTimeout = null;
+
+    const employeeList = document.getElementById("employeeList");
+    const employeeSearch = document.getElementById("employeeSearch");
+
+    /*
+      Exact integer-kobo currency formatting.
+      Supports integer numbers and integer strings returned by PostgreSQL.
+      Does not use floating-point arithmetic for currency conversion.
+    */
+    function formatNaira(kobo) {
+      try {
+        const amount = BigInt(kobo ?? 0);
+        const negative = amount < 0n;
+        const absolute = negative ? -amount : amount;
+
+        const naira = absolute / 100n;
+        const remainingKobo = absolute % 100n;
+
+        const formattedNaira = new Intl.NumberFormat("en-NG").format(naira);
+
+        const sign = negative ? "-" : "";
+        const decimal = remainingKobo === 0n
+          ? ""
+          : "." + remainingKobo.toString().padStart(2, "0");
+
+        return sign + "₦" + formattedNaira + decimal;
+      } catch {
+        return "₦0";
+      }
+    }
+
+    function getInitials(name) {
+      if (!name || typeof name !== "string") return "?";
+
+      return name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part.charAt(0).toUpperCase())
+        .join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => {
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        };
+
+        return entities[character];
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      clearTimeout(toastTimeout);
+
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+
+    function goToDashboard() {
+      window.location.href = "dashboard.html";
+    }
+
+    function goToAddEmployee() {
+      showToast("Employee creation will be connected after backend approval.");
+    }
+
+    function showComingSoon(section) {
+      showToast(section + " is not available yet.");
+    }
+
+    function updateStats() {
+      const visibleEmployees = employees.filter(employee => !employee.archived_at);
+
+      const active = visibleEmployees.filter(employee => employee.status === "active");
+      const inactive = visibleEmployees.filter(employee => employee.status === "inactive");
+
+      const monthlyKobo = active.reduce((total, employee) => {
+        try {
+          return total + BigInt(employee.salary_kobo ?? 0);
+        } catch {
+          return total;
+        }
+      }, 0n);
+
+      document.getElementById("totalEmployees").textContent =
+        visibleEmployees.length.toLocaleString("en-NG");
+
+      document.getElementById("activeEmployees").textContent =
+        active.length.toLocaleString("en-NG");
+
+      document.getElementById("inactiveEmployees").textContent =
+        inactive.length.toLocaleString("en-NG");
+
+      document.getElementById("monthlySalary").textContent =
+        formatNaira(monthlyKobo.toString());
+
+      document.getElementById("directoryCount").textContent =
+        visibleEmployees.length === 1
+          ? "1 employee"
+          : visibleEmployees.length.toLocaleString("en-NG") + " employees";
+    }
+
+    function getFilteredEmployees() {
+      const searchTerm = employeeSearch.value.trim().toLowerCase();
+
+      return employees.filter(employee => {
+        if (employee.archived_at) return false;
+
+        const matchesFilter =
+          currentFilter === "all" ||
+          employee.status === currentFilter;
+
+        const searchableText = [
+          employee.full_name,
+          employee.email,
+          employee.phone,
+          employee.job_title,
+          employee.department
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(searchTerm);
+
+        return matchesFilter && matchesSearch;
+      });
+    }
+
+    function renderEmptyState(isSearchResult) {
+      if (isSearchResult) {
+        return `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg class="icon"><use href="#i-search"/></svg>
+            </div>
+            <h3>No matching employees</h3>
+            <p>We couldn't find any employees matching your search. Try another name or search term.</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg class="icon"><use href="#i-users"/></svg>
+          </div>
+          <h3>No employees yet</h3>
+          <p>Your employee directory is empty. Add your first employee to start managing your workforce.</p>
+          <button class="add-button empty-add" type="button" onclick="goToAddEmployee()">
+            <svg class="icon icon-sm"><use href="#i-plus"/></svg>
+            Add Employee
+          </button>
+        </div>
+      `;
+    }
+
+    function renderEmployeeCard(employee) {
+      const name = escapeHtml(employee.full_name);
+      const role = escapeHtml(employee.job_title || "No job title added");
+      const department = escapeHtml(employee.department || "No department");
+      const initials = escapeHtml(getInitials(employee.full_name));
+
+      const isActive = employee.status === "active";
+      const statusClass = isActive ? "active" : "inactive";
+      const statusLabel = isActive ? "Active" : "Inactive";
+
+      return `
+        <article class="employee-card">
+          <div class="employee-top">
+            <div class="employee-avatar" aria-hidden="true">${initials}</div>
+
+            <div class="employee-main">
+              <h3 class="employee-name">${name}</h3>
+              <p class="employee-role">${role}</p>
+            </div>
+
+            <span class="employee-status ${statusClass}">
+              <span class="status-dot"></span>
+              ${statusLabel}
+            </span>
+          </div>
+
+          <div class="employee-details">
+            <span class="employee-department">${department}</span>
+            <span class="employee-salary">${formatNaira(employee.salary_kobo)}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderEmployees() {
+      const filteredEmployees = getFilteredEmployees();
+
+      if (filteredEmployees.length === 0) {
+        const hasEmployees = employees.some(employee => !employee.archived_at);
+        const hasSearch = employeeSearch.value.trim().length > 0;
+        const hasFilter = currentFilter !== "all";
+
+        employeeList.innerHTML = renderEmptyState(
+          hasEmployees && (hasSearch || hasFilter)
+        );
+
+        return;
+      }
+
+      employeeList.innerHTML = filteredEmployees
+        .map(renderEmployeeCard)
+        .join("");
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll(".filter-button").forEach(button => {
+        const selected = button.dataset.filter === currentFilter;
+
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+    }
+
+    document.querySelectorAll(".filter-button").forEach(button => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+        updateFilterButtons();
+        renderEmployees();
+      });
+    });
+
+    employeeSearch.addEventListener("input", renderEmployees);
+
+    /*
+      The array remains empty until real business-scoped records
+      are loaded through the approved backend integration.
+    */
+    updateStats();
+    renderEmployees();
+  </script>
+
+</body>
+                </html>
