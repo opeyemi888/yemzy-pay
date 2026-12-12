@@ -47,8 +47,11 @@
     .employment-type-row select { width:155px; flex-shrink:0; background-color:#FFFFFF; }
     .salary-input-wrap { position:relative; }
     .currency-symbol { position:absolute; top:50%; left:13px; transform:translateY(-50%); color:var(--muted); font-weight:600; pointer-events:none; }
-    #monthlySalary { padding-left:32px; }
+    #salaryAmount { padding-left:32px; }
     .salary-frequency { display:inline-flex; align-items:center; margin-left:7px; padding:3px 8px; border-radius:5px; background:#F1F5F9; color:var(--muted); font-size:10px; font-weight:600; vertical-align:middle; }
+    .custom-interval-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .custom-interval-fields .field { margin-bottom:0; min-width:0; }
+    .custom-interval-fields .field label { font-size:12px; }
     .form-actions { display:flex; gap:11px; width:100%; max-width:760px; margin:0 auto; padding:13px 17px; background:rgba(255,255,255,.97); border-top:1px solid var(--border); position:fixed; bottom:66px; left:0; right:0; z-index:25; }
     .btn { min-height:46px; border-radius:8px; padding:0 16px; font-size:13px; font-weight:600; flex:1; }
     .btn-cancel { background:white; border:1px solid var(--border); color:var(--text); }
@@ -73,6 +76,7 @@
     .success-actions button { width:100%; min-height:45px; border-radius:8px; font-size:13px; font-weight:600; }
     .success-bank { background:var(--green); color:white; border:1px solid var(--green); }
     .success-later { background:white; color:var(--text); border:1px solid var(--border); }
+    [hidden] { display:none !important; }
     @media (min-width:768px) {
       .mobile-header, .mobile-bottom-nav { display:none; }
       .sidebar { display:flex; flex-direction:column; position:fixed; top:0; bottom:0; left:0; width:var(--sidebar-width); background:var(--navy); color:white; padding:27px 17px; z-index:40; }
@@ -103,6 +107,8 @@
       .form-card { padding:19px 14px; }
       .employment-type-row { align-items:flex-start; flex-direction:column; gap:9px; }
       .employment-type-row select { width:100%; }
+      .custom-interval-fields { grid-template-columns:1fr; gap:0; }
+      .custom-interval-fields .field { margin-bottom:15px; }
       .form-actions { padding-left:13px; padding-right:13px; }
     }
   </style>
@@ -147,15 +153,48 @@
         <div class="field"><label for="department">Department</label><input type="text" id="department" name="department" placeholder="e.g. Sales" maxlength="120"></div>
         <div class="field"><div class="employment-type-row"><label for="employmentType">Employment Type<span class="required">*</span></label><select id="employmentType" name="employment_type" required><option value="full-time" selected>Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option></select></div><p class="field-error" id="employmentTypeError"></p></div>
         <div class="field"><label for="startDate">Employment Start Date</label><input type="date" id="startDate" name="start_date"><p class="field-hint">Optional. Leave blank if the start date is not yet available.</p></div>
-      </section>
-      <section class="form-card" aria-labelledby="salaryHeading">
+    </section>
+          <section class="form-card" aria-labelledby="salaryHeading">
         <h2 class="card-heading" id="salaryHeading">Salary Information</h2>
         <div class="field">
-          <label for="monthlySalary">Monthly Salary<span class="required">*</span><span class="salary-frequency">Monthly</span></label>
+          <label for="payFrequency">Salary Frequency<span class="required">*</span></label>
+          <select id="payFrequency" name="pay_frequency" required>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly" selected>Monthly</option>
+            <option value="quarterly">Quarterly (Every 3 months)</option>
+            <option value="custom">Custom interval</option>
+          </select>
+          <p class="field-hint">Choose how often this employee's salary is due.</p>
+          <p class="field-error" id="payFrequencyError"></p>
+        </div>
+        <div class="field" id="customIntervalGroup" hidden>
+          <label>Custom Salary Interval<span class="required">*</span></label>
+          <div class="custom-interval-fields">
+            <div class="field">
+              <label for="customIntervalValue">Every</label>
+              <input type="number" id="customIntervalValue" min="1" step="1" inputmode="numeric" placeholder="Enter number" disabled>
+            </div>
+            <div class="field">
+              <label for="customIntervalUnit">Time unit</label>
+              <select id="customIntervalUnit" disabled>
+                <option value="days">Days</option>
+                <option value="weeks">Weeks</option>
+                <option value="months">Months</option>
+                <option value="years">Years</option>
+                <option value="hours">Hours</option>
+              </select>
+            </div>
+          </div>
+          <p class="field-hint" id="customIntervalHint">Choose an interval between 24 hours and 2 years.</p>
+          <p class="field-error" id="customIntervalError"></p>
+        </div>
+        <div class="field">
+          <label for="salaryAmount">Salary Amount<span class="required">*</span><span class="salary-frequency" id="salaryFrequencyBadge">Monthly</span></label>
           <div class="salary-input-wrap">
             <span class="currency-symbol" aria-hidden="true">₦</span>
-            <input type="text" id="monthlySalary" name="monthly_salary" inputmode="decimal" autocomplete="off" placeholder="150,000" maxlength="15" required aria-describedby="salaryHint salaryError">
-                      </div>
+            <input type="text" id="salaryAmount" name="salary_amount" inputmode="decimal" autocomplete="off" placeholder="150,000" maxlength="15" required aria-describedby="salaryHint salaryError">
+          </div>
           <p class="field-hint" id="salaryHint">Enter the employee's monthly salary in Nigerian Naira (₦).</p>
           <p class="field-error" id="salaryError"></p>
         </div>
@@ -193,221 +232,172 @@
       const jobTitle = document.getElementById("jobTitle");
       const department = document.getElementById("department");
       const employmentType = document.getElementById("employmentType");
-      const monthlySalary = document.getElementById("monthlySalary");
       const startDate = document.getElementById("startDate");
+      const payFrequency = document.getElementById("payFrequency");
+      const customIntervalGroup = document.getElementById("customIntervalGroup");
+      const customIntervalValue = document.getElementById("customIntervalValue");
+      const customIntervalUnit = document.getElementById("customIntervalUnit");
+      const customIntervalHint = document.getElementById("customIntervalHint");
+      const salaryAmount = document.getElementById("salaryAmount");
+      const salaryFrequencyBadge = document.getElementById("salaryFrequencyBadge");
+      const salaryHint = document.getElementById("salaryHint");
       const saveButton = document.getElementById("saveButton");
       const cancelButton = document.getElementById("cancelButton");
       const successPanel = document.getElementById("successPanel");
       const addBankButton = document.getElementById("addBankButton");
       const laterButton = document.getElementById("laterButton");
       const toast = document.getElementById("toast");
+      const intervalLimits = { hours: { min: 24, max: 17520 }, days: { min: 1, max: 730 }, weeks: { min: 1, max: 104 }, months: { min: 1, max: 24 }, years: { min: 1, max: 2 } };
+      const frequencyLabels = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", custom: "Custom" };
       let toastTimeout = null;
       let supabase = null;
       let createdEmployeeId = null;
       let isSubmitting = false;
       let lockedUncertain = false;
       let isAuthed = false;
-
-      function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add("show");
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => toast.classList.remove("show"), 5000);
-      }
-      function setError(input, errorId, message) {
-        const error = document.getElementById(errorId);
-        if (!error) return;
-        input.setAttribute("aria-invalid", "true");
-        error.textContent = message;
-        error.classList.add("visible");
-      }
-      function clearError(input, errorId) {
-        const error = document.getElementById(errorId);
-        if (!error) return;
-        input.removeAttribute("aria-invalid");
-        error.textContent = "";
-        error.classList.remove("visible");
-      }
-      function getSupabase() {
-        if (supabase) return supabase;
-        if (window.YemzyAuth && typeof window.YemzyAuth.getSupabaseClient === "function") {
-          supabase = window.YemzyAuth.getSupabaseClient();
-          return supabase;
-        }
-        return null;
-      }
+      function showToast(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove("show"), 5000); }
+      function setError(input, errorId, message) { const error = document.getElementById(errorId); if (!error) return; input.setAttribute("aria-invalid", "true"); error.textContent = message; error.classList.add("visible"); }
+      function clearError(input, errorId) { const error = document.getElementById(errorId); if (!error) return; input.removeAttribute("aria-invalid"); error.textContent = ""; error.classList.remove("visible"); }
+      function getSupabase() { if (supabase) return supabase; if (window.YemzyAuth && typeof window.YemzyAuth.getSupabaseClient === "function") { supabase = window.YemzyAuth.getSupabaseClient(); return supabase; } return null; }
       function lockUncertain() {
-        lockedUncertain = true;
-        isSubmitting = true;
-        saveButton.disabled = true;
-        saveButton.textContent = "Check Employees Page";
-        [businessSelect, fullName, email, phone, jobTitle, department, employmentType, monthlySalary, startDate].forEach((el) => { if (el) el.disabled = true; });
+        lockedUncertain = true; isSubmitting = true; saveButton.disabled = true; saveButton.textContent = "Check Employees Page";
+        [businessSelect, fullName, email, phone, jobTitle, department, employmentType, startDate, payFrequency, customIntervalValue, customIntervalUnit, salaryAmount].forEach((el) => { if (el) el.disabled = true; });
         showToast("We could not confirm if the employee was saved. Please check the Employees page before trying again. Do not submit again.");
       }
-
-      // FIX 2: Strengthened auth — check requireAuth() return + session, stop if no session.
       async function initAuthAndBusinesses() {
         saveButton.disabled = true;
         try {
           let guardResult = true;
-          if (window.auth && typeof window.auth.requireAuth === "function") {
-            guardResult = await window.auth.requireAuth();
-          } else if (window.YemzyAuth && typeof window.YemzyAuth.requireAuth === "function") {
-            guardResult = await window.YemzyAuth.requireAuth();
-          }
-          // If guard returns false / null / undefined-falsy that means no valid session, stop. Guard will redirect to login.
-          if (guardResult === false || guardResult === null) {
-            showToast("Please log in to add an employee.");
-            return;
-          }
-        } catch (e) {
-          // Guard threw / redirected — stop, do not load businesses.
-          return;
-        }
-
+          if (window.auth && typeof window.auth.requireAuth === "function") guardResult = await window.auth.requireAuth();
+          else if (window.YemzyAuth && typeof window.YemzyAuth.requireAuth === "function") guardResult = await window.YemzyAuth.requireAuth();
+          if (guardResult === false || guardResult === null) { showToast("Please log in to add an employee."); return; }
+        } catch (e) { return; }
         supabase = getSupabase();
-        if (!supabase) {
-          setError(businessSelect, "businessError", "Authentication is not ready. Please refresh and try again.");
-          return;
-        }
-
-        // Independent session check — same pattern as js/dashboard.js: never trust guard alone.
-        try {
-          const { data: sess } = await supabase.auth.getSession();
-          if (!sess || !sess.session) {
-            showToast("Please log in to add an employee.");
-            return;
-          }
-        } catch {
-          showToast("Please log in to add an employee.");
-          return;
-        }
-
+        if (!supabase) { setError(businessSelect, "businessError", "Authentication is not ready. Please refresh and try again."); return; }
+        try { const { data: sess } = await supabase.auth.getSession(); if (!sess || !sess.session) { showToast("Please log in to add an employee."); return; } } catch { showToast("Please log in to add an employee."); return; }
         isAuthed = true;
         businessSelect.innerHTML = '<option value="">Loading businesses...</option>';
         const { data, error } = await supabase.rpc("get_my_businesses", {});
-        if (error) {
-          businessSelect.innerHTML = '<option value="">Could not load businesses</option>';
-          setError(businessSelect, "businessError", "Could not load your businesses. Please refresh and try again.");
-          return;
-        }
+        if (error) { businessSelect.innerHTML = '<option value="">Could not load businesses</option>'; setError(businessSelect, "businessError", "Could not load your businesses. Please refresh and try again."); return; }
         const rows = Array.isArray(data) ? data : [];
-        const owners = rows.filter((r) => {
-          const role = (r.member_role || r.role || r.membership_role || "").toString().toLowerCase();
-          return role === "owner";
-        });
-        if (owners.length === 0) {
-          businessSelect.innerHTML = '<option value="">No owner business found</option>';
-          setError(businessSelect, "businessError", "You are not an owner of any business. Only owners can add employees.");
-          return;
-        }
+        const owners = rows.filter((r) => ((r.member_role || r.role || r.membership_role || "").toString().toLowerCase()) === "owner");
+        if (owners.length === 0) { businessSelect.innerHTML = '<option value="">No owner business found</option>'; setError(businessSelect, "businessError", "You are not an owner of any business. Only owners can add employees."); return; }
         businessSelect.innerHTML = "";
-        if (owners.length > 1) {
-          const ph = document.createElement("option");
-          ph.value = "";
-          ph.textContent = "Select a business";
-          businessSelect.appendChild(ph);
-        }
-        owners.forEach((b) => {
-          const id = b.business_id || b.id || b.businessId;
-          const name = b.business_name || b.name || b.businessName || "My Business";
-          if (!id) return;
-          const opt = document.createElement("option");
-          opt.value = id;
-          opt.textContent = name;
-          businessSelect.appendChild(opt);
-        });
-        if (owners.length === 1) {
-          const onlyId = owners[0].business_id || owners[0].id || owners[0].businessId;
-          if (onlyId) businessSelect.value = onlyId;
-          const hint = document.getElementById("businessHint");
-          if (hint) hint.textContent = "Adding employee to your business.";
-        }
+        if (owners.length > 1) { const ph = document.createElement("option"); ph.value = ""; ph.textContent = "Select a business"; businessSelect.appendChild(ph); }
+        owners.forEach((b) => { const id = b.business_id || b.id || b.businessId; const name = b.business_name || b.name || b.businessName || "My Business"; if (!id) return; const opt = document.createElement("option"); opt.value = id; opt.textContent = name; businessSelect.appendChild(opt); });
+        if (owners.length === 1) { const onlyId = owners[0].business_id || owners[0].id || owners[0].businessId; if (onlyId) businessSelect.value = onlyId; const hint = document.getElementById("businessHint"); if (hint) hint.textContent = "Adding employee to your business."; }
         saveButton.disabled = false;
       }
-
       function parseSalaryToKobo(salaryValue) {
         const normalized = salaryValue.replace(/,/g, "").trim();
         if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
         const [nairaPart, koboPart = ""] = normalized.split(".");
-        try {
-          return BigInt(nairaPart) * 100n + BigInt((koboPart + "00").slice(0, 2));
-        } catch { return null; }
+        try { return BigInt(nairaPart) * 100n + BigInt((koboPart + "00").slice(0, 2)); } catch { return null; }
+      }
+            function updateFrequencyInterface() {
+        const selected = payFrequency.value;
+        const isCustom = selected === "custom";
+        customIntervalGroup.hidden = !isCustom;
+        customIntervalValue.disabled = !isCustom;
+        customIntervalUnit.disabled = !isCustom;
+        salaryFrequencyBadge.textContent = frequencyLabels[selected] || "Custom";
+        const salaryDescriptions = {
+          daily: "Enter the employee's salary for each day in Nigerian Naira (₦).",
+          weekly: "Enter the employee's salary for each week in Nigerian Naira (₦).",
+          monthly: "Enter the employee's salary for each month in Nigerian Naira (₦).",
+          quarterly: "Enter the employee's salary for each 3-month period in Nigerian Naira (₦).",
+          custom: "Enter the employee's salary for each selected custom interval in Nigerian Naira (₦)."
+        };
+        salaryHint.textContent = salaryDescriptions[selected] || salaryDescriptions.monthly;
+        updateCustomIntervalLimits();
+      }
+      function updateCustomIntervalLimits() {
+        const unit = customIntervalUnit.value;
+        const limits = intervalLimits[unit];
+        if (!limits) return;
+        customIntervalValue.min = String(limits.min);
+        customIntervalValue.max = String(limits.max);
+        customIntervalHint.textContent = `Allowed range: ${limits.min.toLocaleString("en-NG")} to ${limits.max.toLocaleString("en-NG")} ${unit}.`;
+      }
+      function validateCustomInterval() {
+        if (payFrequency.value !== "custom") return true;
+        const valueText = customIntervalValue.value.trim();
+        const unit = customIntervalUnit.value;
+        const limits = intervalLimits[unit];
+        clearError(customIntervalValue, "customIntervalError");
+        clearError(customIntervalUnit, "customIntervalError");
+        if (!valueText || !/^\d+$/.test(valueText)) { setError(customIntervalValue, "customIntervalError", "Enter a whole number for the custom interval."); return false; }
+        const value = Number(valueText);
+        if (!Number.isSafeInteger(value) || !limits || value < limits.min || value > limits.max) { setError(customIntervalValue, "customIntervalError", `Enter a value between ${limits.min} and ${limits.max} ${unit}.`); return false; }
+        return true;
       }
       function validateForm() {
         let valid = true;
         const nameValue = fullName.value.trim();
         const emailValue = email.value.trim();
-        const salaryValue = monthlySalary.value.trim();
-        clearError(fullName, "fullNameError");
-        clearError(email, "emailError");
-        clearError(phone, "phoneError");
-        clearError(employmentType, "employmentTypeError");
-        clearError(monthlySalary, "salaryError");
-        clearError(businessSelect, "businessError");
+        const salaryValue = salaryAmount.value.trim();
+        clearError(fullName, "fullNameError"); clearError(email, "emailError"); clearError(phone, "phoneError");
+        clearError(employmentType, "employmentTypeError"); clearError(salaryAmount, "salaryError");
+        clearError(businessSelect, "businessError"); clearError(payFrequency, "payFrequencyError");
+        clearError(customIntervalValue, "customIntervalError"); clearError(customIntervalUnit, "customIntervalError");
         if (!isAuthed) { showToast("Please log in to add an employee."); return false; }
         if (lockedUncertain) { showToast("Please check the Employees page before trying again. Do not submit again."); return false; }
         if (!businessSelect.value) { setError(businessSelect, "businessError", "Please select a business."); valid = false; }
         if (!nameValue) { setError(fullName, "fullNameError", "Please enter the employee's full name."); valid = false; }
         if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) { setError(email, "emailError", "Please enter a valid email address."); valid = false; }
-        const allowedTypes = ["full-time", "part-time", "contract"];
-        if (!allowedTypes.includes(employmentType.value)) { setError(employmentType, "employmentTypeError", "Please select a valid employment type."); valid = false; }
-        if (!salaryValue) { setError(monthlySalary, "salaryError", "Please enter the employee's monthly salary."); valid = false; }
-        else if (parseSalaryToKobo(salaryValue) === null) { setError(monthlySalary, "salaryError", "Enter a valid salary amount. Maximum two decimal places."); valid = false; }
+        if (!["full-time", "part-time", "contract"].includes(employmentType.value)) { setError(employmentType, "employmentTypeError", "Please select a valid employment type."); valid = false; }
+        if (!["daily", "weekly", "monthly", "quarterly", "custom"].includes(payFrequency.value)) { setError(payFrequency, "payFrequencyError", "Please select a valid salary frequency."); valid = false; }
+        if (payFrequency.value === "custom" && !validateCustomInterval()) valid = false;
+        if (!salaryValue) { setError(salaryAmount, "salaryError", "Please enter the employee's salary amount."); valid = false; }
+        else if (parseSalaryToKobo(salaryValue) === null) { setError(salaryAmount, "salaryError", "Enter a valid salary amount. Maximum two decimal places."); valid = false; }
         return valid;
       }
       function formatSalaryInput() {
-        const original = monthlySalary.value;
-        const cleaned = original.replace(/[^\d.]/g, "");
+        const cleaned = salaryAmount.value.replace(/[^\d.]/g, "");
         const parts = cleaned.split(".");
         const naira = parts[0] || "";
         const decimal = parts.length > 1 ? "." + parts.slice(1).join("").slice(0, 2) : "";
-        if (!naira && !decimal) { monthlySalary.value = ""; return; }
+        if (!naira && !decimal) { salaryAmount.value = ""; return; }
         let formattedNaira = "";
         try { formattedNaira = naira ? BigInt(naira).toLocaleString("en-NG") : ""; } catch { formattedNaira = naira; }
-        monthlySalary.value = formattedNaira + decimal;
+        salaryAmount.value = formattedNaira + decimal;
       }
       function friendlyRpcError(err) {
-        const msg = (err && (err.message || "")) || "";
-        const code = (err && (err.code || "")) || "";
+        const msg = (err && err.message) || "";
+        const code = (err && err.code) || "";
         if (code === "23505" || /already exists/i.test(msg)) return "An employee with this email already exists in this business. Please use a different email or leave email blank.";
         if (code === "42501" || /not authorised|not authorized/i.test(msg)) return "You are not authorised to add employees to this business.";
         if (code === "28000" || /authentication|log in|session/i.test(msg)) return "Please log in again to add an employee.";
-        if (code === "22023" || /required|invalid|valid email|salary/i.test(msg)) return msg || "Please check the form and try again.";
+        if (code === "22023") return msg || "Please check the form and try again.";
         return "Could not save the employee. Please check the form and try again.";
       }
-
-      monthlySalary.addEventListener("input", () => { formatSalaryInput(); clearError(monthlySalary, "salaryError"); });
+      salaryAmount.addEventListener("input", () => { formatSalaryInput(); clearError(salaryAmount, "salaryError"); });
       fullName.addEventListener("input", () => clearError(fullName, "fullNameError"));
       email.addEventListener("input", () => clearError(email, "emailError"));
       phone.addEventListener("input", () => clearError(phone, "phoneError"));
       employmentType.addEventListener("change", () => clearError(employmentType, "employmentTypeError"));
       businessSelect.addEventListener("change", () => clearError(businessSelect, "businessError"));
+      payFrequency.addEventListener("change", () => { clearError(payFrequency, "payFrequencyError"); clearError(customIntervalValue, "customIntervalError"); updateFrequencyInterface(); });
+      customIntervalUnit.addEventListener("change", () => { clearError(customIntervalValue, "customIntervalError"); updateCustomIntervalLimits(); });
+      customIntervalValue.addEventListener("input", () => clearError(customIntervalValue, "customIntervalError"));
       cancelButton.addEventListener("click", () => { window.location.href = "employees.html"; });
-
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (isSubmitting || lockedUncertain) {
-          if (lockedUncertain) showToast("Please check the Employees page before trying again. Do not submit again.");
-          return;
-        }
-        if (!validateForm()) {
-          const firstInvalid = form.querySelector('[aria-invalid="true"]');
-          if (firstInvalid) firstInvalid.focus();
-          return;
-        }
+        if (isSubmitting || lockedUncertain) { if (lockedUncertain) showToast("Please check the Employees page before trying again. Do not submit again."); return; }
+        if (!validateForm()) { const firstInvalid = form.querySelector('[aria-invalid="true"]'); if (firstInvalid) firstInvalid.focus(); return; }
         supabase = getSupabase();
         if (!supabase || !isAuthed) { showToast("Please log in again to add an employee."); return; }
-        const salaryKoboBig = parseSalaryToKobo(monthlySalary.value.trim());
-        if (salaryKoboBig === null) { setError(monthlySalary, "salaryError", "Enter a valid salary amount."); return; }
-        if (salaryKoboBig > 9007199254740991n) { setError(monthlySalary, "salaryError", "Salary is too large."); return; }
-
+        const salaryKoboBig = parseSalaryToKobo(salaryAmount.value.trim());
+        if (salaryKoboBig === null) { setError(salaryAmount, "salaryError", "Enter a valid salary amount."); return; }
+        if (salaryKoboBig > 9007199254740991n) { setError(salaryAmount, "salaryError", "Salary is too large."); return; }
+        const selectedFrequency = payFrequency.value;
+        const customValue = selectedFrequency === "custom" ? Number(customIntervalValue.value) : null;
+        const customUnit = selectedFrequency === "custom" ? customIntervalUnit.value : null;
         isSubmitting = true;
         saveButton.disabled = true;
         const originalSaveText = saveButton.textContent;
         saveButton.textContent = "Saving...";
         let uncertain = false;
-
         try {
           const { data, error } = await supabase.rpc("create_employee", {
             p_business_id: businessSelect.value,
@@ -418,20 +408,14 @@
             p_department: department.value.trim() ? department.value.trim() : null,
             p_employment_type: employmentType.value,
             p_salary_kobo: Number(salaryKoboBig),
+            p_pay_frequency: selectedFrequency,
+            p_custom_interval_value: customValue,
+            p_custom_interval_unit: customUnit,
             p_start_date: startDate.value ? startDate.value : null
           });
-
-          if (error) {
-            showToast(friendlyRpcError(error));
-            return;
-          }
+          if (error) { showToast(friendlyRpcError(error)); return; }
           const returnedId = typeof data === "string" ? data : (data && (data.id || data.employee_id));
-          if (!returnedId || !/^[0-9a-fA-F-]{36}$/.test(returnedId)) {
-            // FIX 3: Uncertain — RPC returned but no UUID, may have committed. Lock, do not re-enable.
-            uncertain = true;
-            lockUncertain();
-            return;
-          }
+          if (!returnedId || !/^[0-9a-fA-F-]{36}$/.test(returnedId)) { uncertain = true; lockUncertain(); return; }
           createdEmployeeId = returnedId;
           form.style.display = "none";
           const actions = document.querySelector(".form-actions");
@@ -439,27 +423,20 @@
           successPanel.classList.add("visible");
           successPanel.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (e) {
-          // FIX 3: Network interruption — may have committed. Lock, do not re-enable.
           uncertain = true;
           lockUncertain();
         } finally {
-          // FIX 3: Only re-enable if NOT uncertain and form still visible. Never re-enable after uncertain.
-          if (!uncertain && !lockedUncertain && form.style.display !== "none") {
-            isSubmitting = false;
-            saveButton.disabled = false;
-            saveButton.textContent = originalSaveText;
-          }
-          // If uncertain, keep isSubmitting=true + lockedUncertain=true + Save disabled.
+          if (!uncertain && !lockedUncertain && form.style.display !== "none") { isSubmitting = false; saveButton.disabled = false; saveButton.textContent = originalSaveText; }
         }
       });
-
       addBankButton.addEventListener("click", () => {
-        if (createdEmployeeId) { showToast("Bank details for this employee will be added in the separate bank-details step."); }
-        else { showToast("Bank details will be available in the separate bank details step."); }
+        if (createdEmployeeId) showToast("Bank details for this employee will be added in the separate bank-details step.");
+        else showToast("Bank details will be available in the separate bank details step.");
       });
       laterButton.addEventListener("click", () => { window.location.href = "employees.html"; });
+      updateFrequencyInterface();
       initAuthAndBusinesses();
     })();
   </script>
 </body>
-                        </html>
+</html>
