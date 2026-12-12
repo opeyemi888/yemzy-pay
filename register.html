@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create Account | YEMZY PAY</title>
+<title>Create account | YEMZY PAY</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -33,19 +33,19 @@ label{display:block;margin-bottom:7px;color:#263445;font-size:.9rem;font-weight:
 input{width:100%;min-height:46px;padding:11px 13px;color:#263445;background:#fff;border:1px solid #E2E8F0;border-radius:6px;outline:none}
 input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 .form-group{margin-bottom:16px}
-.form-hint{display:block;margin-top:7px;color:#64748B;font-size:.8rem}
 .auth-submit{width:100%}
 .auth-footer-text{text-align:center;margin-top:18px;color:#64748B;font-size:.9rem}
 .auth-footer-text a{color:#0F9D75;font-weight:700}
 .pass-wrap{position:relative}
 .pass-wrap input{padding-right:52px}
 .toggle-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;padding:6px 10px;font-size:.8rem;font-weight:700;cursor:pointer;color:#142B4A}
-.strength{height:6px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-top:8px}
-.strength-fill{height:100%;width:0%;background:#E11D48;transition:width .3s}
-.strength-text{font-size:.8rem;color:#64748B;margin-top:5px}
 .msg{display:none;padding:12px;border-radius:6px;font-size:.9rem;margin-bottom:16px}
 .msg-error{display:block;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
 .msg-success{display:block;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+.strength{margin:-8px 0 16px}
+.strength-bar{height:6px;background:#E2E8F0;border-radius:999px;overflow:hidden}
+.strength-fill{height:100%;width:0%;background:#E11D48;transition:width .2s ease, background .2s ease}
+.strength-text{margin:6px 0 0;color:#64748B;font-size:.85rem}
 .site-footer{padding:36px 0;background:#F4F7FA;border-top:1px solid #E2E8F0}
 .footer-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
 .footer-content p{margin:0}
@@ -71,43 +71,92 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 
 <main class="auth-section">
   <div class="container auth-wrap">
+
     <div class="auth-heading">
       <h1>Create your account</h1>
-      <p>Start organising your business payroll today.</p>
+      <p>Sign up to start managing your business payroll.</p>
     </div>
+
     <div class="auth-card">
+
       <div id="msg" class="msg" role="alert" aria-live="polite"></div>
+
       <form id="registerForm" novalidate>
+
         <div class="form-group">
           <label for="name">Full name</label>
-          <input type="text" id="name" placeholder="Opeyemi Yemzy" autocomplete="name" required>
+          <input
+            type="text"
+            id="name"
+            placeholder="Your full name"
+            autocomplete="name"
+            required
+          >
         </div>
-        <div class="form-group">
-          <label for="business">Business name</label>
-          <input type="text" id="business" placeholder="Your business name" autocomplete="organization" required>
-        </div>
+
         <div class="form-group">
           <label for="email">Email address</label>
-          <input type="email" id="email" placeholder="you@company.com" autocomplete="email" inputmode="email" required>
+          <input
+            type="email"
+            id="email"
+            placeholder="you@company.com"
+            autocomplete="email"
+            inputmode="email"
+            required
+          >
         </div>
+
         <div class="form-group">
           <label for="password">Password</label>
           <div class="pass-wrap">
-            <input type="password" id="password" placeholder="Create a password" autocomplete="new-password" required>
-            <button type="button" class="toggle-btn" id="togglePass" aria-label="Show password" aria-pressed="false">Show</button>
+            <input
+              type="password"
+              id="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              required
+            >
+            <button
+              type="button"
+              class="toggle-btn"
+              id="togglePass"
+              aria-label="Show password"
+              aria-pressed="false"
+            >Show</button>
           </div>
-          <div class="strength" role="progressbar" aria-label="Estimated password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
-            <div id="strengthFill" class="strength-fill"></div>
-          </div>
-          <span id="strengthText" class="strength-text">Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.</span>
         </div>
+
+        <div class="strength" aria-live="polite">
+          <div class="strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+          <p class="strength-text" id="strengthText">Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.</p>
+        </div>
+
         <div class="form-group">
           <label for="confirmPassword">Confirm password</label>
-          <input type="password" id="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+            required
+          >
         </div>
-        <button type="submit" id="registerBtn" class="btn btn-primary auth-submit">Create Account</button>
+
+        <button
+          type="submit"
+          id="registerBtn"
+          class="btn btn-primary auth-submit"
+        >Create Account</button>
+
       </form>
-      <p class="auth-footer-text">Already have an account? <a href="login.html">Log in</a></p>
+
+      <p class="auth-footer-text">
+        Already have an account?
+        <a href="login.html">Log in</a>
+      </p>
+
     </div>
   </div>
 </main>
@@ -116,7 +165,9 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
   <div class="container footer-content">
     <a href="index.html" class="brand">YEMZY <span>PAY</span></a>
     <p>Simplifying payroll management for businesses.</p>
-    <p class="copyright">&copy; <span data-current-year>2026</span> YEMZY PAY. All rights reserved.</p>
+    <p class="copyright">
+      &copy; <span data-current-year>2026</span> YEMZY PAY. All rights reserved.
+    </p>
   </div>
 </footer>
 
@@ -126,104 +177,274 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 
 <script>
 "use strict";
+
 const auth = window.YemzyAuth;
 const messageElement = document.getElementById("msg");
 const registerForm = document.getElementById("registerForm");
 const registerButton = document.getElementById("registerBtn");
 
+const GENERIC_ERROR = "Unable to create account. Please try again.";
+
+// ----------------------------------------
+// 1. PASSWORD VISIBILITY TOGGLE
+// ----------------------------------------
+
 document.getElementById("togglePass").addEventListener("click", function () {
   const passwordInput = document.getElementById("password");
   const isHidden = passwordInput.type === "password";
+
   passwordInput.type = isHidden ? "text" : "password";
   this.textContent = isHidden ? "Hide" : "Show";
-  this.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+
+  this.setAttribute(
+    "aria-label",
+    isHidden ? "Hide password" : "Show password"
+  );
+
   this.setAttribute("aria-pressed", String(isHidden));
 });
+
+// ----------------------------------------
+// 2. PASSWORD STRENGTH METER
+// ----------------------------------------
 
 document.getElementById("password").addEventListener("input", function () {
   const password = this.value;
   const fill = document.getElementById("strengthFill");
   const text = document.getElementById("strengthText");
   const meter = document.querySelector(".strength");
+
   let score = 0;
+
   if (password.length >= 8) score++;
   if (/[A-Za-z]/.test(password)) score++;
   if (/[0-9]/.test(password)) score++;
-  if ((/[A-Z]/.test(password) && /[a-z]/.test(password)) || /[^A-Za-z0-9]/.test(password)) score++;
+
+  if (
+    (/[A-Z]/.test(password) && /[a-z]/.test(password)) ||
+    /[^A-Za-z0-9]/.test(password)
+  ) {
+    score++;
+  }
+
   meter.setAttribute("aria-valuenow", String(score));
+
   if (password.length === 0) {
-    fill.style.width = "0%"; fill.style.background = "#E11D48";
-    text.textContent = "Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.";
+    fill.style.width = "0%";
+    fill.style.background = "#E11D48";
+    text.textContent =
+      "Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.";
   } else if (score <= 1) {
-    fill.style.width = "25%"; fill.style.background = "#E11D48"; text.textContent = "Weak password (estimate).";
+    fill.style.width = "25%";
+    fill.style.background = "#E11D48";
+    text.textContent = "Weak password (estimate).";
   } else if (score === 2) {
-    fill.style.width = "50%"; fill.style.background = "#F59E0B"; text.textContent = "Fair password (estimate).";
+    fill.style.width = "50%";
+    fill.style.background = "#F59E0B";
+    text.textContent = "Fair password (estimate).";
   } else if (score === 3) {
-    fill.style.width = "75%"; fill.style.background = "#0F9D75"; text.textContent = "Good password (estimate).";
+    fill.style.width = "75%";
+    fill.style.background = "#0F9D75";
+    text.textContent = "Good password (estimate).";
   } else {
-    fill.style.width = "100%"; fill.style.background = "#0F9D75"; text.textContent = "Strong password (estimate).";
+    fill.style.width = "100%";
+    fill.style.background = "#0F9D75";
+    text.textContent = "Strong password (estimate).";
   }
 });
 
+// ----------------------------------------
+// 3. SMART AUTHENTICATED USER REDIRECT
+// ----------------------------------------
+
+async function routeAuthenticatedUser() {
+  const client = auth.getSupabaseClient();
+
+  const { data, error } = await client.rpc("get_my_businesses");
+
+  if (error) {
+    console.error("Business lookup failed.", error);
+    throw new Error("BUSINESS_LOOKUP_FAILED");
+  }
+
+  if (!Array.isArray(data)) {
+    throw new Error("INVALID_BUSINESS_RESPONSE");
+  }
+
+  if (data.length > 0) {
+    window.location.replace("dashboard.html");
+  } else {
+    window.location.replace("setup.html");
+  }
+}
+
+// ----------------------------------------
+// 4. CHECK EXISTING SESSION
+// ----------------------------------------
+
 (async function checkExistingSession() {
-  if (!auth) { console.error("Authentication module is unavailable."); return; }
+  if (!auth) {
+    console.error("Authentication module is unavailable.");
+    return;
+  }
+
   try {
     const session = await auth.getSession();
-    if (session) { window.location.replace("setup.html"); }
-  } catch (error) { console.error("Unable to check the current session."); }
+
+    if (session) {
+      registerButton.disabled = true;
+      registerButton.textContent = "Checking account...";
+
+      await routeAuthenticatedUser();
+    }
+  } catch (error) {
+    console.error("Unable to route existing session.", error);
+
+    auth.showMsg(
+      messageElement,
+      "We couldn't verify your business setup. Please open the login page and try again.",
+      "error"
+    );
+
+    registerButton.disabled = true;
+  }
 })();
+
+// ----------------------------------------
+// 5. REGISTRATION FORM
+// ----------------------------------------
 
 registerForm.addEventListener("submit", async function (event) {
   event.preventDefault();
+
   if (registerButton.disabled) return;
+
   if (!auth) {
-    messageElement.textContent = "System is temporarily unavailable. Please try again later.";
+    messageElement.textContent =
+      "System is temporarily unavailable. Please try again later.";
     messageElement.className = "msg msg-error";
     return;
   }
+
   const name = document.getElementById("name").value.trim();
-  const business = document.getElementById("business").value.trim();
-  const email = document.getElementById("email").value.trim().toLowerCase();
+  const email = document.getElementById("email")
+    .value.trim().toLowerCase();
   const password = document.getElementById("password").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
-  const GENERIC_ERROR = "Unable to create account. Please try again.";
-  if (!name || !business) { auth.showMsg(messageElement, "Please fill in all fields.", "error"); return; }
-  if (!auth.isValidEmail(email)) { auth.showMsg(messageElement, "Please enter a valid email address.", "error"); return; }
-  if (!auth.isStrongPassword(password)) { auth.showMsg(messageElement, "Password must be at least 8 characters and contain letters and numbers.", "error"); return; }
-  if (password !== confirmPassword) { auth.showMsg(messageElement, "Passwords do not match. Please try again.", "error"); return; }
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+  if (!name) {
+    auth.showMsg(messageElement, "Please enter your full name.", "error");
+    return;
+  }
+
+  if (!auth.isValidEmail(email)) {
+    auth.showMsg(
+      messageElement,
+      "Please enter a valid email address.",
+      "error"
+    );
+    return;
+  }
+
+  if (!auth.isStrongPassword(password)) {
+    auth.showMsg(
+      messageElement,
+      "Password must be at least 8 characters and contain letters and numbers.",
+      "error"
+    );
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    auth.showMsg(
+      messageElement,
+      "Passwords do not match. Please try again.",
+      "error"
+    );
+    return;
+  }
+
   registerButton.disabled = true;
   registerButton.textContent = "Creating account...";
+
+  let accountCreated = false;
+
   try {
     const client = auth.getSupabaseClient();
+
     const { data, error } = await client.auth.signUp({
       email: email,
       password: password,
       options: {
-        emailRedirectTo: "https://opeyemi888.github.io/yemzy-pay/setup.html",
-        data: { full_name: name, business_name: business }
+        emailRedirectTo:
+          "https://opeyemi888.github.io/yemzy-pay/setup.html",
+        data: {
+          full_name: name
+        }
       }
     });
+
     if (error) {
       const errorCode = String(error.code || "").toLowerCase();
       const errorMessage = String(error.message || "").toLowerCase();
-      const isEmailRateLimit = errorCode === "over_email_send_rate_limit" || errorMessage.includes("email rate limit exceeded") || errorMessage.includes("over_email_send_rate_limit");
-      const userMessage = isEmailRateLimit ? auth.getAuthErrorMessage(error) : GENERIC_ERROR;
+
+      const isEmailRateLimit =
+        errorCode === "over_email_send_rate_limit" ||
+        errorMessage.includes("email rate limit exceeded") ||
+        errorMessage.includes("over_email_send_rate_limit");
+
+      const userMessage = isEmailRateLimit
+        ? auth.getAuthErrorMessage(error)
+        : GENERIC_ERROR;
+
       auth.showMsg(messageElement, userMessage, "error");
+
       registerButton.disabled = false;
       registerButton.textContent = "Create Account";
       return;
     }
+
+    accountCreated = true;
+
     if (data && data.session) {
-      auth.showMsg(messageElement, "Account created successfully. Redirecting...", "success");
-      window.location.replace("setup.html");
+      auth.showMsg(
+        messageElement,
+        "Account created successfully. Checking your business setup...",
+        "success"
+      );
+
+      await routeAuthenticatedUser();
       return;
     }
-    auth.showMsg(messageElement, "If registration can be completed, you will receive an email with the next steps. Please check your inbox and spam folder. You can then log in.", "success");
+
+    // Email confirmation is required.
+    auth.showMsg(
+      messageElement,
+      "If registration can be completed, you will receive an email with the next steps. Please check your inbox and spam folder. You can then log in.",
+      "success"
+    );
+
     registerButton.disabled = false;
     registerButton.textContent = "Create Account";
+
   } catch (error) {
-    console.error("Registration request failed.");
+    console.error("Registration or business lookup failed.");
+
+    if (accountCreated) {
+      auth.showMsg(
+        messageElement,
+        "Your account was created, but we couldn't verify your business setup. Please open the login page to continue.",
+        "error"
+      );
+
+      registerButton.disabled = true;
+      registerButton.textContent = "Account created";
+      return;
+    }
+
     auth.showMsg(messageElement, GENERIC_ERROR, "error");
+
     registerButton.disabled = false;
     registerButton.textContent = "Create Account";
   }
