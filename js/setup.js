@@ -19,6 +19,11 @@
   const businessNameInput = document.getElementById("businessName");
   const submitButton = document.getElementById("setupButton");
   const messageBox = document.getElementById("setupMessage");
+  const setupHeading = document.getElementById("setupHeading");
+  const backToDashboard = document.getElementById("backToDashboard");
+  const ownerNameGroup = document.getElementById("ownerNameGroup");
+  const isAddMode = new URLSearchParams(window.location.search).get("mode") === "add";
+  const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
 
   if (
     !auth ||
@@ -26,7 +31,10 @@
     !fullNameInput ||
     !businessNameInput ||
     !submitButton ||
-    !messageBox
+    !messageBox ||
+    !setupHeading ||
+    !backToDashboard ||
+    !ownerNameGroup
   ) {
     console.error("YEMZY PAY: Setup page elements are missing.");
     return;
@@ -90,9 +98,25 @@
 
       const businesses = await getMyBusinesses();
 
-      if (businesses.length > 0) {
+      if (!isAddMode && businesses.length > 0) {
         goToDashboard();
         return;
+      }
+
+      if (isAddMode) {
+        if (businesses.length === 0) {
+          goToDashboard();
+          return;
+        }
+        setupHeading.textContent = "Add another business";
+        backToDashboard.hidden = false;
+        backToDashboard.style.display = "inline-block";
+        ownerNameGroup.hidden = true;
+        fullNameInput.required = false;
+        showMessage(
+          `You already have ${businesses.length} business(es). This will create a new, separate workspace.`,
+          "info"
+        );
       }
 
       isSetupReady = true;
@@ -100,14 +124,16 @@
 
       messageBox.style.display = "none";
 
-      // Pre-fill the owner's name when available.
-      const metadataName =
-        currentUser.user_metadata?.full_name ||
-        currentUser.user_metadata?.name ||
-        "";
+      // Only collect and pre-fill the profile name during first setup.
+      if (!isAddMode) {
+        const metadataName =
+          currentUser.user_metadata?.full_name ||
+          currentUser.user_metadata?.name ||
+          "";
 
-      if (!fullNameInput.value.trim() && metadataName) {
-        fullNameInput.value = metadataName;
+        if (!fullNameInput.value.trim() && metadataName) {
+          fullNameInput.value = metadataName;
+        }
       }
 
     } catch (error) {
@@ -133,9 +159,11 @@
     const fullName = fullNameInput.value.trim();
     const businessName = businessNameInput.value.trim();
 
-    if (!fullName || !businessName) {
+    if ((!isAddMode && !fullName) || !businessName) {
       showMessage(
-        "Please enter your full name and business name.",
+        isAddMode
+          ? "Please enter your business name."
+          : "Please enter your full name and business name.",
         "error"
       );
       return;
@@ -148,7 +176,11 @@
       // Recheck to prevent duplicate business creation.
       const existingBusinesses = await getMyBusinesses();
 
-      if (existingBusinesses.length > 0) {
+      if (!isAddMode && existingBusinesses.length > 0) {
+        goToDashboard();
+        return;
+      }
+      if (isAddMode && existingBusinesses.length === 0) {
         goToDashboard();
         return;
       }
@@ -182,7 +214,8 @@
       // The RPC succeeded. Never call it again automatically.
       creationAttempted = true;
 
-      if (typeof businessId !== "string" || !businessId.trim()) {
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (typeof businessId !== "string" || !uuidPattern.test(businessId)) {
         showMessage(
           "Your business may have been created, but we couldn't confirm it. Please refresh the page before trying again.",
           "error"
@@ -199,7 +232,7 @@
         (business) => business.business_id === businessId
       );
 
-      if (!createdBusiness) {
+      if (!createdBusiness || createdBusiness.member_role !== "owner") {
         showMessage(
           "Your business was created, but we couldn't verify it yet. Please refresh the page. Do not submit the form again.",
           "error"
@@ -207,19 +240,23 @@
         return;
       }
 
-      // Update the owner's display name.
-      // A profile update failure must not trigger another business creation.
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ full_name: fullName })
-        .eq("id", currentUser.id);
+      // Preserve the existing profile name when adding another business.
+      if (!isAddMode) {
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .update({ full_name: fullName })
+          .eq("id", currentUser.id);
 
-      if (profileError) {
-        console.error(
-          "YEMZY PAY: Business created, but profile name update failed.",
-          profileError
-        );
+        if (profileError) {
+          console.error(
+            "YEMZY PAY: Business created, but profile name update failed.",
+            profileError
+          );
+        }
       }
+
+      // Persist selection only after UUID and owner-membership verification.
+      localStorage.setItem(SELECTED_BUSINESS_KEY, businessId);
 
       showMessage(
         "Your business setup is complete. Redirecting...",
