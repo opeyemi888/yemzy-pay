@@ -170,12 +170,14 @@
           return false;
         }
 
-        const createdAt = Date.parse(business.created_at || "");
-        return (
-          Number.isFinite(createdAt) &&
-          createdAt >= requestStartedAt - 120000 &&
-          createdAt <= Date.now() + 30000
-        );
+        const createdAt = new Date(business.business_created_at).getTime();
+        const ageMs = Date.now() - createdAt;
+        const isRecent =
+          !Number.isNaN(createdAt) &&
+          ageMs >= 0 &&
+          ageMs <= 2 * 60 * 1000;
+
+        return isRecent && createdAt >= requestStartedAt - 120000;
       });
 
       if (candidates.length === 1) {
