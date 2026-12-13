@@ -82,6 +82,146 @@
     return data;
   }
 
+  function isDefiniteCreationFailure(error) {
+    const status = Number(error?.status);
+    const code = String(error?.code || "").toLowerCase();
+    const message = String(error?.message || "").toLowerCase();
+
+    // These responses indicate the request was rejected before a
+    // successful business-creation transaction could be committed.
+    return (
+      [400, 401, 403].includes(status) ||
+      ["p0001", "23502", "23505", "23514", "42501", "22p02"].includes(code) ||
+      message.includes("not authenticated") ||
+      message.includes("business name is required")
+    );
+  }
+
+  function showRecoveryActions({ allowRetry }) {
+    const oldActions = document.getElementById("creationRecoveryActions");
+    if (oldActions) oldActions.remove();
+
+    const actions = document.createElement("div");
+    actions.id = "creationRecoveryActions";
+    actions.style.display = "flex";
+    actions.style.flexWrap = "wrap";
+    actions.style.gap = "10px";
+    actions.style.marginTop = "12px";
+
+    const dashboardButton = document.createElement("button");
+    dashboardButton.type = "button";
+    dashboardButton.textContent = "Go to Dashboard";
+    dashboardButton.addEventListener("click", goToDashboard);
+    actions.appendChild(dashboardButton);
+
+    if (allowRetry) {
+      const retryButton = document.createElement("button");
+      retryButton.type = "button";
+      retryButton.textContent = "Try Again";
+      retryButton.addEventListener("click", () => {
+        creationAttempted = false;
+        setSaving(false);
+        showMessage("You can try creating your business again.", "info");
+      });
+      actions.appendChild(retryButton);
+    }
+
+    messageBox.appendChild(actions);
+  }
+
+  async function updateProfileName(fullName) {
+    if (isAddMode) return;
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({ full_name: fullName })
+      .eq("id", currentUser.id);
+
+    if (error) {
+      console.error(
+        "YEMZY PAY: Business created, but profile name update failed.",
+        error
+      );
+    }
+  }
+
+  async function recoverAmbiguousCreation({
+    businessName,
+    existingBusinessIds,
+    requestStartedAt,
+    fullName
+  }) {
+    creationAttempted = true;
+    showMessage(
+      "Connection interrupted. Checking if your business was created — please wait...",
+      "info"
+    );
+
+    try {
+      const businesses = await getMyBusinesses();
+      const expectedName = businessName.trim().toLocaleLowerCase();
+      const candidates = businesses.filter((business) => {
+        if (
+          existingBusinessIds.has(business.business_id) ||
+          business.member_role !== "owner" ||
+          typeof business.business_name !== "string" ||
+          business.business_name.trim().toLocaleLowerCase() !== expectedName
+        ) {
+          return false;
+        }
+
+        const createdAt = Date.parse(business.created_at || "");
+        return (
+          Number.isFinite(createdAt) &&
+          createdAt >= requestStartedAt - 120000 &&
+          createdAt <= Date.now() + 30000
+        );
+      });
+
+      if (candidates.length === 1) {
+        const createdBusiness = candidates[0];
+        await updateProfileName(fullName);
+        localStorage.setItem(
+          SELECTED_BUSINESS_KEY,
+          createdBusiness.business_id
+        );
+        showMessage(
+          "Your business was created successfully. Redirecting...",
+          "success"
+        );
+        goToDashboard();
+        return;
+      }
+
+      if (candidates.length > 1) {
+        showMessage(
+          "We found more than one possible matching business. To avoid selecting the wrong workspace, please check your Dashboard before trying again.",
+          "error"
+        );
+        showRecoveryActions({ allowRetry: false });
+        return;
+      }
+
+      creationAttempted = false;
+      setSaving(false);
+      showMessage(
+        "We couldn't confirm creation. Check your Dashboard — your business may already exist — before trying again.",
+        "error"
+      );
+      showRecoveryActions({ allowRetry: true });
+    } catch (recoveryError) {
+      console.error(
+        "YEMZY PAY: Business creation recovery check failed.",
+        recoveryError
+      );
+      showMessage(
+        "We couldn't confirm whether your business was created. Please check your Dashboard or refresh this page before attempting another creation.",
+        "error"
+      );
+      showRecoveryActions({ allowRetry: false });
+    }
+  }
+
   async function initializeSetup() {
     try {
       submitButton.disabled = true;
@@ -186,6 +326,10 @@
       }
 
       showMessage("Creating your business securely...", "info");
+      const existingBusinessIds = new Set(
+        existingBusinesses.map((business) => business.business_id)
+      );
+      const requestStartedAt = Date.now();
 
       const { data: businessId, error: createError } =
         await supabase.rpc("create_business_with_owner", {
@@ -202,12 +346,21 @@
       if (createError) {
         console.error("YEMZY PAY: Business creation failed.", createError);
 
-        showMessage(
-          "We couldn't create your business. Please try again.",
-          "error"
-        );
+        if (isDefiniteCreationFailure(createError)) {
+          showMessage(
+            "We couldn't create your business. Please check the details and try again.",
+            "error"
+          );
+          setSaving(false);
+          return;
+        }
 
-        setSaving(false);
+        await recoverAmbiguousCreation({
+          businessName,
+          existingBusinessIds,
+          requestStartedAt,
+          fullName
+        });
         return;
       }
 
@@ -241,19 +394,7 @@
       }
 
       // Preserve the existing profile name when adding another business.
-      if (!isAddMode) {
-        const { error: profileError } = await supabase
-          .from("profiles")
-          .update({ full_name: fullName })
-          .eq("id", currentUser.id);
-
-        if (profileError) {
-          console.error(
-            "YEMZY PAY: Business created, but profile name update failed.",
-            profileError
-          );
-        }
-      }
+      await updateProfileName(fullName);
 
       // Persist selection only after UUID and owner-membership verification.
       localStorage.setItem(SELECTED_BUSINESS_KEY, businessId);
