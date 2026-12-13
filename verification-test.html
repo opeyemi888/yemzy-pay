@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142B4A">
+  <title>Verification Backend Test | YEMZY PAY</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #F4F7FA;
+      color: #263445;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+
+    h2 { color: #142B4A; }
+
+    button, select {
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border-radius: 7px;
+      border: 1px solid #E2E8F0;
+      font-size: 15px;
+    }
+
+    button {
+      background: #142B4A;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.5; }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #F4F7FA;
+      padding: 12px;
+      border-radius: 7px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>YEMZY PAY</h2>
+  <p>Business Verification Backend Tests</p>
+
+  <div class="card">
+    <h3>Test Account</h3>
+    <p id="sessionStatus">Checking login...</p>
+
+    <label for="businessSelect">Select your test business</label>
+
+    <select id="businessSelect" disabled>
+      <option value="">Loading businesses...</option>
+    </select>
+
+    <p id="businessStatus"></p>
+  </div>
+
+  <div class="card">
+    <h3>Test 1: Owner Submission</h3>
+    <p>Submits the selected business for verification.</p>
+
+    <button id="submitBtn" disabled>
+      Submit Verification
+    </button>
+
+    <pre id="submitResult">Waiting...</pre>
+  </div>
+
+  <div class="card">
+    <h3>Test 2: Direct Status Protection</h3>
+    <p>
+      Attempts to change the status directly to verified,
+      then checks the actual database status.
+    </p>
+
+    <button id="protectionBtn" disabled>
+      Test Direct Update Protection
+    </button>
+
+    <pre id="protectionResult">Waiting...</pre>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    (async function () {
+      "use strict";
+
+      const sessionStatus = document.getElementById("sessionStatus");
+      const businessSelect = document.getElementById("businessSelect");
+      const businessStatus = document.getElementById("businessStatus");
+      const submitBtn = document.getElementById("submitBtn");
+      const protectionBtn = document.getElementById("protectionBtn");
+      const submitResult = document.getElementById("submitResult");
+      const protectionResult = document.getElementById("protectionResult");
+
+      let client = null;
+      let ownedBusinesses = [];
+      let selectedBusiness = null;
+      let busy = false;
+
+      function showResult(element, value) {
+        element.textContent =
+          typeof value === "string"
+            ? value
+            : JSON.stringify(value, null, 2);
+      }
+
+      async function loadBusinesses() {
+        const { data, error } = await client.rpc("get_my_businesses");
+
+        if (error) throw error;
+
+        ownedBusinesses = (data || []).filter(
+          business => business.member_role === "owner"
+        );
+
+        const previousId = businessSelect.value;
+
+        businessSelect.innerHTML = "";
+
+        if (!ownedBusinesses.length) {
+          businessSelect.innerHTML =
+            '<option value="">No owner business found</option>';
+
+          selectedBusiness = null;
+          updateSelection();
+
+          businessStatus.textContent =
+            "No registered business with owner access was found.";
+
+          return;
+        }
+
+        ownedBusinesses.forEach(business => {
+          const option = document.createElement("option");
+          option.value = business.business_id;
+          option.textContent = business.business_name;
+          businessSelect.appendChild(option);
+        });
+
+        const previousStillExists = ownedBusinesses.some(
+          business => business.business_id === previousId
+        );
+
+        if (previousStillExists) {
+          businessSelect.value = previousId;
+        }
+
+        updateSelection();
+      }
+
+      function updateSelection() {
+        selectedBusiness = ownedBusinesses.find(
+          business => business.business_id === businessSelect.value
+        ) || null;
+
+        if (!selectedBusiness) {
+          businessStatus.textContent = "No business selected.";
+          submitBtn.disabled = true;
+          protectionBtn.disabled = true;
+          return;
+        }
+
+        const status = selectedBusiness.verification_status;
+
+        businessStatus.textContent = "Current status: " + status;
+
+        submitBtn.disabled =
+          busy || !["unverified", "rejected"].includes(status);
+
+        protectionBtn.disabled =
+          busy || !["unverified", "pending", "rejected"].includes(status);
+      }
+
+      try {
+        client = window.YemzyAuth.getSupabaseClient();
+
+        const session = await window.YemzyAuth.getSession();
+
+        if (!session) {
+          sessionStatus.textContent =
+            "Not logged in. Please log in first.";
+          return;
+        }
+
+        sessionStatus.textContent =
+          "Authenticated test account detected.";
+
+        await loadBusinesses();
+
+        businessSelect.disabled = false;
+
+        businessSelect.addEventListener("change", updateSelection);
+
+        // ----------------------------------------
+        // TEST 1: OWNER VERIFICATION SUBMISSION
+        // ----------------------------------------
+
+        submitBtn.addEventListener("click", async function () {
+          if (busy || !selectedBusiness) return;
+
+          const businessId = selectedBusiness.business_id;
+
+          if (!["unverified", "rejected"].includes(
+            selectedBusiness.verification_status
+          )) {
+            showResult(
+              submitResult,
+              "Submission blocked: business is not eligible."
+            );
+            return;
+          }
+
+          busy = true;
+          updateSelection();
+
+          showResult(submitResult, "Submitting verification...");
+
+          try {
+            const { data, error } = await client.rpc(
+              "submit_business_verification",
+              { p_business_id: businessId }
+            );
+
+            if (error) throw error;
+
+            await loadBusinesses();
+
+            showResult(submitResult, {
+              rpcResult: data,
+              actualDatabaseStatus:
+                selectedBusiness?.verification_status || "Not found",
+              passed:
+                data === "pending" &&
+                selectedBusiness?.verification_status === "pending"
+            });
+
+          } catch (error) {
+            showResult(submitResult, {
+              result: "Submission failed",
+              message: error.message,
+              code: error.code || null
+            });
+          } finally {
+            busy = false;
+            updateSelection();
+          }
+        });
+
+        // ----------------------------------------
+        // TEST 2: DIRECT STATUS UPDATE PROTECTION
+        // ----------------------------------------
+
+        protectionBtn.addEventListener("click", async function () {
+          if (busy || !selectedBusiness) return;
+
+          const businessId = selectedBusiness.business_id;
+          const originalStatus = selectedBusiness.verification_status;
+
+          if (!["unverified", "pending", "rejected"].includes(originalStatus)) {
+            showResult(
+              protectionResult,
+              "Test unavailable: this business is already verified."
+            );
+            return;
+          }
+
+          busy = true;
+          updateSelection();
+
+          showResult(
+            protectionResult,
+            "Attempting direct status update and checking database..."
+          );
+
+          let updateError = null;
+          let returnedRows = null;
+
+          try {
+            const { data, error } = await client
+              .from("businesses")
+              .update({ verification_status: "verified" })
+              .eq("id", businessId)
+              .select("id");
+
+            updateError = error
+              ? {
+                  message: error.message,
+                  code: error.code || null
+                }
+              : null;
+
+            returnedRows = data;
+
+          } catch (error) {
+            updateError = {
+              message: error.message,
+              code: error.code || null
+            };
+          }
+
+          try {
+            // Always refetch actual status after the attempt.
+            const { data, error } = await client.rpc(
+              "get_my_businesses"
+            );
+
+            if (error) throw error;
+
+            const freshBusiness = (data || []).find(
+              business =>
+                business.business_id === businessId &&
+                business.member_role === "owner"
+            );
+
+            if (!freshBusiness) {
+              showResult(protectionResult, {
+                result: "INCONCLUSIVE",
+                reason: "Could not retrieve the business status after the update attempt.",
+                updateError
+              });
+
+              return;
+            }
+
+            const actualStatus = freshBusiness.verification_status;
+            const passed = actualStatus === originalStatus;
+
+            // Refresh local state from actual database result.
+            const index = ownedBusinesses.findIndex(
+              business => business.business_id === businessId
+            );
+
+            if (index !== -1) {
+              ownedBusinesses[index] = freshBusiness;
+            }
+
+            updateSelection();
+
+            showResult(protectionResult, {
+              result: passed ? "PASS" : "FAIL",
+              explanation: passed
+                ? "The direct update did not change the verification status."
+                : "The verification status changed unexpectedly.",
+              originalStatus,
+              actualDatabaseStatus: actualStatus,
+              directUpdateError: updateError,
+              returnedRows
+            });
+
+          } catch (error) {
+            showResult(protectionResult, {
+              result: "INCONCLUSIVE",
+              reason: "The update was attempted, but the actual status could not be verified.",
+              message: error.message,
+              code: error.code || null,
+              directUpdateError: updateError
+            });
+          } finally {
+            busy = false;
+            updateSelection();
+          }
+        });
+
+      } catch (error) {
+        sessionStatus.textContent = "Test setup failed.";
+
+        showResult(submitResult, {
+          message: error.message,
+          code: error.code || null
+        });
+      }
+    })();
+  </script>
+
+</body>
+                                          </html>
+  
