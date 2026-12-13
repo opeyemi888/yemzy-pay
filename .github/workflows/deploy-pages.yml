@@ -1,0 +1,75 @@
+# DO NOT EDIT ON ONE BRANCH ONLY — KEEP IDENTICAL ON main AND yemzy-development
+name: Deploy YEMZY PAY Website
+
+on:
+  push:
+    branches:
+      - main
+      - yemzy-development
+    # Avoid a premature run when this workflow file is first added.
+    # Use workflow_dispatch after Pages is switched to GitHub Actions.
+    paths-ignore:
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout live main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-site
+          fetch-depth: 1
+
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: yemzy-development
+          path: development-site
+          fetch-depth: 1
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build combined website
+        run: |
+          mkdir -p public
+
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            main-site/ public/
+
+          mkdir -p public/dev
+
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            development-site/ public/dev/
+
+          touch public/.nojekyll
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
