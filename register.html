@@ -378,7 +378,7 @@ registerForm.addEventListener("submit", async function (event) {
       password: password,
       options: {
         emailRedirectTo:
-          "https://opeyemi888.github.io/yemzy-pay/setup.html",
+          new URL("setup.html", window.location.href).href,
         data: {
           full_name: name
         }
