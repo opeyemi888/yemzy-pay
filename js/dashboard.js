@@ -46,6 +46,7 @@
     };
   }
 
+  const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
   let businesses = [];
   let selectedBusinessId = null;
   let dashboardRequestId = 0;
@@ -419,6 +420,7 @@
 
     selector.addEventListener("change", async () => {
       selectedBusinessId = selector.value;
+      localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusinessId);
       selector.style.display = "none";
       elements.businessButton.setAttribute(
         "aria-expanded",
@@ -453,15 +455,20 @@
     );
     if (businesses.length === 0) {
       selectedBusinessId = null;
-      createBusinessSelector();
-      updateStatistics([]);
-      renderEmployees([]);
-      showMessage(
-        "No business is linked to this account yet."
-      );
+      localStorage.removeItem(SELECTED_BUSINESS_KEY);
+      window.location.replace("setup.html");
       return;
     }
-    selectedBusinessId = businesses[0].business_id;
+
+    // localStorage is an untrusted persistence hint, never proof of access.
+    const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+    const storedBusinessIsAuthorised = businesses.some(
+      (business) => business.business_id === storedBusinessId
+    );
+    selectedBusinessId = storedBusinessIsAuthorised
+      ? storedBusinessId
+      : businesses[0].business_id;
+    localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusinessId);
     createBusinessSelector();
     await loadBusinessDashboard(selectedBusinessId);
   }
