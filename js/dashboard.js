@@ -34,6 +34,7 @@
     elements = {
       greeting: document.querySelector(".welcome-copy h1"),
       avatar: document.querySelector(".profile-avatar"),
+      logoutButton: document.querySelector("#logoutButton"),
       businessButton: document.querySelector(".business-switcher"),
       businessName: document.querySelector(".business-name"),
       verificationNotice: document.querySelector(".verification-notice"),
@@ -553,6 +554,25 @@
     // FIX 1 continued: capture elements here, after DOM is ready
     initElements();
     showLoadingValues();
+
+    if (elements.logoutButton) {
+      elements.logoutButton.addEventListener("click", async () => {
+        elements.logoutButton.disabled = true;
+        elements.logoutButton.textContent = "Logging out...";
+        try {
+          await auth.logout();
+        } catch (logoutError) {
+          console.error("YEMZY PAY: Logout failed.", logoutError);
+          elements.logoutButton.disabled = false;
+          elements.logoutButton.textContent = "Log out";
+          showMessage(
+            "We couldn't log you out. Please check your connection and try again.",
+            true
+          );
+        }
+      });
+    }
+
     try {
       const session = await auth.requireAuth();
       if (!session) {
