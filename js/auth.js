@@ -105,6 +105,7 @@
       throw error;
     }
 
+    localStorage.removeItem("yemzy_pay_selected_business_id");
     window.location.replace("login.html");
   }
 
