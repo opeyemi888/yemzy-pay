@@ -103,7 +103,21 @@
 
   async function initialiseForUser() {
     if (authPage) {
-      apply("light");
+      let returningTheme = null;
+      try {
+        if (/\\/login\\.html$/.test(location.pathname)) {
+          const lastUserId = localStorage.getItem("yemzy_pay_last_user_id");
+          if (lastUserId) {
+            const saved = localStorage.getItem(KEY + ":" + lastUserId);
+            if (valid(saved)) returningTheme = saved;
+          }
+        }
+        if (!returningTheme && !localStorage.getItem(LEGACY_MIGRATION_KEY)) {
+          const legacy = localStorage.getItem(KEY);
+          if (valid(legacy)) returningTheme = legacy;
+        }
+      } catch (_) {}
+      apply(returningTheme || "light");
       return;
     }
     try {
