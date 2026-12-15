@@ -31,7 +31,9 @@
   const setupHeading = document.getElementById("setupHeading");
   const backToDashboard = document.getElementById("backToDashboard");
   const ownerNameGroup = document.getElementById("ownerNameGroup");
-  const isAddMode = new URLSearchParams(window.location.search).get("mode") === "add";
+  const setupMode = new URLSearchParams(window.location.search).get("mode");
+  const isAddMode = setupMode === "add";
+  const isRegistrationMode = setupMode === "registration";
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
 
   if (
@@ -63,8 +65,10 @@
   let isSetupReady = false;
   let isSaving = false;
   let creationAttempted = false;
+  let isEditMode = false;
+  let editingBusinessId = null;
 
-  const originalButtonText = isAddMode ? "Add Business" : submitButton.textContent;
+  let originalButtonText = isAddMode ? "Add Business" : submitButton.textContent;
 
   function showMessage(message, type = "info") {
     messageBox.textContent = message;
@@ -154,7 +158,7 @@
   }
 
   async function updateProfileName(fullName) {
-    if (isAddMode) return;
+    if (isAddMode || isEditMode) return;
 
     const { error } = await supabase
       .from("profiles")
@@ -206,7 +210,7 @@
 
       if (candidates.length === 1) {
         const createdBusiness = candidates[0];
-        await updateProfileName(fullName);
+        if (!isEditMode) await updateProfileName(fullName);
         persistSelectedBusiness(createdBusiness.business_id);
         showMessage(
           "Your business was created successfully. Redirecting...",
@@ -250,21 +254,11 @@
       submitButton.disabled = true;
 
       const session = await auth.requireAuth();
-
-      if (!session || !session.user) {
-        return;
-      }
-
+      if (!session || !session.user) return;
       currentUser = session.user;
 
       showMessage("Checking your account...", "info");
-
       const businesses = await getMyBusinesses();
-
-      if (!isAddMode && businesses.length > 0) {
-        goToDashboard();
-        return;
-      }
 
       if (isAddMode) {
         if (businesses.length === 0) {
@@ -275,43 +269,82 @@
         if (setupIntro) setupIntro.textContent = "Create a separate business workspace. Add the details below so each business is properly registered.";
         skipSetupButton.hidden = true;
         submitButton.textContent = "Add Business";
+        originalButtonText = "Add Business";
         backToDashboard.hidden = false;
         backToDashboard.style.display = "inline-block";
         ownerNameGroup.hidden = true;
         fullNameInput.required = false;
-        showMessage(
-          `You already have ${businesses.length} business(es). This will create a new, separate workspace.`,
-          "info"
-        );
+        showMessage("This will create a new, separate business workspace.", "info");
+      } else if (isRegistrationMode && businesses.length > 0) {
+        const storedId =
+          localStorage.getItem(`${SELECTED_BUSINESS_KEY}:${currentUser.id}`) ||
+          localStorage.getItem(SELECTED_BUSINESS_KEY);
+        const selected = businesses.find((business) => business.business_id === storedId) || businesses[0];
+
+        if (!selected || selected.member_role !== "owner") {
+          goToDashboard();
+          return;
+        }
+
+        const { data: details, error } = await supabase
+          .from("businesses")
+          .select("name,email,phone,address,city,state,industry,company_size")
+          .eq("id", selected.business_id)
+          .maybeSingle();
+
+        if (error || !details) {
+          throw new Error("We couldn't load this business registration. Please try again.");
+        }
+
+        isEditMode = true;
+        editingBusinessId = selected.business_id;
+        setupHeading.textContent = "Business Registration";
+        if (setupIntro) setupIntro.textContent = "Review and complete the registration details for your selected business. Saving changed details will require the business to be verified again.";
+        skipSetupButton.hidden = true;
+        submitButton.textContent = "Save Business Registration";
+        originalButtonText = "Save Business Registration";
+        backToDashboard.hidden = false;
+        backToDashboard.style.display = "inline-block";
+        ownerNameGroup.hidden = true;
+        fullNameInput.required = false;
+
+        businessNameInput.value = details.name || selected.business_name || "";
+        businessEmailInput.value = details.email || "";
+        businessPhoneInput.value = details.phone || "";
+        businessAddressInput.value = details.address || "";
+        businessCityInput.value = details.city || "";
+        businessStateInput.value = details.state || "";
+        businessIndustryInput.value = details.industry || "";
+        companySizeInput.value = details.company_size || "";
+        showMessage("Business registration details loaded. Complete any missing information and save.", "info");
+      } else if (!isAddMode && businesses.length > 0) {
+        goToDashboard();
+        return;
       }
 
-      if (!isAddMode) skipSetupButton.hidden = false;
+      if (!isAddMode && !isEditMode) {
+        skipSetupButton.hidden = false;
+      }
 
       isSetupReady = true;
       submitButton.disabled = false;
+      if (!isEditMode && !isAddMode) messageBox.style.display = "none";
 
-      messageBox.style.display = "none";
-
-      // Only collect and pre-fill the profile name during first setup.
-      if (!isAddMode) {
+      if (!isAddMode && !isEditMode) {
         const metadataName =
           currentUser.user_metadata?.full_name ||
           currentUser.user_metadata?.name ||
           "";
-
         if (!fullNameInput.value.trim() && metadataName) {
           fullNameInput.value = metadataName;
         }
       }
-
     } catch (error) {
       console.error("YEMZY PAY: Setup initialization failed.", error);
-
       isSetupReady = false;
       submitButton.disabled = true;
-
       showMessage(
-        "We couldn't verify your account setup. Please refresh the page and try again.",
+        error.message || "We couldn't verify your account setup. Please refresh the page and try again.",
         "error"
       );
     }
@@ -335,18 +368,18 @@
     const companySize = companySizeInput.value;
 
     const invalidEmail = businessEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail);
-    if ((!isAddMode && !fullName) || !businessName || !businessPhone || !businessAddress || !businessCity || !businessState || !businessIndustry || !companySize || invalidEmail) {
+    if ((!isAddMode && !isEditMode && !fullName) || !businessName || !businessPhone || !businessAddress || !businessCity || !businessState || !businessIndustry || !companySize || invalidEmail) {
       showMessage(
         isAddMode
           ? "Please complete all required business details. Business email is optional."
-          : "Please complete your name and all required business details. Business email is optional.",
+          : (isEditMode ? "Please complete all required business details. Business email is optional." : "Please complete your name and all required business details. Business email is optional."),
         "error"
       );
       return;
     }
 
     setSaving(true);
-    showMessage("Checking your account before creating your business...", "info");
+    showMessage(isEditMode ? "Checking your business registration..." : "Checking your account before creating your business...", "info");
 
     try {
       // Recheck to prevent duplicate business creation.
@@ -361,28 +394,34 @@
         return;
       }
 
-      showMessage("Creating your business securely...", "info");
+      showMessage(isEditMode ? "Saving your business registration securely..." : "Creating your business securely...", "info");
       const existingBusinessIds = new Set(
         existingBusinesses.map((business) => business.business_id)
       );
       const requestStartedAt = Date.now();
 
-      const { data: businessId, error: createError } =
-        await supabase.rpc("create_business_with_owner", {
-          p_name: businessName,
-          p_email: businessEmail || null,
-          p_phone: businessPhone,
-          p_address: businessAddress,
-          p_city: businessCity,
-          p_state: businessState,
-          p_industry: businessIndustry,
-          p_company_size: companySize
-        });
+      const rpcArgs = {
+        p_name: businessName,
+        p_email: businessEmail || null,
+        p_phone: businessPhone,
+        p_address: businessAddress,
+        p_city: businessCity,
+        p_state: businessState,
+        p_industry: businessIndustry,
+        p_company_size: companySize
+      };
+
+      const { data: businessId, error: createError } = isEditMode
+        ? await supabase.rpc("update_business_registration", {
+            p_business_id: editingBusinessId,
+            ...rpcArgs
+          })
+        : await supabase.rpc("create_business_with_owner", rpcArgs);
 
       if (createError) {
         console.error("YEMZY PAY: Business creation failed.", createError);
 
-        if (isDefiniteCreationFailure(createError)) {
+        if (isEditMode || isDefiniteCreationFailure(createError)) {
           showMessage(
             "We couldn't create your business. Please check the details and try again.",
             "error"
@@ -412,7 +451,7 @@
         return;
       }
 
-      showMessage("Verifying your new business...", "info");
+      showMessage(isEditMode ? "Confirming your updated registration..." : "Verifying your new business...", "info");
 
       // Confirm that the returned UUID belongs to this user.
       const businesses = await getMyBusinesses();
@@ -468,7 +507,7 @@
   });
 
   skipSetupButton.addEventListener("click", async () => {
-    if (isAddMode || !isSetupReady || isSaving) return;
+    if (isAddMode || isEditMode || !isSetupReady || isSaving) return;
     skipSetupButton.disabled = true;
     skipSetupButton.textContent = "Skipping...";
     try {
