@@ -54,9 +54,20 @@ The repository tree currently contains:
 
 The three development files correspond to the three development migration rows. They are not a replacement for the missing historical production migration files.
 
+### `yemzy-release-candidate`
+
+The release-candidate tree currently contains:
+
+- `supabase/ENVIRONMENTS.md`
+- `supabase/migrations/20261215225810_initial_yemzy_pay_schema.sql`
+- `supabase/migrations/20261215225949_harden_rls_auto_enable_permissions.sql`
+- `supabase/migrations/20261215230041_harden_internal_audit_and_rls_helper.sql`
+
+The release-candidate branch does not have its own Supabase database; its configuration is production-oriented. Do not apply its migrations to production simply because they are present in that branch. The reconstructed baseline and helper hardening are already represented in the isolated development database by the development migration chain.
+
 ## Important baseline warning
 
-The 1,801-line development baseline was reconstructed from production schema metadata. Its original reproducible generation command was not recorded. The file includes a development Vault secret bootstrap near its end.
+The 1,807-line development baseline was reconstructed from production schema metadata. Its original reproducible generation command was not recorded. The file includes a development Vault secret bootstrap near its end.
 
 Its version `20261215225810` sorts before the production hardening migration `20261215230041`, while the reconstructed schema snapshot includes later hardening state. Therefore the baseline timestamp is not a valid chronological production migration marker.
 
@@ -77,7 +88,7 @@ Not yet verified:
 
 - A full authoritative `supabase migration list` comparison from a local CLI checkout.
 - A reproducible `supabase db diff` report for both environments.
-- Full original SQL recovery for the ten missing historical production migrations.
+- Full original SQL recovery for the ten missing historical production migrations. A search of the current `main`, `yemzy-development`, and `yemzy-release-candidate` trees and Git history did not recover those ten original SQL files.
 - Live negative tests with two authenticated users for cross-business employee and bank-detail isolation.
 - Live anonymous-role attempts against bank RPCs and direct Vault access.
 - Browser-level storage/session isolation across the root and `/dev/` Pages paths.
