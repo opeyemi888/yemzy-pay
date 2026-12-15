@@ -34,6 +34,14 @@
     return true;
   }
   apply(read() || "light");
+  // Load the shared premium motion layer on every page without changing page logic.
+  if (!document.querySelector("script[data-yemzy-premium]")) {
+    const premiumScript = document.createElement("script");
+    premiumScript.src = "./js/premium.js";
+    premiumScript.defer = true;
+    premiumScript.dataset.yemzyPremium = "true";
+    document.head.appendChild(premiumScript);
+  }
   window.YemzyAppearance = { get: read, set: save, apply };
 
   function buildMenuControls() {
