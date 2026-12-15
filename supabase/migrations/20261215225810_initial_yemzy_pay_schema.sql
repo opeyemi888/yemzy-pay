@@ -1,6 +1,12 @@
--- YEMZY PAY development baseline reconstructed from production schema metadata.
--- No production records or production encryption secrets are copied.
--- Development receives an independently generated bank encryption key in its own Vault.
+-- ============================================================
+-- DEV BASELINE ONLY — NEVER APPLY TO PRODUCTION.
+-- Reconstructed from production schema metadata for the isolated
+-- YEMZY PAY development project. This is not a chronological
+-- production migration and must not be marked applied in prod.
+-- The final DO block bootstraps a DEV-ONLY Vault encryption key.
+-- No production rows or production encryption secrets are copied.
+-- See supabase/MIGRATION_HISTORY.md before changing migration flow.
+-- ============================================================
 
 create extension if not exists pgcrypto with schema extensions;
 
