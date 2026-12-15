@@ -200,3 +200,5 @@ html[data-theme="dark"] body .drawer-brand strong,
 html[data-theme="dark"] body .drawer-close { color:#F8FAFC !important; }
 html[data-theme="dark"] body .drawer-brand small,
 html[data-theme="dark"] body .business-menu-message { color:#C5D0DF !important; }
+
+/* Dark theme contrast update: V1 review pass */
