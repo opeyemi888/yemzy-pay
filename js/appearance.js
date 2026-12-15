@@ -119,15 +119,23 @@
     }
 
     let theme = read();
+    let isNewAccountAwaitingChoice = false;
+    try {
+      isNewAccountAwaitingChoice =
+        localStorage.getItem(pendingChoiceKey(currentUserId)) === "1";
+    } catch (_) {}
+
     if (!theme) {
-      // Safely migrate the old shared setting once to the first authenticated
-      // account after this update; later accounts never inherit it.
+      // Never transfer an old shared preference into a newly registered
+      // account that is waiting to make its own first theme choice.
       try {
         if (!localStorage.getItem(LEGACY_MIGRATION_KEY)) {
-          const legacy = localStorage.getItem(KEY);
-          if (valid(legacy)) {
-            localStorage.setItem(userThemeKey(), legacy);
-            theme = legacy;
+          if (!isNewAccountAwaitingChoice) {
+            const legacy = localStorage.getItem(KEY);
+            if (valid(legacy)) {
+              localStorage.setItem(userThemeKey(), legacy);
+              theme = legacy;
+            }
           }
           localStorage.removeItem(KEY);
           localStorage.setItem(LEGACY_MIGRATION_KEY, "1");
