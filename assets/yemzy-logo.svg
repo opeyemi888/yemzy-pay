@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-labelledby="title desc">
+  <title id="title">YEMZY PAY</title>
+  <desc id="desc">Geometric Y mark in navy and emerald beside the YEMZY PAY wordmark.</desc>
+  <g transform="translate(8 8)">
+    <path d="M12 8h29l31 35 31-35h29L72 83 12 8Z" fill="#142B4A"/>
+    <path d="M72 43 103 8h29L72 83V43Z" fill="#0F9D75"/>
+    <path d="M58 68h28v36H58z" fill="#142B4A"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="800">
+    <text x="166" y="69" font-size="49" letter-spacing="-2.4" fill="#142B4A">YEMZY</text>
+    <text x="365" y="69" font-size="49" letter-spacing="-2.2" fill="#0F9D75">PAY</text>
+    <text x="169" y="94" font-size="12" font-weight="600" letter-spacing="3.1" fill="#64748B">PAYROLL. SIMPLIFIED.</text>
+  </g>
+</svg>
