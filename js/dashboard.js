@@ -471,7 +471,7 @@
       selectedBusinessId = storedIsAuthorised ? storedId : businesses[0].business_id;
       localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusinessId);
       createBusinessSelector();
-      if (previousId && previousId !== selectedBusinessId) {
+      if (previousId !== selectedBusinessId) {
         if (elements.employeeList) elements.employeeList.replaceChildren();
         if (elements.employeeSection) elements.employeeSection.hidden = true;
         await loadBusinessDashboard(selectedBusinessId);
