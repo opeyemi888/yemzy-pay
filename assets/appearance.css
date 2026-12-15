@@ -430,3 +430,76 @@ html[data-theme="dark"] body .yemzy-brand-stage .yp-pay { color:#53CFA2 !importa
 html[data-theme="dark"] body .yemzy-brand-stage .yp-tagline { color:#A8B6C8 !important; }
 @keyframes yp-brand-enter { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce) { .yemzy-brand-stage { animation:none !important; } }
+
+
+/* Light-mode clarity for the Business Overview date-range selector. */
+html[data-theme="light"] body .chart-period {
+  background:#F1F7F4 !important;
+  border:1px solid #C8DED2 !important;
+}
+html[data-theme="light"] body .chart-period button {
+  color:#40566A !important;
+  background:transparent !important;
+  border:1px solid transparent !important;
+  opacity:1 !important;
+  font-weight:800 !important;
+}
+html[data-theme="light"] body .chart-period button[aria-pressed="true"] {
+  color:#FFFFFF !important;
+  background:#0F9D75 !important;
+  border-color:#0F9D75 !important;
+  box-shadow:0 2px 7px rgba(15,157,117,.24) !important;
+}
+html[data-theme="light"] body .chart-period button:focus-visible {
+  outline:2px solid #142B4A !important;
+  outline-offset:2px !important;
+}
+
+/* Authentication wordmark: YEMZY, then PAY, then the motto;
+   the motto exits first, followed by YEMZY and then PAY. */
+.yemzy-brand-stage .yp-wordmark {
+  animation:none !important;
+  display:flex !important;
+  align-items:baseline;
+  justify-content:center;
+  gap:.22em;
+}
+.yemzy-brand-stage .yp-yemzy,
+.yemzy-brand-stage .yp-pay,
+.yemzy-brand-stage .yp-tagline {
+  opacity:0;
+  will-change:opacity,transform;
+}
+.yemzy-brand-stage .yp-yemzy {
+  animation:yp-auth-yemzy 8.4s ease-in-out infinite;
+}
+.yemzy-brand-stage .yp-pay {
+  animation:yp-auth-pay 8.4s ease-in-out infinite;
+}
+.yemzy-brand-stage .yp-tagline {
+  animation:yp-auth-tagline 8.4s ease-in-out infinite;
+}
+@keyframes yp-auth-yemzy {
+  0%,7% {opacity:0;transform:translateX(-10px)}
+  15%,58% {opacity:1;transform:translateX(0)}
+  66%,100% {opacity:0;transform:translateX(-10px)}
+}
+@keyframes yp-auth-pay {
+  0%,14% {opacity:0;transform:translateX(10px)}
+  22%,68% {opacity:1;transform:translateX(0)}
+  77%,100% {opacity:0;transform:translateX(10px)}
+}
+@keyframes yp-auth-tagline {
+  0%,24% {opacity:0;transform:translateY(6px)}
+  32%,48% {opacity:1;transform:translateY(0)}
+  56%,100% {opacity:0;transform:translateY(-5px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .yemzy-brand-stage .yp-yemzy,
+  .yemzy-brand-stage .yp-pay,
+  .yemzy-brand-stage .yp-tagline {
+    animation:none !important;
+    opacity:1 !important;
+    transform:none !important;
+  }
+}
