@@ -659,3 +659,26 @@ html:not([data-theme="dark"]) body .chart-period button[aria-pressed="true"] {
   .yemzy-brand-stage .yp-tagline {animation:none !important;stroke-dashoffset:0 !important;fill:currentColor !important;opacity:1 !important;transform:none !important}
   .yemzy-brand-stage .yp-write-pay {fill:#0F9D75 !important}
 }
+
+
+/* Authentication animation layout fix: preserve the existing artwork and
+   animation while keeping the brand stage in normal page flow. */
+body:has(.auth-section) .auth-wrap > .yemzy-brand-stage {
+  position:static !important;
+  inset:auto !important;
+  float:none !important;
+  display:flex !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  min-height:104px;
+  margin:0 auto 24px !important;
+  transform:none !important;
+  z-index:auto !important;
+  flex:none !important;
+  overflow:visible;
+}
+body:has(.auth-section) .auth-wrap {
+  position:static !important;
+  overflow:visible !important;
+}
