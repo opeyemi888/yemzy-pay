@@ -224,3 +224,39 @@ html[data-theme="dark"] body .encouragement p {
 html[data-theme="dark"] body .encouragement .trophy {
   color:#70DDB5 !important;
 }
+
+
+/* Targeted contrast fixes requested during V1 dark-mode review */
+/* Recent Activity intentionally stays white in dark mode, so its text must stay dark too. */
+html[data-theme="dark"] body .panel:has(#activityList) {
+  background:#FFFFFF !important;
+  border-color:#D9E3EC !important;
+  color:#263445 !important;
+}
+html[data-theme="dark"] body .panel:has(#activityList) .panel-head h2,
+html[data-theme="dark"] body .panel:has(#activityList) .activity-copy strong {
+  color:#142B4A !important;
+}
+html[data-theme="dark"] body .panel:has(#activityList) .panel-subtitle,
+html[data-theme="dark"] body .panel:has(#activityList) .activity-copy span,
+html[data-theme="dark"] body .panel:has(#activityList) .activity-time {
+  color:#526477 !important;
+}
+html[data-theme="dark"] body .panel:has(#activityList) .activity-icon {
+  background:#E5F6EF !important;
+  color:#0F805F !important;
+}
+
+/* The employee account-number reveal control must remain legible. */
+html[data-theme="dark"] body .reveal {
+  min-width:76px !important;
+  padding:0 12px !important;
+  background:#1B3650 !important;
+  border:1px solid #3D5B76 !important;
+  color:#8DE3C2 !important;
+  font-weight:800 !important;
+}
+html[data-theme="dark"] body .reveal:focus-visible {
+  outline:2px solid #70DDB5 !important;
+  outline-offset:2px !important;
+}
