@@ -80,7 +80,7 @@
     isSaving = saving;
     submitButton.disabled = saving || !isSetupReady;
     submitButton.textContent = saving
-      ? "Creating business..."
+      ? (isEditMode ? "Saving business details..." : "Creating business...")
       : originalButtonText;
   }
 
@@ -385,13 +385,16 @@
       // Recheck to prevent duplicate business creation.
       const existingBusinesses = await getMyBusinesses();
 
-      if (!isAddMode && existingBusinesses.length > 0) {
+      if (!isAddMode && !isEditMode && existingBusinesses.length > 0) {
         goToDashboard();
         return;
       }
       if (isAddMode && existingBusinesses.length === 0) {
         goToDashboard();
         return;
+      }
+      if (isEditMode && !existingBusinesses.some((business) => business.business_id === editingBusinessId && business.member_role === "owner")) {
+        throw new Error("You must be the business owner to update registration details.");
       }
 
       showMessage(isEditMode ? "Saving your business registration securely..." : "Creating your business securely...", "info");
@@ -423,7 +426,9 @@
 
         if (isEditMode || isDefiniteCreationFailure(createError)) {
           showMessage(
-            "We couldn't create your business. Please check the details and try again.",
+            isEditMode
+              ? "We couldn't update your business registration. Please check the details and try again."
+              : "We couldn't create your business. Please check the details and try again.",
             "error"
           );
           setSaving(false);
@@ -481,7 +486,9 @@
       }
 
       showMessage(
-        "Your business setup is complete. Redirecting...",
+        isEditMode
+          ? "Your business registration has been updated. If details changed, verification will be required again. Redirecting..."
+          : "Your business setup is complete. Redirecting...",
         "success"
       );
 
