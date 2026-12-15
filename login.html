@@ -221,11 +221,9 @@ async function routeAuthenticatedUser() {
     throw new Error("INVALID_BUSINESS_RESPONSE");
   }
 
-  if (data.length > 0) {
-    window.location.replace("dashboard.html");
-  } else {
-    window.location.replace("setup.html");
-  }
+  // A user who skipped business registration returns to the dashboard
+  // on later logins instead of being forced through setup again.
+  window.location.replace("dashboard.html");
 }
 
 // ----------------------------------------
