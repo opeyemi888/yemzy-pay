@@ -398,3 +398,21 @@ html[data-theme="light"] body :is(.profile-avatar,.employee-avatar) {
 @media (prefers-reduced-motion:reduce) {
   html body :is(.welcome-card,.overview-card,.hero) { animation:none !important; }
 }
+
+
+/* Handwritten-style animated wordmark refinement */
+.yemzy-brand-stage .yp-wordmark {
+  font-family:"Segoe Script","Brush Script MT","URW Chancery L",cursive !important;
+  font-size:46px !important;
+  font-weight:600 !important;
+  letter-spacing:.2px !important;
+  stroke-dasharray:720 !important;
+  stroke-dashoffset:720 !important;
+}
+@keyframes yp-write {
+  0%,4% { stroke-dashoffset:720; fill:transparent; }
+  38% { stroke-dashoffset:0; fill:transparent; }
+  45%,72% { stroke-dashoffset:0; fill:currentColor; }
+  84% { opacity:1; }
+  94%,100% { opacity:0; stroke-dashoffset:0; fill:transparent; }
+}
