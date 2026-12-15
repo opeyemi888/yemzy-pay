@@ -318,3 +318,83 @@ html[data-theme=dark] #profitLossChart svg line{stroke:#344961!important}
 html[data-theme=dark] #profitLossChart svg g text{fill:#F1F5F9!important}
 #profitLossChart svg .yp-draw-line{stroke-dasharray:var(--yp-line-length);stroke-dashoffset:var(--yp-line-length);animation:yp-chart-draw 1.05s cubic-bezier(.22,.7,.2,1) forwards}
 @keyframes yp-chart-draw{to{stroke-dashoffset:0}}
+
+
+/* Premium visual correction pass: visible gradients and dark-mode controls */
+:root {
+  --yp-premium-gradient: linear-gradient(118deg,#102747 0%,#174766 48%,#087E68 100%);
+}
+html[data-theme="dark"] {
+  --yp-premium-gradient: linear-gradient(118deg,#10233F 0%,#16445B 48%,#086B59 100%);
+}
+html body :is(.welcome-card,.overview-card,.hero) {
+  background:var(--yp-premium-gradient) !important;
+  background-size:200% 200% !important;
+  box-shadow:0 16px 38px rgba(10,45,65,.18),inset 0 1px 0 rgba(255,255,255,.12) !important;
+  animation:yp-premium-gradient 10s ease-in-out infinite alternate;
+}
+html body :is(.welcome-card,.overview-card,.hero)::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle at 88% 12%,rgba(94,232,181,.24),transparent 34%),
+             linear-gradient(115deg,rgba(255,255,255,.06),transparent 55%);
+}
+html body :is(.welcome-card,.overview-card,.hero) > * { position:relative; z-index:1; }
+@keyframes yp-premium-gradient {
+  from { background-position:0% 50%; }
+  to { background-position:100% 50%; }
+}
+html body :is(.metric,.stat-card,.panel,.employee-card,.transaction) {
+  box-shadow:0 9px 26px rgba(20,43,74,.065);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+html body .metric {
+  position:relative;
+  overflow:hidden;
+}
+html body .metric::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:3px;
+  background:linear-gradient(90deg,#142B4A,#0F9D75,#5EE8B5);
+}
+html[data-theme="dark"] body :is(.metric,.stat-card,.panel,.employee-card,.transaction) {
+  box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+html[data-theme="dark"] body .chart-period {
+  background:#10243A !important;
+  border:1px solid #38516A !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.2);
+}
+html[data-theme="dark"] body .chart-period button {
+  color:#D5E2EF !important;
+  background:transparent !important;
+  border:1px solid transparent !important;
+}
+html[data-theme="dark"] body .chart-period button[aria-pressed="true"] {
+  color:#062D25 !important;
+  background:linear-gradient(135deg,#75E2B9,#27B88A) !important;
+  border-color:#75E2B9 !important;
+  box-shadow:0 3px 10px rgba(39,184,138,.25) !important;
+}
+html[data-theme="dark"] body .chart-period button:focus-visible {
+  outline:2px solid #8DE3C2 !important;
+  outline-offset:2px;
+}
+html[data-theme="dark"] body :is(.profile-avatar,.employee-avatar) {
+  background:linear-gradient(145deg,#1B5B50,#0F8068) !important;
+  color:#F4FFF9 !important;
+  border:1px solid #53C9A3 !important;
+  box-shadow:0 0 0 3px rgba(83,201,163,.13),0 5px 14px rgba(0,0,0,.2);
+}
+html[data-theme="light"] body :is(.profile-avatar,.employee-avatar) {
+  background:linear-gradient(145deg,#142B4A,#1D4962) !important;
+  color:#FFFFFF !important;
+  border:1px solid rgba(15,157,117,.3);
+}
+@media (prefers-reduced-motion:reduce) {
+  html body :is(.welcome-card,.overview-card,.hero) { animation:none !important; }
+}
