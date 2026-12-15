@@ -85,7 +85,7 @@ if(error){notify(error.message||"Could not archive employee.");return;}employee.
 async function restoreEmployee(){
 if(!confirm("Restore this employee? They will return as inactive."))return;
 const {error}=await supabase.rpc("restore_employee",{p_business_id:business.business_id,p_employee_id:id});
-if(error){notify(error.message||"Could not restore employee.");return;}employee.status="inactive";employee.archived_at=null;notify("Employee restored as inactive.");render();
+if(error){notify(error.message||"Could not restore employee.");return;}notify("Employee restored as inactive.");location.href="employees.html";
 }
 async function init(){
 if(!id||!supabase){content.className="error";content.textContent="Employee profile could not be opened. Please return to Employees.";return;}
