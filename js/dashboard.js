@@ -34,18 +34,58 @@
     elements = {
       greeting: document.querySelector(".welcome-copy h1"),
       avatar: document.querySelector(".profile-avatar"),
-      businessButton: document.querySelector(".business-switcher"),
-      businessName: document.querySelector(".business-name"),
+      logoutButton: document.querySelector("#logoutButton"),
+      businessButton: document.querySelector("#businessSwitcher"),
+      businessName: document.querySelector("#businessSwitcher .business-name"),
+      businessSubmenu: document.querySelector("#businessSubmenu"),
+      addBusinessButton: document.querySelector("#addBusinessButton"),
+      menuToggle: document.querySelector("#menuToggle"),
+      sideMenu: document.querySelector("#sideMenu"),
+      drawerOverlay: document.querySelector("#drawerOverlay"),
+      drawerClose: document.querySelector("#drawerClose"),
+      dashboardContent: document.querySelector("#dashboard-content"),
+      bottomNav: document.querySelector(".bottom-nav"),
       verificationNotice: document.querySelector(".verification-notice"),
-      employeeSection: document
-        .querySelector("#employee-heading")
-        ?.closest("section"),
+      employeeSection: document.querySelector("#employee-heading")?.closest("section"),
       employeeList: document.querySelector(".employee-list"),
-      statValues: document.querySelectorAll(".stat-card .stat-value"),
-      notificationCount: document.querySelector(".notification-count")
+      statValues: document.querySelectorAll(".stat-card .stat-value")
     };
   }
 
+  const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
+  const BUSINESS_MIGRATION_PREFIX = "yemzy_pay_selected_business_migrated_v1:";
+  const LAST_BUSINESS_USER_KEY = "yemzy_pay_last_business_user_id";
+  let currentUserId = null;
+  function userBusinessKey() {
+    return currentUserId ? `${SELECTED_BUSINESS_KEY}:${currentUserId}` : SELECTED_BUSINESS_KEY;
+  }
+  function readSelectedBusinessId() {
+    if (!currentUserId) return localStorage.getItem(SELECTED_BUSINESS_KEY);
+    const scopedKey = userBusinessKey();
+    let stored = localStorage.getItem(scopedKey);
+    if (stored) return stored;
+    const migrationKey = BUSINESS_MIGRATION_PREFIX + currentUserId;
+    if (!localStorage.getItem(migrationKey)) {
+      // Migrate the legacy shared value only for the account that last used it.
+      // If ownership is unknown, preserve compatibility for the first upgrade.
+      const lastBusinessUserId = localStorage.getItem(LAST_BUSINESS_USER_KEY);
+      if (!lastBusinessUserId || lastBusinessUserId === currentUserId) {
+        stored = localStorage.getItem(SELECTED_BUSINESS_KEY);
+        if (stored) localStorage.setItem(scopedKey, stored);
+      }
+      localStorage.setItem(migrationKey, "1");
+    }
+    return stored || null;
+  }
+  function persistSelectedBusinessId(businessId) {
+    if (!businessId) return;
+    if (currentUserId) {
+      localStorage.setItem(userBusinessKey(), businessId);
+      localStorage.setItem(LAST_BUSINESS_USER_KEY, currentUserId);
+    }
+    // Other existing app pages still read this compatibility key.
+    localStorage.setItem(SELECTED_BUSINESS_KEY, businessId);
+  }
   let businesses = [];
   let selectedBusinessId = null;
   let dashboardRequestId = 0;
@@ -59,9 +99,6 @@
     }
     if (elements.employeeSection) {
       elements.employeeSection.hidden = true;
-    }
-    if (elements.notificationCount) {
-      elements.notificationCount.hidden = true;
     }
   }
 
@@ -274,8 +311,13 @@
 
     const salary = document.createElement("div");
     salary.className = "employee-salary";
+    const selectedBusiness = businesses.find(
+      (business) => business.business_id === selectedBusinessId
+    );
     salary.textContent =
-      `${formatNairaFromKobo(employee.salary_kobo)} / month`;
+      selectedBusiness?.member_role === "owner"
+        ? `${formatNairaFromKobo(employee.salary_kobo)} / month`
+        : "Salary private";
 
     const arrow = document.createElement("span");
     arrow.className = "employee-arrow";
@@ -305,9 +347,16 @@
       },
       0n
     );
+    const selectedBusiness = businesses.find(
+      (business) => business.business_id === selectedBusinessId
+    );
+    const monthlySalaryValue =
+      selectedBusiness?.member_role === "owner"
+        ? formatNairaFromKobo(monthlySalaryKobo)
+        : "Private";
     const values = [
       totalEmployees.toLocaleString("en-NG"),
-      formatNairaFromKobo(monthlySalaryKobo),
+      monthlySalaryValue,
       activeEmployees.length.toLocaleString("en-NG"),
       inactiveEmployees.length.toLocaleString("en-NG")
     ];
@@ -340,130 +389,141 @@
     elements.employeeSection.hidden = false;
   }
 
-  function createBusinessSelector() {
-    if (!elements.businessButton || !elements.businessName) {
+  function setBusinessMenuMessage(message, isError = false, retry = false) {
+    if (!elements.businessSubmenu) return;
+    elements.businessSubmenu.replaceChildren();
+    const text = document.createElement("p");
+    text.className = "business-menu-message";
+    text.textContent = message;
+    elements.businessSubmenu.appendChild(text);
+    if (retry) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "business-menu-retry";
+      button.textContent = "Retry";
+      button.addEventListener("click", refreshBusinessesForMenu);
+      elements.businessSubmenu.appendChild(button);
+    }
+    elements.businessSubmenu.hidden = false;
+    if (isError) elements.businessSubmenu.setAttribute("data-state", "error");
+    else elements.businessSubmenu.removeAttribute("data-state");
+  }
+
+  function renderBusinessMenu() {
+    if (!elements.businessSubmenu) return;
+    elements.businessSubmenu.replaceChildren();
+    if (!businesses.length) {
+      const empty = document.createElement("p");
+      empty.className = "business-menu-message";
+      empty.textContent = "No business found";
+      elements.businessSubmenu.appendChild(empty);
+      elements.businessSubmenu.hidden = false;
+      if (elements.businessName) elements.businessName.textContent = "No business found";
+      if (elements.businessButton) elements.businessButton.disabled = true;
       return;
     }
-    const existingSelector = document.getElementById(
-      "dashboard-business-select"
-    );
-    if (existingSelector) {
-      existingSelector.remove();
-    }
-    elements.businessButton.setAttribute("aria-expanded", "false");
-    if (businesses.length === 0) {
-      elements.businessName.textContent = "No business found";
-      elements.businessButton.disabled = true;
-      updateVerificationNotice();
-      return;
-    }
-    elements.businessButton.disabled = false;
-    const selectedBusiness = businesses.find(
-      (business) =>
-        business.business_id === selectedBusinessId
-    );
-    elements.businessName.textContent =
-      selectedBusiness?.business_name || "Select business";
-    updateVerificationNotice();
-    if (businesses.length < 2) {
-      elements.businessButton.disabled = true;
-      return;
-    }
-    const selector = document.createElement("select");
-    selector.id = "dashboard-business-select";
-    selector.setAttribute("aria-label", "Choose a business");
-    Object.assign(selector.style, {
-      display: "none",
-      width: "100%",
-      minHeight: "45px",
-      marginTop: "-7px",
-      marginBottom: "15px",
-      padding: "10px",
-      border: "1px solid #E2E8F0",
-      borderRadius: "10px",
-      background: "#FFFFFF",
-      color: "#142B4A",
-      fontSize: "14px"
-    });
+    if (elements.businessButton) elements.businessButton.disabled = false;
+    const current = businesses.find((business) => business.business_id === selectedBusinessId);
+    if (elements.businessName) elements.businessName.textContent = current?.business_name || "Select business";
     businesses.forEach((business) => {
-      const option = document.createElement("option");
-      option.value = business.business_id;
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "business-option";
       option.textContent = business.business_name;
-      selector.appendChild(option);
-    });
-    selector.value = selectedBusinessId;
-    elements.businessButton.insertAdjacentElement(
-      "afterend",
-      selector
-    );
-
-    // FIX 2: Duplicate listener guard — add click listener only once
-    if (!elements.businessButton.dataset.listenerAdded) {
-      elements.businessButton.dataset.listenerAdded = "true";
-      elements.businessButton.addEventListener("click", () => {
-        const currentSelector = document.getElementById(
-          "dashboard-business-select"
-        );
-        if (!currentSelector) return;
-        const isVisible = currentSelector.style.display !== "none";
-        currentSelector.style.display = isVisible ? "none" : "block";
-        elements.businessButton.setAttribute(
-          "aria-expanded",
-          String(!isVisible)
-        );
-        if (!isVisible) {
-          currentSelector.focus();
-        }
-      });
-    }
-
-    selector.addEventListener("change", async () => {
-      selectedBusinessId = selector.value;
-      selector.style.display = "none";
-      elements.businessButton.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-      const business = businesses.find(
-        (item) => item.business_id === selectedBusinessId
-      );
-      elements.businessName.textContent =
-        business?.business_name || "Select business";
-      updateVerificationNotice();
-      await loadBusinessDashboard(selectedBusinessId);
+      const isCurrent = business.business_id === selectedBusinessId;
+      option.setAttribute("aria-current", String(isCurrent));
+      option.disabled = isCurrent;
+      option.addEventListener("click", () => switchBusiness(business.business_id));
+      elements.businessSubmenu.appendChild(option);
     });
   }
 
-  async function loadBusinesses() {
+  function createBusinessSelector() {
+    if (!elements.businessButton || !elements.businessName) return;
+    const current = businesses.find((business) => business.business_id === selectedBusinessId);
+    elements.businessName.textContent = current?.business_name || (businesses.length ? "Select business" : "No business found");
+    elements.businessButton.disabled = businesses.length === 0;
+    updateVerificationNotice();
+    renderBusinessMenu();
+  }
+
+  function switchBusiness(businessId) {
+    const authorised = businesses.some((business) => business.business_id === businessId);
+    if (!authorised || businessId === selectedBusinessId) return;
+    selectedBusinessId = businessId;
+    persistSelectedBusinessId(selectedBusinessId);
+    closeDrawer();
+    createBusinessSelector();
+    if (elements.employeeList) elements.employeeList.replaceChildren();
+    if (elements.employeeSection) elements.employeeSection.hidden = true;
+    showLoadingValues();
+    updateVerificationNotice();
+    loadBusinessDashboard(selectedBusinessId);
+  }
+
+  async function fetchAuthorisedBusinesses() {
     const { data, error } = await supabase.rpc("get_my_businesses");
-    if (error) {
-      throw new Error(
-        "We couldn't load your businesses. Please try again."
-      );
-    }
-    if (!Array.isArray(data)) {
-      throw new Error(
-        "The business information returned was invalid."
-      );
-    }
-    businesses = data.filter(
-      (business) =>
-        typeof business.business_id === "string" &&
-        typeof business.business_name === "string"
+    if (error) throw new Error("We couldn't load your businesses. Please try again.");
+    if (!Array.isArray(data)) throw new Error("The business information returned was invalid.");
+    return data.filter((business) =>
+      typeof business.business_id === "string" &&
+      typeof business.business_name === "string"
     );
-    if (businesses.length === 0) {
+  }
+
+  async function applyAuthorisedBusinesses(data) {
+    businesses = data;
+    if (!businesses.length) {
       selectedBusinessId = null;
-      createBusinessSelector();
-      updateStatistics([]);
-      renderEmployees([]);
-      showMessage(
-        "No business is linked to this account yet."
-      );
+      localStorage.removeItem(SELECTED_BUSINESS_KEY);
+      if (elements.businessName) elements.businessName.textContent = "No business found";
+      if (elements.businessButton) elements.businessButton.disabled = true;
+      if (elements.statValues) elements.statValues.forEach((element) => element.textContent = "—");
+      if (elements.employeeList) elements.employeeList.replaceChildren();
+      if (elements.employeeSection) elements.employeeSection.hidden = true;
+      showMessage("No business found. Add a business to get started.");
+      renderBusinessMenu();
+      updateVerificationNotice();
       return;
     }
-    selectedBusinessId = businesses[0].business_id;
+    const storedBusinessId = readSelectedBusinessId();
+    const storedIsAuthorised = businesses.some((business) => business.business_id === storedBusinessId);
+    selectedBusinessId = storedIsAuthorised ? storedBusinessId : businesses[0].business_id;
+    persistSelectedBusinessId(selectedBusinessId);
     createBusinessSelector();
-    await loadBusinessDashboard(selectedBusinessId);
+  }
+
+  async function loadBusinesses() {
+    const data = await fetchAuthorisedBusinesses();
+    await applyAuthorisedBusinesses(data);
+    if (selectedBusinessId) await loadBusinessDashboard(selectedBusinessId);
+  }
+
+  async function refreshBusinessesForMenu() {
+    setBusinessMenuMessage("Loading businesses…");
+    try {
+      const data = await fetchAuthorisedBusinesses();
+      const previousId = selectedBusinessId;
+      businesses = data;
+      if (!businesses.length) {
+        await applyAuthorisedBusinesses(data);
+        return;
+      }
+      const storedId = readSelectedBusinessId();
+      const storedIsAuthorised = businesses.some((business) => business.business_id === storedId);
+      selectedBusinessId = storedIsAuthorised ? storedId : businesses[0].business_id;
+      persistSelectedBusinessId(selectedBusinessId);
+      createBusinessSelector();
+      if (previousId !== selectedBusinessId) {
+        if (elements.employeeList) elements.employeeList.replaceChildren();
+        if (elements.employeeSection) elements.employeeSection.hidden = true;
+        await loadBusinessDashboard(selectedBusinessId);
+      }
+      renderBusinessMenu();
+    } catch (error) {
+      console.error("YEMZY PAY: Business list refresh failed.", error);
+      setBusinessMenuMessage("Unable to load businesses. Try again.", true, true);
+    }
   }
 
   async function loadBusinessDashboard(businessId) {
@@ -472,6 +532,8 @@
     }
     const requestId = ++dashboardRequestId;
     showLoadingValues();
+    if (elements.employeeList) elements.employeeList.replaceChildren();
+    if (elements.employeeSection) elements.employeeSection.hidden = true;
     showMessage("Loading your business information...");
     try {
       const belongsToUser = businesses.some(
@@ -483,14 +545,13 @@
           "This business is not available to your account."
         );
       }
-      const { data, error } = await supabase
-        .from("employees")
-        .select(
-          "id, business_id, full_name, job_title, department, employment_type, salary_kobo, pay_frequency, status, archived_at, created_at"
-        )
-        .eq("business_id", businessId)
-        .is("archived_at", null)
-        .order("created_at", { ascending: false });
+      const selectedBusiness = businesses.find((business) => business.business_id === businessId);
+      const employeeRpc = selectedBusiness?.member_role === "owner"
+        ? "list_employees_owner"
+        : "list_employees_safe";
+      const { data, error } = await supabase.rpc(employeeRpc, {
+        p_business_id: businessId
+      });
       if (requestId !== dashboardRequestId) {
         return;
       }
@@ -513,9 +574,7 @@
             employee.status === "active" ||
             employee.status === "inactive"
           ) &&
-          employee.pay_frequency === "monthly" &&
-          employee.archived_at === null &&
-          /^\d+$/.test(String(employee.salary_kobo))
+          (selectedBusiness?.member_role !== "owner" || employee.pay_frequency === "monthly")
         );
       });
       updateStatistics(employees);
@@ -534,6 +593,7 @@
       if (elements.employeeSection) {
         elements.employeeSection.hidden = true;
       }
+      if (elements.employeeList) elements.employeeList.replaceChildren();
       showMessage(
         error.message ||
         "Something went wrong while loading your dashboard.",
@@ -542,39 +602,157 @@
     }
   }
 
+  let previousBodyOverflow = "";
+  let drawerInertState = null;
+
+  function makeBackgroundInert(targets) {
+    const previousStates = new Map();
+    targets.filter(Boolean).forEach((target) => {
+      previousStates.set(target, target.inert);
+      target.inert = true;
+    });
+    return previousStates;
+  }
+
+  function restoreBackgroundInert(previousStates) {
+    if (!previousStates) return;
+    previousStates.forEach((wasInert, target) => {
+      target.inert = wasInert;
+    });
+    previousStates.clear();
+  }
+
+  function getVisibleFocusable(container) {
+    if (!container) return [];
+    const selector = ["button", "a[href]", "input:not([type='hidden'])", "select", "textarea", "[tabindex]"].join(", ");
+    return Array.from(container.querySelectorAll(selector)).filter((item) => {
+      if (item.disabled || item.getAttribute("aria-disabled") === "true" || item.tabIndex < 0 || item.closest("[hidden], [aria-hidden='true']")) return false;
+      const style = window.getComputedStyle(item);
+      return style.display !== "none" && style.visibility !== "hidden" && item.getClientRects().length > 0;
+    });
+  }
+
+  function getDrawerFocusable() {
+    return getVisibleFocusable(elements.sideMenu);
+  }
+
+  function trapFocus(event, container, getFocusable, fallback) {
+    const focusable = getFocusable();
+    if (!focusable.length) {
+      event.preventDefault();
+      (fallback || container)?.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const activeIndex = focusable.indexOf(document.activeElement);
+    if (focusable.length === 1) {
+      event.preventDefault();
+      first.focus();
+    } else if (event.shiftKey && (document.activeElement === first || activeIndex === -1)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || activeIndex === -1)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function openDrawer() {
+    if (!elements.sideMenu || !elements.drawerOverlay) return;
+    elements.sideMenu.hidden = false;
+    elements.drawerOverlay.hidden = false;
+    elements.sideMenu.setAttribute("aria-hidden", "false");
+    elements.menuToggle?.setAttribute("aria-expanded", "true");
+    elements.businessButton?.setAttribute("aria-expanded", "true");
+    if (elements.businessSubmenu) elements.businessSubmenu.hidden = false;
+    previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawerInertState = makeBackgroundInert([elements.dashboardContent, elements.bottomNav]);
+    const firstFocusable = getDrawerFocusable()[0];
+    (firstFocusable || elements.sideMenu).focus();
+    refreshBusinessesForMenu();
+  }
+
+  function closeDrawer(returnFocus = true) {
+    if (!elements.sideMenu || elements.sideMenu.hidden) return;
+    elements.sideMenu.hidden = true;
+    elements.drawerOverlay.hidden = true;
+    elements.sideMenu.setAttribute("aria-hidden", "true");
+    elements.menuToggle?.setAttribute("aria-expanded", "false");
+    elements.businessButton?.setAttribute("aria-expanded", "false");
+    if (elements.businessSubmenu) elements.businessSubmenu.hidden = true;
+    document.body.style.overflow = previousBodyOverflow;
+    restoreBackgroundInert(drawerInertState);
+    drawerInertState = null;
+    if (returnFocus) elements.menuToggle?.focus();
+  }
+
+  function bindDashboardInteractions() {
+    elements.menuToggle?.addEventListener("click", () => {
+      if (elements.sideMenu && !elements.sideMenu.hidden) closeDrawer();
+      else openDrawer();
+    });
+    elements.drawerClose?.addEventListener("click", () => closeDrawer());
+    elements.drawerOverlay?.addEventListener("click", () => closeDrawer());
+    elements.businessButton?.addEventListener("click", () => {
+      const expanded = elements.businessButton.getAttribute("aria-expanded") === "true";
+      elements.businessButton.setAttribute("aria-expanded", String(!expanded));
+      elements.businessSubmenu.hidden = expanded;
+      if (!expanded && !businesses.length) refreshBusinessesForMenu();
+    });
+    elements.addBusinessButton?.addEventListener("click", () => {
+      closeDrawer(false);
+      window.location.href = "setup.html?mode=add";
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeDrawer();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      if (elements.sideMenu && !elements.sideMenu.hidden) {
+        trapFocus(event, elements.sideMenu, getDrawerFocusable, elements.drawerClose);
+      }
+    });
+  }
+
   async function init() {
-    // FIX 1 continued: capture elements here, after DOM is ready
     initElements();
     showLoadingValues();
+    bindDashboardInteractions();
+
+    if (elements.logoutButton) {
+      elements.logoutButton.addEventListener("click", async () => {
+        elements.logoutButton.disabled = true;
+        elements.logoutButton.textContent = "Logging out...";
+        closeDrawer(false);
+        try {
+          await auth.logout();
+        } catch (logoutError) {
+          console.error("YEMZY PAY: Logout failed.", logoutError);
+          elements.logoutButton.disabled = false;
+          elements.logoutButton.textContent = "Log out";
+          showMessage("We couldn't log you out. Please check your connection and try again.", true);
+        }
+      });
+    }
+
     try {
       const session = await auth.requireAuth();
-      if (!session) {
-        return;
-      }
-      const {
-        data: { user },
-        error
-      } = await supabase.auth.getUser();
-      // FIX 5: Do not return silently on getUser failure
+      if (!session) return;
+      const { data: { user }, error } = await supabase.auth.getUser();
       if (error || !user) {
-        showMessage(
-          "We couldn't verify your session. Please log in again.",
-          true
-        );
+        showMessage("We couldn't verify your session. Please log in again.", true);
         return;
       }
+      currentUserId = user.id;
       await loadProfile(user);
       await loadBusinesses();
     } catch (error) {
-      console.error(
-        "YEMZY PAY dashboard initialisation error:",
-        error
-      );
-      showMessage(
-        error.message ||
-        "We couldn't load your dashboard. Please try again.",
-        true
-      );
+      console.error("YEMZY PAY dashboard initialisation error:", error);
+      showMessage(error.message || "We couldn't load your dashboard. Please try again.", true);
+      if (elements.businessSubmenu) setBusinessMenuMessage("Unable to load businesses. Try again.", true, true);
     }
   }
 

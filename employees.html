@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#142B4A">
@@ -48,9 +54,10 @@
     }
     .brand { display:flex;align-items:center;gap:10px; }
     .logo-mark {
-      width:36px;height:36px;display:flex;align-items:center;
-      justify-content:center;flex-shrink:0;
+      width:38px;height:38px;display:flex;align-items:center;
+      justify-content:center;flex-shrink:0;background:#FFFFFF;border-radius:9px;padding:4px;
     }
+    .logo-mark img { display:block;width:100%;height:100%;object-fit:contain; }
     .brand-name { font-size:15px;font-weight:700;letter-spacing:.2px;line-height:1.2; }
     .brand-sub { color:#CBD5E1;font-size:10px;margin-top:2px; }
     .sidebar {
@@ -171,6 +178,39 @@
       border:1px solid var(--border);border-radius:10px;
       padding:15px;background:var(--white);min-width:0;
     }
+    .employee-status.archived { background:#FFF4E5;color:#9A5B00; }
+    .employee-actions {
+      display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;
+      border-top:1px solid #F1F5F9;
+    }
+    .employee-action { text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
+      min-height:34px;padding:0 10px;border:1px solid var(--border);
+      border-radius:7px;background:#fff;color:var(--navy);font-size:10px;font-weight:600;
+    }
+    .employee-action.primary { background:#E6F7F0;border-color:#B7E8D5;color:var(--emerald-dark); }
+    .employee-action.danger { background:#FFF1F0;border-color:#F3C5C2;color:var(--red); }
+    .employee-action:disabled { opacity:.55;cursor:not-allowed; }
+    .archive-dialog {
+      width:min(440px,calc(100% - 28px));margin:auto;padding:22px;
+      border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--text);
+      box-shadow:0 18px 55px rgba(20,43,74,.2);
+    }
+    .archive-dialog::backdrop { background:rgba(15,28,45,.48); }
+    .archive-dialog h2 { color:var(--navy);font-size:17px;margin-bottom:7px; }
+    .archive-dialog p { color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:14px; }
+    .archive-dialog label { display:block;color:var(--navy);font-size:11px;font-weight:600;margin-bottom:6px; }
+    .archive-dialog textarea {
+      width:100%;min-height:100px;padding:10px;border:1px solid var(--border);
+      border-radius:8px;resize:vertical;font:inherit;font-size:12px;
+    }
+    .archive-dialog textarea:focus { outline:2px solid rgba(15,157,117,.2);border-color:var(--emerald); }
+    .archive-error { min-height:18px;color:var(--red);font-size:11px;margin-top:5px; }
+    .archive-dialog-actions { display:flex;justify-content:flex-end;gap:8px;margin-top:14px; }
+    .archive-dialog-actions button {
+      min-height:38px;padding:0 13px;border:1px solid var(--border);
+      border-radius:8px;background:#fff;color:var(--navy);font-size:11px;font-weight:600;
+    }
+    .archive-dialog-actions .confirm-archive { background:var(--red);border-color:var(--red);color:#fff; }
     .employee-top { display:flex;align-items:flex-start;gap:11px; }
     .employee-avatar {
       width:42px;height:42px;border-radius:50%;
@@ -296,6 +336,10 @@
       }
     }
   </style>
+
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <script src="./js/appearance.js" defer></script>
+  <script src="./js/premium.js" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -339,29 +383,19 @@
   </svg>
   <header class="mobile-header">
     <div class="brand">
-      <div class="logo-mark">
-        <svg width="35" height="35" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-          <path d="M2 26 C10 18 16 12 32 4" stroke="#0F9D75" stroke-width="3" stroke-linecap="round"/>
-          <path d="M2 30 C12 22 20 16 32 10" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <div class="logo-mark"><img data-theme-logo data-light-src="assets/yemzy-logo.svg" data-dark-src="assets/yemzy-logo-dark.svg" src="assets/yemzy-logo.svg" alt=""></div>
       <div>
         <div class="brand-name">YEMZY PAY</div>
-        <div class="brand-sub">Payroll. Simplified.</div>
+        <div class="brand-sub">Business made simple.</div>
       </div>
     </div>
   </header>
   <aside class="sidebar">
     <div class="brand">
-      <div class="logo-mark">
-        <svg width="35" height="35" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-          <path d="M2 26 C10 18 16 12 32 4" stroke="#0F9D75" stroke-width="3" stroke-linecap="round"/>
-          <path d="M2 30 C12 22 20 16 32 10" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <div class="logo-mark"><img data-theme-logo data-light-src="assets/yemzy-logo.svg" data-dark-src="assets/yemzy-logo-dark.svg" src="assets/yemzy-logo.svg" alt=""></div>
       <div>
         <div class="brand-name">YEMZY PAY</div>
-        <div class="brand-sub">Payroll. Simplified.</div>
+        <div class="brand-sub">Business made simple.</div>
       </div>
     </div>
     <nav class="sidebar-nav" aria-label="Main navigation">
@@ -448,6 +482,7 @@
               <button class="filter-button active" type="button" data-filter="all" aria-pressed="true" disabled>All</button>
               <button class="filter-button" type="button" data-filter="active" aria-pressed="false" disabled>Active</button>
               <button class="filter-button" type="button" data-filter="inactive" aria-pressed="false" disabled>Inactive</button>
+              <button class="filter-button" type="button" data-filter="archived" aria-pressed="false" disabled hidden>Archived</button>
             </div>
           </div>
         </div>
@@ -471,6 +506,19 @@
       <svg class="icon"><use href="#i-settings"/></svg><span>Settings</span>
     </button>
   </nav>
+  <dialog class="archive-dialog" id="archiveDialog" aria-labelledby="archiveDialogTitle">
+    <form id="archiveForm">
+      <h2 id="archiveDialogTitle">Archive employee</h2>
+      <p id="archiveEmployeeName">This employee will be removed from the active directory but kept in your records. You can restore them later.</p>
+      <label for="archiveReason">Reason for archiving</label>
+      <textarea id="archiveReason" name="reason" minlength="10" maxlength="500" required placeholder="Enter a reason (at least 10 characters)"></textarea>
+      <div class="archive-error" id="archiveError" role="alert"></div>
+      <div class="archive-dialog-actions">
+        <button type="button" id="cancelArchive">Cancel</button>
+        <button class="confirm-archive" id="confirmArchive" type="submit">Archive employee</button>
+      </div>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     "use strict";
@@ -480,7 +528,7 @@
      * Uses shared Supabase client from js/auth.js.
      * Uses get_my_businesses() for business selection.
      * Does not directly query employees table.
-     * Does not read bank details. Does not perform writes.
+     * Bank details are handled only on the protected employee profile. Employee status writes use owner-only RPCs.
      */
     (() => {
       const auth = window.YemzyAuth;
@@ -494,9 +542,19 @@
       const directoryCount = document.getElementById("directoryCount");
       const toast = document.getElementById("toast");
       const filterButtons = document.querySelectorAll(".filter-button");
+      const archivedFilterButton = document.querySelector('[data-filter="archived"]');
+      const archiveDialog = document.getElementById("archiveDialog");
+      const archiveForm = document.getElementById("archiveForm");
+      const archiveReason = document.getElementById("archiveReason");
+      const archiveError = document.getElementById("archiveError");
+      const archiveEmployeeName = document.getElementById("archiveEmployeeName");
+      const confirmArchiveButton = document.getElementById("confirmArchive");
       const supabase = auth && typeof auth.getSupabaseClient === "function" ? auth.getSupabaseClient() : null;
       let employees = [];
+      let archivedEmployees = [];
       let currentFilter = "all";
+      let showingArchived = false;
+      let pendingArchiveEmployee = null;
       let selectedBusiness = null;
       let loadRequest = 0;
       let toastTimer = null;
@@ -558,10 +616,11 @@
         const role = escapeHtml(employee.job_title || "No job title");
         const department = escapeHtml(employee.department || "No department");
         const initials = escapeHtml(getInitials(employee.full_name));
-        const salary = escapeHtml(formatMoney(employee.salary_kobo));
+        const salary = employee.salary_kobo == null ? "Salary private" : escapeHtml(formatMoney(employee.salary_kobo));
         const frequency = escapeHtml(getFrequencyLabel(employee));
-        const status = employee.status === "active" ? "active" : "inactive";
-        const statusLabel = status === "active" ? "Active" : "Inactive";
+        const status = showingArchived ? "archived" : (employee.status === "active" ? "active" : "inactive");
+        const statusLabel = showingArchived ? "Archived" : (status === "active" ? "Active" : "Inactive");
+        const profileLink = `<div class="employee-actions"><a class="employee-action primary" href="employee-profile.html?id=${encodeURIComponent(employee.id)}${showingArchived ? "&archived=1" : ""}">View profile</a></div>`;
         return `
           <article class="employee-card">
             <div class="employee-top">
@@ -582,26 +641,28 @@
                 <div class="employee-frequency">${frequency}</div>
               </div>
             </div>
+            ${profileLink}
           </article>
         `;
       }
       function renderEmployees() {
         const searchTerm = employeeSearch.value.trim().toLowerCase();
-        const filteredEmployees = employees.filter(employee => {
-          const matchesFilter = currentFilter === "all" || employee.status === currentFilter;
+        const sourceEmployees = showingArchived ? archivedEmployees : employees;
+        const filteredEmployees = sourceEmployees.filter(employee => {
+          const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
           const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
           return matchesFilter && searchableText.includes(searchTerm);
         });
-        directoryCount.textContent = `${filteredEmployees.length} employee${filteredEmployees.length === 1 ? "" : "s"}`;
+        directoryCount.textContent = `${filteredEmployees.length} ${showingArchived ? "archived " : ""}employee${filteredEmployees.length === 1 ? "" : "s"}`;
         if (filteredEmployees.length === 0) {
-          const isEmpty = employees.length === 0;
+          const isEmpty = sourceEmployees.length === 0;
           employeeList.innerHTML = `
             <div class="empty-state">
               <div class="empty-icon">
                 <svg class="icon"><use href="#i-users"/></svg>
               </div>
-              <h3>${isEmpty ? "No employees yet" : "No matching employees"}</h3>
-              <p>${isEmpty ? "Your employee directory is empty." : "No employees match your search or filter."}</p>
+              <h3>${isEmpty ? (showingArchived ? "No archived employees" : "No employees yet") : "No matching employees"}</h3>
+              <p>${isEmpty ? (showingArchived ? "Archived employee records will appear here." : "Your employee directory is empty.") : "No employees match your search."}</p>
             </div>
           `;
           return;
@@ -610,10 +671,67 @@
       }
       function updateFilterButtons() {
         filterButtons.forEach(button => {
-          const active = button.dataset.filter === currentFilter;
+          const active = showingArchived
+            ? button.dataset.filter === "archived"
+            : button.dataset.filter === currentFilter;
           button.classList.toggle("active", active);
           button.setAttribute("aria-pressed", String(active));
         });
+      }
+      async function loadArchivedEmployees() {
+        if (selectedBusiness?.member_role !== "owner") return;
+        showingArchived = true;
+        setLoading("Loading archived employees...");
+        enableDirectoryControls(false);
+        const { data, error } = await supabase.rpc("list_archived_employees", { p_business_id: selectedBusiness.business_id });
+        if (error) {
+          console.error("Archived employee loading error:", error);
+          setError("We couldn't load archived employees. Please try again.");
+          return;
+        }
+        archivedEmployees = Array.isArray(data) ? data : [];
+        enableDirectoryControls(true);
+        renderEmployees();
+      }
+      async function changeEmployeeStatus(employeeId, nextStatus) {
+        if (selectedBusiness?.member_role !== "owner") { showToast("Only the business owner can change employee status."); return; }
+        const employee = employees.find(item => item.id === employeeId);
+        if (!employee) return;
+        const action = nextStatus === "active" ? "activate" : "deactivate";
+        if (!window.confirm(`Are you sure you want to ${action} ${employee.full_name || "this employee"}?`)) return;
+        const { error } = await supabase.rpc("set_employee_status", {
+          p_business_id: selectedBusiness.business_id,
+          p_employee_id: employeeId,
+          p_status: nextStatus
+        });
+        if (error) { console.error("Employee status update error:", error); showToast(error.message || "Could not update employee status."); return; }
+        showToast(`Employee ${nextStatus === "active" ? "activated" : "deactivated"} successfully.`);
+        await loadEmployees(selectedBusiness.business_id);
+      }
+      function openArchiveDialog(employee) {
+        pendingArchiveEmployee = employee;
+        archiveEmployeeName.textContent = `Archive ${employee.full_name || "this employee"}? They will leave the active directory but their record will be kept. You can restore them later.`;
+        archiveReason.value = "";
+        archiveError.textContent = "";
+        archiveDialog.showModal();
+        archiveReason.focus();
+      }
+      async function restoreArchivedEmployee(employeeId) {
+        if (selectedBusiness?.member_role !== "owner") { showToast("Only the business owner can restore employees."); return; }
+        const employee = archivedEmployees.find(item => item.id === employeeId);
+        if (!employee) return;
+        if (!window.confirm(`Restore ${employee.full_name || "this employee"}? They will return as inactive.`)) return;
+        const { error } = await supabase.rpc("restore_employee", {
+          p_business_id: selectedBusiness.business_id,
+          p_employee_id: employeeId
+        });
+        if (error) { console.error("Employee restore error:", error); showToast(error.message || "Could not restore employee."); return; }
+        showToast("Employee restored as inactive. You can activate them when ready.");
+        await loadEmployees(selectedBusiness.business_id);
+        currentFilter = "all";
+        showingArchived = false;
+        updateFilterButtons();
+        renderEmployees();
       }
       async function loadEmployees(businessId) {
         const requestId = ++loadRequest;
@@ -621,7 +739,8 @@
         updateStatistics();
         setLoading("Loading employees...");
         enableDirectoryControls(false);
-        const { data, error } = await supabase.rpc("list_employees", { p_business_id: businessId });
+        const employeeRpc = selectedBusiness?.member_role === "owner" ? "list_employees_owner" : "list_employees_safe";
+        const { data, error } = await supabase.rpc(employeeRpc, { p_business_id: businessId });
         if (requestId !== loadRequest) return;
         if (error) { console.error("Employee directory error:", error); setError("We couldn't load employees. Please try again."); return; }
         employees = Array.isArray(data) ? data : [];
@@ -629,55 +748,67 @@
         enableDirectoryControls(true);
         renderEmployees();
       }
-      function renderBusinessContext(businesses) {
+      const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
+      let authorisedBusinesses = [];
+
+      // The Dashboard is the single source of truth for business selection.
+      // This page displays that selection but never offers a competing switcher.
+      function renderBusinessContext() {
         businessContext.replaceChildren();
-        if (businesses.length === 1) {
-          const label = document.createElement("p");
-          label.className = "business-label";
-          label.textContent = `Business: ${businesses[0].business_name || "Your business"}`;
-          businessContext.appendChild(label);
-          return;
-        }
-        const label = document.createElement("label");
+        const label = document.createElement("p");
         label.className = "business-label";
-        label.htmlFor = "businessSelector";
-        label.textContent = "Selected business";
-        const select = document.createElement("select");
-        select.id = "businessSelector";
-        select.setAttribute("aria-label", "Select business");
-        businesses.forEach(business => {
-          const option = document.createElement("option");
-          option.value = business.business_id;
-          option.textContent = business.business_name || "Unnamed business";
-          select.appendChild(option);
-        });
-        select.value = selectedBusiness.business_id;
-        select.addEventListener("change", async () => {
-          const business = businesses.find(item => item.business_id === select.value);
-          if (!business) return;
-          selectedBusiness = business;
-          addEmployeeButton.hidden = business.member_role !== "owner";
-          employeeSearch.value = "";
-          currentFilter = "all";
-          updateFilterButtons();
-          await loadEmployees(business.business_id);
-        });
-        businessContext.append(label, select);
+        label.textContent = `Current business: ${selectedBusiness?.business_name || "Not selected"}`;
+        businessContext.appendChild(label);
       }
+
       async function loadBusinesses() {
         const { data, error } = await supabase.rpc("get_my_businesses");
         if (error) { console.error("Business loading error:", error); setError("We couldn't load your business information."); return; }
-        const businesses = Array.isArray(data) ? data : [];
-        if (businesses.length === 0) {
+        authorisedBusinesses = Array.isArray(data)
+          ? data.filter(business => typeof business.business_id === "string" && typeof business.business_name === "string")
+          : [];
+        if (authorisedBusinesses.length === 0) {
           selectedBusiness = null;
           addEmployeeButton.hidden = true;
           businessContext.textContent = "";
+          localStorage.removeItem(SELECTED_BUSINESS_KEY);
           setError("No business was found for this account. Please complete business setup.");
           return;
         }
-        selectedBusiness = businesses[0];
+
+        const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+        selectedBusiness = authorisedBusinesses.find(business => business.business_id === storedBusinessId)
+          || authorisedBusinesses[0];
+
+        // Repair a missing or stale selection only after checking it against authorised businesses.
+        localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusiness.business_id);
         addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
-        renderBusinessContext(businesses);
+        archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
+        showingArchived = false;
+        renderBusinessContext();
+        employeeSearch.value = "";
+        currentFilter = "all";
+        updateFilterButtons();
+        await loadEmployees(selectedBusiness.business_id);
+      }
+
+      async function syncWithDashboardSelection() {
+        const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+        if (!storedBusinessId || storedBusinessId === selectedBusiness?.business_id) return;
+        const nextBusiness = authorisedBusinesses.find(business => business.business_id === storedBusinessId);
+        if (!nextBusiness) {
+          await loadBusinesses();
+          return;
+        }
+        selectedBusiness = nextBusiness;
+        addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
+        archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
+        showingArchived = false;
+        archivedEmployees = [];
+        renderBusinessContext();
+        employeeSearch.value = "";
+        currentFilter = "all";
+        updateFilterButtons();
         await loadEmployees(selectedBusiness.business_id);
       }
       window.goToDashboard = function () { window.location.href = "dashboard.html"; };
@@ -710,14 +841,81 @@
       }
       employeeSearch.addEventListener("input", renderEmployees);
       filterButtons.forEach(button => {
-        button.addEventListener("click", () => {
-          currentFilter = button.dataset.filter;
+        button.addEventListener("click", async () => {
+          const filter = button.dataset.filter;
+          if (filter === "archived") {
+            currentFilter = "all";
+            updateFilterButtons();
+            await loadArchivedEmployees();
+            updateFilterButtons();
+            return;
+          }
+          showingArchived = false;
+          currentFilter = filter;
           updateFilterButtons();
           renderEmployees();
         });
       });
+      employeeList.addEventListener("click", async event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button || selectedBusiness?.member_role !== "owner") return;
+        const employeeId = button.dataset.employeeId;
+        if (!employeeId) return;
+        button.disabled = true;
+        try {
+          if (button.dataset.action === "toggle-status") {
+            await changeEmployeeStatus(employeeId, button.dataset.nextStatus);
+          } else if (button.dataset.action === "archive") {
+            const employee = employees.find(item => item.id === employeeId);
+            if (employee) openArchiveDialog(employee);
+          } else if (button.dataset.action === "restore") {
+            await restoreArchivedEmployee(employeeId);
+          }
+        } finally {
+          button.disabled = false;
+        }
+      });
+      document.getElementById("cancelArchive").addEventListener("click", () => archiveDialog.close());
+      archiveForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!pendingArchiveEmployee || selectedBusiness?.member_role !== "owner") return;
+        const reason = archiveReason.value.trim();
+        if (reason.length < 10) { archiveError.textContent = "Please enter at least 10 characters."; archiveReason.focus(); return; }
+        confirmArchiveButton.disabled = true;
+        archiveError.textContent = "";
+        try {
+          const { error } = await supabase.rpc("archive_employee", {
+            p_business_id: selectedBusiness.business_id,
+            p_employee_id: pendingArchiveEmployee.id,
+            p_reason: reason
+          });
+          if (error) { console.error("Employee archive error:", error); archiveError.textContent = error.message || "Could not archive this employee."; return; }
+          archiveDialog.close();
+          showToast("Employee archived successfully.");
+          pendingArchiveEmployee = null;
+          await loadEmployees(selectedBusiness.business_id);
+        } finally {
+          confirmArchiveButton.disabled = false;
+        }
+      });
+      window.addEventListener("storage", event => {
+        if (event.key === SELECTED_BUSINESS_KEY) syncWithDashboardSelection();
+      });
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) syncWithDashboardSelection();
+      });
       init();
     })();
   </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("YEMZY PAY offline support could not be registered:", error);
+    });
+  });
+}
+</script>
 </body>
   </html>

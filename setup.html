@@ -2,6 +2,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YEMZY PAY">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -314,6 +319,10 @@ input::placeholder {
   }
 }
 </style>
+
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <script src="./js/appearance.js" defer></script>
+  <script src="./js/premium.js" defer></script>
 </head>
 
 <body>
@@ -343,7 +352,8 @@ input::placeholder {
 
     <div class="setup-heading">
 
-      <h1>Set up your business</h1>
+      <h1 id="setupHeading">Set up your business</h1>
+      <a id="backToDashboard" href="dashboard.html" hidden style="display:none;margin-top:10px;color:#0F9D75;font-weight:700;text-decoration:none;">← Back to dashboard</a>
 
       <p>
         Let's prepare your YEMZY PAY workspace.
@@ -400,7 +410,7 @@ input::placeholder {
 
         <!-- FULL NAME -->
 
-        <div class="form-group">
+        <div class="form-group" id="ownerNameGroup">
 
           <label for="fullName">
             Your full name
@@ -494,7 +504,7 @@ input::placeholder {
     </a>
 
     <p>
-      Simplifying payroll management for businesses.
+      Business made simple.
     </p>
 
     <p class="copyright">
@@ -516,5 +526,6 @@ input::placeholder {
 
 <script src="js/setup.js"></script>
 
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(e){console.warn('YEMZY PAY offline support unavailable',e);}); }); }</script>
 </body>
 </html>

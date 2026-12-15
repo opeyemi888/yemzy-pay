@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">YEMZY PAY app icon</title><desc id="desc">Continuous white and emerald Y on navy rounded square.</desc>
+<rect width="512" height="512" rx="112" fill="#142B4A"/>
+<g transform="translate(64 99) scale(1)">
+<path d="M0 0H100L192 112L160 144L0 0Z" fill="#FFFFFF"/>
+<path d="M284 0H384L224 144L192 112Z" fill="#0F9D75"/>
+<path d="M160 140H224V313H160Z" fill="#FFFFFF"/>
+</g></svg>

@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#142B4A">
@@ -112,6 +118,10 @@
       .form-actions { padding-left:13px; padding-right:13px; }
     }
   </style>
+
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <script src="./js/appearance.js" defer></script>
+  <script src="./js/premium.js" defer></script>
 </head>
 <body>
   <header class="mobile-header">
@@ -249,6 +259,7 @@
       const toast = document.getElementById("toast");
       const intervalLimits = { hours: { min: 24, max: 17520 }, days: { min: 1, max: 730 }, weeks: { min: 1, max: 104 }, months: { min: 1, max: 24 }, years: { min: 1, max: 2 } };
       const frequencyLabels = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", custom: "Custom" };
+      const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
       let toastTimeout = null;
       let supabase = null;
       let createdEmployeeId = null;
@@ -280,12 +291,33 @@
         const { data, error } = await supabase.rpc("get_my_businesses", {});
         if (error) { businessSelect.innerHTML = '<option value="">Could not load businesses</option>'; setError(businessSelect, "businessError", "Could not load your businesses. Please refresh and try again."); return; }
         const rows = Array.isArray(data) ? data : [];
-        const owners = rows.filter((r) => ((r.member_role || r.role || r.membership_role || "").toString().toLowerCase()) === "owner");
-        if (owners.length === 0) { businessSelect.innerHTML = '<option value="">No owner business found</option>'; setError(businessSelect, "businessError", "You are not an owner of any business. Only owners can add employees."); return; }
+        const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+        const selectedBusiness = rows.find(row => (row.business_id || row.id || row.businessId) === storedBusinessId)
+          || rows[0]
+          || null;
+        if (!selectedBusiness) {
+          businessSelect.innerHTML = '<option value="">No business found</option>';
+          setError(businessSelect, "businessError", "No business is available for this account.");
+          return;
+        }
+        const selectedRole = (selectedBusiness.member_role || selectedBusiness.role || selectedBusiness.membership_role || "").toString().toLowerCase();
+        const selectedId = selectedBusiness.business_id || selectedBusiness.id || selectedBusiness.businessId;
+        const selectedName = selectedBusiness.business_name || selectedBusiness.name || selectedBusiness.businessName || "My Business";
+        if (selectedId) localStorage.setItem(SELECTED_BUSINESS_KEY, selectedId);
         businessSelect.innerHTML = "";
-        if (owners.length > 1) { const ph = document.createElement("option"); ph.value = ""; ph.textContent = "Select a business"; businessSelect.appendChild(ph); }
-        owners.forEach((b) => { const id = b.business_id || b.id || b.businessId; const name = b.business_name || b.name || b.businessName || "My Business"; if (!id) return; const opt = document.createElement("option"); opt.value = id; opt.textContent = name; businessSelect.appendChild(opt); });
-        if (owners.length === 1) { const onlyId = owners[0].business_id || owners[0].id || owners[0].businessId; if (onlyId) businessSelect.value = onlyId; const hint = document.getElementById("businessHint"); if (hint) hint.textContent = "Adding employee to your business."; }
+        const option = document.createElement("option");
+        option.value = selectedId || "";
+        option.textContent = selectedName;
+        businessSelect.appendChild(option);
+        businessSelect.value = selectedId || "";
+        // Business selection is controlled from the Dashboard, not this form.
+        businessSelect.disabled = true;
+        const hint = document.getElementById("businessHint");
+        if (hint) hint.textContent = "This follows the business selected on your Dashboard.";
+        if (selectedRole !== "owner") {
+          setError(businessSelect, "businessError", "You can only add employees to a business you own. Switch to an owned business from the Dashboard.");
+          return;
+        }
         saveButton.disabled = false;
       }
       function parseSalaryToKobo(salaryValue) {
@@ -438,5 +470,15 @@
       initAuthAndBusinesses();
     })();
   </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("YEMZY PAY offline support could not be registered:", error);
+    });
+  });
+}
+</script>
 </body>
 </html>

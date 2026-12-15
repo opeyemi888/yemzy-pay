@@ -2,6 +2,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#FFFFFF">
@@ -34,13 +40,14 @@
     .app { width: 100%; max-width: 100%; margin: 0 auto; padding: 18px 16px 25px; }
     .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 18px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-logo { width: 58px; height: 58px; flex-shrink: 0; }
+    .brand-logo { width: 60px; height: 50px; object-fit: contain; flex-shrink: 0; }
     .brand-name { color: var(--navy); font-size: 25px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1; }
     .brand-motto { color: var(--text); font-size: 13px; margin-top: 4px; }
     .header-actions { display: flex; align-items: center; gap: 13px; flex-shrink: 0; }
     .icon-button { position: relative; width: 40px; height: 40px; border: 0; background: transparent; color: var(--navy); display: grid; place-items: center; cursor: pointer; }
-    .notification-count { position: absolute; top: -2px; right: -2px; width: 19px; height: 19px; border-radius: 50%; background: #D9364B; color: white; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
     .profile-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--navy); color: white; display: grid; place-items: center; font-weight: 700; font-size: 17px; }
+    .logout-button { min-height: 38px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; background: #FFFFFF; color: var(--navy); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .logout-button:disabled { opacity: .6; cursor: not-allowed; }
     .business-switcher { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 15px; background: var(--light); color: var(--navy); margin-bottom: 15px; }
     .business-icon { width: 28px; height: 28px; flex-shrink: 0; }
     .business-name { flex: 1; font-size: 15px; font-weight: 700; text-align: left; }
@@ -92,9 +99,40 @@
     .coming-soon-card h2 { color: var(--navy); font-size: 20px; margin-bottom: 8px; }
     .coming-soon-card p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 17px; }
     .close-message { display: inline-block; padding: 10px 22px; border-radius: 22px; background: var(--green); color: white; font-size: 13px; font-weight: 700; }
+
+    .menu-toggle { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 11px; background: transparent; color: var(--navy); cursor: pointer; }
+    .menu-toggle:hover { background: var(--light); }
+    .menu-toggle:focus-visible { outline: 3px solid rgba(15,157,117,.28); outline-offset: 3px; }
+    .menu-toggle svg { width: 23px; height: 23px; }
+    .drawer-overlay { position: fixed; z-index: 39; inset: 0; background: rgba(12, 28, 48, .48); }
+    .side-menu { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(85vw, 320px); height: 100dvh; overflow-y: auto; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(155deg,#142B4A 0%,#101F3B 100%); color:#FFFFFF; box-shadow:12px 0 35px rgba(10,25,45,.22); }
+    .side-menu[hidden], .drawer-overlay[hidden] { display: none; }
+    .drawer-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.14); }
+    .drawer-brand{display:flex;align-items:center;gap:10px}.drawer-brand-tile{width:36px;height:36px;display:grid;place-items:center;flex-shrink:0}.drawer-brand-mark{display:block;width:100%;height:100%;object-fit:contain}.drawer-brand strong{display:block;color:#fff;font-size:18px}.drawer-brand small{display:block;margin-top:3px;color:#C5D0DF;font-size:11px}
+    .drawer-close{width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:23px;cursor:pointer;}
+    .drawer-section{padding:18px 0 4px}.drawer-section h2{margin:0 0 9px;color:#9EADC2;font-size:10px;letter-spacing:.09em;font-weight:800}
+    .drawer-item{width:100%;min-height:47px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin-bottom:6px;border:1px solid transparent;border-radius:10px;background:transparent;color:#fff;text-align:left;font-size:14px;font-weight:600;cursor:pointer}
+    .drawer-item.active{background:#0F9D75;color:#fff;font-weight:800}.drawer-item .drawer-label{display:flex;align-items:center;gap:11px;min-width:0}.drawer-item svg{width:19px;height:19px;flex-shrink:0}
+    .drawer-item:focus-visible, .drawer-close:focus-visible, .business-option:focus-visible, .overview-card:focus-visible { outline: 3px solid rgba(15,157,117,.35); outline-offset: 2px; }
+    .drawer-item:disabled{opacity:1;cursor:not-allowed;color:#D1D9E5}.coming-soon-label{flex-shrink:0;padding:4px 8px;border-radius:999px;background:#1E3A5F;color:#E5ECF5;font-size:9px;font-weight:700}
+    .business-submenu { padding: 5px 0 8px 10px; }
+    .business-option{width:100%;display:block;padding:10px;margin-bottom:5px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;text-align:left;font-size:12px;cursor:pointer;overflow-wrap:anywhere}.business-option[aria-current="true"]{border-color:#5EE8B5;background:rgba(15,157,117,.25);color:#fff;font-weight:700}
+    .business-option:disabled { opacity: .75; cursor: default; }
+    .business-menu-message{padding:9px 10px;color:#C5D0DF;font-size:12px;line-height:1.45}.business-menu-retry{margin:5px 10px 8px;padding:8px 12px;border:1px solid #5EE8B5;border-radius:8px;background:transparent;color:#5EE8B5;font-size:12px;font-weight:700;cursor:pointer}
+    .business-switcher { margin: 0 0 7px; cursor: pointer; }
+    .business-switcher:disabled { opacity: .75; cursor: default; }
+    .add-business-link{display:block;width:100%;padding:11px 12px;margin:0;border:1px solid rgba(94,232,181,.65);border-radius:10px;background:rgba(15,157,117,.15);color:#7EF0C0;text-align:left;font-size:13px;font-weight:700;cursor:pointer}.drawer-divider{height:1px;margin:17px 0 2px;background:rgba(255,255,255,.14)}.logout-button{width:100%;min-height:46px;margin-top:8px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:700}
+    .overview-card{position:relative;overflow:hidden;width:100%;min-height:116px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;margin:0 0 21px;border:0;border-radius:16px;background:linear-gradient(110deg,#142B4A,#102947);color:#fff;text-align:left;box-shadow:0 5px 18px rgba(15,35,64,.10);transition:transform .18s ease,filter .18s ease}
+    .overview-card:after{content:"";position:absolute;right:24px;top:-44px;width:210px;height:210px;border:26px solid rgba(15,157,117,.10);border-radius:48px;transform:rotate(38deg);pointer-events:none}
+    .overview-card:hover{transform:translateY(-2px);filter:brightness(1.03)}.overview-card:focus-visible{outline:3px solid #0F9D75;outline-offset:4px}
+    .overview-card-copy{position:relative;z-index:1;display:flex;align-items:center;gap:16px;min-width:0}.overview-card-icon{width:46px;height:46px;flex-shrink:0;color:#fff}
+    .overview-card strong{display:block;font-size:clamp(22px,3vw,28px);line-height:1.2}.overview-card strong em{color:#5EE8B5;font-style:normal}.overview-card p{margin-top:6px;color:#CBD5E1;font-size:13px;line-height:1.45}
+    .overview-card-filter{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;flex-shrink:0;padding:10px 15px;border-radius:999px;background:#fff;color:#142B4A;font-size:12px;font-weight:800;white-space:nowrap}
+    @media(max-width:520px){.overview-card{min-height:108px;padding:15px 13px;gap:7px}.overview-card-copy{gap:9px}.overview-card-icon{width:34px;height:34px}.overview-card p{font-size:10px}.overview-card-filter{padding:8px 9px;font-size:9px}}
+    @media (min-width: 768px) { .side-menu { width: 320px; } }
     @media (max-width: 370px) {
       .app { padding-left: 11px; padding-right: 11px; }
-      .brand-logo { width: 48px; height: 48px; }
+      .brand-logo { width: 42px; height: 42px; }
       .brand-name { font-size: 21px; }
       .header-actions { gap: 7px; }
       .stat-card { gap: 7px; padding: 10px 8px; }
@@ -128,70 +166,74 @@
       .bottom-nav { min-height: 72px; padding-left: 36px; padding-right: 36px; }
       .nav-item { font-size: 11px; }
     }
+  
+    /* Dashboard Business Overview banner: readable Last 30 Days pill in both themes. */
+    html[data-theme="light"] body #businessOverviewCard .overview-card-filter {
+      background:#FFFFFF !important;
+      color:#142B4A !important;
+      -webkit-text-fill-color:#142B4A !important;
+      border:1px solid rgba(20,43,74,.14) !important;
+      box-shadow:0 3px 10px rgba(5,20,38,.12) !important;
+    }
+    html[data-theme="dark"] body #businessOverviewCard .overview-card-filter {
+      background:#173B50 !important;
+      color:#FFFFFF !important;
+      -webkit-text-fill-color:#FFFFFF !important;
+      border:1px solid rgba(126,240,192,.45) !important;
+      box-shadow:0 3px 12px rgba(0,0,0,.22) !important;
+    }
+
   </style>
+
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <script src="./js/appearance.js" defer></script>
+  <script src="./js/premium.js" defer></script>
 </head>
 <body>
   <main class="app" id="dashboard">
     <header class="header">
       <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YEMZY PAY logo">
-          <path d="M8 19 L35 19 L51 43 L68 19 L91 19 L61 57 L61 88 L39 88 L39 57 Z" fill="#142B4A"/>
-          <path d="M8 19 L35 19 L51 43 L39 57 Z" fill="#0F9D75"/>
-          <path d="M61 57 L91 19 L68 19 L51 43 Z" fill="#142B4A"/>
-          <path d="M39 57 L51 43 L61 57 L61 88 L39 88 Z" fill="#142B4A"/>
-        </svg>
+        <img class="brand-logo" data-theme-logo data-light-src="assets/yemzy-logo.svg" data-dark-src="assets/yemzy-logo-dark.svg" src="assets/yemzy-logo.svg" alt="YEMZY PAY logo">
         <div>
           <div class="brand-name">YEMZY PAY</div>
-          <div class="brand-motto">Payroll. Simplified.</div>
+          <div class="brand-motto">Business made simple.</div>
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-button" type="button" aria-label="Notifications">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-          <span class="notification-count">2</span>
-        </button>
         <div class="profile-avatar" aria-label="Profile">O</div>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sideMenu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
       </div>
     </header>
-    <button class="business-switcher" type="button">
-      <svg class="business-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V9h6v12M3 9h18M8 6h.01M12 6h.01M16 6h.01"/></svg>
-      <span class="business-name">Yemzy Technologies Ltd.</span>
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
+    <div id="dashboard-content">
     <div class="verification-notice">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
       <span>Verify your business in Settings to unlock Payroll.</span>
     </div>
-    <section class="welcome-card">
-      <div class="welcome-copy">
-        <h1>Good morning, Opeyemi 👋</h1>
-        <p>Here's your business overview for today.</p>
-      </div>
-      <svg class="welcome-graph" viewBox="0 0 130 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Decorative growth illustration">
-        <rect x="9" y="68" width="19" height="25" rx="4" fill="#0F9D75"/>
-        <rect x="39" y="48" width="19" height="45" rx="4" fill="#0F9D75"/>
-        <rect x="69" y="31" width="19" height="62" rx="4" fill="#20B98B"/>
-        <rect x="99" y="13" width="19" height="80" rx="4" fill="#20B98B"/>
-        <path d="M8 54 C39 54 66 33 103 5" stroke="#20D6A0" stroke-width="5" stroke-linecap="round"/>
-        <path d="M91 7 L105 4 L102 18" stroke="#20D6A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </section>
+    <a class="overview-card" id="businessOverviewCard" href="business-overview.html" aria-label="Open Business Overview analytics">
+      <span class="overview-card-copy">
+        <svg class="overview-card-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 39V24h8v15M20 39V15h8v24M33 39V7h8v32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="m7 17 12-7 9 2 13-9" stroke="#5EE8B5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 3h7v7" stroke="#5EE8B5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><strong><em>Business</em> Overview</strong><p>Get a complete view of your business and workforce.</p></span>
+      </span>
+      <span class="overview-card-filter" aria-hidden="true">▦ Last 30 Days⌄</span>
+    </a>
     <section class="stats-grid" aria-label="Business statistics">
       <article class="stat-card">
         <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7s7 3 7 7v1H2z"/><circle cx="17" cy="8" r="3"/><path d="M17 13c3 0 5 2 5 5v2h-5v-1c0-2-1-4-2-5z"/></svg></div>
-        <div class="stat-info"><div class="stat-value">48</div><div class="stat-label">Total Employees</div></div>
+        <div class="stat-info"><div class="stat-value">—</div><div class="stat-label">Total Employees</div></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2"/><path d="M5 5V3h13"/></svg></div>
-        <div class="stat-info"><div class="stat-value salary">₦4,800,000</div><div class="stat-label">Monthly Salary</div></div>
+        <div class="stat-info"><div class="stat-value salary">—</div><div class="stat-label">Monthly Salary</div></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></div>
-        <div class="stat-info"><div class="stat-value">42</div><div class="stat-label">Active Employees</div></div>
+        <div class="stat-info"><div class="stat-value">—</div><div class="stat-label">Active Employees</div></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon navy"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 8v8M15 8v8"/></svg></div>
-        <div class="stat-info"><div class="stat-value">6</div><div class="stat-label">Inactive Employees</div></div>
+        <div class="stat-info"><div class="stat-value">—</div><div class="stat-label">Inactive Employees</div></div>
       </article>
     </section>
     <div class="main-grid">
@@ -202,31 +244,9 @@
         </div>
         <div class="employee-list">
           <article class="employee-card">
-            <div class="employee-avatar">JD</div>
             <div class="employee-details">
-              <div class="employee-name-line"><span class="employee-name">John Doe</span><span class="status active">Active</span></div>
-              <div class="employee-role">Finance Manager · Finance</div>
+              <span class="employee-name">Loading employees…</span>
             </div>
-            <div class="employee-salary">₦120,000 / month</div>
-            <span class="employee-arrow">›</span>
-          </article>
-          <article class="employee-card">
-            <div class="employee-avatar">DO</div>
-            <div class="employee-details">
-              <div class="employee-name-line"><span class="employee-name">David Okoro</span><span class="status active">Active</span></div>
-              <div class="employee-role">Accountant · Finance</div>
-            </div>
-            <div class="employee-salary">₦95,000 / month</div>
-            <span class="employee-arrow">›</span>
-          </article>
-          <article class="employee-card">
-            <div class="employee-avatar">AY</div>
-            <div class="employee-details">
-              <div class="employee-name-line"><span class="employee-name">Amaka Yusuf</span><span class="status inactive">Inactive</span></div>
-              <div class="employee-role">Sales Lead · Sales</div>
-            </div>
-            <div class="employee-salary">₦80,000 / month</div>
-            <span class="employee-arrow">›</span>
           </article>
         </div>
       </section>
@@ -241,7 +261,39 @@
         <a class="learn-more" href="#coming-soon">Learn More →</a>
       </section>
     </div>
+    </div>
   </main>
+  <div class="drawer-overlay" id="drawerOverlay" hidden></div>
+  <aside class="side-menu" id="sideMenu" tabindex="-1" aria-label="YEMZY PAY menu" aria-hidden="true" hidden>
+    <div class="drawer-heading">
+      <div class="drawer-brand"><span class="drawer-brand-tile"><img class="drawer-brand-mark" data-theme-logo data-light-src="assets/yemzy-logo.svg" data-dark-src="assets/yemzy-logo-dark.svg" data-theme-fixed="dark" src="assets/yemzy-logo-dark.svg" alt=""></span><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button>
+    </div>
+    <section class="drawer-section"><a class="drawer-item active" href="dashboard.html"><span class="drawer-label">⌂ Dashboard</span></a></section>
+    <section class="drawer-section" aria-labelledby="business-menu-heading">
+      <h2 id="business-menu-heading">BUSINESS MANAGEMENT</h2>
+      <button class="business-switcher drawer-item" id="businessSwitcher" type="button" aria-expanded="false" aria-controls="businessSubmenu">
+        <svg class="business-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V9h6v12M3 9h18M8 6h.01M12 6h.01M16 6h.01"/></svg>
+        <span class="business-name">Loading business…</span>
+        <span aria-hidden="true">⌄</span>
+      </button>
+      <div class="business-submenu" id="businessSubmenu" hidden></div>
+      <button class="add-business-link" id="addBusinessButton" type="button">+ Add another business</button>
+    </section>
+    <section class="drawer-section" aria-labelledby="account-menu-heading">
+      <h2 id="account-menu-heading">ACCOUNT &amp; SUPPORT</h2>
+      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>My Account / Profile</span><span class="coming-soon-label">Coming soon</span></button>
+      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Notifications</span><span class="coming-soon-label">Coming soon</span></button>
+      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Settings</span><span class="coming-soon-label">Coming soon</span></button>
+      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Help &amp; Support</span><span class="coming-soon-label">Coming soon</span></button>
+      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>About YEMZY PAY</span><span class="coming-soon-label">Coming soon</span></button>
+    </section>
+    <div class="drawer-divider"></div>
+    <section class="drawer-section" aria-labelledby="action-menu-heading">
+      <h2 id="action-menu-heading">ACCOUNT ACTION</h2>
+      <button class="logout-button" id="logoutButton" type="button">Logout</button>
+    </section>
+  </aside>
   <nav class="bottom-nav" aria-label="Main navigation">
     <a class="nav-item active" href="#dashboard" aria-current="page">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5 12 3l9 7.5v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
@@ -271,6 +323,16 @@
   <!-- YEMZY PAY dashboard scripts -->
   <script src="js/auth.js"></script>
   <script src="js/dashboard.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("YEMZY PAY offline support could not be registered:", error);
+    });
+  });
+}
+</script>
 </body>
   </html>
                                  

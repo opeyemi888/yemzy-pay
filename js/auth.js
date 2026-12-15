@@ -26,6 +26,9 @@
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_tfhQRleaognFxap72gn37A_ClIYHemy";
 
+  // Keep in sync with js/setup.js and js/dashboard.js.
+  const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
+
   let supabaseClient = null;
 
   // ----------------------------------------
@@ -105,6 +108,7 @@
       throw error;
     }
 
+    // Keep the last selected business so this user returns to the same workspace after login.
     window.location.replace("login.html");
   }
 

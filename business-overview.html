@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F5F8"><title>Business Overview | YEMZY PAY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#142B4A;--deep:#0F2340;--green:#0F9D75;--mint:#5EE8B5;--bg:#F2F5F8;--muted:#64748B;--border:#E8EDF3;--blue:#2B7FFF;--amber:#F59E0B;--softblue:#E8F2FF;--softmint:#E2F5EC;--softyellow:#FEF3C7;--shadow:0 2px 8px rgba(15,35,64,.04);--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:var(--bg);color:#263445;font-family:Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}
+.page{width:min(100% - 40px,1200px);margin:auto;padding:22px 0 42px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 16px;margin-bottom:20px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:38px;height:38px;object-fit:contain;flex-shrink:0}.brand-name{display:block;color:var(--navy);font-size:17px;font-weight:900}.brand-caption{display:block;margin-top:2px;color:var(--muted);font-size:10px}
+.back-link{padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--navy);font-size:12px;font-weight:800;white-space:nowrap}
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:116px;padding:20px 24px;margin-bottom:20px;border-radius:16px;background:linear-gradient(110deg,#142B4A,#0F2A49);color:#fff}.hero:after{content:"";position:absolute;right:25px;top:-75px;width:220px;height:220px;border:28px solid rgba(15,157,117,.1);border-radius:50px;transform:rotate(38deg)}
+.hero-main{position:relative;z-index:1;display:flex;align-items:center;gap:16px}.hero-icon{width:45px;height:45px}.hero h1{font-size:clamp(24px,3vw,29px)}.hero h1 span{color:var(--mint)}.hero p{margin-top:6px;color:#CBD5E1;font-size:13px}.hero-filter{position:relative;z-index:1;padding:10px 15px;border-radius:99px;background:#fff;color:var(--navy);font-size:12px;font-weight:800;white-space:nowrap}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:18px}.eyebrow{margin-bottom:7px;color:var(--green);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.intro h2{color:var(--deep);font-size:20px}.business-name{margin-top:5px;color:var(--muted);font-size:12px}.updated{color:var(--muted);font-size:11px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.metric{min-width:0;min-height:145px;padding:17px 18px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+.metric-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.metric-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--softblue);color:var(--blue);font-size:21px}.metric:nth-child(2) .metric-icon{background:var(--softmint);color:var(--green)}.metric:nth-child(4) .metric-icon{background:var(--softyellow);color:var(--amber)}
+.spark{width:60px;height:22px}.metric-label{color:var(--deep);font-size:12px;font-weight:700}.metric-value{margin-top:6px;color:var(--deep);font-size:26px;font-weight:900}.metric-note{margin-top:5px;color:var(--muted);font-size:10px}
+.content-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:17px;margin-bottom:18px}.bottom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:18px}
+.panel{min-width:0;padding:20px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}.panel-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:17px}.panel h2{color:var(--deep);font-size:15px}.panel-subtitle{margin-top:5px;color:var(--muted);font-size:11px}
+.empty-state{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;border:1px dashed #D7E0EA;border-radius:12px;background:#FAFCFE;text-align:center}.empty-icon{width:40px;height:40px;display:grid;place-items:center;margin-bottom:9px;border-radius:50%;background:var(--softblue);color:var(--navy);font-size:20px}.empty-state strong{color:var(--deep);font-size:12px}.empty-state p{max-width:320px;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.legend-item{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.dot.inactive{background:#A8B5C6}.dot.archived{background:var(--amber)}
+.status-list,.insight-list,.activity-list{display:grid;gap:13px}.status-row{display:grid;grid-template-columns:70px 1fr 25px;align-items:center;gap:9px}.status-name{font-size:11px;font-weight:700}.bar-track{height:10px;overflow:hidden;border-radius:20px;background:#EDF1F5}.bar-fill{height:100%;border-radius:20px;background:var(--green)}.bar-fill.inactive{background:#A8B5C6}.bar-fill.archived{background:var(--amber)}.status-count{text-align:right;color:var(--deep);font-size:11px;font-weight:900}
+.insight{display:flex;gap:9px;align-items:flex-start;color:var(--text);font-size:11px;line-height:1.5}.check{width:20px;height:20px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#DDF2E8;color:var(--green);font-weight:900}
+.activity-row{display:flex;align-items:center;gap:9px}.activity-icon{width:35px;height:35px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:var(--softmint);color:var(--green)}.activity-copy{flex:1;min-width:0}.activity-copy strong{display:block;color:var(--deep);font-size:11px}.activity-copy span{display:block;margin-top:3px;color:var(--muted);font-size:10px}.activity-time{color:var(--muted);font-size:9px;white-space:nowrap}
+.encouragement{display:flex;align-items:center;gap:13px;padding:18px 20px;border-radius:14px;background:#DDF2E8}.trophy{color:var(--amber);font-size:28px}.encouragement strong{color:var(--deep);font-size:14px}.encouragement p{margin-top:4px;color:#526B60;font-size:11px}
+ .chart-period{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid #DDEBE4;border-radius:9px;background:#F5FAF7}.chart-period button{min-width:38px;padding:7px 8px;border:0;border-radius:6px;background:transparent;color:#64748B;font:800 10px Inter,Arial,sans-serif;cursor:pointer}.chart-period button[aria-pressed=true]{background:#0F9D75;color:#fff;box-shadow:0 1px 3px rgba(15,157,117,.2)}.chart-period button:focus-visible{outline:2px solid #142B4A;outline-offset:2px}.chart-period button:disabled{opacity:.55;cursor:wait}.chart-key{display:flex;align-items:center;gap:18px;margin:-4px 0 8px 2px}.chart-key span{display:inline-flex;align-items:center;gap:7px;color:#748276;font-size:10px}.key-line{width:18px;height:3px;border-radius:5px;background:#0F9D75}.key-zero{width:18px;border-top:1px dashed #94A3B8}.trading-chart{min-height:250px;padding:4px 0 0;background:linear-gradient(180deg,#FCFEFD 0%,#FFFFFF 100%);border-radius:10px}.trading-chart svg{width:100%;max-height:286px;touch-action:pan-y;overflow:visible}.trading-chart svg text{font-family:Inter,Arial,sans-serif}.trading-chart .chart-empty{width:100%}.panel:has(.trading-chart){border-color:#E1EBE5}.panel:has(.trading-chart) .panel-head h2{font-size:16px;letter-spacing:-.02em}.panel:has(.trading-chart) .panel-subtitle{color:#718276}
+.finance-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;margin:0 0 18px;border:1px solid var(--border);border-radius:13px;background:#fff}.finance-link strong{display:block;color:var(--navy);font-size:13px}.finance-link span{display:block;margin-top:4px;color:var(--muted);font-size:11px}.finance-link b{color:var(--green);font-size:12px;white-space:nowrap}.chart-wrap{min-height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden}.chart-wrap svg{width:100%;height:auto;max-height:220px}.chart-empty{min-height:145px;display:flex;align-items:center;justify-content:center;padding:20px;border:1px dashed #D7E0EA;border-radius:12px;background:#FAFCFE;color:var(--muted);font-size:11px;text-align:center;line-height:1.5}.channel-list{display:grid;gap:13px}.channel-row{display:grid;grid-template-columns:105px 1fr auto;align-items:center;gap:9px}.channel-name{font-size:11px;font-weight:700;color:var(--deep)}.channel-track{height:9px;background:#EDF1F5;border-radius:20px;overflow:hidden}.channel-fill{height:100%;background:var(--green);border-radius:20px}.channel-value{font-size:10px;font-weight:800;color:var(--deep);text-align:right}.state-card{padding:28px 20px;border:1px solid var(--border);border-radius:14px;background:#fff;text-align:center}.state-icon{margin-bottom:10px;color:var(--navy);font-size:24px}.state-card h2{margin-bottom:7px;color:var(--deep);font-size:16px}.state-card p{margin-bottom:14px;color:var(--muted);font-size:12px;line-height:1.5}.retry{padding:10px 16px;border:0;border-radius:9px;background:var(--navy);color:#fff;font-weight:700}.setup-link{display:block;margin-top:8px;color:var(--green);font-size:12px;font-weight:700}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:540px){.page{width:calc(100% - 24px);padding-top:12px}.topbar{padding:9px 10px}.brand-mark{width:32px;height:32px}.brand-name{font-size:14px}.brand-caption{font-size:9px}.back-link{padding:9px;font-size:10px}.hero{min-height:105px;padding:14px 12px;gap:6px}.hero-main{gap:8px}.hero-icon{width:32px;height:32px}.hero h1{font-size:19px}.hero p{font-size:10px}.hero-filter{padding:8px;font-size:9px}.intro{display:block}.updated{margin-top:7px}.summary-grid{gap:9px}.metric{padding:12px;min-height:130px}.metric-icon{width:37px;height:37px}.metric-value{font-size:22px}.spark{width:46px}.panel{padding:15px 12px}.status-row{grid-template-columns:60px 1fr 22px;gap:7px}}
+</style>
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <script src="./js/appearance.js" defer></script>
+  <script src="./js/premium.js" defer></script>
+
+<style id="business-overview-range-contrast">
+/* Final page-level override: keep the selected chart range visible in light mode. */
+html[data-theme="light"] body #analytics .content-grid .panel .panel-head .chart-period {
+  background:#EAF3EE !important;
+  border:1px solid #B8D5C6 !important;
+}
+html[data-theme="light"] body #analytics .content-grid .panel .panel-head .chart-period button {
+  color:#243B50 !important;
+  -webkit-text-fill-color:#243B50 !important;
+  background:transparent !important;
+  opacity:1 !important;
+  border:1px solid transparent !important;
+}
+html[data-theme="light"] body #analytics .content-grid .panel .panel-head .chart-period button[aria-pressed="true"] {
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
+  background:#087F60 !important;
+  border:1px solid #087F60 !important;
+  box-shadow:0 2px 8px rgba(8,127,96,.28) !important;
+}
+</style>
+
+</head><body><main class="page">
+<header class="topbar"><a class="brand" href="dashboard.html" aria-label="YEMZY PAY Dashboard"><img class="brand-mark" data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" src="./assets/yemzy-logo.svg" alt="YEMZY PAY"><span><span class="brand-name">YEMZY PAY</span><span class="brand-caption">Business made simple.</span></span></a><a class="back-link" href="dashboard.html">← Back to Dashboard</a></header>
+<section class="hero"><div class="hero-main"><svg class="hero-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 40V25h8v15M20 40V15h8v25M33 40V7h8v33" stroke="white" stroke-width="3" stroke-linecap="round"/><path d="m6 17 12-8 10 2L42 2m-8 0h8v8" stroke="#5EE8B5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1><span>Business</span> Overview</h1><p>Get a complete view of your business performance</p></div></div><div class="hero-filter" aria-hidden="true">▦ Business performance</div></section>
+<section class="intro"><div><div class="eyebrow">Business intelligence</div><h2>Your business at a glance</h2><p class="business-name" id="businessName">Loading your business…</p></div><p class="updated" id="updatedAt" aria-live="polite">Updating overview…</p></section><a class="finance-link" id="financeLink" href="business-finances.html" hidden><span><strong>Business Finances</strong><span>Record income and expenses; manage your transaction history.</span></span><b>Open finances →</b></a>
+<div id="pageStatus" class="state-card" role="status" aria-live="polite"><div class="state-icon">↗</div><h2>Preparing your overview</h2><p>Securely loading your business information.</p></div>
+<section id="analytics" hidden>
+<div class="summary-grid" aria-label="Business metrics">
+<article class="metric"><div class="metric-top"><span class="metric-icon">₦</span></div><div class="metric-label">Total Revenue</div><div class="metric-value" id="totalRevenue">—</div><p class="metric-note" id="revenueNote">Recorded income · last 30 days</p></article>
+<article class="metric"><div class="metric-top"><span class="metric-icon">↘</span></div><div class="metric-label">Total Expenses</div><div class="metric-value" id="totalExpenses">—</div><p class="metric-note" id="expenseNote">Recorded expenses · last 30 days</p></article>
+<article class="metric"><div class="metric-top"><span class="metric-icon">♙</span></div><div class="metric-label">Active Employees</div><div class="metric-value" id="activeCount">0</div><p class="metric-note">Current active team members</p></article>
+<article class="metric"><div class="metric-top"><span class="metric-icon">↗</span></div><div class="metric-label" id="netLabel">Net Profit / Loss</div><div class="metric-value" id="netValue">—</div><p class="metric-note" id="netNote">Income minus expenses · last 30 days</p></article>
+</div>
+<div class="content-grid">
+<section class="panel"><div class="panel-head"><div><h2>Profit &amp; Loss</h2><p class="panel-subtitle">Daily net performance · last 30 days</p></div><div class="chart-period" role="group" aria-label="Profit and loss chart date range"><button type="button" data-chart-days="7" aria-pressed="false">7D</button><button type="button" data-chart-days="30" aria-pressed="true">30D</button><button type="button" data-chart-days="90" aria-pressed="false">90D</button></div></div><div class="chart-key"><span><b class="key-line"></b>Net performance</span><span><b class="key-zero"></b>Break-even</span></div><div id="profitLossChart" class="chart-wrap trading-chart"><div class="chart-empty">Real profit and loss records will appear here.</div></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Workforce Breakdown</h2><p class="panel-subtitle">Employee status for this business</p></div></div><div class="legend"><span class="legend-item"><i class="dot"></i>Active</span><span class="legend-item"><i class="dot inactive"></i>Inactive</span><span class="legend-item"><i class="dot archived"></i>Archived</span></div><div id="workforceChart" class="status-list" role="img" aria-label="Workforce breakdown chart"></div><p id="workforceText" class="sr-only"></p></section>
+</div>
+<div class="bottom-grid">
+<section class="panel"><div class="panel-head"><div><h2>◉ Payment Channel Distribution</h2><p class="panel-subtitle">How recorded customer income was received</p></div></div><div id="paymentChannels" class="channel-list"><div class="chart-empty">Recorded payment channels will appear here.</div></div></section>
+<section class="panel"><div class="panel-head"><div><h2>✦ Key Insights</h2><p class="panel-subtitle">Based on your current workforce</p></div></div><div id="insightList" class="insight-list"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>◷ Recent Activity</h2><p class="panel-subtitle">Latest employee records</p></div></div><div id="activityList" class="activity-list"></div></section>
+</div>
+<section class="encouragement"><span class="trophy" aria-hidden="true">✦</span><div><strong>Your workforce overview is up to date.</strong><p>Employee counts reflect the currently selected business.</p></div></section>
+</section></main><script src="js/auth.js"></script><script src="js/business-overview.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("YEMZY PAY offline support could not be registered:", error);
+    });
+  });
+}
+</script>
+</body></html>

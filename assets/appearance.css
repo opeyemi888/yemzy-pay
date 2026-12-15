@@ -1,0 +1,702 @@
+/* YEMZY PAY shared appearance system */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] {
+  --background:#0B1422; --bg:#0B1422; --light:#142238;
+  --white:#142238; --text:#E5EDF6; --muted:#A8B6C8;
+  --border:#293B52; --navy:#DCE8F5; --deep:#E5EDF6;
+  --soft-green:#123B32; --soft-red:#421F29;
+  --shadow:0 5px 20px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] body {
+  background:#0B1422 !important; color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6,strong,b,label,.brand-name,.brand,.brand span,.metric-label,.metric-value,.stat-value,.stat-label,.section-title,.employee-name,.drawer-item,.business-name,.tx-title,.panel h2,.setup-card h2) {
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(p,small,.muted,.subtitle,.sub,.hint,.business-name,.metric-note,.panel-subtitle,.updated,.copyright,.form-hint,.card-description,.auth-footer-text,.brand-caption,.brand-motto) {
+  color:#A8B6C8 !important;
+}
+html[data-theme="dark"] body :is(header,footer,.site-header,.site-footer,.topbar,.top,.auth-card,.setup-card,.panel,.metric,.stat-card,.employee-card,.card,.business-switcher,.security-note,.security-notice,.drawer-heading,.coming-soon-card,.transaction,.empty-state,.empty,.form-section,.profile-section,.section-card,.content-card,.table-wrap) {
+  background:#142238 !important; border-color:#293B52 !important;
+}
+html[data-theme="dark"] body :is(input,select,textarea) {
+  background:#0E1B2D !important; color:#E5EDF6 !important; border-color:#344961 !important;
+}
+html[data-theme="dark"] body input::placeholder,
+html[data-theme="dark"] body textarea::placeholder { color:#8294AA !important; }
+html[data-theme="dark"] body :is(.business-switcher,.stat-card,.employee-card,.panel,.metric,.auth-card,.setup-card,.transaction,.empty-state,.security-note,.security-notice) {
+  box-shadow:0 5px 18px rgba(0,0,0,.16) !important;
+}
+html[data-theme="dark"] body :is(.business-submenu,.drawer-section,.drawer-divider,.submenu,.dropdown-menu) {
+  border-color:#293B52 !important;
+}
+html[data-theme="dark"] body :is(.drawer-overlay,.coming-soon) { background:rgba(0,0,0,.68) !important; }
+html[data-theme="dark"] body :is(.icon-button,.back-link,.back,.logout-button,.toggle-btn,.cancel-edit,.tx-actions button) {
+  background:#1B2D45 !important; color:#E5EDF6 !important; border-color:#344961 !important;
+}
+html[data-theme="dark"] body :is(.stat-icon,.metric-icon,.empty-icon) { background:#1D3650 !important; color:#70DDB5 !important; }
+html[data-theme="dark"] body :is(.soft-bg,.empty-state) { background:#102036 !important; }
+html[data-theme="dark"] body :is(.msg-error,.message.show) { background:#421F29 !important; color:#FFB8B8 !important; border-color:#713644 !important; }
+html[data-theme="dark"] body :is(.msg-success) { background:#123B32 !important; color:#9CE8C9 !important; border-color:#21634F !important; }
+html[data-theme="dark"] body .brand-name,
+html[data-theme="dark"] body .brand { color:#E5EDF6 !important; }
+html[data-theme="dark"] body .drawer-brand-tile { background:#FFFFFF !important; }
+html[data-theme="dark"] body .welcome-card,
+html[data-theme="dark"] body .hero { background:linear-gradient(115deg,#10243D,#173858) !important; }
+html[data-theme="dark"] body .verification-notice { background:#3B2029 !important; border-color:#713644 !important; color:#FFB8B8 !important; }
+html[data-theme="dark"] body .bottom-nav { background:#111F32 !important; border-color:#293B52 !important; }
+html[data-theme="dark"] body .bottom-nav .nav-item { color:#A8B6C8 !important; }
+html[data-theme="dark"] body .bottom-nav .nav-item.active { color:#63D6AA !important; }
+html[data-theme="dark"] body .appearance-choice { background:#142238; color:#E5EDF6; border-color:#344961; }
+html[data-theme="dark"] body .appearance-choice[aria-pressed="true"] { border-color:#0F9D75; background:#123B32; }
+.appearance-section { padding:12px 0 4px; border-top:1px solid var(--border,#E2E8F0); }
+.appearance-section h2 { margin:0 0 9px; font-size:10px; letter-spacing:.08em; color:var(--muted,#64748B); }
+.appearance-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.appearance-choice { min-height:42px; padding:9px 10px; border:1px solid #E2E8F0; border-radius:9px; background:#fff; color:#263445; font-size:12px; font-weight:700; cursor:pointer; }
+.appearance-choice[aria-pressed="true"] { border:2px solid #0F9D75; background:#E5F6EF; }
+.appearance-modal-backdrop { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:20px; background:rgba(8,20,35,.72); }
+.appearance-modal { width:min(100%,480px); padding:26px; border-radius:20px; background:#fff; color:#263445; box-shadow:0 24px 80px rgba(0,0,0,.3); }
+.appearance-modal h1 { margin:0 0 8px; color:#142B4A; font-size:25px; }
+.appearance-modal p { margin:0 0 20px; color:#64748B; font-size:13px; line-height:1.6; }
+.appearance-modal-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.appearance-modal .appearance-choice { min-height:110px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:8px; padding:16px; font-size:14px; }
+.appearance-modal .appearance-choice span { font-size:12px; font-weight:400; color:#64748B; }
+.appearance-continue { width:100%; min-height:46px; margin-top:18px; border:0; border-radius:10px; background:#0F9D75; color:#fff; font-weight:800; cursor:pointer; }
+.appearance-continue:disabled { opacity:.45; cursor:not-allowed; }
+html[data-theme="dark"] .appearance-modal { background:#142238; color:#E5EDF6; }
+html[data-theme="dark"] .appearance-modal h1 { color:#E5EDF6; }
+html[data-theme="dark"] .appearance-modal p,
+html[data-theme="dark"] .appearance-modal .appearance-choice span { color:#A8B6C8; }
+@media(max-width:420px) {
+ .appearance-modal { padding:21px; }
+ .appearance-modal-options { gap:8px; }
+ .appearance-modal .appearance-choice { padding:12px; }
+}
+
+/* Additional YEMZY PAY page surfaces */
+html[data-theme="dark"] body :is(.sidebar,.mobile-header,.desktop-topbar,.directory-section,.form-card,.success-panel,.archive-dialog,.state-card,.panel-body,.bank-field,.notice,.search-box,.filter-button,.filters,.toast,.error-state,.loading,.empty-state,.employee-actions,.profile-brand) {
+  background:#142238 !important;
+  border-color:#293B52 !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(.side-link,.bottom-link,.nav-item,.field-label,.field-value,.employee-department,.employee-pay,.employee-frequency,.stat-description,.directory-title,.employee-count,.filter-button,.back-link) {
+  color:#D7E2EF !important;
+}
+html[data-theme="dark"] body :is(.search-input,.field input,.field select,.field textarea) {
+  background:#0E1B2D !important;
+  color:#E5EDF6 !important;
+  border-color:#344961 !important;
+}
+html[data-theme="dark"] body :is(.side-link.active,.bottom-link.active,.filter-button.active) {
+  background:#123B32 !important;
+  color:#75E0B8 !important;
+}
+html[data-theme="dark"] body :is(.employee-avatar,.avatar) {
+  background:#1D3650 !important;
+  color:#8DE3C2 !important;
+}
+html[data-theme="dark"] body .employee-status {
+  background:#123B32 !important;
+  color:#9CE8C9 !important;
+}
+html[data-theme="dark"] body .employee-status.inactive,
+html[data-theme="dark"] body .employee-status.archived {
+  background:#3B2029 !important;
+  color:#FFB8B8 !important;
+}
+html[data-theme="dark"] body .success-icon { background:#123B32 !important; color:#9CE8C9 !important; }
+
+/* Dark-mode text contrast and page-specific coverage */
+html[data-theme="dark"] body {
+  background-color:#0B1422 !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(
+  h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,legend,summary,
+  .page-heading h1,.page-heading p,.business-label,.stat-heading,
+  .directory-title,.employee-count,.employee-role,.employee-department,
+  .employee-pay,.employee-frequency,.employee-details,.field-label,
+  .field-value,.field label,.field .hint,.hint,.sub,.tx-meta,.business,
+  .intro h2,.intro .business-name,.updated,.metric-label,.metric-value,
+  .metric-note,.panel-head h2,.panel-subtitle,.empty-state strong,
+  .empty-state p,.legend-item,.insight,.activity-copy strong,
+  .activity-copy span,.finance-link,.finance-link span,.back,.brand,
+  .brand-name,.brand-caption,.desktop-topbar,.desktop-topbar a,
+  .archive-dialog h2,.archive-dialog p,.success-panel h2,.success-panel p,
+  .form-section h2,.section-heading,.section-title,.employee-name,
+  .employee-status,.employee-action,.filter-button,.search-input,
+  .toast,.notice,.state-card,.error-state
+) {
+  color:#DCE6F2 !important;
+}
+html[data-theme="dark"] body :is(
+  .page-heading h1,.directory-title,.section-title,.intro h2,
+  .panel h2,.metric-label,.metric-value,.employee-name,.employee-pay,
+  .tx-title,.brand-name,.archive-dialog h2,.success-panel h2
+) { color:#F1F5F9 !important; }
+html[data-theme="dark"] body :is(
+  .page,.main-content,.app,.content,.page-content,.directory-section,
+  .employee-card,.stat-card,.metric,.panel,.form-card,.form-section,
+  .profile-section,.section-card,.content-card,.transaction,.archive-dialog,
+  .success-panel,.state-card,.table-wrap,.finance-link,.top,.desktop-topbar,
+  .empty,.empty-state,.search-box,.filters,.filter-button:not(.active),
+  .business-context select,.field input,.field select,.field textarea,
+  input,select,textarea
+) {
+  background-color:#142238 !important;
+  border-color:#293B52 !important;
+}
+html[data-theme="dark"] body :is(input,select,textarea,.search-input) {
+  background-color:#0E1B2D !important;
+  color:#F1F5F9 !important;
+}
+html[data-theme="dark"] body :is(input,select,textarea)::placeholder {
+  color:#91A3B8 !important;
+}
+html[data-theme="dark"] body :is(.mobile-header,.sidebar,.side-menu,.drawer-heading) {
+  background:#10243D !important;
+  color:#F1F5F9 !important;
+}
+html[data-theme="dark"] body :is(.employee-action,.back,.cancel-edit,.tx-actions button) {
+  background:#1B2D45 !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(.employee-action.primary,.filter-button.active,.side-link.active) {
+  background:#123B32 !important;
+  border-color:#21634F !important;
+  color:#9CE8C9 !important;
+}
+html[data-theme="dark"] body :is(.employee-action.danger,.tx-actions .void) {
+  background:#421F29 !important;
+  border-color:#713644 !important;
+  color:#FFB8B8 !important;
+}
+html[data-theme="dark"] body :is(.status.active,.status:not(.inactive):not(.archived):not(.voided)) {
+  background:#123B32 !important;
+  color:#9CE8C9 !important;
+}
+html[data-theme="dark"] body :is(.status.inactive,.status.archived,.status.voided) {
+  background:#3B2029 !important;
+  color:#FFB8B8 !important;
+}
+html[data-theme="dark"] body :is(.amount.income,.income) { color:#70DDB5 !important; }
+html[data-theme="dark"] body :is(.amount.expense,.expense) { color:#FF9B9B !important; }
+html[data-theme="dark"] body :is(.hero,.welcome-card,.overview-card) {
+  color:#F8FAFC !important;
+}
+html[data-theme="dark"] body :is(.hero h1,.hero p,.welcome-card h1,.welcome-card p,.overview-card strong,.overview-card p) {
+  color:#F8FAFC !important;
+}
+html[data-theme="dark"] body .security-copy p { color:#C4D4CB !important; }
+html[data-theme="dark"] body .hero-filter,
+html[data-theme="dark"] body .overview-card-filter {
+  background:#F1F5F9 !important;
+  color:#142B4A !important;
+}
+html[data-theme="dark"] body .drawer-section h2 { color:#B7C5D7 !important; }
+html[data-theme="dark"] body .drawer-item,
+html[data-theme="dark"] body .drawer-brand strong,
+html[data-theme="dark"] body .drawer-close { color:#F8FAFC !important; }
+html[data-theme="dark"] body .drawer-brand small,
+html[data-theme="dark"] body .business-menu-message { color:#C5D0DF !important; }
+
+/* Dark theme contrast update: V1 review pass */
+
+/* Keep the white-and-emerald logo visible on dark surfaces. */
+html[data-theme="dark"] body :is(.logo-mark,.drawer-brand-tile) {
+  background:#1B2D45 !important;
+  border:1px solid #344961 !important;
+}
+
+/* Theme-aware shared YEMZY logo and Business Overview footer panel */
+html[data-theme="dark"] body .encouragement {
+  background:#123B32 !important;
+  border:1px solid #21634F !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body .encouragement strong {
+  color:#F1F5F9 !important;
+}
+html[data-theme="dark"] body .encouragement p {
+  color:#B8D9CC !important;
+}
+html[data-theme="dark"] body .encouragement .trophy {
+  color:#70DDB5 !important;
+}
+
+
+/* Targeted contrast fixes requested during V1 dark-mode review */
+/* Recent Activity intentionally stays white in dark mode, so its text must stay dark too. */
+html[data-theme="dark"] body .panel:has(#activityList) {
+  background:#FFFFFF !important;
+  border-color:#D9E3EC !important;
+  color:#263445 !important;
+}
+html[data-theme="dark"] body .panel:has(#activityList) .panel-head h2,
+html[data-theme="dark"] body .panel:has(#activityList) .activity-copy strong {
+  color:#142B4A !important;
+}
+html[data-theme="dark"] body .panel:has(#activityList) .panel-subtitle,
+html[data-theme="dark"] body .panel:has(#activityList) .activity-copy span,
+html[data-theme="dark"] body .panel:has(#activityList) .activity-time {
+  color:#526477 !important;
+}
+html[data-theme="dark"] body .panel:has(#activityList) .activity-icon {
+  background:#E5F6EF !important;
+  color:#0F805F !important;
+}
+
+/* The employee account-number reveal control must remain legible. */
+html[data-theme="dark"] body .reveal {
+  width:116px !important;
+  min-width:116px !important;
+  padding:0 8px !important;
+  background:#1B3650 !important;
+  border:1px solid #3D5B76 !important;
+  color:#8DE3C2 !important;
+  font-weight:800 !important;
+}
+html[data-theme="dark"] body .reveal:focus-visible {
+  outline:2px solid #70DDB5 !important;
+  outline-offset:2px !important;
+}
+
+
+/* YEMZY PAY PREMIUM V1 — refined shared design language */
+:root{--yp-navy:#142B4A;--yp-emerald:#0F9D75;--yp-bg:#F4F7FA;--yp-surface:#fff;--yp-text:#263445;--yp-muted:#64748B;--yp-border:#E2E8F0;--yp-radius:16px;--yp-shadow:0 10px 30px rgba(20,43,74,.055);--yp-gradient:linear-gradient(122deg,#142B4A 0%,#1D4962 62%,#0F9D75 100%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html[data-theme=dark]{--yp-bg:#0B1422;--yp-surface:#142238;--yp-text:#E5EDF6;--yp-muted:#A8B6C8;--yp-border:#293B52;--yp-shadow:0 12px 34px rgba(0,0,0,.18)}
+html,body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{letter-spacing:-.008em}
+h1,h2,h3,h4,h5,h6{letter-spacing:-.025em;font-weight:650}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,a{transition:color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #0F9D75;outline-offset:3px}
+:where(.stat-card,.metric,.panel,.employee-card,.form-card,.auth-card,.setup-card,.feature-card,.preview-card,.directory-section,.profile-section,.section-card,.content-card,.transaction,.table-wrap){border-radius:var(--yp-radius);border-color:var(--yp-border);box-shadow:var(--yp-shadow)}
+:where(.stat-card,.metric,.employee-card,.feature-card,.preview-card){transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+@media(hover:hover) and (pointer:fine){:where(.stat-card,.metric,.employee-card,.feature-card,.preview-card):hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(20,43,74,.09);border-color:#C5D8D7}}
+:where(.btn-primary,.submit,.add-button,.btn-save,.appearance-continue){background-image:linear-gradient(115deg,#0F9D75,#0C8767);box-shadow:0 5px 14px rgba(15,157,117,.16)}
+:where(.btn-primary,.submit,.add-button,.btn-save,.appearance-continue):active{transform:translateY(1px) scale(.99);box-shadow:0 2px 7px rgba(15,157,117,.12)}
+:where(input,select,textarea){border-radius:10px}
+:where(.site-header,.mobile-header,.desktop-topbar,.topbar,.top){backdrop-filter:saturate(140%) blur(12px)}
+.welcome-card,.overview-card,.hero{background:var(--yp-gradient)!important;background-size:180% 180%!important;color:#fff!important;animation:yp-gradient-drift 12s ease-in-out infinite alternate}
+.welcome-card :is(h1,h2,h3,p,span,strong),.overview-card :is(h1,h2,h3,p,span,strong),.hero :is(h1,h2,h3,p,span,strong,.business){color:#fff}
+@keyframes yp-gradient-drift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+html[data-theme=dark] body :is(.welcome-card,.overview-card,.hero){background:var(--yp-gradient)!important}
+html[data-theme=dark] body :is(.site-header,.mobile-header,.desktop-topbar,.topbar,.top){background:rgba(16,32,52,.94)!important;border-color:#293B52!important}
+html[data-theme=dark] body :is(.hero-section,.features-section,.site-footer){background:#0F1D30!important;border-color:#293B52!important}
+html[data-theme=dark] body :is(.preview-card,.feature-card,.floating-note,.auth-card,.setup-card,.form-card,.directory-section,.panel,.stat-card,.metric,.employee-card,.profile-section,.section-card,.content-card,.transaction,.table-wrap){background:#142238!important;border-color:#293B52!important;color:#E5EDF6!important}
+html[data-theme=dark] body :is(.hero-text h1,.section-heading h2,.feature-card h3,.preview-amount,.preview-heading,.preview-row,.auth-heading h1,.setup-heading h1,.card-heading,.page-heading h1,.directory-title,.panel h2,.metric-value,.employee-name){color:#F1F5F9!important}
+html[data-theme=dark] body :is(.hero-description,.preview-label,.preview-caption,.feature-card p,.auth-heading p,.setup-heading p,.field-hint,.form-hint,.copyright,.footer-content p,.panel-subtitle,.metric-note,.stat-description){color:#A8B6C8!important}
+html[data-theme=dark] body .cta-section{background:var(--yp-gradient)!important}
+html[data-theme=dark] body :is(.auth-section,.setup-section){background:#0B1422!important}
+html[data-theme=dark] body .auth-card{box-shadow:0 18px 48px rgba(0,0,0,.22)!important}
+html[data-theme=dark] body .panel:has(#activityList){background:#fff!important;color:#263445!important;border-color:#D9E3EC!important}
+html[data-theme=dark] body .panel:has(#activityList) :is(h2,strong){color:#142B4A!important}
+html[data-theme=dark] body .panel:has(#activityList) :is(p,span,.activity-time){color:#526477!important}
+html[data-theme=dark] body .panel:has(#activityList) .activity-icon{background:#E5F6EF!important;color:#0F805F!important}
+.yemzy-brand-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;margin:0 auto 24px;padding:10px 0 2px;text-align:center}
+.yemzy-brand-stage svg{display:block;width:min(100%,300px);height:auto;overflow:visible}
+.yemzy-brand-stage .yp-wordmark{fill:transparent;stroke:#142B4A;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;paint-order:stroke fill;animation:yp-write 7.8s cubic-bezier(.55,.08,.28,.98) infinite;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:34px;font-weight:750;letter-spacing:1.2px}
+.yemzy-brand-stage .yp-wordmark .yp-pay{fill:#0F9D75;stroke:#0F9D75}
+.yemzy-brand-stage .yp-tagline{color:#64748B;font-size:12px;font-weight:550;letter-spacing:.035em;opacity:0;animation:yp-tagline 7.8s ease infinite}
+html[data-theme=dark] .yemzy-brand-stage .yp-wordmark{stroke:#F1F5F9;color:#F1F5F9}
+html[data-theme=dark] .yemzy-brand-stage .yp-wordmark .yp-pay{fill:#49C99A;stroke:#49C99A}
+html[data-theme=dark] .yemzy-brand-stage .yp-tagline{color:#A8B6C8}
+@keyframes yp-write{0%,4%{stroke-dashoffset:420;fill:transparent}38%{stroke-dashoffset:0;fill:transparent}45%,72%{stroke-dashoffset:0;fill:currentColor}84%{opacity:1}94%,100%{opacity:0;stroke-dashoffset:0;fill:transparent}}
+@keyframes yp-tagline{0%,36%{opacity:0;transform:translateY(4px)}46%,72%{opacity:1;transform:translateY(0)}86%,100%{opacity:0;transform:translateY(-2px)}}
+.brand-name .yp-header-wordmark{display:inline-block;color:inherit;animation:yp-header-write 8.5s ease-in-out infinite}
+@keyframes yp-header-write{0%,5%{opacity:0;clip-path:inset(0 100% 0 0)}42%,75%{opacity:1;clip-path:inset(0 0 0 0)}92%,100%{opacity:0;clip-path:inset(0 0 0 100%)}}
+@media(max-width:560px){.yemzy-brand-stage{margin-bottom:18px}.yemzy-brand-stage svg{width:min(100%,250px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.yemzy-brand-stage .yp-wordmark{stroke-dashoffset:0;fill:currentColor}.yemzy-brand-stage .yp-tagline{opacity:1}.brand-name .yp-header-wordmark{clip-path:none;opacity:1}}
+
+
+/* Premium chart treatment: preserve legibility in dark appearance. */
+#profitLossChart svg{display:block;width:100%;height:auto;overflow:visible}
+html[data-theme=dark] #profitLossChart svg text{fill:#A8B6C8!important}
+html[data-theme=dark] #profitLossChart svg line{stroke:#344961!important}
+html[data-theme=dark] #profitLossChart svg g text{fill:#F1F5F9!important}
+#profitLossChart svg .yp-draw-line{stroke-dasharray:var(--yp-line-length);stroke-dashoffset:var(--yp-line-length);animation:yp-chart-draw 1.05s cubic-bezier(.22,.7,.2,1) forwards}
+@keyframes yp-chart-draw{to{stroke-dashoffset:0}}
+
+
+/* Premium visual correction pass: visible gradients and dark-mode controls */
+:root {
+  --yp-premium-gradient: linear-gradient(118deg,#102747 0%,#174766 48%,#087E68 100%);
+}
+html[data-theme="dark"] {
+  --yp-premium-gradient: linear-gradient(118deg,#10233F 0%,#16445B 48%,#086B59 100%);
+}
+html body :is(.welcome-card,.overview-card,.hero) {
+  background:var(--yp-premium-gradient) !important;
+  background-size:200% 200% !important;
+  box-shadow:0 16px 38px rgba(10,45,65,.18),inset 0 1px 0 rgba(255,255,255,.12) !important;
+  animation:yp-premium-gradient 10s ease-in-out infinite alternate;
+}
+html body :is(.welcome-card,.overview-card,.hero)::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle at 88% 12%,rgba(94,232,181,.24),transparent 34%),
+             linear-gradient(115deg,rgba(255,255,255,.06),transparent 55%);
+}
+html body :is(.welcome-card,.overview-card,.hero) > * { position:relative; z-index:1; }
+@keyframes yp-premium-gradient {
+  from { background-position:0% 50%; }
+  to { background-position:100% 50%; }
+}
+html body :is(.metric,.stat-card,.panel,.employee-card,.transaction) {
+  box-shadow:0 9px 26px rgba(20,43,74,.065);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+html body .metric {
+  position:relative;
+  overflow:hidden;
+}
+html body .metric::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:3px;
+  background:linear-gradient(90deg,#142B4A,#0F9D75,#5EE8B5);
+}
+html[data-theme="dark"] body :is(.metric,.stat-card,.panel,.employee-card,.transaction) {
+  box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+html[data-theme="dark"] body .chart-period {
+  background:#10243A !important;
+  border:1px solid #38516A !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.2);
+}
+html[data-theme="dark"] body .chart-period button {
+  color:#D5E2EF !important;
+  background:transparent !important;
+  border:1px solid transparent !important;
+}
+html[data-theme="dark"] body .chart-period button[aria-pressed="true"] {
+  color:#062D25 !important;
+  background:linear-gradient(135deg,#75E2B9,#27B88A) !important;
+  border-color:#75E2B9 !important;
+  box-shadow:0 3px 10px rgba(39,184,138,.25) !important;
+}
+html[data-theme="dark"] body .chart-period button:focus-visible {
+  outline:2px solid #8DE3C2 !important;
+  outline-offset:2px;
+}
+html[data-theme="dark"] body :is(.profile-avatar,.employee-avatar) {
+  background:linear-gradient(145deg,#1B5B50,#0F8068) !important;
+  color:#F4FFF9 !important;
+  border:1px solid #53C9A3 !important;
+  box-shadow:0 0 0 3px rgba(83,201,163,.13),0 5px 14px rgba(0,0,0,.2);
+}
+html[data-theme="light"] body :is(.profile-avatar,.employee-avatar) {
+  background:linear-gradient(145deg,#142B4A,#1D4962) !important;
+  color:#FFFFFF !important;
+  border:1px solid rgba(15,157,117,.3);
+}
+@media (prefers-reduced-motion:reduce) {
+  html body :is(.welcome-card,.overview-card,.hero) { animation:none !important; }
+}
+
+
+/* Handwritten-style animated wordmark refinement */
+.yemzy-brand-stage .yp-wordmark {
+  font-family:"Segoe Script","Brush Script MT","URW Chancery L",cursive !important;
+  font-size:46px !important;
+  font-weight:600 !important;
+  letter-spacing:.2px !important;
+  stroke-dasharray:720 !important;
+  stroke-dashoffset:720 !important;
+}
+@keyframes yp-write {
+  0%,4% { stroke-dashoffset:720; fill:transparent; }
+  38% { stroke-dashoffset:0; fill:transparent; }
+  45%,72% { stroke-dashoffset:0; fill:currentColor; }
+  84% { opacity:1; }
+  94%,100% { opacity:0; stroke-dashoffset:0; fill:transparent; }
+}
+
+
+/* Authentication brand refinement — mature, clear wordmark and typography */
+html body:has(.yemzy-brand-stage) { font-family:"Manrope",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif !important; }
+.yemzy-brand-stage { display:flex; flex-direction:column; align-items:center; gap:5px; margin:0 auto 24px; text-align:center; animation:yp-brand-enter .55s ease both; }
+.yemzy-brand-stage .yp-wordmark { display:block; font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif !important; font-size:clamp(29px,7vw,39px); font-weight:800; line-height:1.12; letter-spacing:-1.8px; white-space:nowrap; }
+.yemzy-brand-stage .yp-yemzy { color:#142B4A; }
+.yemzy-brand-stage .yp-pay { color:#0F9D75; font-weight:700; }
+.yemzy-brand-stage .yp-tagline { display:block; color:#64748B; font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif; font-size:12px; font-weight:600; letter-spacing:.015em; }
+html[data-theme="dark"] body .yemzy-brand-stage .yp-yemzy { color:#F1F5F9 !important; }
+html[data-theme="dark"] body .yemzy-brand-stage .yp-pay { color:#53CFA2 !important; }
+html[data-theme="dark"] body .yemzy-brand-stage .yp-tagline { color:#A8B6C8 !important; }
+@keyframes yp-brand-enter { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .yemzy-brand-stage { animation:none !important; } }
+
+
+/* Light-mode clarity for the Business Overview date-range selector. */
+html[data-theme="light"] body .chart-period {
+  background:#F1F7F4 !important;
+  border:1px solid #C8DED2 !important;
+}
+html[data-theme="light"] body .chart-period button {
+  color:#40566A !important;
+  background:transparent !important;
+  border:1px solid transparent !important;
+  opacity:1 !important;
+  font-weight:800 !important;
+}
+html[data-theme="light"] body .chart-period button[aria-pressed="true"] {
+  color:#FFFFFF !important;
+  background:#0F9D75 !important;
+  border-color:#0F9D75 !important;
+  box-shadow:0 2px 7px rgba(15,157,117,.24) !important;
+}
+html[data-theme="light"] body .chart-period button:focus-visible {
+  outline:2px solid #142B4A !important;
+  outline-offset:2px !important;
+}
+
+/* Authentication wordmark: YEMZY, then PAY, then the motto;
+   the motto exits first, followed by YEMZY and then PAY. */
+.yemzy-brand-stage .yp-wordmark {
+  animation:none !important;
+  display:flex !important;
+  align-items:baseline;
+  justify-content:center;
+  gap:.22em;
+}
+.yemzy-brand-stage .yp-yemzy,
+.yemzy-brand-stage .yp-pay,
+.yemzy-brand-stage .yp-tagline {
+  opacity:0;
+  will-change:opacity,transform;
+}
+.yemzy-brand-stage .yp-yemzy {
+  animation:yp-auth-yemzy 8.4s ease-in-out infinite;
+}
+.yemzy-brand-stage .yp-pay {
+  animation:yp-auth-pay 8.4s ease-in-out infinite;
+}
+.yemzy-brand-stage .yp-tagline {
+  animation:yp-auth-tagline 8.4s ease-in-out infinite;
+}
+@keyframes yp-auth-yemzy {
+  0%,7% {opacity:0;transform:translateX(-10px)}
+  15%,58% {opacity:1;transform:translateX(0)}
+  66%,100% {opacity:0;transform:translateX(-10px)}
+}
+@keyframes yp-auth-pay {
+  0%,14% {opacity:0;transform:translateX(10px)}
+  22%,68% {opacity:1;transform:translateX(0)}
+  77%,100% {opacity:0;transform:translateX(10px)}
+}
+@keyframes yp-auth-tagline {
+  0%,24% {opacity:0;transform:translateY(6px)}
+  32%,48% {opacity:1;transform:translateY(0)}
+  56%,100% {opacity:0;transform:translateY(-5px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .yemzy-brand-stage .yp-yemzy,
+  .yemzy-brand-stage .yp-pay,
+  .yemzy-brand-stage .yp-tagline {
+    animation:none !important;
+    opacity:1 !important;
+    transform:none !important;
+  }
+}
+
+
+/* Authentication pages: refined premium gradient canvas, tuned for both themes. */
+body:has(.auth-section) {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(15,157,117,.16),transparent 34%),
+    radial-gradient(ellipse at 92% 86%,rgba(20,43,74,.12),transparent 38%),
+    linear-gradient(135deg,#F5F8FC 0%,#EAF4F1 48%,#E9EFF8 100%) !important;
+}
+body:has(.auth-section) .site-header {
+  background:rgba(255,255,255,.76) !important;
+  border-color:rgba(203,216,229,.72) !important;
+  backdrop-filter:blur(16px) saturate(150%);
+}
+body:has(.auth-section) .auth-section {
+  position:relative;
+  isolation:isolate;
+  min-height:72vh;
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(15,157,117,.13),transparent 34%),
+    radial-gradient(ellipse at 16% 82%,rgba(20,43,74,.09),transparent 36%);
+}
+body:has(.auth-section) .auth-card {
+  background:rgba(255,255,255,.91) !important;
+  border:1px solid rgba(255,255,255,.88) !important;
+  box-shadow:0 24px 65px rgba(20,43,74,.13),0 3px 12px rgba(20,43,74,.045) !important;
+  backdrop-filter:blur(18px);
+}
+body:has(.auth-section) .auth-heading h1 {color:#142B4A}
+body:has(.auth-section) .site-footer {
+  background:rgba(245,248,252,.72) !important;
+  border-color:rgba(203,216,229,.7) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) {
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(15,157,117,.2),transparent 36%),
+    radial-gradient(ellipse at 92% 86%,rgba(38,91,128,.22),transparent 40%),
+    linear-gradient(135deg,#091626 0%,#102B3C 52%,#101E36 100%) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) .site-header {
+  background:rgba(8,20,35,.76) !important;
+  border-color:rgba(75,103,128,.42) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) .auth-section {
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(15,157,117,.15),transparent 34%),
+    radial-gradient(ellipse at 16% 82%,rgba(59,130,160,.12),transparent 36%);
+}
+html[data-theme="dark"] body:has(.auth-section) .auth-card {
+  background:rgba(18,34,55,.94) !important;
+  border:1px solid rgba(113,145,172,.22) !important;
+  box-shadow:0 26px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) .auth-heading h1 {color:#F1F5F9 !important}
+html[data-theme="dark"] body:has(.auth-section) .auth-heading p,
+html[data-theme="dark"] body:has(.auth-section) .auth-footer-text,
+html[data-theme="dark"] body:has(.auth-section) .copyright {color:#A9B9CB !important}
+html[data-theme="dark"] body:has(.auth-section) .site-footer {
+  background:rgba(8,20,35,.62) !important;
+  border-color:rgba(75,103,128,.35) !important;
+}
+
+/* Handwritten SVG stroke animation: draw YEMZY, draw PAY, reveal the motto,
+   then clear the motto, YEMZY and PAY in that order before repeating. */
+/* Keep the animated brand in normal document flow above the auth heading.
+   It scrolls with the page and never behaves like a fixed video overlay. */
+.yemzy-brand-stage {
+  position:static !important;
+  inset:auto !important;
+  z-index:auto !important;
+  transform:none !important;
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:100%;
+  min-height:104px;
+  margin:0 auto 24px;
+  padding:10px 0 2px;
+  text-align:center;
+}
+.yemzy-brand-stage .yp-writing-mark {position:static !important;display:block;width:min(100%,390px);height:auto;overflow:visible;transform:none !important}
+.yemzy-brand-stage .yp-writing-mark text {
+  font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif;
+  font-size:49px;
+  font-weight:800;
+  letter-spacing:-2px;
+  fill:transparent;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
+}
+.yemzy-brand-stage .yp-write-yemzy {
+  stroke:#142B4A;
+  stroke-width:1.7;
+  stroke-dasharray:900;
+  stroke-dashoffset:900;
+  animation:yp-write-yemzy 9.6s cubic-bezier(.45,.05,.25,1) infinite;
+}
+.yemzy-brand-stage .yp-write-pay {
+  stroke:#0F9D75;
+  stroke-width:1.7;
+  stroke-dasharray:520;
+  stroke-dashoffset:520;
+  animation:yp-write-pay 9.6s cubic-bezier(.45,.05,.25,1) infinite;
+}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-yemzy {stroke:#F1F5F9}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-pay {stroke:#53CFA2}
+.yemzy-brand-stage .yp-tagline {
+  opacity:0;
+  transform:translateY(5px);
+  animation:yp-write-tagline 9.6s ease-in-out infinite;
+}
+@keyframes yp-write-yemzy {
+  0%,3% {stroke-dashoffset:900;fill:transparent;opacity:1}
+  29% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  34%,77% {stroke-dashoffset:0;fill:#142B4A;opacity:1}
+  83%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+@keyframes yp-write-pay {
+  18%,21% {stroke-dashoffset:520;fill:transparent;opacity:1}
+  47% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  52%,85% {stroke-dashoffset:0;fill:#0F9D75;opacity:1}
+  91%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+@keyframes yp-write-tagline {
+  0%,51% {opacity:0;transform:translateY(5px)}
+  57%,70% {opacity:1;transform:translateY(0)}
+  76%,100% {opacity:0;transform:translateY(-4px)}
+}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-yemzy {animation-name:yp-write-yemzy-dark}
+@keyframes yp-write-yemzy-dark {
+  0%,3% {stroke-dashoffset:900;fill:transparent;opacity:1}
+  29% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  34%,77% {stroke-dashoffset:0;fill:#F1F5F9;opacity:1}
+  83%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-pay {animation-name:yp-write-pay-dark}
+@keyframes yp-write-pay-dark {
+  18%,21% {stroke-dashoffset:520;fill:transparent;opacity:1}
+  47% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  52%,85% {stroke-dashoffset:0;fill:#53CFA2;opacity:1}
+  91%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+
+/* Keep the 30D selector readable even if page-level button styles leak through. */
+html:not([data-theme="dark"]) body .chart-period {
+  background:#EAF3EE !important;
+  border:1px solid #B8D5C6 !important;
+  box-shadow:inset 0 1px 2px rgba(20,43,74,.04) !important;
+}
+html:not([data-theme="dark"]) body .chart-period button {
+  color:#33485C !important;
+  background:transparent !important;
+  -webkit-text-fill-color:#33485C !important;
+  opacity:1 !important;
+  font-weight:800 !important;
+}
+html:not([data-theme="dark"]) body .chart-period button[data-chart-days="30"],
+html:not([data-theme="dark"]) body .chart-period button[aria-pressed="true"] {
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
+  background:#0F8F6C !important;
+  border-color:#0F8F6C !important;
+  box-shadow:0 2px 8px rgba(15,143,108,.24) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .yemzy-brand-stage .yp-writing-mark text,
+  .yemzy-brand-stage .yp-tagline {animation:none !important;stroke-dashoffset:0 !important;fill:currentColor !important;opacity:1 !important;transform:none !important}
+  .yemzy-brand-stage .yp-write-pay {fill:#0F9D75 !important}
+}
+
+
+/* Authentication animation layout fix: preserve the existing artwork and
+   animation while keeping the brand stage in normal page flow. */
+body:has(.auth-section) .auth-wrap > .yemzy-brand-stage {
+  position:static !important;
+  inset:auto !important;
+  float:none !important;
+  display:flex !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  min-height:104px;
+  margin:0 auto 24px !important;
+  transform:none !important;
+  z-index:auto !important;
+  flex:none !important;
+  overflow:visible;
+}
+body:has(.auth-section) .auth-wrap {
+  position:static !important;
+  overflow:visible !important;
+}
