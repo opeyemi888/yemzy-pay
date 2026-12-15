@@ -12,6 +12,18 @@
     document.documentElement.style.colorScheme = selected;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", selected === "dark" ? "#0B1422" : "#FFFFFF");
+    document.querySelectorAll('img[src*="yemzy-logo"]').forEach(img => {
+      const current = img.getAttribute("src") || "";
+      if (!img.dataset.lightLogo && /yemzy-logo\.svg(?:[?#].*)?$/.test(current)) {
+        img.dataset.lightLogo = current;
+      }
+      const lightLogo = img.dataset.lightLogo || current.replace("yemzy-logo-dark.svg", "yemzy-logo.svg");
+      if (lightLogo) {
+        img.src = selected === "dark"
+          ? lightLogo.replace("yemzy-logo.svg", "yemzy-logo-dark.svg")
+          : lightLogo;
+      }
+    });
     document.querySelectorAll("[data-appearance-choice]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.appearanceChoice === selected));
     });
