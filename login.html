@@ -223,7 +223,6 @@ async function routeAuthenticatedUser() {
 
   // Only a brand-new account with pending onboarding is sent to setup.
   // Users who skipped it return to the dashboard on later logins.
-  const session = await auth.getSession();
   const userId = session?.user?.id;
   const onboardingPending = session?.user?.user_metadata?.business_setup_status === "pending";
   const skippedOnThisDevice = userId && localStorage.getItem("yemzy_pay_business_setup_skipped:" + userId) === "1";
