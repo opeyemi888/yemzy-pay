@@ -745,7 +745,8 @@
         updateStatistics();
         setLoading("Loading employees...");
         enableDirectoryControls(false);
-        const { data, error } = await supabase.rpc("list_employees", { p_business_id: businessId });
+        const employeeRpc = selectedBusiness?.member_role === "owner" ? "list_employees_owner" : "list_employees_safe";
+        const { data, error } = await supabase.rpc(employeeRpc, { p_business_id: businessId });
         if (requestId !== loadRequest) return;
         if (error) { console.error("Employee directory error:", error); setError("We couldn't load employees. Please try again."); return; }
         employees = Array.isArray(data) ? data : [];
