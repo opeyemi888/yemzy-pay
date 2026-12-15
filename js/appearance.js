@@ -3,12 +3,14 @@
 
   const KEY = "yemzy_pay_appearance";
   const LEGACY_MIGRATION_KEY = "yemzy_pay_appearance_migrated_v1";
+  const LAST_USER_KEY = "yemzy_pay_last_user_id";
   const valid = value => value === "dark" || value === "light";
+  const authPage = /\/(login|register|forgot-password|reset-password)\.html$/.test(location.pathname);
+  const loginPage = /\/login\.html$/.test(location.pathname);
   let currentUserId = null;
-  let authPage = /\/(login|register|forgot-password|reset-password)\.html$/.test(location.pathname);
 
-  function userThemeKey() {
-    return currentUserId ? KEY + ":" + currentUserId : null;
+  function userThemeKey(userId = currentUserId) {
+    return userId ? KEY + ":" + userId : null;
   }
   function pendingChoiceKey(userId) {
     return "yemzy_pay_theme_onboarding_pending:" + userId;
@@ -19,6 +21,15 @@
       const value = localStorage.getItem(userThemeKey());
       return valid(value) ? value : null;
     } catch (_) { return null; }
+  }
+  function savedLoginTheme() {
+    if (!loginPage) return "light";
+    try {
+      const lastUserId = localStorage.getItem(LAST_USER_KEY);
+      if (!lastUserId) return "light";
+      const saved = localStorage.getItem(userThemeKey(lastUserId));
+      return valid(saved) ? saved : "light";
+    } catch (_) { return "light"; }
   }
   function apply(theme) {
     const selected = valid(theme) ? theme : "light";
@@ -46,9 +57,9 @@
     return true;
   }
 
-  // Authentication pages deliberately remain light. The saved user theme is
-  // restored after successful authentication on the protected app pages.
-  apply("light");
+  // Authentication screens stay light for new accounts. Returning users see
+  // the last authenticated account's saved theme on the login screen.
+  apply(savedLoginTheme());
 
   function buildMenuControls() {
     const drawer = document.getElementById("sideMenu");
@@ -102,24 +113,7 @@
   }
 
   async function initialiseForUser() {
-    if (authPage) {
-      let returningTheme = null;
-      try {
-        if (/\\/login\\.html$/.test(location.pathname)) {
-          const lastUserId = localStorage.getItem("yemzy_pay_last_user_id");
-          if (lastUserId) {
-            const saved = localStorage.getItem(KEY + ":" + lastUserId);
-            if (valid(saved)) returningTheme = saved;
-          }
-        }
-        if (!returningTheme && !localStorage.getItem(LEGACY_MIGRATION_KEY)) {
-          const legacy = localStorage.getItem(KEY);
-          if (valid(legacy)) returningTheme = legacy;
-        }
-      } catch (_) {}
-      apply(returningTheme || "light");
-      return;
-    }
+    if (authPage) return;
     try {
       const session = window.YemzyAuth ? await window.YemzyAuth.getSession() : null;
       currentUserId = session && session.user ? session.user.id : null;
@@ -132,6 +126,8 @@
       return;
     }
 
+    try { localStorage.setItem(LAST_USER_KEY, currentUserId); } catch (_) {}
+
     let theme = read();
     let isNewAccountAwaitingChoice = false;
     try {
@@ -140,19 +136,20 @@
     } catch (_) {}
 
     if (!theme) {
-      // Never transfer an old shared preference into a newly registered
-      // account that is waiting to make its own first theme choice.
+      const migrationKey = LEGACY_MIGRATION_KEY + ":" + currentUserId;
       try {
-        if (!localStorage.getItem(LEGACY_MIGRATION_KEY)) {
-          if (!isNewAccountAwaitingChoice) {
+        if (!localStorage.getItem(migrationKey)) {
+          // A new account must not inherit another account's old global theme.
+          if (!isNewAccountAwaitingChoice && !localStorage.getItem(LEGACY_MIGRATION_KEY)) {
             const legacy = localStorage.getItem(KEY);
             if (valid(legacy)) {
               localStorage.setItem(userThemeKey(), legacy);
               theme = legacy;
+              localStorage.removeItem(KEY);
+              localStorage.setItem(LEGACY_MIGRATION_KEY, "1");
             }
           }
-          localStorage.removeItem(KEY);
-          localStorage.setItem(LEGACY_MIGRATION_KEY, "1");
+          localStorage.setItem(migrationKey, "1");
         }
       } catch (_) {}
     }
