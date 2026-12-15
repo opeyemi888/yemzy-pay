@@ -436,7 +436,10 @@
 
   function renderBusinessMenu() {
     if (!elements.businessSubmenu) return;
-    if (elements.businessRegistrationButton) elements.businessRegistrationButton.hidden = businesses.length > 0;
+    const selectedForRegistration = businesses.find((business) => business.business_id === selectedBusinessId);
+    if (elements.businessRegistrationButton) {
+      elements.businessRegistrationButton.hidden = businesses.length > 0 && selectedForRegistration?.member_role !== "owner";
+    }
     if (elements.addBusinessButton) elements.addBusinessButton.hidden = businesses.length === 0;
     elements.businessSubmenu.replaceChildren();
     if (!businesses.length) {
@@ -732,7 +735,7 @@
     });
     elements.businessRegistrationButton?.addEventListener("click", () => {
       closeDrawer(false);
-      window.location.href = "setup.html";
+      window.location.href = "setup.html?mode=registration";
     });
     elements.addBusinessButton?.addEventListener("click", () => {
       closeDrawer(false);
