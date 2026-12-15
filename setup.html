@@ -184,7 +184,7 @@ input {
   font-size: .95rem;
 }
 
-input:focus {
+select {display:block;width:100%;min-height:48px;padding:12px 14px;color:#263445;background:#fff;border:1px solid #E2E8F0;border-radius:7px;outline:none;font-size:.95rem;}\ninput:focus, select:focus {
   border-color: #0F9D75;
   box-shadow: 0 0 0 3px rgba(15, 157, 117, .12);
 }
@@ -249,7 +249,7 @@ input::placeholder {
   background: #0C7F5F;
 }
 
-.btn:disabled {
+.btn-secondary{margin-top:10px;color:#142B4A;background:transparent;border-color:#CBD5E1}.btn-secondary:hover{background:#F1F5F9}.btn:disabled {
   opacity: .6;
   cursor: not-allowed;
 }
@@ -320,7 +320,7 @@ input::placeholder {
 }
 </style>
 
-  <link rel="stylesheet" href="./assets/appearance.css">
+  <style>#skipSetupButton[hidden]{display:none!important}</style>\n  <link rel="stylesheet" href="./assets/appearance.css">
   <script src="./js/appearance.js" defer></script>
   <script src="./js/premium.js" defer></script>
 </head>
@@ -369,14 +369,14 @@ input::placeholder {
 
       <div class="progress-label">
         <span>Business setup</span>
-        <span>Step 1 of 2</span>
+        <span>Business details</span>
       </div>
 
       <div
         class="progress-track"
         role="progressbar"
         aria-label="Setup progress"
-        aria-valuenow="50"
+        aria-valuenow="100"
         aria-valuemin="0"
         aria-valuemax="100"
       >
@@ -407,69 +407,18 @@ input::placeholder {
 
 
       <form id="setupForm" novalidate>
-
-        <!-- FULL NAME -->
-
-        <div class="form-group" id="ownerNameGroup">
-
-          <label for="fullName">
-            Your full name
-          </label>
-
-          <input
-            type="text"
-            id="fullName"
-            name="full_name"
-            placeholder="Enter your full name"
-            autocomplete="name"
-            maxlength="100"
-            required
-          >
-
-          <span class="form-hint">
-            Enter the name you use to manage this business account.
-          </span>
-
-        </div>
-
-
-        <!-- BUSINESS NAME -->
-
-        <div class="form-group">
-
-          <label for="businessName">
-            Business name
-          </label>
-
-          <input
-            type="text"
-            id="businessName"
-            name="business_name"
-            placeholder="Enter your business name"
-            autocomplete="organization"
-            maxlength="150"
-            required
-          >
-
-          <span class="form-hint">
-            This is the name that will identify your business
-            workspace on YEMZY PAY.
-          </span>
-
-        </div>
-
-
-        <!-- SUBMIT BUTTON -->
-
-        <button
-          type="submit"
-          id="setupButton"
-          class="btn btn-primary"
-        >
-          Save and continue
-        </button>
-
-      </form>
+<div class="form-group" id="ownerNameGroup"><label for="fullName">Your full name</label><input type="text" id="fullName" name="full_name" placeholder="Enter your full name" autocomplete="name" maxlength="100" required><span class="form-hint">The name you use to manage this business account.</span></div>
+<div class="form-group"><label for="businessName">Business name *</label><input type="text" id="businessName" name="business_name" placeholder="Enter your registered or trading name" autocomplete="organization" maxlength="150" required></div>
+<div class="form-group"><label for="businessEmail">Business email (optional)</label><input type="email" id="businessEmail" name="business_email" placeholder="name@business.com" autocomplete="email" maxlength="254"></div>
+<div class="form-group"><label for="businessPhone">Business phone number *</label><input type="tel" id="businessPhone" name="business_phone" placeholder="+234 800 000 0000" autocomplete="tel" maxlength="30" required></div>
+<div class="form-group"><label for="businessAddress">Business address *</label><input type="text" id="businessAddress" name="business_address" placeholder="Street address or business location" autocomplete="street-address" maxlength="250" required></div>
+<div class="form-group"><label for="businessCity">City *</label><input type="text" id="businessCity" name="business_city" placeholder="e.g. Ikeja" autocomplete="address-level2" maxlength="100" required></div>
+<div class="form-group"><label for="businessState">State *</label><input type="text" id="businessState" name="business_state" placeholder="e.g. Lagos" autocomplete="address-level1" maxlength="100" required></div>
+<div class="form-group"><label for="businessIndustry">Industry *</label><select id="businessIndustry" name="business_industry" required><option value="">Select your industry</option><option value="Agriculture">Agriculture</option><option value="Construction">Construction</option><option value="Education">Education</option><option value="Financial Services">Financial Services</option><option value="Food & Hospitality">Food &amp; Hospitality</option><option value="Healthcare">Healthcare</option><option value="Information Technology">Information Technology</option><option value="Manufacturing">Manufacturing</option><option value="Retail & E-commerce">Retail &amp; E-commerce</option><option value="Professional Services">Professional Services</option><option value="Transportation & Logistics">Transportation &amp; Logistics</option><option value="Other">Other</option></select></div>
+<div class="form-group"><label for="companySize">Company size *</label><select id="companySize" name="company_size" required><option value="">Select company size</option><option value="1-5 employees">1–5 employees</option><option value="6-10 employees">6–10 employees</option><option value="11-50 employees">11–50 employees</option><option value="51-200 employees">51–200 employees</option><option value="201-500 employees">201–500 employees</option><option value="500+ employees">500+ employees</option></select></div>
+<button type="submit" id="setupButton" class="btn btn-primary">Complete Business Registration</button>
+<button type="button" id="skipSetupButton" class="btn btn-secondary">Skip for now</button>
+</form>
 
 
       <!-- SECURITY INFORMATION -->
