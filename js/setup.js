@@ -64,7 +64,7 @@
   let isSaving = false;
   let creationAttempted = false;
 
-  const originalButtonText = submitButton.textContent;
+  const originalButtonText = isAddMode ? "Add Business" : submitButton.textContent;
 
   function showMessage(message, type = "info") {
     messageBox.textContent = message;
