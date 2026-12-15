@@ -11,7 +11,7 @@
 ## Development database baseline
 
 - `20261215225810_initial_yemzy_pay_schema.sql` is a reconstructed development-only baseline for the isolated development project.
-- It is 1,801 lines and was reconstructed from production schema metadata. The exact reproducible generation command was not recorded.
+- It is currently 1,807 lines (including its explicit development-only safety header) and was reconstructed from production schema metadata. The exact reproducible generation command was not recorded.
 - It creates application tables, constraints, indexes, functions, triggers, RLS policies, grants, and an idempotent development Vault-key bootstrap. It copies no production rows.
 - **Never apply this baseline to production.** Its timestamp predates a production hardening migration even though the reconstructed snapshot reflects later production state; it is not a valid chronological production migration.
 - The development Vault key named `bank_payload_key_v1` is generated independently in the development database. Never copy the production key or store either key in Git.
