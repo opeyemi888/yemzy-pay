@@ -390,7 +390,8 @@ registerForm.addEventListener("submit", async function (event) {
         emailRedirectTo:
           new URL("setup.html", window.location.href).href,
         data: {
-          full_name: name
+          full_name: name,
+          business_setup_status: "pending"
         }
       }
     });

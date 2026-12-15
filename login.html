@@ -221,11 +221,12 @@ async function routeAuthenticatedUser() {
     throw new Error("INVALID_BUSINESS_RESPONSE");
   }
 
-  if (data.length > 0) {
-    window.location.replace("dashboard.html");
-  } else {
-    window.location.replace("setup.html");
-  }
+  // Only a brand-new account with pending onboarding is sent to setup.
+  // Users who skipped it return to the dashboard on later logins.
+  const userId = session?.user?.id;
+  const onboardingPending = session?.user?.user_metadata?.business_setup_status === "pending";
+  const skippedOnThisDevice = userId && localStorage.getItem("yemzy_pay_business_setup_skipped:" + userId) === "1";
+  window.location.replace(onboardingPending && !skippedOnThisDevice ? "setup.html" : "dashboard.html");
 }
 
 // ----------------------------------------
