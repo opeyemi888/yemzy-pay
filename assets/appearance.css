@@ -208,3 +208,19 @@ html[data-theme="dark"] body :is(.logo-mark,.drawer-brand-tile) {
   background:#1B2D45 !important;
   border:1px solid #344961 !important;
 }
+
+/* Theme-aware shared YEMZY logo and Business Overview footer panel */
+html[data-theme="dark"] body .encouragement {
+  background:#123B32 !important;
+  border:1px solid #21634F !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body .encouragement strong {
+  color:#F1F5F9 !important;
+}
+html[data-theme="dark"] body .encouragement p {
+  color:#B8D9CC !important;
+}
+html[data-theme="dark"] body .encouragement .trophy {
+  color:#70DDB5 !important;
+}
