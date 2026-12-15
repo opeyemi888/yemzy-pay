@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 313" role="img" aria-labelledby="title desc">
+  <title id="title">YEMZY geometric Y mark for dark backgrounds</title>
+  <desc id="desc">A balanced geometric Y with white left arm and stem and an emerald right arm.</desc>
+  <path d="M0 0H94L192 108L154 146Z" fill="#FFFFFF"/>
+  <path d="M290 0H384L230 146L192 108Z" fill="#0F9D75"/>
+  <path d="M154 146H230V313H154Z" fill="#FFFFFF"/>
+</svg>
