@@ -53,28 +53,36 @@
   }
 
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
-  const BUSINESS_MIGRATION_KEY = "yemzy_pay_selected_business_migrated_v1";
+  const BUSINESS_MIGRATION_PREFIX = "yemzy_pay_selected_business_migrated_v1:";
+  const LAST_BUSINESS_USER_KEY = "yemzy_pay_last_business_user_id";
   let currentUserId = null;
   function userBusinessKey() {
     return currentUserId ? `${SELECTED_BUSINESS_KEY}:${currentUserId}` : SELECTED_BUSINESS_KEY;
   }
   function readSelectedBusinessId() {
+    if (!currentUserId) return localStorage.getItem(SELECTED_BUSINESS_KEY);
     const scopedKey = userBusinessKey();
     let stored = localStorage.getItem(scopedKey);
     if (stored) return stored;
-    // One-time migration for the previously shared selection. After this,
-    // another account on the same browser cannot inherit this user's workspace.
-    if (currentUserId && !localStorage.getItem(BUSINESS_MIGRATION_KEY)) {
-      stored = localStorage.getItem(SELECTED_BUSINESS_KEY);
-      localStorage.setItem(BUSINESS_MIGRATION_KEY, "1");
-      if (stored) localStorage.setItem(scopedKey, stored);
-      return stored;
+    const migrationKey = BUSINESS_MIGRATION_PREFIX + currentUserId;
+    if (!localStorage.getItem(migrationKey)) {
+      // Migrate the legacy shared value only for the account that last used it.
+      // If ownership is unknown, preserve compatibility for the first upgrade.
+      const lastBusinessUserId = localStorage.getItem(LAST_BUSINESS_USER_KEY);
+      if (!lastBusinessUserId || lastBusinessUserId === currentUserId) {
+        stored = localStorage.getItem(SELECTED_BUSINESS_KEY);
+        if (stored) localStorage.setItem(scopedKey, stored);
+      }
+      localStorage.setItem(migrationKey, "1");
     }
-    return null;
+    return stored || null;
   }
   function persistSelectedBusinessId(businessId) {
     if (!businessId) return;
-    localStorage.setItem(userBusinessKey(), businessId);
+    if (currentUserId) {
+      localStorage.setItem(userBusinessKey(), businessId);
+      localStorage.setItem(LAST_BUSINESS_USER_KEY, currentUserId);
+    }
     // Other existing app pages still read this compatibility key.
     localStorage.setItem(SELECTED_BUSINESS_KEY, businessId);
   }
