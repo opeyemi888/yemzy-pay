@@ -48,26 +48,33 @@
     <svg class="section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </summary>
   <div class="section-content"><details class="settings-feature" id="business-information" data-search="business profile edit change name email phone address location city state industry company size contact details">
-        <summary><span><strong>Business Information</strong><small>Update the details used to identify your business.</small></span><span class="detail-state">Frontend preview</span></summary>
-        <div class="detail-content">
-          <div class="info-banner"><strong>Owner-only business controls</strong><p>Your authorised business details will appear here when the backend is connected. This preview does not load or change business records.</p></div>
-          <div class="preview-fields">
-            <label>Business name<input disabled placeholder="Business name"></label>
-            <label>Business email<input disabled placeholder="Business email"></label>
-            <label>Business phone<input disabled placeholder="Business phone"></label>
-            <label>Industry<input disabled placeholder="Industry"></label>
-            <label class="wide">Business address<input disabled placeholder="Street address"></label>
-            <label>City<input disabled placeholder="City"></label>
-            <label>State<input disabled placeholder="State"></label>
-            <label>Company size<input disabled placeholder="Company size"></label>
-          </div>
-          <button class="planned-action" type="button" disabled>Save changes · Backend connection pending</button>
-        </div>
-      </details>
+  <summary><span><strong>Business Information</strong><small>Update the details used to identify your business.</small></span><span class="detail-state" id="businessInfoState">Loading…</span></summary>
+  <div class="detail-content">
+    <div class="info-banner" id="businessInfoMessage" role="status"><strong>Business profile</strong><p>Loading your selected business details securely…</p></div>
+    <form id="businessInfoForm" class="settings-form" novalidate>
+      <div class="preview-fields">
+        <label>Business name<input id="settingBusinessName" name="name" maxlength="160" autocomplete="organization" required></label>
+        <label>Business email<input id="settingBusinessEmail" name="email" type="email" maxlength="254" autocomplete="email"></label>
+        <label>Business phone<input id="settingBusinessPhone" name="phone" type="tel" maxlength="40" autocomplete="tel" required></label>
+        <label>Industry<input id="settingBusinessIndustry" name="industry" maxlength="100" required></label>
+        <label class="wide">Business address<input id="settingBusinessAddress" name="address" maxlength="250" autocomplete="street-address" required></label>
+        <label>City<input id="settingBusinessCity" name="city" maxlength="100" autocomplete="address-level2" required></label>
+        <label>State<input id="settingBusinessState" name="state" maxlength="100" autocomplete="address-level1" required></label>
+        <label class="wide">Company size<input id="settingBusinessSize" name="company_size" maxlength="60" required></label>
+      </div>
+      <p class="detail-note">Changing registered business details may reset verification to unverified. You may need to submit verification again.</p>
+      <button class="settings-primary-action" id="saveBusinessInfo" type="submit">Save business details</button>
+    </form>
+  </div>
+</details>
 <details class="settings-feature" id="business-verification" data-search="verification status verify submit review payroll access documents">
-        <summary><span><strong>Business Verification</strong><small>See what is needed to unlock verified business features.</small></span><span class="detail-state">Frontend preview</span></summary>
-        <div class="detail-content"><div class="info-banner"><strong>Verification status</strong><p>Your live verification status and submission history will be shown here after backend connection. No status is assumed in this preview.</p></div><button class="planned-action" type="button" disabled>View verification requirements · Coming soon</button></div>
-      </details>
+  <summary><span><strong>Business Verification</strong><small>See your current verification status and submit for review.</small></span><span class="detail-state" id="businessVerificationState">Loading…</span></summary>
+  <div class="detail-content">
+    <div class="info-banner" id="businessVerificationMessage" role="status"><strong>Verification status</strong><p>Loading your business verification status…</p></div>
+    <div class="planned-list"><span>Keep your business registration details accurate.</span><span>Submit your business for verification when the details are complete.</span><span>Editing registration details may reset the status and require resubmission.</span></div>
+    <button class="settings-primary-action" id="submitBusinessVerification" type="button" disabled>Submit for verification</button>
+  </div>
+</details>
 <details class="settings-feature" id="team-permissions" data-search="team permissions invite members roles owner admin manager access salary">
         <summary><span><strong>Team &amp; Permissions</strong><small>Invite team members and control what they can access.</small></span><span class="coming-tag">Coming soon</span></summary>
         <div class="detail-content"><div class="permission-preview"><div><strong>Owner</strong><small>Full control of business settings and sensitive actions.</small></div><div><strong>Admin</strong><small>Access based on permissions granted by the owner.</small></div><div><strong>Manager</strong><small>Access limited to assigned operational responsibilities.</small></div></div><p class="detail-note">Invitations, role changes and permission enforcement will be connected securely before this feature is enabled.</p><button class="planned-action" type="button" disabled>Invite team member · Coming soon</button></div>
