@@ -176,7 +176,7 @@
       display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;
       border-top:1px solid #F1F5F9;
     }
-    .employee-action {
+    .employee-action { text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
       min-height:34px;padding:0 10px;border:1px solid var(--border);
       border-radius:7px;background:#fff;color:var(--navy);font-size:10px;font-weight:600;
     }
@@ -527,7 +527,7 @@
      * Uses shared Supabase client from js/auth.js.
      * Uses get_my_businesses() for business selection.
      * Does not directly query employees table.
-     * Does not read bank details. Does not perform writes.
+     * Bank details are handled only on the protected employee profile. Employee status writes use owner-only RPCs.
      */
     (() => {
       const auth = window.YemzyAuth;
@@ -619,14 +619,7 @@
         const frequency = escapeHtml(getFrequencyLabel(employee));
         const status = showingArchived ? "archived" : (employee.status === "active" ? "active" : "inactive");
         const statusLabel = showingArchived ? "Archived" : (status === "active" ? "Active" : "Inactive");
-        const actions = selectedBusiness?.member_role === "owner"
-          ? (showingArchived
-              ? `<div class="employee-actions"><button class="employee-action primary" type="button" data-action="restore" data-employee-id="${escapeHtml(employee.id)}">Restore employee</button></div>`
-              : `<div class="employee-actions">
-                   <button class="employee-action primary" type="button" data-action="toggle-status" data-employee-id="${escapeHtml(employee.id)}" data-next-status="${status === "active" ? "inactive" : "active"}">${status === "active" ? "Deactivate" : "Activate"} employee</button>
-                   <button class="employee-action danger" type="button" data-action="archive" data-employee-id="${escapeHtml(employee.id)}">Archive</button>
-                 </div>`)
-          : "";
+        const profileLink = `<div class="employee-actions"><a class="employee-action primary" href="employee-profile.html?id=${encodeURIComponent(employee.id)}${showingArchived ? "&archived=1" : ""}">View profile</a></div>`;
         return `
           <article class="employee-card">
             <div class="employee-top">
@@ -647,7 +640,7 @@
                 <div class="employee-frequency">${frequency}</div>
               </div>
             </div>
-            ${actions}
+            ${profileLink}
           </article>
         `;
       }
