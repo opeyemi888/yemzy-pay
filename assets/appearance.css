@@ -416,3 +416,17 @@ html[data-theme="light"] body :is(.profile-avatar,.employee-avatar) {
   84% { opacity:1; }
   94%,100% { opacity:0; stroke-dashoffset:0; fill:transparent; }
 }
+
+
+/* Authentication brand refinement — mature, clear wordmark and typography */
+html body:has(.yemzy-brand-stage) { font-family:"Manrope",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif !important; }
+.yemzy-brand-stage { display:flex; flex-direction:column; align-items:center; gap:5px; margin:0 auto 24px; text-align:center; animation:yp-brand-enter .55s ease both; }
+.yemzy-brand-stage .yp-wordmark { display:block; font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif !important; font-size:clamp(29px,7vw,39px); font-weight:800; line-height:1.12; letter-spacing:-1.8px; white-space:nowrap; }
+.yemzy-brand-stage .yp-yemzy { color:#142B4A; }
+.yemzy-brand-stage .yp-pay { color:#0F9D75; font-weight:700; }
+.yemzy-brand-stage .yp-tagline { display:block; color:#64748B; font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif; font-size:12px; font-weight:600; letter-spacing:.015em; }
+html[data-theme="dark"] body .yemzy-brand-stage .yp-yemzy { color:#F1F5F9 !important; }
+html[data-theme="dark"] body .yemzy-brand-stage .yp-pay { color:#53CFA2 !important; }
+html[data-theme="dark"] body .yemzy-brand-stage .yp-tagline { color:#A8B6C8 !important; }
+@keyframes yp-brand-enter { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .yemzy-brand-stage { animation:none !important; } }
