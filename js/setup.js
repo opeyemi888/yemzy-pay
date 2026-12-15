@@ -499,7 +499,9 @@
 
       if (creationAttempted) {
         showMessage(
-          "Your business may already have been created, but verification could not finish. Please refresh the page before trying again.",
+          isEditMode
+            ? "Your registration may have been updated, but we couldn't confirm it. Please refresh before trying again."
+            : "Your business may already have been created, but verification could not finish. Please refresh the page before trying again.",
           "error"
         );
       } else {
