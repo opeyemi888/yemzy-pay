@@ -309,3 +309,12 @@ html[data-theme=dark] .yemzy-brand-stage .yp-tagline{color:#A8B6C8}
 @keyframes yp-header-write{0%,5%{opacity:0;clip-path:inset(0 100% 0 0)}42%,75%{opacity:1;clip-path:inset(0 0 0 0)}92%,100%{opacity:0;clip-path:inset(0 0 0 100%)}}
 @media(max-width:560px){.yemzy-brand-stage{margin-bottom:18px}.yemzy-brand-stage svg{width:min(100%,250px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.yemzy-brand-stage .yp-wordmark{stroke-dashoffset:0;fill:currentColor}.yemzy-brand-stage .yp-tagline{opacity:1}.brand-name .yp-header-wordmark{clip-path:none;opacity:1}}
+
+
+/* Premium chart treatment: preserve legibility in dark appearance. */
+#profitLossChart svg{display:block;width:100%;height:auto;overflow:visible}
+html[data-theme=dark] #profitLossChart svg text{fill:#A8B6C8!important}
+html[data-theme=dark] #profitLossChart svg line{stroke:#344961!important}
+html[data-theme=dark] #profitLossChart svg g text{fill:#F1F5F9!important}
+#profitLossChart svg .yp-draw-line{stroke-dasharray:var(--yp-line-length);stroke-dashoffset:var(--yp-line-length);animation:yp-chart-draw 1.05s cubic-bezier(.22,.7,.2,1) forwards}
+@keyframes yp-chart-draw{to{stroke-dashoffset:0}}

@@ -18,6 +18,26 @@ function animateMetric(el){
  requestAnimationFrame(frame);
 }
 function observeMetrics(){if(reduceMotion)return;document.querySelectorAll(".stat-value,.metric-value,.overview-value").forEach(el=>{if(el.textContent.trim()!=="—")animateMetric(el);const observer=new MutationObserver(()=>animateMetric(el));observer.observe(el,{childList:true,characterData:true,subtree:true});});}
-function init(){installBranding();observeMetrics();}
+function animateProfitLossChart(){
+ if(reduceMotion)return;
+ const container=document.getElementById("profitLossChart");
+ if(!container)return;
+ const draw=()=>{
+  const paths=Array.from(container.querySelectorAll("svg path"));
+  const line=paths.find(path=>path.getAttribute("fill")==="none"&&path.getAttribute("stroke")&&path.getAttribute("stroke")!=="none");
+  if(!line||line.dataset.ypDrawn==="1")return;
+  try{
+   const length=line.getTotalLength();
+   if(!Number.isFinite(length)||length<=0)return;
+   line.dataset.ypDrawn="1";
+   line.style.setProperty("--yp-line-length",String(length));
+   line.classList.add("yp-draw-line");
+  }catch(_){}
+ };
+ const observer=new MutationObserver(draw);
+ observer.observe(container,{childList:true,subtree:true});
+ draw();
+}
+function init(){installBranding();observeMetrics();animateProfitLossChart();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
