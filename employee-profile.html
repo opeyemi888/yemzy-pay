@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142B4A">
+<title>Employee Profile | YEMZY PAY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/auth.js"></script>
+<style>
+:root{--navy:#142B4A;--green:#0F9D75;--bg:#F4F7FA;--text:#263445;--muted:#64748B;--border:#E2E8F0;--red:#C62828}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:700;letter-spacing:.2px}.brand small{display:block;color:#CBD5E1;font-size:10px;font-weight:400}
+main{max-width:850px;margin:0 auto;padding:24px 16px 60px}.back{border:0;background:transparent;color:var(--navy);font:600 12px Inter;cursor:pointer;padding:8px 0 18px}
+.heading{display:flex;align-items:center;gap:14px;margin-bottom:20px}.avatar{width:54px;height:54px;border-radius:50%;background:#E8EEF5;color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:17px}
+h1{font-size:21px;color:var(--navy);margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px}.status{margin-left:auto;border-radius:30px;padding:5px 10px;font-size:11px;font-weight:600;background:#E6F7F0;color:#0C7F5E}.status.inactive{background:#F1F5F9;color:#64748B}.status.archived{background:#FFF4E5;color:#9A5B00}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}.panel summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:17px 18px;color:var(--navy);font-weight:600;font-size:14px}.panel summary::-webkit-details-marker{display:none}.panel summary:after{content:"⌄";font-size:19px;color:var(--muted);transition:transform .15s}.panel[open] summary:after{transform:rotate(180deg)}.panel-body{border-top:1px solid var(--border);padding:18px}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field-label{font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:600;text-transform:uppercase}.field-value{font-size:13px;color:var(--text);font-weight:500;margin-top:4px;overflow-wrap:anywhere}
+.bank-intro{font-size:12px;color:var(--muted);margin:0 0 16px}.bank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.bank-field label{display:block;font-size:11px;color:var(--navy);font-weight:600;margin-bottom:6px}.bank-field input,.bank-field select{width:100%;height:43px;border:1px solid var(--border);border-radius:8px;padding:0 11px;font:12px Inter;color:var(--text);background:#fff}.bank-field input:focus,.bank-field select:focus{outline:2px solid #D6F1E7;border-color:var(--green)}.account-wrap{display:flex;gap:7px}.account-wrap input{min-width:0;flex:1}.reveal{border:1px solid var(--border);background:#F8FAFC;border-radius:8px;padding:0 10px;color:var(--navy);font-size:11px}
+.notice{margin-top:14px;padding:11px 12px;border-radius:8px;background:#F1F5F9;color:#475569;font-size:11px;line-height:1.6}.save{margin-top:15px;min-height:42px;padding:0 16px;border:0;border-radius:8px;background:var(--green);color:#fff;font:600 12px Inter}.save:disabled{opacity:.55;cursor:not-allowed}
+.settings-copy{font-size:12px;color:var(--muted);margin:0 0 13px}.settings-actions{display:flex;flex-wrap:wrap;gap:9px}.danger-action{border:1px solid #F2C7C5;background:#FFF5F4;color:var(--red);border-radius:8px;min-height:39px;padding:0 13px;font:500 13px Inter}.restore-action{border:1px solid #B7E8D5;background:#E6F7F0;color:#0C7F5E;border-radius:8px;min-height:39px;padding:0 13px;font:600 12px Inter}
+.loading,.error{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;color:var(--muted);font-size:13px}.error{color:var(--red)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 15px;border-radius:8px;font-size:12px;max-width:calc(100% - 30px);display:none}.toast.show{display:block}
+@media(max-width:520px){main{padding:18px 13px 45px}.info-grid,.bank-grid{grid-template-columns:1fr}.heading{align-items:flex-start}.status{font-size:10px}.panel summary{padding:15px}.panel-body{padding:15px}}
+</style></head>
+<body>
+<header><div class="brand">YEMZY PAY<small>Payroll. Simplified.</small></div><span style="font-size:11px;color:#D8E1EB">Employee record</span></header>
+<main><button class="back" type="button" id="backButton">← Back to Employees</button>
+<div id="content" class="loading">Loading employee profile securely…</div></main><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{"use strict";
+const auth=window.YemzyAuth,supabase=auth?.getSupabaseClient?.(),id=new URLSearchParams(location.search).get("id"),archivedView=new URLSearchParams(location.search).get("archived")==="1";
+const content=document.getElementById("content"),toast=document.getElementById("toast"),businessKey="yemzy_pay_selected_business_id";
+let business=null,employee=null,role="",showAccount=false;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const notify=m=>{toast.textContent=m;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3500)};
+const money=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(n/100):"Private"};
+const field=(label,value)=>'<div><div class="field-label">'+label+'</div><div class="field-value">'+esc(value||"—")+'</div></div>';
+function render(){
+const archived=!!employee.archived_at||archivedView,status=archived?"Archived":employee.status==="active"?"Active":"Inactive";
+const initials=String(employee.full_name||"E").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+const canManage=role==="owner";
+content.className="";
+content.innerHTML=`
+<section class="heading"><div class="avatar">${esc(initials)}</div><div style="min-width:0;flex:1"><h1>${esc(employee.full_name||"Employee")}</h1><div class="sub">${esc(employee.job_title||"Employee")} · ${esc(employee.department||"No department")}</div></div><span class="status ${archived?"archived":status==="Inactive"?"inactive":""}">${status}</span></section>
+<section class="panel"><div style="padding:17px 18px;font-size:13px;font-weight:600;color:var(--navy)">Employment information</div><div class="panel-body info-grid">
+${field("Email",employee.email)}${field("Phone",employee.phone)}${field("Department",employee.department)}${field("Job title",employee.job_title)}${field("Employment type",employee.employment_type)}${field("Start date",employee.start_date)}${canManage?field("Salary",money(employee.salary_kobo)):""}${canManage?field("Pay frequency",employee.pay_frequency):""}
+</div></section>
+${canManage?`<details class="panel" id="bankPanel"><summary>Bank Details</summary><div class="panel-body">
+<p class="bank-intro">Secure employee payment details. Only the business owner can view or manage this information.</p>
+<div class="bank-grid">
+<div class="bank-field"><label for="bankName">Bank name</label><select id="bankName"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>United Bank for Africa</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Stanbic IBTC</option><option>Wema Bank</option><option>Union Bank</option><option>Ecobank</option><option>FCMB</option><option>Other</option></select></div>
+<div class="bank-field"><label for="accountName">Account name</label><input id="accountName" maxlength="120" autocomplete="off" placeholder="Account holder's name"></div>
+<div class="bank-field" style="grid-column:1/-1"><label for="accountNumber">Account number</label><div class="account-wrap"><input id="accountNumber" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10-digit account number"><button class="reveal" type="button" id="revealAccount">Show</button></div></div>
+</div>
+<div class="notice" id="bankNotice">The secure bank-details service is temporarily unavailable for verification during Supabase maintenance. No bank information is being stored in this browser. Save and retrieval will be enabled after the existing protected RPC signatures and permissions are verified.</div>
+<button class="save" type="button" disabled>Save bank details</button>
+</div></details>`:''}
+${canManage?`<details class="panel" id="settingsPanel"><summary>Employee Settings</summary><div class="panel-body"><p class="settings-copy">Manage this employee's work status or archive their record. These actions are restricted to the business owner.</p><div class="settings-actions">
+${archived?'<button class="restore-action" id="restoreEmployee" type="button">Restore employee</button>':(employee.status==="active"?'<button class="danger-action" id="deactivateEmployee" type="button">Deactivate employee</button>':'<button class="danger-action" id="activateEmployee" type="button">Activate employee</button>')+(archived?'':'<button class="danger-action" id="archiveEmployee" type="button">Archive employee</button>')}
+</div></div></details>`:''}
+`;
+bindActions();
+}
+async function bindActions(){
+const activate=document.getElementById("activateEmployee"),deactivate=document.getElementById("deactivateEmployee"),archive=document.getElementById("archiveEmployee"),restore=document.getElementById("restoreEmployee");
+if(activate)activate.onclick=()=>changeStatus("active");
+if(deactivate)deactivate.onclick=()=>changeStatus("inactive");
+if(archive)archive.onclick=archiveEmployee;
+if(restore)restore.onclick=restoreEmployee;
+const reveal=document.getElementById("revealAccount");if(reveal)reveal.onclick=()=>{const input=document.getElementById("accountNumber");showAccount=!showAccount;input.type=showAccount?"text":"password";reveal.textContent=showAccount?"Hide":"Show";};
+}
+async function changeStatus(next){
+const action=next==="active"?"activate":"deactivate";
+if(!confirm("Are you sure you want to "+action+" "+(employee.full_name||"this employee")+"?"))return;
+const {error}=await supabase.rpc("set_employee_status",{p_business_id:business.business_id,p_employee_id:id,p_status:next});
+if(error){notify(error.message||"Could not update employee status.");return;}employee.status=next;notify("Employee "+(next==="active"?"activated":"deactivated")+".");render();
+}
+async function archiveEmployee(){
+const reason=prompt("Reason for archiving (at least 10 characters):");if(reason===null)return;
+if(reason.trim().length<10){notify("Please provide a reason of at least 10 characters.");return;}
+if(!confirm("Archive this employee? Their record will be retained and can be restored."))return;
+const {error}=await supabase.rpc("archive_employee",{p_business_id:business.business_id,p_employee_id:id,p_reason:reason.trim()});
+if(error){notify(error.message||"Could not archive employee.");return;}employee.status="inactive";employee.archived_at=new Date().toISOString();notify("Employee archived.");render();
+}
+async function restoreEmployee(){
+if(!confirm("Restore this employee? They will return as inactive."))return;
+const {error}=await supabase.rpc("restore_employee",{p_business_id:business.business_id,p_employee_id:id});
+if(error){notify(error.message||"Could not restore employee.");return;}employee.status="inactive";employee.archived_at=null;notify("Employee restored as inactive.");render();
+}
+async function init(){
+if(!id||!supabase){content.className="error";content.textContent="Employee profile could not be opened. Please return to Employees.";return;}
+try{const guard=await auth.requireAuth();if(guard===false||guard===null)return;
+const {data:userData,error:userError}=await supabase.auth.getUser();if(userError||!userData?.user)throw new Error("Please sign in again.");
+const {data:businesses,error:businessError}=await supabase.rpc("get_my_businesses");if(businessError)throw businessError;
+const rows=Array.isArray(businesses)?businesses:[],stored=localStorage.getItem(businessKey);
+business=rows.find(x=>x.business_id===stored)||rows[0]||null;if(!business)throw new Error("No authorised business was found.");
+if(stored!==business.business_id)localStorage.setItem(businessKey,business.business_id);
+role=String(business.member_role||"").toLowerCase();
+const rpc=role==="owner"?(archivedView?"list_archived_employees":"list_employees_owner"):"list_employees_safe";
+const {data,error}=await supabase.rpc(rpc,{p_business_id:business.business_id});if(error)throw error;
+employee=(Array.isArray(data)?data:[]).find(x=>x.id===id);
+if(!employee)throw new Error("This employee is not available in the selected business.");
+render();
+}catch(e){console.error("Employee profile load failed:",e);content.className="error";content.textContent=e.message||"We couldn't load this employee profile. Please try again.";}
+}
+document.getElementById("backButton").onclick=()=>location.href="employees.html";
+window.addEventListener("storage",e=>{if(e.key===businessKey&&e.newValue!==business?.business_id)location.href="employees.html";});
+init();
+})();
+</script></body></html>
