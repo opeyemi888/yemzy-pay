@@ -420,6 +420,7 @@ registerForm.addEventListener("submit", async function (event) {
     // Only a newly registered account receives the one-time theme choice.
     if (data && data.user && data.user.id) {
       try {
+        localStorage.setItem("yemzy_pay_last_user_id", data.user.id);
         localStorage.setItem(
           "yemzy_pay_theme_onboarding_pending:" + data.user.id,
           "1"
