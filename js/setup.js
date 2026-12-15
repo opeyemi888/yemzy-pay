@@ -63,6 +63,13 @@
       : originalButtonText;
   }
 
+  function persistSelectedBusiness(businessId) {
+    if (!businessId || !currentUser) return;
+    localStorage.setItem(`${SELECTED_BUSINESS_KEY}:${currentUser.id}`, businessId);
+    localStorage.setItem(SELECTED_BUSINESS_KEY, businessId);
+    localStorage.setItem("yemzy_pay_last_business_user_id", currentUser.id);
+  }
+
   function goToDashboard() {
     window.location.replace("dashboard.html");
   }
@@ -183,10 +190,7 @@
       if (candidates.length === 1) {
         const createdBusiness = candidates[0];
         await updateProfileName(fullName);
-        localStorage.setItem(
-          SELECTED_BUSINESS_KEY,
-          createdBusiness.business_id
-        );
+        persistSelectedBusiness(createdBusiness.business_id);
         showMessage(
           "Your business was created successfully. Redirecting...",
           "success"
@@ -399,7 +403,7 @@
       await updateProfileName(fullName);
 
       // Persist selection only after UUID and owner-membership verification.
-      localStorage.setItem(SELECTED_BUSINESS_KEY, businessId);
+      persistSelectedBusiness(businessId);
 
       showMessage(
         "Your business setup is complete. Redirecting...",
