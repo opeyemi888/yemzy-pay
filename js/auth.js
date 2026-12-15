@@ -108,7 +108,7 @@
       throw error;
     }
 
-    localStorage.removeItem(SELECTED_BUSINESS_KEY);
+    // Keep the last selected business so this user returns to the same workspace after login.
     window.location.replace("login.html");
   }
 
