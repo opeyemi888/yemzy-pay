@@ -107,3 +107,37 @@ html[data-theme="dark"] body .bottom-nav .nav-item.active{color:#63D6AA!importan
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .owner-only-tag{margin-left:auto;padding:6px 9px;border:1px solid #CBEBDD;border-radius:999px;background:#EFF9F5;color:#087B5A;font-size:9px;font-weight:900;letter-spacing:.04em;white-space:nowrap}html[data-theme="dark"] body .owner-only-tag{background:#123B32!important;border-color:#21634F!important;color:#9CE8C9!important}@media(max-width:600px){.owner-only-tag{font-size:8px;padding:5px 7px}}
+
+/* Settings hierarchy: expandable sections contain their own feature accordions. */
+.settings-sections{display:grid;gap:12px;margin:0 0 34px}
+.settings-section{overflow:hidden;border:1px solid var(--settings-border);border-radius:16px;background:var(--settings-surface);box-shadow:var(--settings-shadow)}
+.settings-section[hidden],.settings-feature[hidden]{display:none!important}
+.section-summary{min-height:88px;display:flex;align-items:center;gap:14px;padding:17px 19px;cursor:pointer;list-style:none}
+.section-summary::-webkit-details-marker{display:none}
+.section-summary:focus-visible,.settings-feature summary:focus-visible{outline:3px solid rgba(15,157,117,.35);outline-offset:-3px}
+.section-symbol{width:46px;height:46px;display:grid;place-items:center;flex-shrink:0;border-radius:14px;background:#E3F5EE;color:#087B5A;font-size:21px;font-weight:900}
+.section-summary-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.section-summary-copy strong{color:var(--settings-navy);font-size:15px;font-weight:900}
+.section-summary-copy small{color:var(--settings-muted);font-size:11px;line-height:1.5}
+.section-chevron{color:var(--settings-green);font-size:22px;transition:transform .2s ease}
+.settings-section[open]>.section-summary .section-chevron{transform:rotate(180deg)}
+.settings-section[open]>.section-summary{border-bottom:1px solid var(--settings-border);background:linear-gradient(100deg,rgba(15,157,117,.055),transparent 68%)}
+.section-content{padding:9px 16px 14px}
+.settings-feature{overflow:hidden;border-bottom:1px solid var(--settings-border)}
+.settings-feature:last-child{border-bottom:0}
+.settings-feature summary{min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 5px;cursor:pointer;list-style:none}
+.settings-feature summary::-webkit-details-marker{display:none}
+.settings-feature summary:after{content:"＋";color:var(--settings-green);font-size:17px;font-weight:800}
+.settings-feature[open] summary:after{content:"−"}
+.settings-feature summary>span:first-child{display:flex;flex-direction:column;gap:4px}
+.settings-feature summary strong{color:var(--settings-navy);font-size:12px;font-weight:900}
+.settings-feature summary small{color:var(--settings-muted);font-size:10px;line-height:1.45}
+.settings-feature .detail-content{padding:0 5px 16px;border-top:1px solid var(--settings-border)}
+.settings-feature .detail-content>.info-banner{margin-top:13px}
+.settings-feature .detail-content>.danger-panel:first-child{margin-top:13px}
+html[data-theme="dark"] body .settings-section{background:#142238!important;border-color:#293B52!important}
+html[data-theme="dark"] body .section-summary-copy strong,html[data-theme="dark"] body .settings-feature summary strong{color:#E5EDF6!important}
+html[data-theme="dark"] body .section-summary-copy small,html[data-theme="dark"] body .settings-feature summary small{color:#A8B6C8!important}
+html[data-theme="dark"] body .section-symbol{background:#123B32!important;color:#8DE3C2!important}
+html[data-theme="dark"] body .settings-section[open]>.section-summary{background:linear-gradient(100deg,rgba(15,157,117,.13),transparent 68%)!important;border-color:#293B52!important}
+@media(max-width:600px){.section-summary{min-height:80px;padding:14px 13px;gap:11px}.section-symbol{width:41px;height:41px}.section-summary-copy strong{font-size:13px}.section-summary-copy small{font-size:10px}.section-summary>.coming-tag,.section-summary>.owner-only-tag{font-size:8px;padding:4px 6px}.section-content{padding:5px 12px 10px}}
