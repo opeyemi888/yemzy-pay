@@ -481,7 +481,7 @@
     const storedBusinessId = readSelectedBusinessId();
     const storedIsAuthorised = businesses.some((business) => business.business_id === storedBusinessId);
     selectedBusinessId = storedIsAuthorised ? storedBusinessId : businesses[0].business_id;
-    localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusinessId);
+    persistSelectedBusinessId(selectedBusinessId);
     createBusinessSelector();
   }
 
