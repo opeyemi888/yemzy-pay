@@ -21,10 +21,10 @@
   // ----------------------------------------
 
   const SUPABASE_URL =
-    "https://uvyqlzttkakqjxhilwfi.supabase.co";
+    "https://ufvgojmafmmwgfuohxph.supabase.co";
 
   const SUPABASE_PUBLISHABLE_KEY =
-    "sb_publishable_tfhQRleaognFxap72gn37A_ClIYHemy";
+    "sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 
   // Keep in sync with js/setup.js and js/dashboard.js.
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
