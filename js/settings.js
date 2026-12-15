@@ -13,8 +13,11 @@
         card.hidden = query.length > 0 && !text.includes(query);
       });
       document.querySelectorAll(".settings-group").forEach(group => {
-        const visibleCards = group.querySelectorAll(".settings-card:not([hidden])");
-        group.hidden = query.length > 0 && visibleCards.length === 0;
+        group.hidden = query.length > 0 && group.querySelectorAll(".settings-card:not([hidden])").length === 0;
+      });
+      details.forEach(detail => {
+        const text = detail.textContent.toLowerCase();
+        detail.hidden = query.length > 0 && !text.includes(query);
       });
     });
   }
@@ -25,6 +28,7 @@
       if (!target) return;
       event.preventDefault();
       details.forEach(detail => { if (detail !== target) detail.open = false; });
+      target.hidden = false;
       target.open = true;
       target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       history.replaceState(null, "", card.getAttribute("href"));
@@ -52,10 +56,4 @@
   }
 
   protectPage();
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => console.warn("YEMZY PAY offline support could not be registered:", error));
-    });
-  }
 })();
