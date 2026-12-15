@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F5F8"><title>Business Overview | YEMZY PAY</title>
+<html lang="en"><head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F5F8"><title>Business Overview | YEMZY PAY</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#142B4A;--deep:#0F2340;--green:#0F9D75;--mint:#5EE8B5;--bg:#F2F5F8;--muted:#64748B;--border:#E8EDF3;--blue:#2B7FFF;--amber:#F59E0B;--softblue:#E8F2FF;--softmint:#E2F5EC;--softyellow:#FEF3C7;--shadow:0 2px 8px rgba(15,35,64,.04);--radius:14px}
@@ -47,4 +53,14 @@
 <section class="panel"><div class="panel-head"><div><h2>◷ Recent Activity</h2><p class="panel-subtitle">Latest employee records</p></div></div><div id="activityList" class="activity-list"></div></section>
 </div>
 <section class="encouragement"><span class="trophy" aria-hidden="true">✦</span><div><strong>Your workforce overview is up to date.</strong><p>Employee counts reflect the currently selected business.</p></div></section>
-</section></main><script src="js/auth.js"></script><script src="js/business-overview.js"></script></body></html>
+</section></main><script src="js/auth.js"></script><script src="js/business-overview.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("YEMZY PAY offline support could not be registered:", error);
+    });
+  });
+}
+</script>
+</body></html>
