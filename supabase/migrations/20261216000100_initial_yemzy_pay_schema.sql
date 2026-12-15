@@ -1,6 +1,6 @@
 -- YEMZY PAY development baseline reconstructed from production schema metadata.
 -- No production records or production encryption secrets are copied.
--- Development receives a separately generated bank encryption key in its own Vault.
+-- Development receives an independently generated bank encryption key in its own Vault.
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -122,63 +122,49 @@ create table public.profiles (
   created_at timestamp with time zone default now() not null
 );
 
-alter table private.bank_details_audit_log add constraint bank_details_audit_log_operation_check CHECK ((operation = ANY (ARRAY['ADD'::text, 'UPDATE'::text, 'DECRYPT_READ'::text])));
-
 alter table private.bank_details_audit_log add constraint bank_details_audit_log_pkey PRIMARY KEY (id);
-
-alter table private.business_financial_audit_log add constraint business_financial_audit_log_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES auth.users(id);
-
-alter table private.business_financial_audit_log add constraint business_financial_audit_log_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
-
-alter table private.business_financial_audit_log add constraint business_financial_audit_log_operation_check CHECK ((operation = ANY (ARRAY['CREATE'::text, 'UPDATE'::text, 'UPDATE_METADATA'::text, 'VOID'::text])));
 
 alter table private.business_financial_audit_log add constraint business_financial_audit_log_pkey PRIMARY KEY (id);
 
-alter table private.business_financial_audit_log add constraint business_financial_audit_log_transaction_id_fkey FOREIGN KEY (transaction_id) REFERENCES private.business_transactions(id) ON DELETE RESTRICT;
-
-alter table private.business_transactions add constraint business_transactions_amount_kobo_check CHECK ((amount_kobo > 0));
-
-alter table private.business_transactions add constraint business_transactions_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
-
-alter table private.business_transactions add constraint business_transactions_category_check CHECK (((char_length(btrim(category)) >= 1) AND (char_length(btrim(category)) <= 80)));
-
-alter table private.business_transactions add constraint business_transactions_correction_of_transaction_id_fkey FOREIGN KEY (correction_of_transaction_id) REFERENCES private.business_transactions(id);
-
-alter table private.business_transactions add constraint business_transactions_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id);
-
-alter table private.business_transactions add constraint business_transactions_description_check CHECK (((description IS NULL) OR (char_length(description) <= 500)));
-
-alter table private.business_transactions add constraint business_transactions_payment_method_check CHECK ((payment_method = ANY (ARRAY['bank_transfer'::text, 'cash'::text, 'card'::text, 'other'::text])));
-
 alter table private.business_transactions add constraint business_transactions_pkey PRIMARY KEY (id);
-
-alter table private.business_transactions add constraint business_transactions_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'voided'::text])));
-
-alter table private.business_transactions add constraint business_transactions_transaction_type_check CHECK ((transaction_type = ANY (ARRAY['income'::text, 'expense'::text])));
-
-alter table private.business_transactions add constraint business_transactions_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES auth.users(id);
-
-alter table private.business_transactions add constraint business_transactions_void_state CHECK ((((status = 'completed'::text) AND (voided_at IS NULL) AND (void_reason IS NULL)) OR ((status = 'voided'::text) AND (voided_at IS NOT NULL) AND (char_length(btrim(void_reason)) >= 10))));
-
-alter table public.business_members add constraint business_members_added_by_fkey FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
-
-alter table public.business_members add constraint business_members_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
 
 alter table public.business_members add constraint business_members_business_user_unique UNIQUE (business_id, user_id);
 
 alter table public.business_members add constraint business_members_pkey PRIMARY KEY (id);
 
+alter table public.businesses add constraint businesses_pkey PRIMARY KEY (id);
+
+alter table public.employee_bank_details add constraint employee_bank_details_pkey PRIMARY KEY (employee_id);
+
+alter table public.employees add constraint employees_id_business_unique UNIQUE (id, business_id);
+
+alter table public.employees add constraint employees_pkey PRIMARY KEY (id);
+
+alter table public.profiles add constraint profiles_pkey PRIMARY KEY (id);
+
+alter table private.bank_details_audit_log add constraint bank_details_audit_log_operation_check CHECK ((operation = ANY (ARRAY['ADD'::text, 'UPDATE'::text, 'DECRYPT_READ'::text])));
+
+alter table private.business_financial_audit_log add constraint business_financial_audit_log_operation_check CHECK ((operation = ANY (ARRAY['CREATE'::text, 'UPDATE'::text, 'UPDATE_METADATA'::text, 'VOID'::text])));
+
+alter table private.business_transactions add constraint business_transactions_amount_kobo_check CHECK ((amount_kobo > 0));
+
+alter table private.business_transactions add constraint business_transactions_category_check CHECK (((char_length(btrim(category)) >= 1) AND (char_length(btrim(category)) <= 80)));
+
+alter table private.business_transactions add constraint business_transactions_description_check CHECK (((description IS NULL) OR (char_length(description) <= 500)));
+
+alter table private.business_transactions add constraint business_transactions_payment_method_check CHECK ((payment_method = ANY (ARRAY['bank_transfer'::text, 'cash'::text, 'card'::text, 'other'::text])));
+
+alter table private.business_transactions add constraint business_transactions_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'voided'::text])));
+
+alter table private.business_transactions add constraint business_transactions_transaction_type_check CHECK ((transaction_type = ANY (ARRAY['income'::text, 'expense'::text])));
+
+alter table private.business_transactions add constraint business_transactions_void_state CHECK ((((status = 'completed'::text) AND (voided_at IS NULL) AND (void_reason IS NULL)) OR ((status = 'voided'::text) AND (voided_at IS NOT NULL) AND (char_length(btrim(void_reason)) >= 10))));
+
 alter table public.business_members add constraint business_members_role_check CHECK ((role = ANY (ARRAY['owner'::text, 'admin'::text, 'manager'::text])));
-
-alter table public.business_members add constraint business_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
-
-alter table public.businesses add constraint businesses_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
 
 alter table public.businesses add constraint businesses_currency_check CHECK ((currency = 'NGN'::text));
 
 alter table public.businesses add constraint businesses_name_check CHECK ((char_length(btrim(name)) > 0));
-
-alter table public.businesses add constraint businesses_pkey PRIMARY KEY (id);
 
 alter table public.businesses add constraint businesses_verification_status_check CHECK ((verification_status = ANY (ARRAY['unverified'::text, 'pending'::text, 'verified'::text, 'rejected'::text])));
 
@@ -186,29 +172,17 @@ alter table public.businesses add constraint businesses_verification_timestamps_
 
 alter table public.employee_bank_details add constraint employee_bank_details_account_number_last4_check CHECK ((account_number_last4 ~ '^[0-9]{4}$'::text));
 
-alter table public.employee_bank_details add constraint employee_bank_details_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
-
-alter table public.employee_bank_details add constraint employee_bank_details_employee_business_fk FOREIGN KEY (employee_id, business_id) REFERENCES employees(id, business_id) ON DELETE RESTRICT;
-
 alter table public.employee_bank_details add constraint employee_bank_details_encrypted_payload_check CHECK ((octet_length(encrypted_payload) > 0));
 
 alter table public.employee_bank_details add constraint employee_bank_details_encryption_key_version_check CHECK ((encryption_key_version > 0));
-
-alter table public.employee_bank_details add constraint employee_bank_details_pkey PRIMARY KEY (employee_id);
 
 alter table public.employees add constraint employees_archive_reason_check CHECK (((archived_reason IS NULL) OR (archived_at IS NOT NULL)));
 
 alter table public.employees add constraint employees_archive_status_check CHECK (((archived_at IS NULL) OR (status = 'inactive'::text)));
 
-alter table public.employees add constraint employees_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
-
-alter table public.employees add constraint employees_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
-
 alter table public.employees add constraint employees_employment_type_check CHECK ((employment_type = ANY (ARRAY['full-time'::text, 'part-time'::text, 'contract'::text])));
 
 alter table public.employees add constraint employees_full_name_check CHECK ((char_length(btrim(full_name)) > 0));
-
-alter table public.employees add constraint employees_id_business_unique UNIQUE (id, business_id);
 
 alter table public.employees add constraint employees_pay_frequency_check CHECK ((((pay_frequency = ANY (ARRAY['daily'::text, 'weekly'::text, 'monthly'::text, 'quarterly'::text])) AND (custom_interval_value IS NULL) AND (custom_interval_unit IS NULL)) OR ((pay_frequency = 'custom'::text) AND (custom_interval_value IS NOT NULL) AND (custom_interval_unit IS NOT NULL) AND
 CASE custom_interval_unit
@@ -220,15 +194,41 @@ CASE custom_interval_unit
     ELSE false
 END)));
 
-alter table public.employees add constraint employees_pkey PRIMARY KEY (id);
-
 alter table public.employees add constraint employees_salary_kobo_check CHECK ((salary_kobo >= 0));
 
 alter table public.employees add constraint employees_status_check CHECK ((status = ANY (ARRAY['active'::text, 'inactive'::text])));
 
-alter table public.profiles add constraint profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table private.business_financial_audit_log add constraint business_financial_audit_log_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES auth.users(id);
 
-alter table public.profiles add constraint profiles_pkey PRIMARY KEY (id);
+alter table private.business_financial_audit_log add constraint business_financial_audit_log_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
+
+alter table private.business_financial_audit_log add constraint business_financial_audit_log_transaction_id_fkey FOREIGN KEY (transaction_id) REFERENCES private.business_transactions(id) ON DELETE RESTRICT;
+
+alter table private.business_transactions add constraint business_transactions_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
+
+alter table private.business_transactions add constraint business_transactions_correction_of_transaction_id_fkey FOREIGN KEY (correction_of_transaction_id) REFERENCES private.business_transactions(id);
+
+alter table private.business_transactions add constraint business_transactions_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id);
+
+alter table private.business_transactions add constraint business_transactions_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES auth.users(id);
+
+alter table public.business_members add constraint business_members_added_by_fkey FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+alter table public.business_members add constraint business_members_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
+
+alter table public.business_members add constraint business_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+alter table public.businesses add constraint businesses_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+alter table public.employee_bank_details add constraint employee_bank_details_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+alter table public.employee_bank_details add constraint employee_bank_details_employee_business_fk FOREIGN KEY (employee_id, business_id) REFERENCES employees(id, business_id) ON DELETE RESTRICT;
+
+alter table public.employees add constraint employees_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE RESTRICT;
+
+alter table public.employees add constraint employees_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+alter table public.profiles add constraint profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 CREATE INDEX bank_details_audit_business_time_idx ON private.bank_details_audit_log USING btree (business_id, created_at DESC);
 
@@ -1797,4 +1797,4 @@ alter default privileges for role postgres in schema private revoke execute on f
 
 create event trigger ensure_rls on ddl_command_end when tag in ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO') execute function public.rls_auto_enable();
 
-do $do$ begin if not exists (select 1 from vault.secrets where name = 'bank_payload_key_v1') then perform vault.create_secret(encode(extensions.gen_random_bytes(32),'hex'),'bank_payload_key_v1','YEMZY PAY development-only employee bank encryption key'); end if; end $do$;
+do $do$ begin if not exists (select 1 from vault.secrets where name='bank_payload_key_v1') then perform vault.create_secret(encode(extensions.gen_random_bytes(32),'hex'),'bank_payload_key_v1','YEMZY PAY development-only employee bank encryption key'); end if; end $do$;
