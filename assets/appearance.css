@@ -503,3 +503,159 @@ html[data-theme="light"] body .chart-period button:focus-visible {
     transform:none !important;
   }
 }
+
+
+/* Authentication pages: refined premium gradient canvas, tuned for both themes. */
+body:has(.auth-section) {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(15,157,117,.16),transparent 34%),
+    radial-gradient(ellipse at 92% 86%,rgba(20,43,74,.12),transparent 38%),
+    linear-gradient(135deg,#F5F8FC 0%,#EAF4F1 48%,#E9EFF8 100%) !important;
+}
+body:has(.auth-section) .site-header {
+  background:rgba(255,255,255,.76) !important;
+  border-color:rgba(203,216,229,.72) !important;
+  backdrop-filter:blur(16px) saturate(150%);
+}
+body:has(.auth-section) .auth-section {
+  position:relative;
+  isolation:isolate;
+  min-height:72vh;
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(15,157,117,.13),transparent 34%),
+    radial-gradient(ellipse at 16% 82%,rgba(20,43,74,.09),transparent 36%);
+}
+body:has(.auth-section) .auth-card {
+  background:rgba(255,255,255,.91) !important;
+  border:1px solid rgba(255,255,255,.88) !important;
+  box-shadow:0 24px 65px rgba(20,43,74,.13),0 3px 12px rgba(20,43,74,.045) !important;
+  backdrop-filter:blur(18px);
+}
+body:has(.auth-section) .auth-heading h1 {color:#142B4A}
+body:has(.auth-section) .site-footer {
+  background:rgba(245,248,252,.72) !important;
+  border-color:rgba(203,216,229,.7) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) {
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(15,157,117,.2),transparent 36%),
+    radial-gradient(ellipse at 92% 86%,rgba(38,91,128,.22),transparent 40%),
+    linear-gradient(135deg,#091626 0%,#102B3C 52%,#101E36 100%) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) .site-header {
+  background:rgba(8,20,35,.76) !important;
+  border-color:rgba(75,103,128,.42) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) .auth-section {
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(15,157,117,.15),transparent 34%),
+    radial-gradient(ellipse at 16% 82%,rgba(59,130,160,.12),transparent 36%);
+}
+html[data-theme="dark"] body:has(.auth-section) .auth-card {
+  background:rgba(18,34,55,.94) !important;
+  border:1px solid rgba(113,145,172,.22) !important;
+  box-shadow:0 26px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+html[data-theme="dark"] body:has(.auth-section) .auth-heading h1 {color:#F1F5F9 !important}
+html[data-theme="dark"] body:has(.auth-section) .auth-heading p,
+html[data-theme="dark"] body:has(.auth-section) .auth-footer-text,
+html[data-theme="dark"] body:has(.auth-section) .copyright {color:#A9B9CB !important}
+html[data-theme="dark"] body:has(.auth-section) .site-footer {
+  background:rgba(8,20,35,.62) !important;
+  border-color:rgba(75,103,128,.35) !important;
+}
+
+/* Handwritten SVG stroke animation: draw YEMZY, draw PAY, reveal the motto,
+   then clear the motto, YEMZY and PAY in that order before repeating. */
+.yemzy-brand-stage {gap:7px;min-height:104px}
+.yemzy-brand-stage .yp-writing-mark {display:block;width:min(100%,390px);height:auto;overflow:visible}
+.yemzy-brand-stage .yp-writing-mark text {
+  font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif;
+  font-size:49px;
+  font-weight:800;
+  letter-spacing:-2px;
+  fill:transparent;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
+}
+.yemzy-brand-stage .yp-write-yemzy {
+  stroke:#142B4A;
+  stroke-width:1.7;
+  stroke-dasharray:900;
+  stroke-dashoffset:900;
+  animation:yp-write-yemzy 9.6s cubic-bezier(.45,.05,.25,1) infinite;
+}
+.yemzy-brand-stage .yp-write-pay {
+  stroke:#0F9D75;
+  stroke-width:1.7;
+  stroke-dasharray:520;
+  stroke-dashoffset:520;
+  animation:yp-write-pay 9.6s cubic-bezier(.45,.05,.25,1) infinite;
+}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-yemzy {stroke:#F1F5F9}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-pay {stroke:#53CFA2}
+.yemzy-brand-stage .yp-tagline {
+  opacity:0;
+  transform:translateY(5px);
+  animation:yp-write-tagline 9.6s ease-in-out infinite;
+}
+@keyframes yp-write-yemzy {
+  0%,3% {stroke-dashoffset:900;fill:transparent;opacity:1}
+  29% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  34%,77% {stroke-dashoffset:0;fill:#142B4A;opacity:1}
+  83%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+@keyframes yp-write-pay {
+  18%,21% {stroke-dashoffset:520;fill:transparent;opacity:1}
+  47% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  52%,85% {stroke-dashoffset:0;fill:#0F9D75;opacity:1}
+  91%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+@keyframes yp-write-tagline {
+  0%,51% {opacity:0;transform:translateY(5px)}
+  57%,70% {opacity:1;transform:translateY(0)}
+  76%,100% {opacity:0;transform:translateY(-4px)}
+}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-yemzy {animation-name:yp-write-yemzy-dark}
+@keyframes yp-write-yemzy-dark {
+  0%,3% {stroke-dashoffset:900;fill:transparent;opacity:1}
+  29% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  34%,77% {stroke-dashoffset:0;fill:#F1F5F9;opacity:1}
+  83%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+html[data-theme="dark"] .yemzy-brand-stage .yp-write-pay {animation-name:yp-write-pay-dark}
+@keyframes yp-write-pay-dark {
+  18%,21% {stroke-dashoffset:520;fill:transparent;opacity:1}
+  47% {stroke-dashoffset:0;fill:transparent;opacity:1}
+  52%,85% {stroke-dashoffset:0;fill:#53CFA2;opacity:1}
+  91%,100% {stroke-dashoffset:0;fill:transparent;opacity:0}
+}
+
+/* Keep the 30D selector readable even if page-level button styles leak through. */
+html:not([data-theme="dark"]) body .chart-period {
+  background:#EAF3EE !important;
+  border:1px solid #B8D5C6 !important;
+  box-shadow:inset 0 1px 2px rgba(20,43,74,.04) !important;
+}
+html:not([data-theme="dark"]) body .chart-period button {
+  color:#33485C !important;
+  background:transparent !important;
+  -webkit-text-fill-color:#33485C !important;
+  opacity:1 !important;
+  font-weight:800 !important;
+}
+html:not([data-theme="dark"]) body .chart-period button[data-chart-days="30"],
+html:not([data-theme="dark"]) body .chart-period button[aria-pressed="true"] {
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
+  background:#0F8F6C !important;
+  border-color:#0F8F6C !important;
+  box-shadow:0 2px 8px rgba(15,143,108,.24) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .yemzy-brand-stage .yp-writing-mark text,
+  .yemzy-brand-stage .yp-tagline {animation:none !important;stroke-dashoffset:0 !important;fill:currentColor !important;opacity:1 !important;transform:none !important}
+  .yemzy-brand-stage .yp-write-pay {fill:#0F9D75 !important}
+}
