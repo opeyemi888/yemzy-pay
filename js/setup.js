@@ -17,6 +17,15 @@
   const form = document.getElementById("setupForm");
   const fullNameInput = document.getElementById("fullName");
   const businessNameInput = document.getElementById("businessName");
+  const businessEmailInput = document.getElementById("businessEmail");
+  const businessPhoneInput = document.getElementById("businessPhone");
+  const businessAddressInput = document.getElementById("businessAddress");
+  const businessCityInput = document.getElementById("businessCity");
+  const businessStateInput = document.getElementById("businessState");
+  const businessIndustryInput = document.getElementById("businessIndustry");
+  const companySizeInput = document.getElementById("companySize");
+  const skipSetupButton = document.getElementById("skipSetupButton");
+  const setupIntro = document.getElementById("setupIntro");
   const submitButton = document.getElementById("setupButton");
   const messageBox = document.getElementById("setupMessage");
   const setupHeading = document.getElementById("setupHeading");
@@ -30,6 +39,14 @@
     !form ||
     !fullNameInput ||
     !businessNameInput ||
+    !businessEmailInput ||
+    !businessPhoneInput ||
+    !businessAddressInput ||
+    !businessCityInput ||
+    !businessStateInput ||
+    !businessIndustryInput ||
+    !companySizeInput ||
+    !skipSetupButton ||
     !submitButton ||
     !messageBox ||
     !setupHeading ||
@@ -255,6 +272,9 @@
           return;
         }
         setupHeading.textContent = "Add another business";
+        if (setupIntro) setupIntro.textContent = "Create a separate business workspace. Add the details below so each business is properly registered.";
+        skipSetupButton.hidden = true;
+        submitButton.textContent = "Add Business";
         backToDashboard.hidden = false;
         backToDashboard.style.display = "inline-block";
         ownerNameGroup.hidden = true;
@@ -264,6 +284,8 @@
           "info"
         );
       }
+
+      if (!isAddMode) skipSetupButton.hidden = false;
 
       isSetupReady = true;
       submitButton.disabled = false;
@@ -304,12 +326,20 @@
 
     const fullName = fullNameInput.value.trim();
     const businessName = businessNameInput.value.trim();
+    const businessEmail = businessEmailInput.value.trim();
+    const businessPhone = businessPhoneInput.value.trim();
+    const businessAddress = businessAddressInput.value.trim();
+    const businessCity = businessCityInput.value.trim();
+    const businessState = businessStateInput.value.trim();
+    const businessIndustry = businessIndustryInput.value;
+    const companySize = companySizeInput.value;
 
-    if ((!isAddMode && !fullName) || !businessName) {
+    const invalidEmail = businessEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail);
+    if ((!isAddMode && !fullName) || !businessName || !businessPhone || !businessAddress || !businessCity || !businessState || !businessIndustry || !companySize || invalidEmail) {
       showMessage(
         isAddMode
           ? "Please enter your business name."
-          : "Please enter your full name and business name.",
+          : "Please complete your name and all required business details. Business email is optional.",
         "error"
       );
       return;
@@ -340,13 +370,13 @@
       const { data: businessId, error: createError } =
         await supabase.rpc("create_business_with_owner", {
           p_name: businessName,
-          p_email: null,
-          p_phone: null,
-          p_address: null,
-          p_city: null,
-          p_state: null,
-          p_industry: null,
-          p_company_size: null
+          p_email: businessEmail || null,
+          p_phone: businessPhone,
+          p_address: businessAddress,
+          p_city: businessCity,
+          p_state: businessState,
+          p_industry: businessIndustry,
+          p_company_size: companySize
         });
 
       if (createError) {
@@ -429,6 +459,11 @@
         setSaving(false);
       }
     }
+  });
+
+  skipSetupButton.addEventListener("click", () => {
+    if (isAddMode || !isSetupReady || isSaving) return;
+    window.location.replace("dashboard.html");
   });
 
   initializeSetup();
