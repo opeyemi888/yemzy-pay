@@ -53,6 +53,31 @@
   }
 
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
+  const BUSINESS_MIGRATION_KEY = "yemzy_pay_selected_business_migrated_v1";
+  let currentUserId = null;
+  function userBusinessKey() {
+    return currentUserId ? `${SELECTED_BUSINESS_KEY}:${currentUserId}` : SELECTED_BUSINESS_KEY;
+  }
+  function readSelectedBusinessId() {
+    const scopedKey = userBusinessKey();
+    let stored = localStorage.getItem(scopedKey);
+    if (stored) return stored;
+    // One-time migration for the previously shared selection. After this,
+    // another account on the same browser cannot inherit this user's workspace.
+    if (currentUserId && !localStorage.getItem(BUSINESS_MIGRATION_KEY)) {
+      stored = localStorage.getItem(SELECTED_BUSINESS_KEY);
+      localStorage.setItem(BUSINESS_MIGRATION_KEY, "1");
+      if (stored) localStorage.setItem(scopedKey, stored);
+      return stored;
+    }
+    return null;
+  }
+  function persistSelectedBusinessId(businessId) {
+    if (!businessId) return;
+    localStorage.setItem(userBusinessKey(), businessId);
+    // Other existing app pages still read this compatibility key.
+    localStorage.setItem(SELECTED_BUSINESS_KEY, businessId);
+  }
   let businesses = [];
   let selectedBusinessId = null;
   let dashboardRequestId = 0;
@@ -418,7 +443,7 @@
     const authorised = businesses.some((business) => business.business_id === businessId);
     if (!authorised || businessId === selectedBusinessId) return;
     selectedBusinessId = businessId;
-    localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusinessId);
+    persistSelectedBusinessId(selectedBusinessId);
     closeDrawer();
     createBusinessSelector();
     if (elements.employeeList) elements.employeeList.replaceChildren();
@@ -453,7 +478,7 @@
       updateVerificationNotice();
       return;
     }
-    const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+    const storedBusinessId = readSelectedBusinessId();
     const storedIsAuthorised = businesses.some((business) => business.business_id === storedBusinessId);
     selectedBusinessId = storedIsAuthorised ? storedBusinessId : businesses[0].business_id;
     localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusinessId);
@@ -476,10 +501,10 @@
         await applyAuthorisedBusinesses(data);
         return;
       }
-      const storedId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+      const storedId = readSelectedBusinessId();
       const storedIsAuthorised = businesses.some((business) => business.business_id === storedId);
       selectedBusinessId = storedIsAuthorised ? storedId : businesses[0].business_id;
-      localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusinessId);
+      persistSelectedBusinessId(selectedBusinessId);
       createBusinessSelector();
       if (previousId !== selectedBusinessId) {
         if (elements.employeeList) elements.employeeList.replaceChildren();
@@ -713,6 +738,7 @@
         showMessage("We couldn't verify your session. Please log in again.", true);
         return;
       }
+      currentUserId = user.id;
       await loadProfile(user);
       await loadBusinesses();
     } catch (error) {
