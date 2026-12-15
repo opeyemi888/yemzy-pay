@@ -43,12 +43,8 @@
       sideMenu: document.querySelector("#sideMenu"),
       drawerOverlay: document.querySelector("#drawerOverlay"),
       drawerClose: document.querySelector("#drawerClose"),
-      dashboardRoot: document.querySelector("#dashboard"),
       dashboardContent: document.querySelector("#dashboard-content"),
       bottomNav: document.querySelector(".bottom-nav"),
-      overviewCard: document.querySelector("#businessOverviewCard"),
-      overviewModal: document.querySelector("#businessOverviewModal"),
-      overviewModalClose: document.querySelector("#overviewModalClose"),
       verificationNotice: document.querySelector(".verification-notice"),
       employeeSection: document.querySelector("#employee-heading")?.closest("section"),
       employeeList: document.querySelector(".employee-list"),
@@ -566,7 +562,6 @@
 
   let previousBodyOverflow = "";
   let drawerInertState = null;
-  let modalInertState = null;
 
   function makeBackgroundInert(targets) {
     const previousStates = new Map();
@@ -597,10 +592,6 @@
 
   function getDrawerFocusable() {
     return getVisibleFocusable(elements.sideMenu);
-  }
-
-  function getModalFocusable() {
-    return getVisibleFocusable(elements.overviewModal);
   }
 
   function trapFocus(event, container, getFocusable, fallback) {
@@ -655,22 +646,6 @@
     if (returnFocus) elements.menuToggle?.focus();
   }
 
-  function openOverviewModal() {
-    if (!elements.overviewModal) return;
-    elements.overviewModal.hidden = false;
-    modalInertState = makeBackgroundInert([elements.dashboardRoot, elements.bottomNav]);
-    const firstFocusable = getModalFocusable()[0];
-    (firstFocusable || elements.overviewModal).focus();
-  }
-
-  function closeOverviewModal() {
-    if (!elements.overviewModal || elements.overviewModal.hidden) return;
-    elements.overviewModal.hidden = true;
-    restoreBackgroundInert(modalInertState);
-    modalInertState = null;
-    elements.overviewCard?.focus();
-  }
-
   function bindDashboardInteractions() {
     elements.menuToggle?.addEventListener("click", () => {
       if (elements.sideMenu && !elements.sideMenu.hidden) closeDrawer();
@@ -688,22 +663,14 @@
       closeDrawer(false);
       window.location.href = "setup.html?mode=add";
     });
-    elements.overviewCard?.addEventListener("click", openOverviewModal);
-    elements.overviewModalClose?.addEventListener("click", closeOverviewModal);
-    elements.overviewModal?.addEventListener("click", (event) => {
-      if (event.target === elements.overviewModal) closeOverviewModal();
-    });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        if (elements.overviewModal && !elements.overviewModal.hidden) closeOverviewModal();
-        else closeDrawer();
+        closeDrawer();
         return;
       }
       if (event.key !== "Tab") return;
       if (elements.sideMenu && !elements.sideMenu.hidden) {
         trapFocus(event, elements.sideMenu, getDrawerFocusable, elements.drawerClose);
-      } else if (elements.overviewModal && !elements.overviewModal.hidden) {
-        trapFocus(event, elements.overviewModal, getModalFocusable, elements.overviewModal);
       }
     });
   }

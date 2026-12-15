@@ -94,18 +94,20 @@
     .coming-soon-card p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 17px; }
     .close-message { display: inline-block; padding: 10px 22px; border-radius: 22px; background: var(--green); color: white; font-size: 13px; font-weight: 700; }
 
-    .menu-toggle { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 11px; background: var(--white); color: var(--navy); cursor: pointer; }
+    .menu-toggle { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid #6D4AFF; border-radius: 11px; background: #6D4AFF; color: #FFFFFF; box-shadow: 0 5px 13px rgba(109,74,255,.22); cursor: pointer; }
+    .menu-toggle:hover { background: #5B3DE0; border-color: #5B3DE0; }
+    .menu-toggle:focus-visible { outline: 3px solid rgba(109,74,255,.28); outline-offset: 3px; }
     .menu-toggle svg { width: 23px; height: 23px; }
     .drawer-overlay { position: fixed; z-index: 39; inset: 0; background: rgba(12, 28, 48, .48); }
     .side-menu { position: fixed; z-index: 40; inset: 0 0 0 auto; width: min(85vw, 320px); height: 100dvh; overflow-y: auto; padding: 22px 18px calc(24px + env(safe-area-inset-bottom)); background: var(--white); box-shadow: -12px 0 35px rgba(20,43,74,.16); }
-    .side-menu[hidden], .drawer-overlay[hidden], .overview-modal[hidden] { display: none; }
+    .side-menu[hidden], .drawer-overlay[hidden] { display: none; }
     .drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
     .drawer-heading strong { color: var(--navy); font-size: 17px; }
     .drawer-close { width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); color: var(--navy); font-size: 24px; cursor: pointer; }
     .drawer-section { padding: 20px 0 4px; }
     .drawer-section h2 { margin: 0 0 10px; color: var(--muted); font-size: 10px; letter-spacing: .09em; font-weight: 800; }
     .drawer-item { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 11px; margin-bottom: 6px; border: 1px solid transparent; border-radius: 10px; background: var(--light); color: var(--navy); text-align: left; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .drawer-item:focus-visible, .menu-toggle:focus-visible, .drawer-close:focus-visible, .business-option:focus-visible, .overview-card:focus-visible, .overview-close:focus-visible { outline: 3px solid rgba(15,157,117,.35); outline-offset: 2px; }
+    .drawer-item:focus-visible, .drawer-close:focus-visible, .business-option:focus-visible, .overview-card:focus-visible { outline: 3px solid rgba(15,157,117,.35); outline-offset: 2px; }
     .drawer-item:disabled { opacity: 1; cursor: not-allowed; color: var(--muted); }
     .coming-soon-label { flex-shrink: 0; color: var(--muted); font-size: 9px; font-weight: 700; }
     .business-submenu { padding: 5px 0 8px 10px; }
@@ -119,15 +121,12 @@
     .add-business-link { display: block; width: 100%; padding: 11px 10px; margin: 0; border: 1px solid var(--green); border-radius: 10px; background: var(--white); color: var(--green); text-align: left; font-size: 13px; font-weight: 700; cursor: pointer; }
     .drawer-divider { height: 1px; margin: 15px 0 2px; background: var(--border); }
     .logout-button { width: 100%; min-height: 44px; margin-top: 8px; }
-    .overview-card { width: 100%; min-height: 142px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 9px; padding: 21px; margin: 0 0 18px; border: 1px solid var(--border); border-radius: 17px; background: var(--light); color: var(--navy); text-align: left; cursor: pointer; }
-    .overview-card strong { font-size: 16px; }
+    .overview-card { width: 100%; min-height: 150px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 9px; padding: 22px; margin: 0 0 18px; border: 1px solid var(--border); border-radius: 17px; background: linear-gradient(115deg, #F7FAFD, #EEF6F4); color: var(--navy); text-align: left; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
+    .overview-card:hover { transform: translateY(-2px); box-shadow: 0 9px 25px rgba(20,43,74,.10); }
+    .overview-card strong { font-size: 17px; }
     .overview-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .overview-card .overview-coming { color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-    .overview-modal { position: fixed; z-index: 60; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(12,28,48,.52); }
-    .overview-modal-card { width: 100%; max-width: 360px; padding: 24px 21px; border: 1px solid var(--border); border-radius: 18px; background: var(--white); box-shadow: 0 15px 45px rgba(0,0,0,.18); }
-    .overview-modal-card h2 { margin-bottom: 9px; color: var(--navy); font-size: 19px; }
-    .overview-modal-card p { margin-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
-    .overview-close { min-height: 40px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--green); color: var(--white); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .overview-card .overview-coming { color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    .overview-card .overview-card-action { display: inline-flex; align-items: center; gap: 7px; margin-top: 2px; color: var(--navy); font-size: 12px; font-weight: 800; }
     @media (min-width: 768px) { .side-menu { width: 320px; } }
     @media (max-width: 370px) {
       .app { padding-left: 11px; padding-right: 11px; }
@@ -208,11 +207,12 @@
         <path d="M91 7 L105 4 L102 18" stroke="#20D6A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </section>
-    <button class="overview-card" id="businessOverviewCard" type="button" aria-haspopup="dialog" aria-controls="businessOverviewModal">
-      <span class="overview-coming">Coming soon</span>
+    <a class="overview-card" id="businessOverviewCard" href="business-overview.html" aria-label="View Business Overview analytics">
+      <span class="overview-coming">BUSINESS INSIGHTS</span>
       <strong>Business Overview</strong>
-      <span>Your business insights and growth overview will appear here.</span>
-    </button>
+      <span>Explore your workforce, employee activity and business insights.</span>
+      <span class="overview-card-action">View overview <span aria-hidden="true">→</span></span>
+    </a>
     <section class="stats-grid" aria-label="Business statistics">
       <article class="stat-card">
         <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7s7 3 7 7v1H2z"/><circle cx="17" cy="8" r="3"/><path d="M17 13c3 0 5 2 5 5v2h-5v-1c0-2-1-4-2-5z"/></svg></div>
@@ -288,13 +288,6 @@
       <button class="logout-button" id="logoutButton" type="button">Log out</button>
     </section>
   </aside>
-  <div class="overview-modal" id="businessOverviewModal" role="dialog" aria-modal="true" aria-labelledby="businessOverviewTitle" tabindex="-1" hidden>
-    <div class="overview-modal-card">
-      <h2 id="businessOverviewTitle">Business Overview</h2>
-      <p>Business Overview is coming soon. You'll see sales, payments and business growth insights here once it's ready.</p>
-      <button class="overview-close" id="overviewModalClose" type="button">Close</button>
-    </div>
-  </div>
   <nav class="bottom-nav" aria-label="Main navigation">
     <a class="nav-item active" href="#dashboard" aria-current="page">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5 12 3l9 7.5v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
