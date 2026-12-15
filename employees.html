@@ -629,55 +629,62 @@
         enableDirectoryControls(true);
         renderEmployees();
       }
-      function renderBusinessContext(businesses) {
+      const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
+      let authorisedBusinesses = [];
+
+      // The Dashboard is the single source of truth for business selection.
+      // This page displays that selection but never offers a competing switcher.
+      function renderBusinessContext() {
         businessContext.replaceChildren();
-        if (businesses.length === 1) {
-          const label = document.createElement("p");
-          label.className = "business-label";
-          label.textContent = `Business: ${businesses[0].business_name || "Your business"}`;
-          businessContext.appendChild(label);
-          return;
-        }
-        const label = document.createElement("label");
+        const label = document.createElement("p");
         label.className = "business-label";
-        label.htmlFor = "businessSelector";
-        label.textContent = "Selected business";
-        const select = document.createElement("select");
-        select.id = "businessSelector";
-        select.setAttribute("aria-label", "Select business");
-        businesses.forEach(business => {
-          const option = document.createElement("option");
-          option.value = business.business_id;
-          option.textContent = business.business_name || "Unnamed business";
-          select.appendChild(option);
-        });
-        select.value = selectedBusiness.business_id;
-        select.addEventListener("change", async () => {
-          const business = businesses.find(item => item.business_id === select.value);
-          if (!business) return;
-          selectedBusiness = business;
-          addEmployeeButton.hidden = business.member_role !== "owner";
-          employeeSearch.value = "";
-          currentFilter = "all";
-          updateFilterButtons();
-          await loadEmployees(business.business_id);
-        });
-        businessContext.append(label, select);
+        label.textContent = `Current business: ${selectedBusiness?.business_name || "Not selected"}`;
+        businessContext.appendChild(label);
       }
+
       async function loadBusinesses() {
         const { data, error } = await supabase.rpc("get_my_businesses");
         if (error) { console.error("Business loading error:", error); setError("We couldn't load your business information."); return; }
-        const businesses = Array.isArray(data) ? data : [];
-        if (businesses.length === 0) {
+        authorisedBusinesses = Array.isArray(data)
+          ? data.filter(business => typeof business.business_id === "string" && typeof business.business_name === "string")
+          : [];
+        if (authorisedBusinesses.length === 0) {
           selectedBusiness = null;
           addEmployeeButton.hidden = true;
           businessContext.textContent = "";
+          localStorage.removeItem(SELECTED_BUSINESS_KEY);
           setError("No business was found for this account. Please complete business setup.");
           return;
         }
-        selectedBusiness = businesses[0];
+
+        const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+        selectedBusiness = authorisedBusinesses.find(business => business.business_id === storedBusinessId)
+          || authorisedBusinesses[0];
+
+        // Repair a missing or stale selection only after checking it against authorised businesses.
+        localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusiness.business_id);
         addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
-        renderBusinessContext(businesses);
+        renderBusinessContext();
+        employeeSearch.value = "";
+        currentFilter = "all";
+        updateFilterButtons();
+        await loadEmployees(selectedBusiness.business_id);
+      }
+
+      async function syncWithDashboardSelection() {
+        const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
+        if (!storedBusinessId || storedBusinessId === selectedBusiness?.business_id) return;
+        const nextBusiness = authorisedBusinesses.find(business => business.business_id === storedBusinessId);
+        if (!nextBusiness) {
+          await loadBusinesses();
+          return;
+        }
+        selectedBusiness = nextBusiness;
+        addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
+        renderBusinessContext();
+        employeeSearch.value = "";
+        currentFilter = "all";
+        updateFilterButtons();
         await loadEmployees(selectedBusiness.business_id);
       }
       window.goToDashboard = function () { window.location.href = "dashboard.html"; };
@@ -715,6 +722,12 @@
           updateFilterButtons();
           renderEmployees();
         });
+      });
+      window.addEventListener("storage", event => {
+        if (event.key === SELECTED_BUSINESS_KEY) syncWithDashboardSelection();
+      });
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) syncWithDashboardSelection();
       });
       init();
     })();
