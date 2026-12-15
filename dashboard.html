@@ -166,6 +166,23 @@
       .bottom-nav { min-height: 72px; padding-left: 36px; padding-right: 36px; }
       .nav-item { font-size: 11px; }
     }
+  
+    /* Dashboard Business Overview banner: readable Last 30 Days pill in both themes. */
+    html[data-theme="light"] body #businessOverviewCard .overview-card-filter {
+      background:#FFFFFF !important;
+      color:#142B4A !important;
+      -webkit-text-fill-color:#142B4A !important;
+      border:1px solid rgba(20,43,74,.14) !important;
+      box-shadow:0 3px 10px rgba(5,20,38,.12) !important;
+    }
+    html[data-theme="dark"] body #businessOverviewCard .overview-card-filter {
+      background:#173B50 !important;
+      color:#FFFFFF !important;
+      -webkit-text-fill-color:#FFFFFF !important;
+      border:1px solid rgba(126,240,192,.45) !important;
+      box-shadow:0 3px 12px rgba(0,0,0,.22) !important;
+    }
+
   </style>
 
   <link rel="stylesheet" href="./assets/appearance.css">
