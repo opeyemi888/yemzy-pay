@@ -417,6 +417,16 @@ registerForm.addEventListener("submit", async function (event) {
 
     accountCreated = true;
 
+    // Only a newly registered account receives the one-time theme choice.
+    if (data && data.user && data.user.id) {
+      try {
+        localStorage.setItem(
+          "yemzy_pay_theme_onboarding_pending:" + data.user.id,
+          "1"
+        );
+      } catch (_) {}
+    }
+
     if (data && data.session) {
       auth.showMsg(
         messageElement,
