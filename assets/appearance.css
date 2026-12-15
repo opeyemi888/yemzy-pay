@@ -568,8 +568,26 @@ html[data-theme="dark"] body:has(.auth-section) .site-footer {
 
 /* Handwritten SVG stroke animation: draw YEMZY, draw PAY, reveal the motto,
    then clear the motto, YEMZY and PAY in that order before repeating. */
-.yemzy-brand-stage {gap:7px;min-height:104px}
-.yemzy-brand-stage .yp-writing-mark {display:block;width:min(100%,390px);height:auto;overflow:visible}
+/* Keep the animated brand in normal document flow above the auth heading.
+   It scrolls with the page and never behaves like a fixed video overlay. */
+.yemzy-brand-stage {
+  position:static !important;
+  inset:auto !important;
+  z-index:auto !important;
+  transform:none !important;
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:100%;
+  min-height:104px;
+  margin:0 auto 24px;
+  padding:10px 0 2px;
+  text-align:center;
+}
+.yemzy-brand-stage .yp-writing-mark {position:static !important;display:block;width:min(100%,390px);height:auto;overflow:visible;transform:none !important}
 .yemzy-brand-stage .yp-writing-mark text {
   font-family:"Manrope",Inter,ui-sans-serif,system-ui,sans-serif;
   font-size:49px;
