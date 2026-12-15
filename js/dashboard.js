@@ -43,7 +43,9 @@
       sideMenu: document.querySelector("#sideMenu"),
       drawerOverlay: document.querySelector("#drawerOverlay"),
       drawerClose: document.querySelector("#drawerClose"),
+      dashboardRoot: document.querySelector("#dashboard"),
       dashboardContent: document.querySelector("#dashboard-content"),
+      bottomNav: document.querySelector(".bottom-nav"),
       overviewCard: document.querySelector("#businessOverviewCard"),
       overviewModal: document.querySelector("#businessOverviewModal"),
       overviewModalClose: document.querySelector("#overviewModalClose"),
@@ -563,11 +565,64 @@
   }
 
   let previousBodyOverflow = "";
+  let drawerInertState = null;
+  let modalInertState = null;
+
+  function makeBackgroundInert(targets) {
+    const previousStates = new Map();
+    targets.filter(Boolean).forEach((target) => {
+      previousStates.set(target, target.inert);
+      target.inert = true;
+    });
+    return previousStates;
+  }
+
+  function restoreBackgroundInert(previousStates) {
+    if (!previousStates) return;
+    previousStates.forEach((wasInert, target) => {
+      target.inert = wasInert;
+    });
+    previousStates.clear();
+  }
+
+  function getVisibleFocusable(container) {
+    if (!container) return [];
+    const selector = ["button", "a[href]", "input:not([type='hidden'])", "select", "textarea", "[tabindex]"].join(", ");
+    return Array.from(container.querySelectorAll(selector)).filter((item) => {
+      if (item.disabled || item.getAttribute("aria-disabled") === "true" || item.tabIndex < 0 || item.closest("[hidden], [aria-hidden='true']")) return false;
+      const style = window.getComputedStyle(item);
+      return style.display !== "none" && style.visibility !== "hidden" && item.getClientRects().length > 0;
+    });
+  }
 
   function getDrawerFocusable() {
-    return Array.from(elements.sideMenu?.querySelectorAll(
-      'button:not([disabled]), a[href], select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    ) || []).filter((item) => !item.hidden);
+    return getVisibleFocusable(elements.sideMenu);
+  }
+
+  function getModalFocusable() {
+    return getVisibleFocusable(elements.overviewModal);
+  }
+
+  function trapFocus(event, container, getFocusable, fallback) {
+    const focusable = getFocusable();
+    if (!focusable.length) {
+      event.preventDefault();
+      (fallback || container)?.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const activeIndex = focusable.indexOf(document.activeElement);
+    if (focusable.length === 1) {
+      event.preventDefault();
+      first.focus();
+    } else if (event.shiftKey && (document.activeElement === first || activeIndex === -1)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || activeIndex === -1)) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function openDrawer() {
@@ -580,8 +635,9 @@
     if (elements.businessSubmenu) elements.businessSubmenu.hidden = false;
     previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    if (elements.dashboardContent) elements.dashboardContent.inert = true;
-    getDrawerFocusable()[0]?.focus();
+    drawerInertState = makeBackgroundInert([elements.dashboardContent, elements.bottomNav]);
+    const firstFocusable = getDrawerFocusable()[0];
+    (firstFocusable || elements.sideMenu).focus();
     refreshBusinessesForMenu();
   }
 
@@ -594,19 +650,24 @@
     elements.businessButton?.setAttribute("aria-expanded", "false");
     if (elements.businessSubmenu) elements.businessSubmenu.hidden = true;
     document.body.style.overflow = previousBodyOverflow;
-    if (elements.dashboardContent) elements.dashboardContent.inert = false;
+    restoreBackgroundInert(drawerInertState);
+    drawerInertState = null;
     if (returnFocus) elements.menuToggle?.focus();
   }
 
   function openOverviewModal() {
     if (!elements.overviewModal) return;
     elements.overviewModal.hidden = false;
-    elements.overviewModalClose?.focus();
+    modalInertState = makeBackgroundInert([elements.dashboardRoot, elements.bottomNav]);
+    const firstFocusable = getModalFocusable()[0];
+    (firstFocusable || elements.overviewModal).focus();
   }
 
   function closeOverviewModal() {
     if (!elements.overviewModal || elements.overviewModal.hidden) return;
     elements.overviewModal.hidden = true;
+    restoreBackgroundInert(modalInertState);
+    modalInertState = null;
     elements.overviewCard?.focus();
   }
 
@@ -640,23 +701,9 @@
       }
       if (event.key !== "Tab") return;
       if (elements.sideMenu && !elements.sideMenu.hidden) {
-        const focusable = getDrawerFocusable();
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
+        trapFocus(event, elements.sideMenu, getDrawerFocusable, elements.drawerClose);
       } else if (elements.overviewModal && !elements.overviewModal.hidden) {
-        const closeButton = elements.overviewModalClose;
-        if (document.activeElement !== closeButton) {
-          event.preventDefault();
-          closeButton?.focus();
-        }
+        trapFocus(event, elements.overviewModal, getModalFocusable, elements.overviewModal);
       }
     });
   }
