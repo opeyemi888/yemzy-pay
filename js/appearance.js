@@ -1,10 +1,24 @@
 (function () {
   "use strict";
+
   const KEY = "yemzy_pay_appearance";
+  const LEGACY_MIGRATION_KEY = "yemzy_pay_appearance_migrated_v1";
   const valid = value => value === "dark" || value === "light";
+  let currentUserId = null;
+  let authPage = /\/(login|register|forgot-password|reset-password)\.html$/.test(location.pathname);
+
+  function userThemeKey() {
+    return currentUserId ? KEY + ":" + currentUserId : null;
+  }
+  function pendingChoiceKey(userId) {
+    return "yemzy_pay_theme_onboarding_pending:" + userId;
+  }
   function read() {
-    try { const value = localStorage.getItem(KEY); return valid(value) ? value : null; }
-    catch (_) { return null; }
+    if (!currentUserId) return null;
+    try {
+      const value = localStorage.getItem(userThemeKey());
+      return valid(value) ? value : null;
+    } catch (_) { return null; }
   }
   function apply(theme) {
     const selected = valid(theme) ? theme : "light";
@@ -19,22 +33,22 @@
       const logoSource = fixedTheme === "dark" ? darkLogo
         : fixedTheme === "light" ? lightLogo
         : selected === "dark" ? darkLogo : lightLogo;
-      if (logoSource && img.getAttribute("src") !== logoSource) {
-        img.setAttribute("src", logoSource);
-      }
+      if (logoSource && img.getAttribute("src") !== logoSource) img.setAttribute("src", logoSource);
     });
     document.querySelectorAll("[data-appearance-choice]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.appearanceChoice === selected));
     });
   }
   function save(theme) {
-    if (!valid(theme)) return false;
-    try { localStorage.setItem(KEY, theme); } catch (_) {}
+    if (!valid(theme) || !currentUserId) return false;
+    try { localStorage.setItem(userThemeKey(), theme); } catch (_) {}
     apply(theme);
     return true;
   }
-  apply(read() || "light");
-  window.YemzyAppearance = { get: read, set: save, apply };
+
+  // Authentication pages deliberately remain light. The saved user theme is
+  // restored after successful authentication on the protected app pages.
+  apply("light");
 
   function buildMenuControls() {
     const drawer = document.getElementById("sideMenu");
@@ -54,8 +68,11 @@
   }
 
   function showFirstChoiceIfNeeded() {
-    if (!/dashboard\.html$/.test(location.pathname)) return;
-    if (read()) return;
+    if (!/dashboard\.html$/.test(location.pathname) || !currentUserId) return;
+    let pending = false;
+    try { pending = localStorage.getItem(pendingChoiceKey(currentUserId)) === "1"; } catch (_) {}
+    if (!pending) return;
+
     const backdrop = document.createElement("div");
     backdrop.className = "appearance-modal-backdrop";
     backdrop.setAttribute("role", "dialog");
@@ -78,18 +95,55 @@
     continueButton.addEventListener("click", () => {
       if (!chosen) return;
       save(chosen);
+      try { localStorage.removeItem(pendingChoiceKey(currentUserId)); } catch (_) {}
       backdrop.remove();
       buildMenuControls();
     });
   }
 
-  function init() {
+  async function initialiseForUser() {
+    if (authPage) {
+      apply("light");
+      return;
+    }
+    try {
+      const session = window.YemzyAuth ? await window.YemzyAuth.getSession() : null;
+      currentUserId = session && session.user ? session.user.id : null;
+    } catch (_) {
+      currentUserId = null;
+    }
+
+    if (!currentUserId) {
+      apply("light");
+      return;
+    }
+
+    let theme = read();
+    if (!theme) {
+      // Safely migrate the old shared setting once to the first authenticated
+      // account after this update; later accounts never inherit it.
+      try {
+        if (!localStorage.getItem(LEGACY_MIGRATION_KEY)) {
+          const legacy = localStorage.getItem(KEY);
+          if (valid(legacy)) {
+            localStorage.setItem(userThemeKey(), legacy);
+            theme = legacy;
+          }
+          localStorage.removeItem(KEY);
+          localStorage.setItem(LEGACY_MIGRATION_KEY, "1");
+        }
+      } catch (_) {}
+    }
+
+    apply(theme || "light");
     buildMenuControls();
     showFirstChoiceIfNeeded();
-    const observer = new MutationObserver(() => buildMenuControls());
+    const observer = new MutationObserver(buildMenuControls);
     const drawer = document.getElementById("sideMenu");
     if (drawer) observer.observe(drawer, { childList: true, subtree: true });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+
+  function init() { initialiseForUser(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();
