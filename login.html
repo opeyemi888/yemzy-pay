@@ -202,6 +202,12 @@ document.getElementById("togglePass").addEventListener("click", function () {
 // ----------------------------------------
 
 async function routeAuthenticatedUser() {
+  const session = await auth.getSession();
+  if (session && session.user && session.user.id) {
+    try {
+      localStorage.setItem("yemzy_pay_last_user_id", session.user.id);
+    } catch (_) {}
+  }
   const client = auth.getSupabaseClient();
 
   const { data, error } = await client.rpc("get_my_businesses");
