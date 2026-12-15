@@ -278,8 +278,13 @@
 
     const salary = document.createElement("div");
     salary.className = "employee-salary";
+    const selectedBusiness = businesses.find(
+      (business) => business.business_id === selectedBusinessId
+    );
     salary.textContent =
-      `${formatNairaFromKobo(employee.salary_kobo)} / month`;
+      selectedBusiness?.member_role === "owner"
+        ? `${formatNairaFromKobo(employee.salary_kobo)} / month`
+        : "Salary private";
 
     const arrow = document.createElement("span");
     arrow.className = "employee-arrow";
@@ -309,9 +314,16 @@
       },
       0n
     );
+    const selectedBusiness = businesses.find(
+      (business) => business.business_id === selectedBusinessId
+    );
+    const monthlySalaryValue =
+      selectedBusiness?.member_role === "owner"
+        ? formatNairaFromKobo(monthlySalaryKobo)
+        : "Private";
     const values = [
       totalEmployees.toLocaleString("en-NG"),
-      formatNairaFromKobo(monthlySalaryKobo),
+      monthlySalaryValue,
       activeEmployees.length.toLocaleString("en-NG"),
       inactiveEmployees.length.toLocaleString("en-NG")
     ];
@@ -500,14 +512,9 @@
           "This business is not available to your account."
         );
       }
-      const { data, error } = await supabase
-        .from("employees")
-        .select(
-          "id, business_id, full_name, job_title, department, employment_type, salary_kobo, pay_frequency, status, archived_at, created_at"
-        )
-        .eq("business_id", businessId)
-        .is("archived_at", null)
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.rpc("list_employees", {
+        p_business_id: businessId
+      });
       if (requestId !== dashboardRequestId) {
         return;
       }
@@ -530,9 +537,7 @@
             employee.status === "active" ||
             employee.status === "inactive"
           ) &&
-          employee.pay_frequency === "monthly" &&
-          employee.archived_at === null &&
-          /^\d+$/.test(String(employee.salary_kobo))
+          employee.pay_frequency === "monthly"
         );
       });
       updateStatistics(employees);
