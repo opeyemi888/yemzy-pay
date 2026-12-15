@@ -434,6 +434,12 @@
 
       // Persist selection only after UUID and owner-membership verification.
       persistSelectedBusiness(businessId);
+      try {
+        await supabase.auth.updateUser({ data: { business_setup_status: "completed" } });
+        localStorage.removeItem("yemzy_pay_business_setup_skipped:" + currentUser.id);
+      } catch (metadataError) {
+        console.warn("YEMZY PAY: Business setup status could not be synced.", metadataError);
+      }
 
       showMessage(
         "Your business setup is complete. Redirecting...",
@@ -461,8 +467,19 @@
     }
   });
 
-  skipSetupButton.addEventListener("click", () => {
+  skipSetupButton.addEventListener("click", async () => {
     if (isAddMode || !isSetupReady || isSaving) return;
+    skipSetupButton.disabled = true;
+    skipSetupButton.textContent = "Skipping...";
+    try {
+      localStorage.setItem("yemzy_pay_business_setup_skipped:" + currentUser.id, "1");
+      const { error } = await supabase.auth.updateUser({
+        data: { business_setup_status: "skipped" }
+      });
+      if (error) console.warn("YEMZY PAY: Could not sync skipped setup preference.", error);
+    } catch (error) {
+      console.warn("YEMZY PAY: Skipped setup preference could not be saved.", error);
+    }
     window.location.replace("dashboard.html");
   });
 
