@@ -216,19 +216,19 @@
     <section class="stats-grid" aria-label="Business statistics">
       <article class="stat-card">
         <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7s7 3 7 7v1H2z"/><circle cx="17" cy="8" r="3"/><path d="M17 13c3 0 5 2 5 5v2h-5v-1c0-2-1-4-2-5z"/></svg></div>
-        <div class="stat-info"><div class="stat-value">48</div><div class="stat-label">Total Employees</div></div>
+        <div class="stat-info"><div class="stat-value">—</div><div class="stat-label">Total Employees</div></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2"/><path d="M5 5V3h13"/></svg></div>
-        <div class="stat-info"><div class="stat-value salary">₦4,800,000</div><div class="stat-label">Monthly Salary</div></div>
+        <div class="stat-info"><div class="stat-value salary">—</div><div class="stat-label">Monthly Salary</div></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></div>
-        <div class="stat-info"><div class="stat-value">42</div><div class="stat-label">Active Employees</div></div>
+        <div class="stat-info"><div class="stat-value">—</div><div class="stat-label">Active Employees</div></div>
       </article>
       <article class="stat-card">
         <div class="stat-icon navy"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 8v8M15 8v8"/></svg></div>
-        <div class="stat-info"><div class="stat-value">6</div><div class="stat-label">Inactive Employees</div></div>
+        <div class="stat-info"><div class="stat-value">—</div><div class="stat-label">Inactive Employees</div></div>
       </article>
     </section>
     <div class="main-grid">
@@ -239,31 +239,9 @@
         </div>
         <div class="employee-list">
           <article class="employee-card">
-            <div class="employee-avatar">JD</div>
             <div class="employee-details">
-              <div class="employee-name-line"><span class="employee-name">John Doe</span><span class="status active">Active</span></div>
-              <div class="employee-role">Finance Manager · Finance</div>
+              <span class="employee-name">Loading employees…</span>
             </div>
-            <div class="employee-salary">₦120,000 / month</div>
-            <span class="employee-arrow">›</span>
-          </article>
-          <article class="employee-card">
-            <div class="employee-avatar">DO</div>
-            <div class="employee-details">
-              <div class="employee-name-line"><span class="employee-name">David Okoro</span><span class="status active">Active</span></div>
-              <div class="employee-role">Accountant · Finance</div>
-            </div>
-            <div class="employee-salary">₦95,000 / month</div>
-            <span class="employee-arrow">›</span>
-          </article>
-          <article class="employee-card">
-            <div class="employee-avatar">AY</div>
-            <div class="employee-details">
-              <div class="employee-name-line"><span class="employee-name">Amaka Yusuf</span><span class="status inactive">Inactive</span></div>
-              <div class="employee-role">Sales Lead · Sales</div>
-            </div>
-            <div class="employee-salary">₦80,000 / month</div>
-            <span class="employee-arrow">›</span>
           </article>
         </div>
       </section>
@@ -281,7 +259,7 @@
     </div>
   </main>
   <div class="drawer-overlay" id="drawerOverlay" hidden></div>
-  <aside class="side-menu" id="sideMenu" aria-label="YEMZY PAY menu" aria-hidden="true" hidden>
+  <aside class="side-menu" id="sideMenu" tabindex="-1" aria-label="YEMZY PAY menu" aria-hidden="true" hidden>
     <div class="drawer-heading">
       <strong>YEMZY PAY Menu</strong>
       <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button>
@@ -310,7 +288,7 @@
       <button class="logout-button" id="logoutButton" type="button">Log out</button>
     </section>
   </aside>
-  <div class="overview-modal" id="businessOverviewModal" role="dialog" aria-modal="true" aria-labelledby="businessOverviewTitle" hidden>
+  <div class="overview-modal" id="businessOverviewModal" role="dialog" aria-modal="true" aria-labelledby="businessOverviewTitle" tabindex="-1" hidden>
     <div class="overview-modal-card">
       <h2 id="businessOverviewTitle">Business Overview</h2>
       <p>Business Overview is coming soon. You'll see sales, payments and business growth insights here once it's ready.</p>
