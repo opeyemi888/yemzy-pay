@@ -512,7 +512,11 @@
           "This business is not available to your account."
         );
       }
-      const { data, error } = await supabase.rpc("list_employees", {
+      const selectedBusiness = businesses.find((business) => business.business_id === businessId);
+      const employeeRpc = selectedBusiness?.member_role === "owner"
+        ? "list_employees_owner"
+        : "list_employees_safe";
+      const { data, error } = await supabase.rpc(employeeRpc, {
         p_business_id: businessId
       });
       if (requestId !== dashboardRequestId) {
@@ -537,7 +541,7 @@
             employee.status === "active" ||
             employee.status === "inactive"
           ) &&
-          employee.pay_frequency === "monthly"
+          (selectedBusiness?.member_role !== "owner" || employee.pay_frequency === "monthly")
         );
       });
       updateStatistics(employees);
