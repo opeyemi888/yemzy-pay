@@ -34,7 +34,7 @@
     .app { width: 100%; max-width: 100%; margin: 0 auto; padding: 18px 16px 25px; }
     .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 18px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-logo { width: 70px; height: 58px; object-fit: contain; flex-shrink: 0; }
+    .brand-logo { width: 60px; height: 50px; object-fit: contain; flex-shrink: 0; }
     .brand-name { color: var(--navy); font-size: 25px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1; }
     .brand-motto { color: var(--text); font-size: 13px; margin-top: 4px; }
     .header-actions { display: flex; align-items: center; gap: 13px; flex-shrink: 0; }
@@ -102,7 +102,7 @@
     .side-menu { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(85vw, 320px); height: 100dvh; overflow-y: auto; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(155deg,#142B4A 0%,#101F3B 100%); color:#FFFFFF; box-shadow:12px 0 35px rgba(10,25,45,.22); }
     .side-menu[hidden], .drawer-overlay[hidden] { display: none; }
     .drawer-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.14); }
-    .drawer-brand{display:flex;align-items:center;gap:10px}.drawer-brand-tile{width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;background:#fff;border-radius:10px;padding:5px}.drawer-brand-mark{display:block;width:100%;height:100%;object-fit:contain}.drawer-brand strong{display:block;color:#fff;font-size:18px}.drawer-brand small{display:block;margin-top:3px;color:#C5D0DF;font-size:11px}
+    .drawer-brand{display:flex;align-items:center;gap:10px}.drawer-brand-tile{width:36px;height:36px;display:grid;place-items:center;flex-shrink:0}.drawer-brand-mark{display:block;width:100%;height:100%;object-fit:contain}.drawer-brand strong{display:block;color:#fff;font-size:18px}.drawer-brand small{display:block;margin-top:3px;color:#C5D0DF;font-size:11px}
     .drawer-close{width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:23px;cursor:pointer;}
     .drawer-section{padding:18px 0 4px}.drawer-section h2{margin:0 0 9px;color:#9EADC2;font-size:10px;letter-spacing:.09em;font-weight:800}
     .drawer-item{width:100%;min-height:47px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin-bottom:6px;border:1px solid transparent;border-radius:10px;background:transparent;color:#fff;text-align:left;font-size:14px;font-weight:600;cursor:pointer}
@@ -126,7 +126,7 @@
     @media (min-width: 768px) { .side-menu { width: 320px; } }
     @media (max-width: 370px) {
       .app { padding-left: 11px; padding-right: 11px; }
-      .brand-logo { width: 48px; height: 48px; }
+      .brand-logo { width: 42px; height: 42px; }
       .brand-name { font-size: 21px; }
       .header-actions { gap: 7px; }
       .stat-card { gap: 7px; padding: 10px 8px; }
@@ -239,7 +239,7 @@
   <div class="drawer-overlay" id="drawerOverlay" hidden></div>
   <aside class="side-menu" id="sideMenu" tabindex="-1" aria-label="YEMZY PAY menu" aria-hidden="true" hidden>
     <div class="drawer-heading">
-      <div class="drawer-brand"><span class="drawer-brand-tile"><img class="drawer-brand-mark" src="assets/yemzy-logo.svg" alt=""></span><span><strong>YEMZY PAY</strong><small>Payroll. Simplified.</small></span></div>
+      <div class="drawer-brand"><span class="drawer-brand-tile"><img class="drawer-brand-mark" src="assets/yemzy-logo-dark.svg" alt=""></span><span><strong>YEMZY PAY</strong><small>Payroll. Simplified.</small></span></div>
       <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button>
     </div>
     <section class="drawer-section"><a class="drawer-item active" href="dashboard.html"><span class="drawer-label">⌂ Dashboard</span></a></section>
