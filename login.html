@@ -221,9 +221,13 @@ async function routeAuthenticatedUser() {
     throw new Error("INVALID_BUSINESS_RESPONSE");
   }
 
-  // A user who skipped business registration returns to the dashboard
-  // on later logins instead of being forced through setup again.
-  window.location.replace("dashboard.html");
+  // Only a brand-new account with pending onboarding is sent to setup.
+  // Users who skipped it return to the dashboard on later logins.
+  const session = await auth.getSession();
+  const userId = session?.user?.id;
+  const onboardingPending = session?.user?.user_metadata?.business_setup_status === "pending";
+  const skippedOnThisDevice = userId && localStorage.getItem("yemzy_pay_business_setup_skipped:" + userId) === "1";
+  window.location.replace(onboardingPending && !skippedOnThisDevice ? "setup.html" : "dashboard.html");
 }
 
 // ----------------------------------------
