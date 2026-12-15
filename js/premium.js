@@ -2,11 +2,11 @@
 "use strict";
 const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const authPages=/\/(login|register|setup|forgot-password|reset-password)\.html$/.test(location.pathname);
-function wordmarkMarkup(){return '<div class="yemzy-brand-stage" role="img" aria-label="YEMZY PAY — Business, in better hands."><svg viewBox="0 0 440 76" aria-hidden="true"><text class="yp-wordmark" x="8" y="56">YEMZY <tspan class="yp-pay">PAY</tspan></text></svg><span class="yp-tagline">Business, in better hands.</span></div>';}
+function wordmarkMarkup(){return '<div class="yemzy-brand-stage" role="img" aria-label="YEMZY PAY. Business made simple."><span class="yp-wordmark"><span class="yp-yemzy">YEMZY</span> <span class="yp-pay">PAY</span></span><span class="yp-tagline">Business made simple.</span></div>';}
 function installBranding(){
  if(authPages){const wrap=document.querySelector(".auth-wrap,.setup-wrap");const heading=wrap&&wrap.querySelector(".auth-heading,.setup-heading");if(heading&&!wrap.querySelector(".yemzy-brand-stage"))heading.insertAdjacentHTML("beforebegin",wordmarkMarkup());}
  if(/\/dashboard\.html$/.test(location.pathname)){const brand=document.querySelector(".brand-name");if(brand&&!brand.querySelector(".yp-header-wordmark")){brand.innerHTML='<span class="yp-header-wordmark">YEMZY PAY</span>';brand.setAttribute("aria-label","YEMZY PAY");}}
- document.querySelectorAll(".brand-motto,.brand-sub").forEach(el=>{if(el.textContent.trim()==="Payroll. Simplified.")el.textContent="Business, in better hands.";});
+ document.querySelectorAll(".brand-motto,.brand-sub").forEach(el=>{if(el.textContent.trim()==="Payroll. Simplified.")el.textContent="Business made simple.";});
 }
 function animateMetric(el){
  if(reduceMotion||!el||el.dataset.ypAnimating==="1"||el.dataset.ypCounted===el.textContent.trim())return;
