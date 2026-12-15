@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
+
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142B4A">
 <title>Employee Profile | YEMZY PAY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,4 +113,14 @@ document.getElementById("backButton").onclick=()=>location.href="employees.html"
 window.addEventListener("storage",e=>{if(e.key===businessKey&&e.newValue!==business?.business_id)location.href="employees.html";});
 init();
 })();
-</script></body></html>
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("YEMZY PAY offline support could not be registered:", error);
+    });
+  });
+}
+</script>
+</body></html>
