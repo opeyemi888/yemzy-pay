@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F5F8">
 <title>Business Finances | YEMZY PAY</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -30,4 +36,14 @@
 </form></section>
 <section class="panel"><div class="list-head"><div><h2>Transaction history</h2><p class="sub" style="margin:5px 0 0">Recent records for the selected business.</p></div><select id="range" aria-label="Transaction date range"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div><div id="transactions" class="transactions"><div class="empty">Loading your records…</div></div></section>
 </div></main>
-<script src="js/auth.js"></script><script src="js/business-finances.js"></script></body></html>
+<script src="js/auth.js"></script><script src="js/business-finances.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("YEMZY PAY offline support could not be registered:", error);
+    });
+  });
+}
+</script>
+</body></html>
