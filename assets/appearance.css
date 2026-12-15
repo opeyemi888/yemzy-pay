@@ -249,8 +249,9 @@ html[data-theme="dark"] body .panel:has(#activityList) .activity-icon {
 
 /* The employee account-number reveal control must remain legible. */
 html[data-theme="dark"] body .reveal {
-  min-width:76px !important;
-  padding:0 12px !important;
+  width:116px !important;
+  min-width:116px !important;
+  padding:0 8px !important;
   background:#1B3650 !important;
   border:1px solid #3D5B76 !important;
   color:#8DE3C2 !important;
