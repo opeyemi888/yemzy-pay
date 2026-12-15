@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "YEMZY PAY",
+  "short_name": "YEMZY PAY",
+  "description": "Payroll and business management, simplified.",
+  "start_url": "./dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F4F7FA",
+  "theme_color": "#142B4A",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/yemzy-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
