@@ -106,3 +106,97 @@ html[data-theme="dark"] body .employee-status.archived {
   color:#FFB8B8 !important;
 }
 html[data-theme="dark"] body .success-icon { background:#123B32 !important; color:#9CE8C9 !important; }
+
+/* Dark-mode text contrast and page-specific coverage */
+html[data-theme="dark"] body {
+  background-color:#0B1422 !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(
+  h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,legend,summary,
+  .page-heading h1,.page-heading p,.business-label,.stat-heading,
+  .directory-title,.employee-count,.employee-role,.employee-department,
+  .employee-pay,.employee-frequency,.employee-details,.field-label,
+  .field-value,.field label,.field .hint,.hint,.sub,.tx-meta,.business,
+  .intro h2,.intro .business-name,.updated,.metric-label,.metric-value,
+  .metric-note,.panel-head h2,.panel-subtitle,.empty-state strong,
+  .empty-state p,.legend-item,.insight,.activity-copy strong,
+  .activity-copy span,.finance-link,.finance-link span,.back,.brand,
+  .brand-name,.brand-caption,.desktop-topbar,.desktop-topbar a,
+  .archive-dialog h2,.archive-dialog p,.success-panel h2,.success-panel p,
+  .form-section h2,.section-heading,.section-title,.employee-name,
+  .employee-status,.employee-action,.filter-button,.search-input,
+  .toast,.notice,.state-card,.error-state
+) {
+  color:#DCE6F2 !important;
+}
+html[data-theme="dark"] body :is(
+  .page-heading h1,.directory-title,.section-title,.intro h2,
+  .panel h2,.metric-label,.metric-value,.employee-name,.employee-pay,
+  .tx-title,.brand-name,.archive-dialog h2,.success-panel h2
+) { color:#F1F5F9 !important; }
+html[data-theme="dark"] body :is(
+  .page,.main-content,.app,.content,.page-content,.directory-section,
+  .employee-card,.stat-card,.metric,.panel,.form-card,.form-section,
+  .profile-section,.section-card,.content-card,.transaction,.archive-dialog,
+  .success-panel,.state-card,.table-wrap,.finance-link,.top,.desktop-topbar,
+  .empty,.empty-state,.search-box,.filters,.filter-button:not(.active),
+  .business-context select,.field input,.field select,.field textarea,
+  input,select,textarea
+) {
+  background-color:#142238 !important;
+  border-color:#293B52 !important;
+}
+html[data-theme="dark"] body :is(input,select,textarea,.search-input) {
+  background-color:#0E1B2D !important;
+  color:#F1F5F9 !important;
+}
+html[data-theme="dark"] body :is(input,select,textarea)::placeholder {
+  color:#91A3B8 !important;
+}
+html[data-theme="dark"] body :is(.mobile-header,.sidebar,.side-menu,.drawer-heading) {
+  background:#10243D !important;
+  color:#F1F5F9 !important;
+}
+html[data-theme="dark"] body :is(.employee-action,.back,.cancel-edit,.tx-actions button) {
+  background:#1B2D45 !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(.employee-action.primary,.filter-button.active,.side-link.active) {
+  background:#123B32 !important;
+  border-color:#21634F !important;
+  color:#9CE8C9 !important;
+}
+html[data-theme="dark"] body :is(.employee-action.danger,.tx-actions .void) {
+  background:#421F29 !important;
+  border-color:#713644 !important;
+  color:#FFB8B8 !important;
+}
+html[data-theme="dark"] body :is(.status.active,.status:not(.inactive):not(.archived):not(.voided)) {
+  background:#123B32 !important;
+  color:#9CE8C9 !important;
+}
+html[data-theme="dark"] body :is(.status.inactive,.status.archived,.status.voided) {
+  background:#3B2029 !important;
+  color:#FFB8B8 !important;
+}
+html[data-theme="dark"] body :is(.amount.income,.income) { color:#70DDB5 !important; }
+html[data-theme="dark"] body :is(.amount.expense,.expense) { color:#FF9B9B !important; }
+html[data-theme="dark"] body :is(.hero,.welcome-card,.overview-card) {
+  color:#F8FAFC !important;
+}
+html[data-theme="dark"] body :is(.hero h1,.hero p,.welcome-card h1,.welcome-card p,.overview-card strong,.overview-card p) {
+  color:#F8FAFC !important;
+}
+html[data-theme="dark"] body .security-copy p { color:#C4D4CB !important; }
+html[data-theme="dark"] body .hero-filter,
+html[data-theme="dark"] body .overview-card-filter {
+  background:#F1F5F9 !important;
+  color:#142B4A !important;
+}
+html[data-theme="dark"] body .drawer-section h2 { color:#B7C5D7 !important; }
+html[data-theme="dark"] body .drawer-item,
+html[data-theme="dark"] body .drawer-brand strong,
+html[data-theme="dark"] body .drawer-close { color:#F8FAFC !important; }
+html[data-theme="dark"] body .drawer-brand small,
+html[data-theme="dark"] body .business-menu-message { color:#C5D0DF !important; }
