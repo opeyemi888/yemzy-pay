@@ -59,7 +59,7 @@ ${canManage?`<details class="panel" id="bankPanel"><summary>Bank Details</summar
 <div class="bank-grid">
 <div class="bank-field"><label for="bankName">Bank name</label><select id="bankName"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>United Bank for Africa</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Stanbic IBTC</option><option>Wema Bank</option><option>Union Bank</option><option>Ecobank</option><option>FCMB</option><option>Other</option></select></div>
 <div class="bank-field"><label for="accountName">Account name</label><input id="accountName" maxlength="120" autocomplete="off" placeholder="Account holder's name"></div>
-<div class="bank-field" style="grid-column:1/-1"><label for="accountNumber">Account number</label><div class="account-wrap"><input id="accountNumber" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10-digit account number"><button class="reveal" type="button" id="revealAccount">Show</button></div></div>
+<div class="bank-field" style="grid-column:1/-1"><label for="accountNumber">Account number</label><div class="account-wrap"><input id="accountNumber" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10-digit account number"><button class="reveal" type="button" id="revealAccount" aria-label="Show account number" aria-pressed="false">Show account number</button></div></div>
 </div>
 <div class="notice" id="bankNotice">The secure bank-details service is temporarily unavailable for verification during Supabase maintenance. No bank information is being stored in this browser. Save and retrieval will be enabled after the existing protected RPC signatures and permissions are verified.</div>
 <button class="save" type="button" disabled>Save bank details</button>
@@ -76,7 +76,7 @@ if(activate)activate.onclick=()=>changeStatus("active");
 if(deactivate)deactivate.onclick=()=>changeStatus("inactive");
 if(archive)archive.onclick=archiveEmployee;
 if(restore)restore.onclick=restoreEmployee;
-const reveal=document.getElementById("revealAccount");if(reveal)reveal.onclick=()=>{const input=document.getElementById("accountNumber");showAccount=!showAccount;input.type=showAccount?"text":"password";reveal.textContent=showAccount?"Hide":"Show";};
+const reveal=document.getElementById("revealAccount");if(reveal)reveal.onclick=()=>{const input=document.getElementById("accountNumber");showAccount=!showAccount;input.type=showAccount?"text":"password";reveal.textContent=showAccount?"Hide account number":"Show account number";reveal.setAttribute("aria-label",showAccount?"Hide account number":"Show account number");reveal.setAttribute("aria-pressed",String(showAccount));};
 }
 async function changeStatus(next){
 const action=next==="active"?"activate":"deactivate";
