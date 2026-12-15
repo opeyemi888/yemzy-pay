@@ -187,14 +187,19 @@
         p_company_size: values.company_size
       });
       if (error) throw error;
-      activeBusiness = { ...activeBusiness, ...values, id: data || activeBusinessId };
-      showMessage(infoMessage, "Changes saved", "Your business registration details have been updated successfully.", "success");
-      setState(infoState, "Saved");
-      if (activeBusiness.verification_status !== "verified") {
-        renderVerification("unverified");
-      } else {
-        renderVerification("unverified");
+      const { data: refreshedBusiness, error: refreshError } = await supabase.from("businesses")
+        .select("id,name,email,phone,address,city,state,industry,company_size,verification_status")
+        .eq("id", activeBusinessId)
+        .maybeSingle();
+      if (!refreshError && refreshedBusiness) {
+        activeBusiness = refreshedBusiness;
+        fillBusinessForm(refreshedBusiness);
+        renderVerification(refreshedBusiness.verification_status);
       }
+      showMessage(infoMessage, "Changes saved", refreshError
+        ? "Your business details were saved. Refresh the page to confirm the latest verification status."
+        : "Your business registration details have been updated successfully.", refreshError ? "info" : "success");
+      setState(infoState, "Saved");
     } catch (error) {
       console.error("YEMZY PAY business settings save failed:", error);
       showMessage(infoMessage, "Couldn't save changes", error && error.message ? error.message : "Please check your details and try again.", "error");
