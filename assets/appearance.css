@@ -73,3 +73,36 @@ html[data-theme="dark"] .appearance-modal .appearance-choice span { color:#A8B6C
  .appearance-modal-options { gap:8px; }
  .appearance-modal .appearance-choice { padding:12px; }
 }
+
+/* Additional YEMZY PAY page surfaces */
+html[data-theme="dark"] body :is(.sidebar,.mobile-header,.desktop-topbar,.directory-section,.form-card,.success-panel,.archive-dialog,.state-card,.panel-body,.bank-field,.notice,.search-box,.filter-button,.filters,.toast,.error-state,.loading,.empty-state,.employee-actions,.profile-brand) {
+  background:#142238 !important;
+  border-color:#293B52 !important;
+  color:#E5EDF6 !important;
+}
+html[data-theme="dark"] body :is(.side-link,.bottom-link,.nav-item,.field-label,.field-value,.employee-department,.employee-pay,.employee-frequency,.stat-description,.directory-title,.employee-count,.filter-button,.back-link) {
+  color:#D7E2EF !important;
+}
+html[data-theme="dark"] body :is(.search-input,.field input,.field select,.field textarea) {
+  background:#0E1B2D !important;
+  color:#E5EDF6 !important;
+  border-color:#344961 !important;
+}
+html[data-theme="dark"] body :is(.side-link.active,.bottom-link.active,.filter-button.active) {
+  background:#123B32 !important;
+  color:#75E0B8 !important;
+}
+html[data-theme="dark"] body :is(.employee-avatar,.avatar) {
+  background:#1D3650 !important;
+  color:#8DE3C2 !important;
+}
+html[data-theme="dark"] body .employee-status {
+  background:#123B32 !important;
+  color:#9CE8C9 !important;
+}
+html[data-theme="dark"] body .employee-status.inactive,
+html[data-theme="dark"] body .employee-status.archived {
+  background:#3B2029 !important;
+  color:#FFB8B8 !important;
+}
+html[data-theme="dark"] body .success-icon { background:#123B32 !important; color:#9CE8C9 !important; }
