@@ -338,7 +338,7 @@
     if ((!isAddMode && !fullName) || !businessName || !businessPhone || !businessAddress || !businessCity || !businessState || !businessIndustry || !companySize || invalidEmail) {
       showMessage(
         isAddMode
-          ? "Please enter your business name."
+          ? "Please complete all required business details. Business email is optional."
           : "Please complete your name and all required business details. Business email is optional.",
         "error"
       );
