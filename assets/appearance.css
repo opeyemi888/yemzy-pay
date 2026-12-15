@@ -202,3 +202,9 @@ html[data-theme="dark"] body .drawer-brand small,
 html[data-theme="dark"] body .business-menu-message { color:#C5D0DF !important; }
 
 /* Dark theme contrast update: V1 review pass */
+
+/* Keep the white-and-emerald logo visible on dark surfaces. */
+html[data-theme="dark"] body :is(.logo-mark,.drawer-brand-tile) {
+  background:#1B2D45 !important;
+  border:1px solid #344961 !important;
+}
