@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="YEMZY PAY">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#142B4A">
   <title>Settings | YEMZY PAY</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="./assets/appearance.css">
@@ -21,37 +21,33 @@
     <header class="settings-header">
       <a class="settings-brand" href="dashboard.html" aria-label="YEMZY PAY dashboard">
         <img data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" src="./assets/yemzy-logo.svg" alt="YEMZY PAY logo">
-        <span><strong>YEMZY PAY</strong><small>Business made simple.</small></span>
+        <span class="brand-copy"><strong>YEMZY PAY</strong><small>Business made simple.</small></span>
       </a>
-      <a class="settings-back" href="dashboard.html"><span aria-hidden="true">←</span> Dashboard</a>
+      <a class="settings-back" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg><span>Dashboard</span></a>
     </header>
 
     <section class="settings-hero">
-      <div class="settings-hero-copy">
+      <div class="hero-copy">
         <span class="eyebrow">CONTROL CENTRE</span>
-        <h1>Settings</h1>
-        <p>Manage your business operations and how YEMZY PAY works.</p>
+        <h1><svg class="hero-settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.7 7.7 0 0 1-1.4.8l-.2 1.5h-2.2l-.3-1.5a7.7 7.7 0 0 1-1.5-.1l-1 1.1-1.9-1.1.5-1.4a7.7 7.7 0 0 1-.8-1.4l-1.5-.2v-2.2l1.5-.3a7.7 7.7 0 0 1 .1-1.5l-1.1-1 1.1-1.9 1.4.5a7.7 7.7 0 0 1 1.4-.8l.2-1.5h2.2l.3 1.5a7.7 7.7 0 0 1 1.5.1l1-1.1 1.9 1.1-.5 1.4a7.7 7.7 0 0 1 .8 1.4l1.5.2v2.2l-1.5.3a7.7 7.7 0 0 1-.1 1.5Z"/></svg>Settings</h1>
+        <p>Manage your business preferences and the way YEMZY PAY works.</p>
       </div>
-      <div class="settings-hero-mark" aria-hidden="true">
-        <span class="hero-orbit orbit-one"></span><span class="hero-orbit orbit-two"></span>
-        <img data-theme-logo data-light-src="./assets/yemzy-logo-dark.svg" data-dark-src="./assets/yemzy-logo-dark.svg" data-theme-fixed="dark" src="./assets/yemzy-logo-dark.svg" alt="">
-      </div>
+      <div class="hero-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
     </section>
 
     <div class="settings-intro">
-      <div><h2>Settings</h2><p>Choose a section to see its features. Select a feature to view its options.</p></div>
-      <label class="settings-search"><span aria-hidden="true">⌕</span><input id="settingsSearch" type="search" placeholder="Find a setting..." aria-label="Find a setting"></label>
+      <div><h2>Settings &amp; Preferences</h2><p>Choose a category to explore its settings.</p></div>
+      <label class="settings-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="settingsSearch" type="search" placeholder="Search settings..." aria-label="Search settings"></label>
     </div>
-    <section class="settings-sections" aria-label="Settings sections">
+    <section class="settings-sections" aria-label="Settings categories">
       <details class="settings-section" id="business-section" data-section-search="business settings manage your business profile, verification, team access and business lifecycle.">
-        <summary class="section-summary">
-          <span class="section-symbol">▦</span>
-          <span class="section-summary-copy"><strong>Business Settings</strong><small>Manage your business profile, verification, team access and business lifecycle.</small></span>
-          <span class="owner-only-tag">OWNER ACCESS ONLY</span>
-          <span class="section-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="section-content">
-                <details class="settings-feature" id="business-information" data-search="business profile edit change name email phone address location city state industry company size contact details">
+  <summary class="section-summary">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V7l9-4 9 4v14M3 11h18M8 21v-6h8v6M7 8h.01M12 8h.01M17 8h.01"/></svg></span>
+    <span class="section-summary-copy"><strong>Business Settings</strong><small>Manage your business profile, verification, team access and business lifecycle.</small></span>
+    <span class="owner-only-tag">OWNER ACCESS ONLY</span>
+    <svg class="section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="section-content"><details class="settings-feature" id="business-information" data-search="business profile edit change name email phone address location city state industry company size contact details">
         <summary><span><strong>Business Information</strong><small>Update the details used to identify your business.</small></span><span class="detail-state">Frontend preview</span></summary>
         <div class="detail-content">
           <div class="info-banner"><strong>Owner-only business controls</strong><p>Your authorised business details will appear here when the backend is connected. This preview does not load or change business records.</p></div>
@@ -68,87 +64,80 @@
           <button class="planned-action" type="button" disabled>Save changes · Backend connection pending</button>
         </div>
       </details>
-      <details class="settings-feature" id="business-verification" data-search="verification status verify submit review payroll access documents">
+<details class="settings-feature" id="business-verification" data-search="verification status verify submit review payroll access documents">
         <summary><span><strong>Business Verification</strong><small>See what is needed to unlock verified business features.</small></span><span class="detail-state">Frontend preview</span></summary>
         <div class="detail-content"><div class="info-banner"><strong>Verification status</strong><p>Your live verification status and submission history will be shown here after backend connection. No status is assumed in this preview.</p></div><button class="planned-action" type="button" disabled>View verification requirements · Coming soon</button></div>
       </details>
-      <details class="settings-feature" id="team-permissions" data-search="team permissions invite members roles owner admin manager access salary">
+<details class="settings-feature" id="team-permissions" data-search="team permissions invite members roles owner admin manager access salary">
         <summary><span><strong>Team &amp; Permissions</strong><small>Invite team members and control what they can access.</small></span><span class="coming-tag">Coming soon</span></summary>
         <div class="detail-content"><div class="permission-preview"><div><strong>Owner</strong><small>Full control of business settings and sensitive actions.</small></div><div><strong>Admin</strong><small>Access based on permissions granted by the owner.</small></div><div><strong>Manager</strong><small>Access limited to assigned operational responsibilities.</small></div></div><p class="detail-note">Invitations, role changes and permission enforcement will be connected securely before this feature is enabled.</p><button class="planned-action" type="button" disabled>Invite team member · Coming soon</button></div>
       </details>
-      <details class="settings-feature" id="business-management" data-search="business management deactivate archive delete permanently danger zone">
+<details class="settings-feature" id="business-management" data-search="business management deactivate archive delete permanently danger zone">
         <summary><span><strong>Business Management</strong><small>Manage the lifecycle of this business.</small></span><span class="detail-state danger-state">Danger zone</span></summary>
         <div class="detail-content">
           <div class="danger-panel"><strong>Deactivate business</strong><p>Temporarily stop normal use of this business. Its records should be preserved and the owner can request reactivation.</p><button class="danger-action" type="button" disabled>Deactivate business · Coming soon</button></div>
           <div class="danger-panel"><strong>Permanently delete business</strong><p>This is irreversible. Financial, payroll, employee and audit records must first be checked for legal and operational retention requirements. Deletion may be delayed or unavailable where records must be retained.</p><button class="danger-action" type="button" disabled>Request permanent deletion · Coming soon</button></div>
           <p class="detail-note">These actions affect this business only. They do not delete the owner's personal YEMZY PAY account or other businesses.</p>
         </div>
-      </details>
-        </div>
-      </details>
-      <details class="settings-section" id="payroll-section" data-section-search="payroll settings set up how payroll will be scheduled, reviewed and documented.">
-        <summary class="section-summary">
-          <span class="section-symbol">₦</span>
-          <span class="section-summary-copy"><strong>Payroll Settings</strong><small>Set up how payroll will be scheduled, reviewed and documented.</small></span>
-          <span class="coming-tag">Coming soon</span>
-          <span class="section-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="section-content">
-                <details class="settings-feature" id="pay-schedules" data-search="pay schedules payroll frequency daily weekly monthly custom periods">
+      </details></div>
+</details>
+<details class="settings-section" id="payroll-section" data-section-search="payroll settings set up how payroll will be scheduled, reviewed and documented.">
+  <summary class="section-summary">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9h19M7 14h4"/></svg></span>
+    <span class="section-summary-copy"><strong>Payroll Settings</strong><small>Set up how payroll will be scheduled, reviewed and documented.</small></span>
+    <span class="coming-tag">Coming soon</span>
+    <svg class="section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="section-content"><details class="settings-feature" id="pay-schedules" data-search="pay schedules payroll frequency daily weekly monthly custom periods">
         <summary><span><strong>Pay Schedules</strong><small>Set payroll frequency and pay periods.</small></span><span class="coming-tag">Coming soon</span></summary>
         <div class="detail-content"><div class="planned-list"><span>Default frequency (daily, weekly, monthly or custom)</span><span>Pay period start and end</span><span>Scheduled pay dates</span><span>Different schedules for different employee groups</span></div><p class="detail-note">These controls will become available when the Payroll module launches.</p></div>
       </details>
-      <details class="settings-feature" id="payroll-approval" data-search="payroll approval review authorise confirm rules">
+<details class="settings-feature" id="payroll-approval" data-search="payroll approval review authorise confirm rules">
         <summary><span><strong>Payroll Approval</strong><small>Define who reviews and authorises payroll.</small></span><span class="coming-tag">Coming soon</span></summary>
         <div class="detail-content"><div class="planned-list"><span>Payroll review before confirmation</span><span>Owner authorisation for final payment records</span><span>Approval history and audit trail</span></div><p class="detail-note">Salary access and approval permissions will follow the agreed owner-only security rules.</p></div>
       </details>
-      <details class="settings-feature" id="payslips-records" data-search="payslip payroll records documents history">
+<details class="settings-feature" id="payslips-records" data-search="payslip payroll records documents history">
         <summary><span><strong>Payslips &amp; Payroll Records</strong><small>Manage employee payroll documents.</small></span><span class="coming-tag">Coming soon</span></summary>
         <div class="detail-content"><div class="planned-list"><span>Payslip layout and business identity</span><span>Employee payroll statements</span><span>Payroll history and export options</span></div><p class="detail-note">No payroll documents are generated by this frontend preview.</p></div>
-      </details>
-        </div>
-      </details>
-      <details class="settings-section" id="finance-section" data-section-search="finance settings organise business income, expenses and financial reporting.">
-        <summary class="section-summary">
-          <span class="section-symbol">↗</span>
-          <span class="section-summary-copy"><strong>Finance Settings</strong><small>Organise business income, expenses and financial reporting.</small></span>
-          <span class="coming-tag">Coming soon</span>
-          <span class="section-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="section-content">
-                <details class="settings-feature" id="transaction-categories" data-search="transaction categories income expense rent transport supplies marketing">
+      </details></div>
+</details>
+<details class="settings-section" id="finance-section" data-section-search="finance settings organise business income, expenses and financial reporting.">
+  <summary class="section-summary">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 2 6-7"/></svg></span>
+    <span class="section-summary-copy"><strong>Finance Settings</strong><small>Organise business income, expenses and financial reporting.</small></span>
+    <span class="coming-tag">Coming soon</span>
+    <svg class="section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="section-content"><details class="settings-feature" id="transaction-categories" data-search="transaction categories income expense rent transport supplies marketing">
         <summary><span><strong>Transaction Categories</strong><small>Keep income and expense records organised.</small></span><span class="coming-tag">Coming soon</span></summary>
         <div class="detail-content"><div class="planned-list"><span>Create custom income categories</span><span>Create custom expense categories</span><span>Edit or archive categories without rewriting historical transactions</span></div><p class="detail-note">Category management will be connected after the existing finance data model is reviewed.</p></div>
       </details>
-      <details class="settings-feature" id="finance-preferences" data-search="finance preferences currency reporting payment methods">
+<details class="settings-feature" id="finance-preferences" data-search="finance preferences currency reporting payment methods">
         <summary><span><strong>Finance Preferences</strong><small>Set how financial information is presented.</small></span><span class="coming-tag">Coming soon</span></summary>
         <div class="detail-content"><div class="planned-list"><span>NGN currency display for the current product</span><span>Reporting date ranges and formats</span><span>Payment method preferences</span><span>Future accounting integrations</span></div><p class="detail-note">Currency changes will not be allowed to misrepresent existing NGN records.</p></div>
-      </details>
-        </div>
-      </details>
-      <details class="settings-section" id="support-section" data-section-search="help & support get help and find important information about yemzy pay.">
-        <summary class="section-summary">
-          <span class="section-symbol">?</span>
-          <span class="section-summary-copy"><strong>Help & Support</strong><small>Get help and find important information about YEMZY PAY.</small></span>
-          
-          <span class="section-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="section-content">
-                <details class="settings-feature" id="help-support" data-search="help support frequently asked questions contact report problem terms privacy app information">
+      </details></div>
+</details>
+<details class="settings-section" id="support-section" data-section-search="help & support get help and find important information about yemzy pay.">
+  <summary class="section-summary">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.3-1.8 2.7M12 17h.01"/></svg></span>
+    <span class="section-summary-copy"><strong>Help & Support</strong><small>Get help and find important information about YEMZY PAY.</small></span>
+    
+    <svg class="section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="section-content"><details class="settings-feature" id="help-support" data-search="help support frequently asked questions contact report problem terms privacy app information">
         <summary><span><strong>Help &amp; Support</strong><small>Get help using YEMZY PAY.</small></span><span class="detail-state">Planned</span></summary>
         <div class="detail-content"><div class="planned-list"><span>Frequently asked questions</span><span>Contact support</span><span>Report a problem</span><span>Terms of Service and Privacy Policy</span><span>App version and product information</span></div><p class="detail-note">Support channels and legal documents will be linked when their official destinations are ready.</p></div>
-      </details>
-        </div>
-      </details>
+      </details></div>
+</details>
     </section>
     <footer class="settings-footer"><span>YEMZY PAY</span><span>Business made simple.</span></footer>
   </main>
 
   <nav class="bottom-nav" aria-label="Main navigation">
-    <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
-    <a class="nav-item" href="employees.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7s7 3 7 7v1H2z"/><circle cx="17" cy="8" r="3"/><path d="M17 13c3 0 5 2 5 5v2h-5v-1c0-2-1-4-2-5z"/></svg><span>Employees</span></a>
-    <a class="nav-item" href="dashboard.html#payroll-locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2M5 5V3h13"/></svg><span>Payroll</span></a>
-    <a class="nav-item active" href="settings.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg><span>Settings</span></a>
+    <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
+    <a class="nav-item" href="employees.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Employees</span></a>
+    <a class="nav-item" href="dashboard.html#payroll-locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2"/></svg><span>Payroll</span></a>
+    <a class="nav-item active" href="settings.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg><span>Settings</span></a>
   </nav>
 
   <script src="./js/auth.js"></script>
