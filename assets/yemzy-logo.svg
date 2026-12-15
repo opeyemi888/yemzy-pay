@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 120" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 313" role="img" aria-labelledby="title desc">
   <title id="title">YEMZY geometric Y mark</title>
-  <desc id="desc">A clean geometric Y formed by a navy left arm and stem with an emerald right arm.</desc>
-  <path d="M8 8h31l34 40-15 17L8 8Z" fill="#142B4A"/>
-  <path d="M105 8h31L73 65 58 48l47-40Z" fill="#0F9D75"/>
-  <path d="M58 55h30v57H58z" fill="#142B4A"/>
+  <desc id="desc">A balanced geometric Y with a navy left arm and stem and an emerald right arm.</desc>
+  <path d="M0 0H94L184 98L150 141Z" fill="#142B4A"/>
+  <path d="M291 0H384L240 141H150L184 98Z" fill="#0F9D75"/>
+  <path d="M150 141H240V313H150Z" fill="#142B4A"/>
 </svg>
