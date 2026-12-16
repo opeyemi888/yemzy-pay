@@ -83,6 +83,84 @@
     if (!state.permissions.length) host.textContent = "Custom role creation is not available for your current permissions.";
   }
 
+  function renderRoleAssignmentControls(host, member) {
+    if (!state.canManageRoles || member.legacy_role === "owner" || !state.roles.length) return;
+
+    const controls = document.createElement("div");
+    controls.className = "team-row-actions";
+    controls.style.display = "flex";
+    controls.style.flexWrap = "wrap";
+    controls.style.gap = "8px";
+    controls.style.marginTop = "8px";
+
+    const roleSelect = document.createElement("select");
+    roleSelect.setAttribute("aria-label", "New role for " + (member.email || "team member"));
+    option(roleSelect, "", "Change role…");
+    state.roles.forEach(role => option(roleSelect, role.id, role.name + " · " + role.scope));
+
+    const branchSelect = document.createElement("select");
+    branchSelect.setAttribute("aria-label", "Role branch scope");
+    option(branchSelect, "", "Select branch");
+    state.branches.forEach(item => option(branchSelect, item.id, item.name));
+    if (member.branch_id) branchSelect.value = member.branch_id;
+    branchSelect.hidden = true;
+
+    const departmentSelect = document.createElement("select");
+    departmentSelect.setAttribute("aria-label", "Role department scope");
+    option(departmentSelect, "", "Select department");
+    state.departments.forEach(item => option(departmentSelect, item.id, item.name));
+    if (member.department_id) departmentSelect.value = member.department_id;
+    departmentSelect.hidden = true;
+
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "team-secondary";
+    apply.textContent = "Apply role";
+    apply.disabled = true;
+
+    roleSelect.addEventListener("change", () => {
+      const selected = state.roles.find(role => role.id === roleSelect.value);
+      branchSelect.hidden = !selected || selected.scope !== "branch";
+      departmentSelect.hidden = !selected || selected.scope !== "department";
+      apply.disabled = !selected;
+    });
+
+    apply.addEventListener("click", async () => {
+      const selected = state.roles.find(role => role.id === roleSelect.value);
+      if (!selected) return;
+      const branchId = selected.scope === "branch" ? branchSelect.value || null : null;
+      const departmentId = selected.scope === "department" ? departmentSelect.value || null : null;
+      if (selected.scope === "branch" && !branchId) {
+        return message("Choose the branch for this role.", "error");
+      }
+      if (selected.scope === "department" && !departmentId) {
+        return message("Choose the department for this role.", "error");
+      }
+
+      apply.disabled = true;
+      apply.textContent = "Updating…";
+      try {
+        const { error } = await state.supabase.rpc("replace_business_member_role", {
+          p_business_id: state.businessId,
+          p_user_id: member.user_id,
+          p_role_id: selected.id,
+          p_branch_id: branchId,
+          p_department_id: departmentId
+        });
+        if (error) throw error;
+        message("Team member role updated successfully.", "success");
+        await refresh();
+      } catch (error) {
+        message(error.message || "We couldn't update this team member's role.", "error");
+        apply.disabled = false;
+        apply.textContent = "Apply role";
+      }
+    });
+
+    controls.append(roleSelect, branchSelect, departmentSelect, apply);
+    host.appendChild(controls);
+  }
+
   function renderMembers(rows) {
     const host = el("teamMembersList");
     host.replaceChildren();
@@ -104,6 +182,7 @@
       detail.textContent = [member.role_name || member.legacy_role || "Member", member.scope || "Business access"].join(" · ");
       main.append(name, detail);
       row.appendChild(main);
+      renderRoleAssignmentControls(row, member);
       if (state.canManage && member.legacy_role !== "owner") {
         const actions = document.createElement("div");
         actions.className = "team-row-actions";
