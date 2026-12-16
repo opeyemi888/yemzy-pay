@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142B4A">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <link rel="stylesheet" href="./assets/payroll.css">
+  <link rel="stylesheet" href="./assets/payroll-detail.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/appearance.js" defer></script>
+  <title>Payroll Details | YEMZY PAY</title>
+</head>
+<body>
+  <div class="payroll-app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="sidebar-brand" href="dashboard.html"><span class="brand-mark"><img src="./assets/yemzy-logo-dark.svg" alt="YEMZY"></span><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a>
+      <nav class="sidebar-nav">
+        <a class="nav-link" href="dashboard.html"><span>⌂</span><span>Dashboard</span></a>
+        <a class="nav-link" href="employees.html"><span>♙</span><span>Employees</span></a>
+        <a class="nav-link active" href="payroll.html"><span>▣</span><span>Payroll</span></a>
+        <a class="nav-link" href="business-overview.html"><span>↗</span><span>Business Overview</span></a>
+        <a class="nav-link" href="business-finances.html"><span>▤</span><span>Business Finances</span></a>
+        <a class="nav-link" href="settings.html"><span>⚙</span><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-footer"><span class="footer-avatar">YP</span><span><strong>Business workspace</strong><small>Secure payroll management</small></span></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <a class="mobile-brand" href="dashboard.html"><img src="./assets/yemzy-logo.svg" data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" alt="YEMZY"><strong>YEMZY PAY</strong></a>
+        <div class="topbar-page-title">Payroll details</div>
+        <div class="topbar-actions"><a class="profile-chip" href="settings.html"><span class="profile-avatar">YP</span><span><strong>Business workspace</strong><small>Account settings</small></span></a></div>
+      </header>
+      <div class="page-content payroll-detail-content">
+        <section class="page-intro">
+          <div><span class="eyebrow">PAYROLL RECORD</span><h1 id="runTitle">Payroll details</h1><p id="runPeriod">Loading payroll record…</p></div>
+          <a class="secondary-button" href="payroll.html">← Back to Payroll</a>
+        </section>
+        <div class="detail-banner" id="detailBanner" hidden></div>
+        <section class="detail-summary-grid">
+          <article class="metric-card metric-primary"><div class="metric-top"><span>Total obligation</span></div><strong class="metric-value" id="runTotal">—</strong><small>Snapshot total for this payroll</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Pay frequency</span></div><strong class="metric-value" id="runFrequency">—</strong><small>Salary cycle</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Payroll status</span></div><strong class="metric-value detail-status" id="runStatus">—</strong><small id="runCreated">Created date unavailable</small></article>
+        </section>
+        <section class="panel detail-actions-panel">
+          <div class="panel-heading"><div><h2>Next steps</h2><p id="actionDescription">Available actions depend on this payroll’s status.</p></div></div>
+          <div id="runActions" class="detail-action-buttons"><span class="field-help">Loading available actions…</span></div>
+          <p class="detail-error" id="detailError" role="alert"></p>
+        </section>
+        <section class="panel detail-items-panel">
+          <div class="panel-heading"><div><h2>Employees and salary breakdown</h2><p>These are saved payroll snapshots. Changes to employee profiles do not rewrite this payroll.</p></div></div>
+          <div id="itemsList" class="detail-items-list"><div class="employee-picker-empty">Loading payroll employees…</div></div>
+        </section>
+        <section class="panel detail-audit-panel">
+          <div class="panel-heading"><div><h2>Payroll activity log</h2><p>Recorded changes and actions for this payroll.</p></div></div>
+          <div id="auditList" class="detail-audit-list"><div class="employee-picker-empty">Loading activity…</div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-overlay" id="mobileOverlay" hidden></div>
+  <nav class="mobile-bottom-nav" aria-label="Main navigation"><a href="dashboard.html"><span>⌂</span>Home</a><a href="employees.html"><span>♙</span>Employees</a><a href="payroll.html" class="active"><span>▣</span>Payroll</a><a href="settings.html"><span>⚙</span>Settings</a></nav>
+  <script src="./js/payroll-detail.js" defer></script>
+</body>
+</html>
