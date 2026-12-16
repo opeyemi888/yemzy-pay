@@ -34,8 +34,9 @@ Production currently reports 11 applied migration rows.
 | `20261215235835` | `harden_future_public_object_defaults_and_verification_trigger_acl` |
 | `20261216002538` | `enable_developer_only_maintenance_api_guard` |
 | `20261216070953` | `make_maintenance_guard_security_invoker` |
+| `20261216071212` | `optimize_profile_rls_auth_uid_initplans` |
 
-Development currently reports 6 applied migration rows.
+Development currently reports 7 applied migration rows.
 
 ## Files currently tracked in Git
 
@@ -57,8 +58,9 @@ The repository tree currently contains:
 - `supabase/migrations/20261215235835_harden_future_public_object_defaults_and_verification_trigger_acl.sql`
 - `supabase/migrations/20261216002538_enable_developer_only_maintenance_api_guard.sql`
 - `supabase/migrations/20261216070953_make_maintenance_guard_security_invoker.sql`
+- `supabase/migrations/20261216071212_optimize_profile_rls_auth_uid_initplans.sql`
 
-The six development files correspond to the six development migration rows. They are not a replacement for the missing historical production migration files.
+The seven development files correspond to the seven development migration rows. They are not a replacement for the missing historical production migration files.
 
 ### `yemzy-release-candidate`
 
@@ -86,6 +88,7 @@ Verified from live project metadata:
 - Both Supabase projects were `ACTIVE_HEALTHY`.
 - Development maintenance guard is configured as `pgrst.db_pre_request=public.yemzy_maintenance_guard`; the developer JWT passed the guard and an ordinary authenticated JWT was rejected with the maintenance 503 response.
 - Development maintenance guard runs as `SECURITY INVOKER` after the 2026-12-16 hardening migration.
+- The two `public.profiles` RLS policies now wrap `auth.uid()` in a scalar subquery to avoid repeated per-row evaluation.
 - Production had 11 migration rows; development had 3.
 - The current `main` and `yemzy-development` migration-file inventories are listed above.
 - Both environments had the same inspected application table columns, constraints, indexes, triggers, policies, RLS flags, and function definitions at the prior schema comparison; table ACL hashes matched. The trigger-only `protect_business_verification()` function had a tighter PUBLIC execute ACL in development than production.
