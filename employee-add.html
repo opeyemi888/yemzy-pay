@@ -55,6 +55,12 @@
     .currency-symbol { position:absolute; top:50%; left:13px; transform:translateY(-50%); color:var(--muted); font-weight:600; pointer-events:none; }
     #salaryAmount { padding-left:32px; }
     .salary-frequency { display:inline-flex; align-items:center; margin-left:7px; padding:3px 8px; border-radius:5px; background:#F1F5F9; color:var(--muted); font-size:10px; font-weight:600; vertical-align:middle; }
+    .schedule-days { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+    .schedule-days label,.schedule-check { display:flex;align-items:center;gap:6px;padding:9px 8px;border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:500; }
+    .schedule-days input,.schedule-check input { width:16px;height:16px;accent-color:var(--green); }
+    .schedule-check { margin-top:10px; }
+    .schedule-field[hidden],#paydayWeekdayGroup[hidden],#paydayMonthGroup[hidden],#customAnchorHint[hidden] { display:none; }
+
     .custom-interval-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .custom-interval-fields .field { margin-bottom:0; min-width:0; }
     .custom-interval-fields .field label { font-size:12px; }
@@ -199,6 +205,42 @@
           <p class="field-hint" id="customIntervalHint">Choose an interval between 24 hours and 2 years.</p>
           <p class="field-error" id="customIntervalError"></p>
         </div>
+        <div class="field schedule-field" id="workingDaysGroup" hidden>
+          <label>Which days does this employee work?</label>
+          <div class="schedule-days">
+            <label><input type="checkbox" name="working_days" value="1" checked> Mon</label>
+            <label><input type="checkbox" name="working_days" value="2" checked> Tue</label>
+            <label><input type="checkbox" name="working_days" value="3" checked> Wed</label>
+            <label><input type="checkbox" name="working_days" value="4" checked> Thu</label>
+            <label><input type="checkbox" name="working_days" value="5" checked> Fri</label>
+            <label><input type="checkbox" name="working_days" value="6"> Sat</label>
+            <label><input type="checkbox" name="working_days" value="7"> Sun</label>
+          </div>
+          <p class="field-hint">Daily payroll will only be due on the days selected here.</p>
+          <p class="field-error" id="workingDaysError"></p>
+        </div>
+        <div class="field" id="paydayWeekdayGroup" hidden>
+          <label for="paydayWeekday">Which day should they be paid?</label>
+          <select id="paydayWeekday">
+            <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+            <option value="4">Thursday</option><option value="5" selected>Friday</option><option value="6">Saturday</option><option value="7">Sunday</option>
+          </select>
+        </div>
+        <div class="field" id="paydayMonthGroup" hidden>
+          <label for="paydayDayOfMonth">Which date each month?</label>
+          <input type="number" id="paydayDayOfMonth" min="1" max="31" value="25" inputmode="numeric">
+          <label class="schedule-check"><input type="checkbox" id="paydayMonthEnd"> Pay on the last day of the month instead</label>
+          <p class="field-hint">If the chosen date does not exist in a month, YEMZY will use that month's last day.</p>
+        </div>
+        <div class="field" id="customAnchorHint" hidden>
+          <p class="field-hint">The repeating cycle starts from the employee's employment start date. If no start date is entered, it starts today.</p>
+        </div>
+        <div class="field">
+          <label for="paydayTime">Expected payment time<span class="required">*</span></label>
+          <input type="time" id="paydayTime" value="17:00" required>
+          <p class="field-hint">Nigeria time (WAT). This is a reminder time; YEMZY PAY will not transfer money automatically.</p>
+          <p class="field-error" id="paydayTimeError"></p>
+        </div>
         <div class="field">
           <label for="salaryAmount">Salary Amount<span class="required">*</span><span class="salary-frequency" id="salaryFrequencyBadge">Monthly</span></label>
           <div class="salary-input-wrap">
@@ -248,6 +290,15 @@
       const customIntervalValue = document.getElementById("customIntervalValue");
       const customIntervalUnit = document.getElementById("customIntervalUnit");
       const customIntervalHint = document.getElementById("customIntervalHint");
+      const workingDaysGroup = document.getElementById("workingDaysGroup");
+      const paydayWeekdayGroup = document.getElementById("paydayWeekdayGroup");
+      const paydayMonthGroup = document.getElementById("paydayMonthGroup");
+      const customAnchorHint = document.getElementById("customAnchorHint");
+      const paydayWeekday = document.getElementById("paydayWeekday");
+      const paydayDayOfMonth = document.getElementById("paydayDayOfMonth");
+      const paydayMonthEnd = document.getElementById("paydayMonthEnd");
+      const paydayTime = document.getElementById("paydayTime");
+      const workingDayInputs = Array.from(document.querySelectorAll('input[name="working_days"]'));
       const salaryAmount = document.getElementById("salaryAmount");
       const salaryFrequencyBadge = document.getElementById("salaryFrequencyBadge");
       const salaryHint = document.getElementById("salaryHint");
@@ -272,7 +323,7 @@
       function getSupabase() { if (supabase) return supabase; if (window.YemzyAuth && typeof window.YemzyAuth.getSupabaseClient === "function") { supabase = window.YemzyAuth.getSupabaseClient(); return supabase; } return null; }
       function lockUncertain() {
         lockedUncertain = true; isSubmitting = true; saveButton.disabled = true; saveButton.textContent = "Check Employees Page";
-        [businessSelect, fullName, email, phone, jobTitle, department, employmentType, startDate, payFrequency, customIntervalValue, customIntervalUnit, salaryAmount].forEach((el) => { if (el) el.disabled = true; });
+        [businessSelect, fullName, email, phone, jobTitle, department, employmentType, startDate, payFrequency, customIntervalValue, customIntervalUnit, salaryAmount, paydayWeekday, paydayDayOfMonth, paydayMonthEnd, paydayTime, ...workingDayInputs].forEach((el) => { if (el) el.disabled = true; });
         showToast("We could not confirm if the employee was saved. Please check the Employees page before trying again. Do not submit again.");
       }
       async function initAuthAndBusinesses() {
@@ -332,6 +383,13 @@
         customIntervalGroup.hidden = !isCustom;
         customIntervalValue.disabled = !isCustom;
         customIntervalUnit.disabled = !isCustom;
+        workingDaysGroup.hidden = selected !== "daily";
+        paydayWeekdayGroup.hidden = selected !== "weekly";
+        paydayMonthGroup.hidden = !["monthly","quarterly"].includes(selected);
+        customAnchorHint.hidden = selected !== "custom";
+        paydayWeekday.disabled = selected !== "weekly";
+        paydayDayOfMonth.disabled = !["monthly","quarterly"].includes(selected) || paydayMonthEnd.checked;
+        paydayMonthEnd.disabled = !["monthly","quarterly"].includes(selected);
         salaryFrequencyBadge.textContent = frequencyLabels[selected] || "Custom";
         const salaryDescriptions = {
           daily: "Enter the employee's salary for each day in Nigerian Naira (₦).",
@@ -380,6 +438,25 @@
         if (!["full-time", "part-time", "contract"].includes(employmentType.value)) { setError(employmentType, "employmentTypeError", "Please select a valid employment type."); valid = false; }
         if (!["daily", "weekly", "monthly", "quarterly", "custom"].includes(payFrequency.value)) { setError(payFrequency, "payFrequencyError", "Please select a valid salary frequency."); valid = false; }
         if (payFrequency.value === "custom" && !validateCustomInterval()) valid = false;
+        const selectedDays = workingDayInputs.filter(input => input.checked).map(input => Number(input.value));
+        if (payFrequency.value === "daily" && selectedDays.length === 0) {
+          const error = document.getElementById("workingDaysError");
+          error.textContent = "Select at least one working day.";
+          error.classList.add("visible");
+          valid = false;
+        }
+        if (payFrequency.value === "weekly" && !paydayWeekday.value) valid = false;
+        if (["monthly","quarterly"].includes(payFrequency.value) && !paydayMonthEnd.checked) {
+          const day = Number(paydayDayOfMonth.value);
+          if (!Number.isInteger(day) || day < 1 || day > 31) {
+            setError(paydayDayOfMonth, "paydayMonthError", "Choose a date between 1 and 31.");
+            valid = false;
+          }
+        }
+        if (!paydayTime.value) {
+          setError(paydayTime, "paydayTimeError", "Choose an expected payment time.");
+          valid = false;
+        }
         if (!salaryValue) { setError(salaryAmount, "salaryError", "Please enter the employee's salary amount."); valid = false; }
         else if (parseSalaryToKobo(salaryValue) === null) { setError(salaryAmount, "salaryError", "Enter a valid salary amount. Maximum two decimal places."); valid = false; }
         return valid;
@@ -410,6 +487,13 @@
       employmentType.addEventListener("change", () => clearError(employmentType, "employmentTypeError"));
       businessSelect.addEventListener("change", () => clearError(businessSelect, "businessError"));
       payFrequency.addEventListener("change", () => { clearError(payFrequency, "payFrequencyError"); clearError(customIntervalValue, "customIntervalError"); updateFrequencyInterface(); });
+      paydayMonthEnd.addEventListener("change", updateFrequencyInterface);
+      paydayDayOfMonth.addEventListener("input", () => clearError(paydayDayOfMonth, "paydayMonthError"));
+      paydayTime.addEventListener("change", () => clearError(paydayTime, "paydayTimeError"));
+      workingDayInputs.forEach(input => input.addEventListener("change", () => {
+        const error = document.getElementById("workingDaysError");
+        error.textContent = ""; error.classList.remove("visible");
+      }));
       customIntervalUnit.addEventListener("change", () => { clearError(customIntervalValue, "customIntervalError"); updateCustomIntervalLimits(); });
       customIntervalValue.addEventListener("input", () => clearError(customIntervalValue, "customIntervalError"));
       cancelButton.addEventListener("click", () => { window.location.href = "employees.html"; });
@@ -431,7 +515,7 @@
         saveButton.textContent = "Saving...";
         let uncertain = false;
         try {
-          const { data, error } = await supabase.rpc("create_employee", {
+          const { data, error } = await supabase.rpc("create_employee_with_schedule", {
             p_business_id: businessSelect.value,
             p_full_name: fullName.value.trim(),
             p_email: email.value.trim() ? email.value.trim() : null,
@@ -443,7 +527,13 @@
             p_pay_frequency: selectedFrequency,
             p_custom_interval_value: customValue,
             p_custom_interval_unit: customUnit,
-            p_start_date: startDate.value ? startDate.value : null
+            p_start_date: startDate.value ? startDate.value : null,
+            p_payday_weekday: selectedFrequency === "weekly" ? Number(paydayWeekday.value) : null,
+            p_payday_day_of_month: ["monthly","quarterly"].includes(selectedFrequency) && !paydayMonthEnd.checked ? Number(paydayDayOfMonth.value) : null,
+            p_payday_month_end: ["monthly","quarterly"].includes(selectedFrequency) ? paydayMonthEnd.checked : false,
+            p_working_days: workingDayInputs.filter(input => input.checked).map(input => Number(input.value)),
+            p_payday_time: paydayTime.value,
+            p_payday_timezone: "Africa/Lagos"
           });
           if (error) { showToast(friendlyRpcError(error)); return; }
           const returnedId = typeof data === "string" ? data : (data && (data.id || data.employee_id));
