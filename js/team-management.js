@@ -104,8 +104,37 @@
       detail.textContent = [member.role_name || member.legacy_role || "Member", member.scope || "Business access"].join(" · ");
       main.append(name, detail);
       row.appendChild(main);
+      if (state.canManage && member.legacy_role !== "owner") {
+        const actions = document.createElement("div");
+        actions.className = "team-row-actions";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "team-secondary";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => removeMember(member));
+        actions.appendChild(remove);
+        row.appendChild(actions);
+      }
       host.appendChild(row);
     });
+  }
+
+  async function removeMember(member) {
+    const reason = window.prompt("Why are you removing " + (member.email || "this member") + "? Enter at least 8 characters for the audit record.");
+    if (reason === null) return;
+    if (reason.trim().length < 8) return message("Please enter a reason of at least 8 characters.", "error");
+    if (!window.confirm("Remove this person from this business? Their access to this business will end.")) return;
+    try {
+      const { error } = await state.supabase.rpc("remove_business_member", {
+        p_business_id: state.businessId,
+        p_user_id: member.user_id,
+        p_reason: reason.trim()
+      });
+      if (error) throw error;
+      await refresh();
+    } catch (error) {
+      message(error.message || "We couldn't remove this team member.", "error");
+    }
   }
 
   function renderInvitations(rows) {
