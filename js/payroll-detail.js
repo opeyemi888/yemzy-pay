@@ -39,7 +39,7 @@ function renderItems(items,r){
   const card=document.createElement("article");card.className="detail-item-card";
   const head=document.createElement("div");head.className="detail-item-head";
   const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.employee_name;
-  const meta=document.createElement("small");meta.textContent=[item.job_title,item.department,item.pay_frequency].filter(Boolean).join(" · ");
+  const meta=document.createElement("small");const payday=item.payday_date?("Payday "+dateLabel(item.payday_date)+(item.payday_time?" · "+String(item.payday_time).slice(0,5)+" WAT":"")):"Payday not configured";meta.textContent=[item.job_title,item.department,item.pay_frequency,payday].filter(Boolean).join(" · ");
   info.append(name,meta);const total=document.createElement("strong");total.className="detail-item-total";total.textContent=money(item.net_pay_kobo);head.append(info,total);card.append(head);
   const grid=document.createElement("div");grid.className="detail-amount-grid";
   const inputs={};
