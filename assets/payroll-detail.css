@@ -36,3 +36,6 @@ html[data-theme="dark"] .payment-history{background:#20354c;color:#c9d7e6}
 html[data-theme="dark"] .danger-button{background:#44252b;color:#ffb9b9}
 @media(max-width:850px){.detail-summary-grid{grid-template-columns:1fr 1fr}.detail-amount-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.detail-summary-grid{grid-template-columns:1fr}.detail-actions-panel,.detail-items-panel,.detail-audit-panel{padding:16px}.detail-amount-grid{grid-template-columns:1fr 1fr}.detail-item-head{flex-direction:column}.payment-entry{grid-template-columns:1fr}.payment-entry .full{grid-column:auto}}
+
+.payment-failure-history{background:#fff0f0;color:#9f2d2d}
+html[data-theme="dark"] .payment-failure-history{background:#44252b;color:#ffc0c0}
