@@ -336,3 +336,32 @@ Rolled-back tests passed for organisation creation, custom role creation, invita
 - Development now reports 60 applied migration rows. The six known applied migrations without matching SQL source files in the Development migration directory are the five original Business/Enterprise migrations `20261216151517`–`20261216151911`, plus `20261216160331_connect_real_business_payroll_employee_notifications`. Do not reset, rebase, clone-and-replay, or promote Development until all six exact source bodies are recovered and tracked.
 - Four active subscription plans remain Free, Starter, Professional and Business; the legacy Enterprise record is inactive. Commercial entitlement matrices remain unpopulated and enforcement remains disabled pending approved feature/limit packaging.
 - The current branch comparison is 195 commits ahead of and 17 behind `main`. No merge or rebase was performed; Production remains untouched.
+
+## Business/Enterprise implementation checkpoint — 2026-12-16 (Development only)
+
+Three further Development migrations have been applied and their SQL sources are tracked using the exact applied version prefixes:
+
+- 20261216190127_20261216190000_enterprise_feature_catalog_and_employee_leave_foundation: expands the independently editable feature catalogue from 13 to 31 active features, adding categories and sort order; registers feature keys for advanced salary structures, employee lifecycle, leave, advanced/institutional workforce, executive intelligence, accounting/banking/HR/attendance integrations, secure APIs, webhooks, dedicated enterprise services, Payroll Guardian, Organisation Command Center, Payroll Intelligence Assistant, audit trails, and backup/disaster recovery. It adds scoped employee lifecycle event storage and leave-request storage, RLS, revoked direct table privileges, lifecycle recording, leave request creation, leave review, and leave listing RPCs. Leave requests reject invalid dates, overlapping pending/approved periods, unsupported leave types, and self-approval; all writes create private audit records.
+- 20261216190242_20261216191500_secure_invitation_preview_and_member_role_reassignment: adds a signed-in invitation preview RPC and an atomic scoped member-role replacement RPC. Role replacement protects owners, validates business/branch/department scope, prevents delegation of permissions the actor does not hold, preserves unrelated branch/department assignments where appropriate, and records before/after audit data.
+- 20261216190412_20261216192500_require_authentication_for_invitation_preview: hardens invitation preview to require authentication. Anonymous access was deliberately removed after the security advisor flagged the initial anonymous SECURITY DEFINER design.
+
+The Development frontend was also updated:
+- js/auth.js preserves a team invitation URL when it redirects a signed-out user to login.
+- login.html accepts only a same-origin, app-local team-invitation.html return target with a valid 64-character token, preventing open redirects.
+- team-invitation.html and js/team-invitation.js show the business, inviter, invited email, role and expiry after sign-in; wrong-account sessions are blocked and can switch accounts.
+- js/team-management.js now exposes scoped role replacement controls for non-owner team members.
+
+Verification performed:
+- Development migration history now reports 66 applied rows.
+- The feature catalogue contains 31 active entries, including the 18 new enterprise feature areas. No commercial plan entitlements were invented or seeded.
+- All four plan enforcement switches remain off and the plan entitlement table remains empty. This is intentional until the complete approved feature/limit matrix is configured.
+- The new leave/lifecycle tables and RPCs exist. A rollback-only transaction exercised lifecycle event recording, leave-request creation and listing against existing Development test data; the transaction was rolled back.
+- Invitation preview and role replacement functions exist. Browser-level invitation testing and real multi-user role-replacement testing are still required.
+- The security advisor initially identified the invitation preview as anonymously executable; this was corrected in the subsequent migration. Authenticated SECURITY DEFINER RPC findings remain generic lint warnings and require ongoing per-function authorization review. Leaked-password protection remains a Supabase Auth dashboard setting.
+
+Important remaining constraints:
+- The six previously applied Business/Enterprise migration SQL bodies from versions 20261216151517–20261216151911 and 20261216160331 are still missing; these three new tracked migrations do not recover those original sources.
+- The new lifecycle event RPC records HR events; it does not yet implement every underlying onboarding/offboarding/transfer/promotion workflow. Leave balance accrual, entitlement policies, holiday calendars and payroll integration are not yet implemented.
+- No Edge Functions currently exist in Development. Secure external API/webhook delivery, provider integrations, anomaly detection, assistant workflows, Command Center and backup/restore automation remain future implementation work.
+- The Development login/registration experience remains restricted to the existing test developer accounts during maintenance. This work does not enable public self-registration in Development.
+- No Production database, main branch, Production Pages deployment or Production settings were changed.
