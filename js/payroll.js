@@ -226,14 +226,13 @@
           window.location.href = "create-payroll.html";
         } else if (tool === "drafts") {
           event.preventDefault();
-          const drafts = visibleRuns.filter(run => run.status === "draft");
-          showNotice(drafts.length ? drafts.length + " draft payroll run(s) found in this period." : "There are no drafts in this period.");
+          window.location.href = "payroll-history.html?status=draft";
         } else if (tool === "history") {
           event.preventDefault();
-          showNotice("Use the selected period to review the latest payroll activity. Full history and exports are being connected next.");
+          window.location.href = "payroll-history.html";
         } else if (tool === "reports") {
           event.preventDefault();
-          showNotice("Payroll reports will be enabled after the history and export screens are connected.");
+          window.location.href = "payroll-reports.html";
         }
       });
     });
