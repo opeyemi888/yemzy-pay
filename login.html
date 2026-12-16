@@ -244,7 +244,11 @@ async function routeAuthenticatedUser() {
 
     if (session) {
       if (!auth.isDeveloperEmail(session.user?.email)) {
-        await auth.getSupabaseClient().auth.signOut({ scope: "local" });
+        try {
+          await auth.getSupabaseClient().auth.signOut({ scope: "local" });
+        } catch (signOutError) {
+          console.warn("Could not clear the local restricted session:", signOutError);
+        }
         window.location.replace("maintenance.html");
         return;
       }
@@ -322,7 +326,11 @@ loginForm.addEventListener("submit", async function (event) {
     }
 
     if (!auth.isDeveloperEmail(data?.user?.email || email)) {
-      await client.auth.signOut({ scope: "local" });
+      try {
+        await client.auth.signOut({ scope: "local" });
+      } catch (signOutError) {
+        console.warn("Could not clear the local restricted session:", signOutError);
+      }
       window.location.replace("maintenance.html");
       return;
     }
