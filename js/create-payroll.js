@@ -6,7 +6,7 @@ const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",ma
 const dateISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const shift=(date,days)=>{const d=new Date(date+"T00:00:00");d.setDate(d.getDate()+days);return dateISO(d);};
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
-const timeLabel=s=>{if(!s)return "Time not set";const [h,m]=String(s).slice(0,5).split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString("en-NG",{hour:"numeric",minute:"2-digit"});};
+const timeLabel=s=>{if(!s)return "Time not set";const [h,m]=String(s).slice(0,5).split(":").map(Number);const suffix=h>=12?"PM":"AM";const hour=h%12||12;return hour+":"+String(m).padStart(2,"0")+" "+suffix;};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showError(m){$("scheduleError").textContent=m||"";}
 function empty(title,description,link){$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p>'+(link?'<a href="employees.html">Open Employees to set pay schedules →</a>':'')+'</div>';}
