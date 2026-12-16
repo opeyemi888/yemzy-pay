@@ -132,7 +132,11 @@
       info.append(title, meta);
       const amount = document.createElement("strong");
       amount.textContent = run.is_sandbox ? "Sandbox" : money(run.total_obligation_kobo);
-      row.append(info, amount);
+      const view = document.createElement("a");
+      view.href = "payroll-detail.html?run=" + encodeURIComponent(run.id);
+      view.className = "payroll-run-view";
+      view.textContent = "View details";
+      row.append(info, amount, view);
       target.append(row);
     });
   }
