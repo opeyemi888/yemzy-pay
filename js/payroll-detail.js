@@ -56,7 +56,8 @@ function renderItems(items,r){
    }catch(e){error(e.message||"Could not save salary changes.");}
   }));}
   const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+item.payment_status;card.append(paid);
-  if(item.payments?.length){const hist=document.createElement("div");hist.className="payment-history";hist.textContent=item.payments.map(p=>dateLabel(p.payment_date)+" · "+money(p.amount_kobo)+" · "+p.payment_method+(p.payment_reference?" · Ref "+p.payment_reference:"")).join(" | ");card.append(hist);}
+  if(item.payments?.length){const hist=document.createElement("div");hist.className="payment-history";hist.textContent="Confirmed: "+item.payments.map(p=>dateLabel(p.payment_date)+" · "+money(p.amount_kobo)+" · "+p.payment_method+(p.payment_reference?" · Ref "+p.payment_reference:"")).join(" | ");card.append(hist);}
+  if(item.payment_failures?.length){const hist=document.createElement("div");hist.className="payment-history payment-failure-history";hist.textContent="Failed attempts: "+item.payment_failures.map(p=>dateLabel(p.attempt_date)+" · "+money(p.attempted_amount_kobo)+" · "+p.payment_method+" · "+p.failure_reason).join(" | ");card.append(hist);}
   if(["processing","partially_paid"].includes(r.status)&&!sandbox&&item.amount_paid_kobo<item.net_pay_kobo){
    const form=document.createElement("div");form.className="payment-entry";
    const amount=field("Amount (₦)","number");amount.input.min="0.01";amount.input.step="0.01";amount.input.max=((item.net_pay_kobo-item.amount_paid_kobo)/100).toFixed(2);
@@ -73,13 +74,25 @@ function renderItems(items,r){
      localStorage.removeItem(idKey);await load();
     }catch(e){error(e.message||"Could not record payment.");save.disabled=false;save.textContent="Record confirmed payment";}
    });
-   form.append(amount.wrap,method.wrap,date.wrap,ref.wrap,notes.wrap,save);card.append(form);
+   const failed=button("Record failed attempt","danger-button",async()=>{
+    const reason=prompt("Why did this payment attempt fail? Please provide at least 5 characters.");
+    if(reason===null)return;
+    if(reason.trim().length<5){error("Please provide a clear payment failure reason.");return;}
+    try{error("");failed.disabled=true;failed.textContent="Recording failure…";
+     const idKey=paymentKey(item.id,"failed");
+     await rpc("record_payroll_payment_failure",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
+      p_amount_kobo:parseKobo(amount.input.value),p_payment_method:method.input.value,p_attempt_date:date.input.value,
+      p_idempotency_key:idKey,p_failure_reason:reason.trim(),p_payment_reference:ref.input.value.trim()||null});
+     localStorage.removeItem(idKey);await load();
+    }catch(e){error(e.message||"Could not record the failed payment attempt.");failed.disabled=false;failed.textContent="Record failed attempt";}
+   });
+   form.append(amount.wrap,method.wrap,date.wrap,ref.wrap,notes.wrap,save,failed);card.append(form);
   }
   box.append(card);
  });
 }
 function field(label,type){const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;wrap.append(input);return {wrap,input};}
-function paymentKey(itemId){const key="yemzy_pay_payment_key:"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
+function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
 async function submit(){if(busy)return;try{error("");busy=true;await rpc("submit_payroll_for_approval",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();}catch(e){error(e.message||"Could not submit payroll.");}finally{busy=false;}}
 async function review(decision){let reason=null;if(decision==="reject"){reason=prompt("Why are you rejecting this payroll? Please provide at least 10 characters.");if(reason===null)return;}if(!confirm(decision==="approve"?"Approve this payroll?":"Reject this payroll?"))return;try{error("");await rpc("review_payroll",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason});await load();}catch(e){error(e.message||"Could not review payroll.");}}
 async function release(){if(!confirm("Release this approved payroll for manual payment recording? YEMZY PAY will not transfer funds."))return;try{error("");await rpc("release_payroll_for_payment",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();}catch(e){error(e.message||"Could not release payroll.");}}
