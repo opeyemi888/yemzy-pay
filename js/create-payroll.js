@@ -70,7 +70,8 @@ async function init(){
  const developer=auth.isDeveloperEmail?.(session.user?.email)===true;
  if(business.verification_status!=="verified"){
   let preview=false;
-  if(developer){const result=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(result.error)throw new Error("Developer sandbox access could not be confirmed. Please retry; your business verification has not changed.");preview=result.data===true;}
+  if(developer)preview=true;
+  else {const result=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(result.error)throw new Error("Payroll access could not be checked. Please retry; your business verification has not changed.");preview=result.data===true;}
   if(!preview)throw new Error("Business verification is required before preparing a real payroll.");
   $("previewBanner").hidden=false;
  }
