@@ -6,10 +6,6 @@ on:
     branches:
       - main
       - yemzy-development
-    # Avoid a premature run when this workflow file is first added.
-    # Use workflow_dispatch after Pages is switched to GitHub Actions.
-    paths-ignore:
-      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:
