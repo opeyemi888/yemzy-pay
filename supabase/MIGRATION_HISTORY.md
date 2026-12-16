@@ -1,6 +1,6 @@
 # YEMZY PAY migration history reconciliation
 
-**Status: documentation and evidence only. No migration repair, database reset, schema migration, or production deployment was run while preparing this record.**
+**Status: This began as a read-only historical reconciliation. Since then, the Payroll schema and security extensions have been applied only to the isolated Development project and their SQL has been tracked on `yemzy-development`. No Production database, Production branch, or Production deployment was changed by this work.**
 
 ## Live Supabase migration rows
 
@@ -22,7 +22,7 @@ Read from each project's Supabase migration history on 2026-12-16.
 | `20261215200034` | `add_secure_business_registration_update` |
 | `20261215230041` | `harden_internal_audit_and_rls_helper` |
 
-Production currently reports 11 applied migration rows.
+Production currently reports 11 applied migration rows. No Production migration was applied as part of the Payroll work.
 
 ### Development — `yemzy-pay-development` (`ufvgojmafmmwgfuohxph`)
 
@@ -35,9 +35,23 @@ Production currently reports 11 applied migration rows.
 | `20261216002538` | `enable_developer_only_maintenance_api_guard` |
 | `20261216070953` | `make_maintenance_guard_security_invoker` |
 | `20261216071212` | `optimize_profile_rls_auth_uid_initplans` |
+| `20261216112733` | `dev_only_payroll_preview_access` |
+| `20261216121209` | `create_secure_payroll_core` |
+| `20261216121236` | `harden_payroll_role_null_checks` |
+| `20261216121303` | `restrict_payroll_salary_access_to_business_owner` |
+| `20261216121310` | `enforce_owner_only_payroll_permissions` |
+| `20261216121325` | `add_payroll_frequency_and_filter_employee_cycles` |
+| `20261216121506` | `add_full_payroll_draft_item_amount_edit` |
+| `20261216121722` | `harden_payroll_idempotency_and_duplicate_periods` |
+| `20261216121754` | `tighten_payroll_input_null_validation` |
+| `20261216121843` | `include_pay_frequency_in_payroll_lists` |
+| `20261216122032` | `add_payroll_failed_payment_attempts` |
+| `20261216122040` | `include_failed_attempts_in_payroll_detail` |
+| `20261216122711` | `require_verified_business_for_payroll_release_and_payments` |
+| `20261216122902` | `exclude_unapproved_drafts_from_payroll_totals` |
+| `20261216122927` | `validate_null_payroll_history_pagination` |
 
-Development currently reports 7 applied migration rows.
-
+Development currently reports 22 applied migration rows.
 ## Files currently tracked in Git
 
 ### `main`
@@ -50,17 +64,9 @@ The ten earlier production migration rows have no corresponding SQL files in the
 
 ### `yemzy-development`
 
-The repository tree currently contains:
+The repository tree contains the 22 Development migration files listed in the live migration table above. Each applied Development migration has a matching tracked SQL file. The Development-only payroll preview migration is intentionally absent from Production and must never be copied into `main`.
 
-- `supabase/migrations/20261215225810_initial_yemzy_pay_schema.sql`
-- `supabase/migrations/20261215225949_harden_rls_auto_enable_permissions.sql`
-- `supabase/migrations/20261215230926_align_dev_table_grants_with_production.sql`
-- `supabase/migrations/20261215235835_harden_future_public_object_defaults_and_verification_trigger_acl.sql`
-- `supabase/migrations/20261216002538_enable_developer_only_maintenance_api_guard.sql`
-- `supabase/migrations/20261216070953_make_maintenance_guard_security_invoker.sql`
-- `supabase/migrations/20261216071212_optimize_profile_rls_auth_uid_initplans.sql`
-
-The seven development files correspond to the seven development migration rows. They are not a replacement for the missing historical production migration files.
+The Production-only historical helper migration is kept out of the Development migration directory. Development already has the equivalent RLS-helper and private-audit protections through its own baseline and hardening migrations.
 
 ### `yemzy-release-candidate`
 
@@ -89,11 +95,15 @@ Verified from live project metadata:
 - Development maintenance guard is configured as `pgrst.db_pre_request=public.yemzy_maintenance_guard`; the developer JWT passed the guard and an ordinary authenticated JWT was rejected with the maintenance 503 response.
 - Development maintenance guard runs as `SECURITY INVOKER` after the 2026-12-16 hardening migration.
 - The two `public.profiles` RLS policies now wrap `auth.uid()` in a scalar subquery to avoid repeated per-row evaluation.
-- Production had 11 migration rows; development had 3.
+- Production has 11 migration rows; Development has 22.
 - The current `main` and `yemzy-development` migration-file inventories are listed above.
-- Both environments had the same inspected application table columns, constraints, indexes, triggers, policies, RLS flags, and function definitions at the prior schema comparison; table ACL hashes matched. The trigger-only `protect_business_verification()` function had a tighter PUBLIC execute ACL in development than production.
+- Before the Payroll extension, both environments had matching inspected application schemas. Development now intentionally diverges from Production: it contains private Payroll tables and Payroll RPCs that have not been added to Production. Do not describe the current schemas as identical.
 - The application code inspected for dashboard, workforce overview, settings, setup, and business-finance pages uses the expected scoped RPCs for employee/workforce and financial data; no direct `.from("employees")` call was found in those inspected files.
 - `js/auth.js` points to the production project on `main` and the development project on `yemzy-development`.
+- The Development-only `is_dev_payroll_preview(uuid)` function is restricted to the email-confirmed developer who owns the requested business. It is not a business-verification override and cannot approve or release sandbox payroll. The function does not exist in Production.
+- Development Payroll tables (`payroll_runs`, `payroll_items`, `payroll_payments`, `payroll_payment_failures`, `payroll_audit_log`) have RLS enabled and no direct table privileges for `authenticated`; salary and payment access goes through owner-checked RPCs.
+- Server-side checks now require verified business status before payroll submission, release, confirmed payment recording, and failed-payment recording.
+- Transactional tests covered draft creation/editing, duplicate-period protection, sandbox approval blocking, non-member denial, unverified-business denial, partial payment, failed attempts, final payment, idempotent retries, audit history, and detail retrieval. Test transactions were rolled back; no test payroll/payment rows remain.
 
 Not yet verified:
 
