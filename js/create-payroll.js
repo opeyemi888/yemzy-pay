@@ -13,8 +13,17 @@ function empty(title,description,link){$("scheduleGroups").innerHTML='<div class
 function groupKey(r){return [r.period_start,r.period_end,r.pay_frequency,r.custom_interval_value??"",r.custom_interval_unit??""].join("|");}
 function groupLabel(g){if(g.frequency==="custom")return "Every "+g.customValue+" "+g.customUnit+" payroll";return ({daily:"Daily payroll",weekly:"Weekly payroll",monthly:"Monthly payroll",quarterly:"Quarterly payroll"})[g.frequency]||"Payroll";}
 function buildGroups(rows){
+ // Show only the next scheduled occurrence for each employee. The RPC returns
+ // a calendar of occurrences; rendering every occurrence made daily payroll
+ // look like dozens of already-created drafts.
+ const nextByEmployee=new Map();
+ rows.forEach(r=>{
+  const id=String(r.employee_id);
+  const current=nextByEmployee.get(id);
+  if(!current||String(r.payday_date)<String(current.payday_date))nextByEmployee.set(id,r);
+ });
  const map=new Map();
- rows.forEach(r=>{const key=groupKey(r);if(!map.has(key))map.set(key,{key,periodStart:r.period_start,periodEnd:r.period_end,frequency:r.pay_frequency,customValue:r.custom_interval_value,customUnit:r.custom_interval_unit,employees:[],runId:r.existing_run_id,runStatus:r.existing_run_status});map.get(key).employees.push(r);});
+ Array.from(nextByEmployee.values()).forEach(r=>{const key=groupKey(r);if(!map.has(key))map.set(key,{key,periodStart:r.period_start,periodEnd:r.period_end,frequency:r.pay_frequency,customValue:r.custom_interval_value,customUnit:r.custom_interval_unit,employees:[],runId:r.existing_run_id,runStatus:r.existing_run_status});map.get(key).employees.push(r);});
  return Array.from(map.values()).map(g=>{g.employees.sort((a,b)=>String(a.employee_name).localeCompare(String(b.employee_name)));g.dates=g.employees.map(e=>e.payday_date).sort();g.earliest=g.dates[0];g.latest=g.dates[g.dates.length-1];g.total=g.employees.reduce((n,e)=>n+Number(e.salary_kobo||0),0);return g;}).sort((a,b)=>a.earliest.localeCompare(b.earliest)||a.periodStart.localeCompare(b.periodStart));
 }
 function statusFor(g,today){if(g.latest<today)return{label:"Overdue",cls:"overdue"};if(g.earliest<=today)return{label:g.earliest===today&&g.latest===today?"Due today":"Payday in this period",cls:"due"};return{label:"Upcoming",cls:""};}
@@ -44,7 +53,7 @@ async function init(){
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);business=businesses.find(b=>b.business_id===saved)||businesses[0];if(scoped)localStorage.setItem(scoped,business.business_id);
  if(business.member_role!=="owner")throw new Error("Only the business owner can prepare payroll.");
  if(business.verification_status!=="verified"){const {data:preview,error:previewError}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(previewError||preview!==true)throw new Error("Business verification is required before preparing payroll.");$("previewBanner").hidden=false;}
- const today=dateISO(new Date()),from=shift(today,-30),to=shift(today,60);
+ const today=dateISO(new Date()),from=today,to=shift(today,60);
  const [scheduleResult,employeeResult]=await Promise.all([supabase.rpc("get_payroll_schedule",{p_business_id:business.business_id,p_from_date:from,p_to_date:to}),supabase.rpc("list_employees_owner_with_schedule",{p_business_id:business.business_id})]);
  if(scheduleResult.error)throw scheduleResult.error;if(employeeResult.error)throw employeeResult.error;
  const rows=Array.isArray(scheduleResult.data)?scheduleResult.data:[],active=Array.isArray(employeeResult.data)?employeeResult.data.filter(e=>e.status==="active"):[];
