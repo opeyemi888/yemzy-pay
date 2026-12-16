@@ -1,0 +1,1 @@
+alter table public.business_documents alter column storage_bucket set default 'yemzy-business-documents';
