@@ -601,12 +601,14 @@
         return "Pay frequency unavailable";
       }
       function updateStatistics() {
+        // Always derive the summary from the same complete, non-archived
+        // employee array that feeds the directory (never from search results).
         const total = employees.length;
-        const active = employees.filter(employee => employee.status === "active").length;
-        const inactive = employees.filter(employee => employee.status === "inactive").length;
-        totalEmployees.textContent = total;
-        activeEmployees.textContent = active;
-        inactiveEmployees.textContent = inactive;
+        const active = employees.filter(employee => String(employee.status || "").trim().toLowerCase() === "active").length;
+        const inactive = employees.filter(employee => String(employee.status || "").trim().toLowerCase() !== "active").length;
+        totalEmployees.textContent = String(total);
+        activeEmployees.textContent = String(active);
+        inactiveEmployees.textContent = String(inactive);
       }
       function getInitials(name) {
         return String(name || "Employee").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
@@ -646,6 +648,9 @@
         `;
       }
       function renderEmployees() {
+        // Refresh summary whenever the directory is rendered so cards cannot
+        // remain stale after employee data has loaded or filters change.
+        updateStatistics();
         const searchTerm = employeeSearch.value.trim().toLowerCase();
         const sourceEmployees = showingArchived ? archivedEmployees : employees;
         const filteredEmployees = sourceEmployees.filter(employee => {
