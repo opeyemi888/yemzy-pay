@@ -29,7 +29,7 @@ These are **missing historical source files**, not six unapplied migrations. The
 Read-only catalog inspection of the live Development database recorded:
 
 - Schemas inventoried: `public`, `private`.
-- 56 application tables/views were listed across those schemas (see the live database catalog for exact current definitions).
+- 57 application base tables were listed across those schemas (see the live database catalog for exact current definitions).
 - 175 routines across those schemas, of which 172 are SECURITY DEFINER.
 - 26 non-internal triggers.
 - 265 indexes.
