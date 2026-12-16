@@ -280,7 +280,7 @@ Verification used rolled-back transactions:
 - A Starter-only entitlement edit created a history record and did not create or modify the corresponding Free plan row.
 - The transactions were rolled back; no plan, entitlement, subscription, business, employee or payroll data was changed by these tests.
 
-At the 2026-12-16 15:55 UTC checkpoint, live Development migration history reports 54 applied migrations. The five original Business/Enterprise migration SQL bodies from versions `20261216151517` through `20261216151911` remain the only known missing tracked migration files. Do not reset, rebase, clone-and-replay, or promote this Development database until those exact SQL bodies have been recovered and committed.
+At the 2026-12-16 15:55 UTC checkpoint, live Development migration history reports 55 applied migrations. The five original Business/Enterprise migration SQL bodies from versions `20261216151517` through `20261216151911` remain the only known missing tracked migration files. Do not reset, rebase, clone-and-replay, or promote this Development database until those exact SQL bodies have been recovered and committed.
 
 The feature catalogue currently contains 13 active features, but all four active plan entitlement matrices remain intentionally unpopulated and all four active plan enforcement switches remain off. The legacy Enterprise record is inactive and retained only for historical reference. This is deliberate: the commercial Free/Starter/Professional/Business limits and inclusions have not been finalised, so no invented limits have been applied to customer access. The backend now prevents enforcement from being activated before each plan's full feature matrix is configured.
 
@@ -309,3 +309,10 @@ The exact applied migration filenames for the two preceding entitlement guards h
 
 
 Migration reconciliation after the latest two security migrations: Development has 54 applied migration rows and 49 tracked SQL migration files. The only five missing tracked SQL bodies are the exact versions `20261216151517` through `20261216151911` listed above. The latest successful Pages run 433 deployed the Development code commit; the later documentation-only update does not change application code.
+
+
+## Organisation member lifecycle foundation (Development only)
+
+Migration `20261216155758_add_organisation_invitation_and_membership_lifecycle` adds a private organisation invitation table with SHA-256 token hashes, seven-day expiry, one pending invitation per email, verified-email acceptance, inviter permission revalidation, optional organisation custom-role assignment, revocation, member listing and member removal. Organisation member-management permissions are checked server-side; custom-role creation and assignment cannot delegate permissions the actor does not hold. Organisation owners cannot be removed or replaced through these RPCs. Direct table privileges are revoked and RLS is enabled.
+
+Rolled-back tests passed for organisation creation, custom role creation, invitation creation/listing, duplicate pending invitation rejection, revocation, revoked-token replay rejection, email-mismatch rejection, non-member read denial and non-member invite denial. All fixtures and invitation rows were rolled back. A successful acceptance by a second verified user still requires a dedicated second test account; email delivery and organisation-management frontend screens are not yet connected. No organisation seat quota was invented because the agreed entitlement catalogue currently defines team seats at the business scope only.
