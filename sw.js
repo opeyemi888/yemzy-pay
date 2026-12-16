@@ -1,18 +1,21 @@
 "use strict";
-const CACHE_NAME = "yemzy-pay-pwa-v29";
+const CACHE_NAME = "yemzy-pay-pwa-v30";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./maintenance.html",
-  "./index.html",
   "./login.html",
   "./register.html",
   "./forgot-password.html",
   "./reset-password.html",
   "./dashboard.html",
+  "./employees.html",
+  "./payroll.html",
   "./manifest.webmanifest",
   "./assets/appearance.css",
+  "./assets/payroll.css",
   "./js/appearance.js",
+  "./js/payroll.js",
   "./js/premium.js",
   "./assets/yemzy-app-icon.svg",
   "./assets/yemzy-logo.svg",
@@ -59,7 +62,7 @@ self.addEventListener("fetch", event => {
   }
 
   const url = new URL(request.url);
-  if (!/.(?:html|css|js|svg|webmanifest)$/.test(url.pathname)) return;
+  if (!/\.(?:html|css|js|svg|webmanifest)$/.test(url.pathname)) return;
   event.respondWith(
     fetch(request).then(response => {
       if (response && response.ok) {
