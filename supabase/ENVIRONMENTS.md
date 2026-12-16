@@ -25,7 +25,7 @@ The Development project now includes the secure Payroll data model and RPC layer
 - Private Payroll tables: `payroll_runs`, `payroll_items`, `payroll_payments`, `payroll_payment_failures`, and `payroll_audit_log`.
 - All five tables have RLS enabled and no direct `authenticated` table privileges. The browser uses scoped RPCs; the client cannot directly read or write payroll salary/payment tables.
 - Payroll salary details and payment actions are owner-only at launch. Team salary and approval permissions are not enabled yet.
-- Business verification is checked server-side before payroll submission, release for payment, confirmed payment recording, and failed-payment recording.
+- Business verification is checked server-side before payroll submission, approval/rejection review, release for payment, confirmed payment recording, and failed-payment recording.
 - `is_dev_payroll_preview(uuid)` is a Development-only UI/testing exemption for the email-confirmed developer who owns the business. It does not change verification status or enable approval/payment for sandbox drafts. **Never copy this function or its migration into Production.**
 - The Payroll tables currently contain no payroll runs, items, confirmed payments, failed attempts, or payroll audit rows. Transactional tests used temporary fixtures and rolled back all changes.
 - The Development project does contain test account/business/employee data. The test business remains `unverified`; no verification status was changed permanently.
