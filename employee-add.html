@@ -388,7 +388,13 @@
         workingDaysGroup.hidden = selected !== "daily";
         paydayWeekdayGroup.hidden = selected !== "weekly";
         paydayMonthGroup.hidden = !["monthly","quarterly"].includes(selected);
-        customAnchorHint.hidden = selected !== "custom";
+        customAnchorHint.hidden = !["custom","quarterly"].includes(selected);
+        const anchorHint = document.getElementById("cycleAnchorHintText");
+        if (anchorHint) anchorHint.textContent = selected === "quarterly"
+          ? "The 3-month cycle starts in the month of the employee's start date. If no start date is entered, it starts this month."
+          : "The repeating cycle starts from the employee's employment start date. If no start date is entered, it starts today.";
+        const paydayDayLabel = document.querySelector('label[for="paydayDayOfMonth"]');
+        if (paydayDayLabel) paydayDayLabel.textContent = selected === "quarterly" ? "Which date in each 3-month cycle?" : "Which date each month?";
         paydayWeekday.disabled = selected !== "weekly";
         paydayDayOfMonth.disabled = !["monthly","quarterly"].includes(selected) || paydayMonthEnd.checked;
         paydayMonthEnd.disabled = !["monthly","quarterly"].includes(selected);
