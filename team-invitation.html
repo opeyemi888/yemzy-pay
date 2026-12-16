@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142B4A">
+  <title>Accept team invitation | YEMZY PAY</title>
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/appearance.js" defer></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#F4F7FA;color:#263445;font-family:Inter,system-ui,sans-serif}
+    main{width:min(100%,460px);padding:26px;border:1px solid #E2E8F0;border-radius:18px;background:#fff;box-shadow:0 12px 36px rgba(20,43,74,.09)}
+    h1{margin:0 0 8px;color:#142B4A;font-size:24px}p{color:#64748B;font-size:13px;line-height:1.6}
+    .invitation-status{margin:18px 0;padding:13px;border:1px solid #E2E8F0;border-radius:10px;background:#F7F9FC;font-size:12px;line-height:1.6}
+    .invitation-status.error{border-color:#F1C9CC;background:#FFF4F4;color:#A82028}.invitation-status.success{border-color:#CBEBDD;background:#F0FAF5;color:#087B5A}
+    button{width:100%;min-height:45px;border:0;border-radius:10px;background:#142B4A;color:#fff;font-size:13px;font-weight:800}button:disabled{opacity:.5}
+    a{color:#0F9D75;font-size:12px;font-weight:700}
+    html[data-theme="dark"] body{background:#0B1422;color:#E5EDF6}html[data-theme="dark"] main{background:#142238;border-color:#293B52}html[data-theme="dark"] h1{color:#E5EDF6}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Join a business team</h1>
+    <p>You're opening a private YEMZY PAY team invitation. Sign in with the verified email address the invitation was sent to.</p>
+    <div class="invitation-status" id="invitationStatus" role="status" aria-live="polite">Checking invitation…</div>
+    <button id="acceptInvitation" type="button" disabled>Accept invitation</button>
+    <p><a href="./login.html">Return to sign in</a></p>
+  </main>
+  <script src="./js/auth.js"></script>
+  <script src="./js/team-invitation.js"></script>
+</body>
+</html>
