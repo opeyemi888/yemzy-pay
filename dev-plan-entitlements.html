@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YEMZY PAY Development Plan Setup</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:760px;margin:20px auto;background:white;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}.warn{background:#FFFBEB;color:#92400E}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px}.btn:disabled{opacity:.5}.bar{height:8px;background:#E2E8F0;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#0F9D75}
+</style></head><body><main class="card">
+<h1>YEMZY PAY — Development Plan Entitlements</h1>
+<p>Restricted Development-only tool. Saves the founder-approved matrix using the audited Supabase admin RPC. It does not connect to Production.</p>
+<div id="account" class="status">Checking signed-in admin session…</div>
+<div id="preview" class="status">Preparing entitlement matrix…</div>
+<div class="status warn"><b>Important:</b> Enforcement stays OFF. Deferred integrations, AI assistant, backups and dedicated account services remain disabled until their services are ready.</div>
+<div class="bar"><span id="progress"></span></div>
+<button id="save" class="btn" disabled>Save approved Development plan settings</button>
+<div id="result" class="status" aria-live="polite">Waiting for verification.</div>
+</main><script>
+"use strict";
+const URL="https://ufvgojmafmmwgfuohxph.supabase.co";
+const KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
+const UID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
+const db=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+const plans=["free","starter","professional","business"];
+const keys=[
+"business.branches","business.departments","documents.business_records","documents.employee_records","documents.storage_limit",
+"employees.leave_management","employees.lifecycle_management","enterprise.account_management",
+"integrations.accounting","integrations.attendance","integrations.banking","integrations.hr",
+"organisation.command_center","organisation.multiple_businesses","payroll.approval_workflows","payroll.bulk_workspace",
+"payroll.guardian","payroll.intelligence_assistant","payroll.salary_structures","platform.secure_api","platform.webhooks",
+"reports.advanced","reports.executive_intelligence","security.audit_trails","security.backups_disaster_recovery",
+"team.custom_roles","team.user_seats","workforce.advanced_management","workforce.employee_limit",
+"workforce.institutional_management","workforce.multi_branch_assignment"
+];
+const enabled={
+"business.branches":["business"],
+"business.departments":["professional","business"],
+"documents.business_records":["professional","business"],
+"documents.employee_records":["professional","business"],
+"employees.leave_management":["business"],
+"employees.lifecycle_management":["business"],
+"organisation.command_center":["business"],
+"organisation.multiple_businesses":["business"],
+"payroll.approval_workflows":["professional","business"],
+"payroll.bulk_workspace":["starter","professional","business"],
+"payroll.guardian":["business"],
+"payroll.salary_structures":["professional","business"],
+"platform.secure_api":["business"],
+"platform.webhooks":["business"],
+"reports.advanced":["professional","business"],
+"reports.executive_intelligence":["business"],
+"security.audit_trails":["business"],
+"team.custom_roles":["professional","business"],
+"workforce.advanced_management":["business"],
+"workforce.institutional_management":["business"],
+"workforce.multi_branch_assignment":["business"]
+};
+const limits={
+"team.user_seats":{free:0,starter:2,professional:7,business:null},
+"workforce.employee_limit":{free:10,starter:30,professional:200,business:null},
+"business.branches":{free:null,starter:null,professional:null,business:null}
+};
+const sharedConfig={
+free:{draft_mode:"per_employee",payroll_history_months:1,payroll_run_employee_limit:10,dashboard_tier:"standard",business_overview:"none",financial_reports:"none",support_level:"standard"},
+starter:{draft_mode:"combined",payroll_history_months:6,payroll_run_employee_limit:30,dashboard_tier:"standard",business_overview:"basic",financial_reports:"basic",support_level:"standard"},
+professional:{draft_mode:"combined",payroll_history_months:24,payroll_run_employee_limit:200,dashboard_tier:"premium",business_overview:"full",financial_reports:"detailed_payroll_employee_salary_monthly_annual_pdf_excel_custom_dates",support_level:"high_priority"},
+business:{draft_mode:"combined",payroll_history_months:24,payroll_run_employee_limit:null,dashboard_tier:"premium",business_overview:"advanced",financial_reports:"executive_business_intelligence",support_level:"dedicated_account_management"}
+};
+const reason="Founder-approved Development subscription plan feature matrix.";
+function status(id,msg,kind){$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");}
+async function init(){
+ try{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  const u=data.session?.user;
+  if(!u||u.id!==UID||u.app_metadata?.platform_admin!==true){status("account","Access denied. Sign in to the Development app with the authorised founder account, then refresh this page.","err");return;}
+  status("account","Verified Development admin: "+u.email,"ok");
+  const [p,f]=await Promise.all([
+   db.from("subscription_plans").select("plan_code,is_active,entitlements_enforced").eq("is_active",true),
+   db.from("feature_catalog").select("feature_key,is_active").eq("is_active",true)
+  ]);
+  if(p.error)throw p.error;if(f.error)throw f.error;
+  const active=(p.data||[]).filter(x=>plans.includes(x.plan_code));
+  const found=(f.data||[]).map(x=>x.feature_key).sort();
+  if(active.length!==4)throw new Error("Expected four active plans; found "+active.length+".");
+  if(active.some(x=>x.entitlements_enforced))throw new Error("A plan already has enforcement enabled. Stopped without writing.");
+  if(found.length!==keys.length||keys.some(k=>!found.includes(k)))throw new Error("Feature catalogue differs from the reviewed 31-feature matrix. Stopped without writing.");
+  status("preview","Ready: "+(plans.length*keys.length)+" entitlement rows across Free, Starter, Professional and Business/Enterprise.\nPayroll value cap: none for every plan.\nFree payroll drafts: separate per employee.\nPaid-plan drafts: one combined editable draft.\nEmployee caps: 10 / 30 / 200 / unlimited. Archived and inactive employee counting still requires enforcement review.\nHistory: 1 / 6 / 24 / 24 months.\nPlan enforcement: OFF for all four plans.\nLegacy Enterprise: excluded.","ok");
+  $("save").disabled=false;
+ }catch(e){status("preview","Pre-check failed: "+(e.message||String(e)),"err");}
+}
+$("save").addEventListener("click",async()=>{
+ $("save").disabled=true;let done=0,errors=[];
+ const total=plans.length*keys.length;
+ status("result","Saving entitlement rows through the protected admin RPC…");
+ for(const plan of plans){
+  for(const key of keys){
+   const on=(enabled[key]||[]).includes(plan);
+   let limit=null;
+   if(limits[key])limit=limits[key][plan];
+   const config=key==="payroll.bulk_workspace"?sharedConfig[plan]:{};
+   const args={p_plan_code:plan,p_feature_key:key,p_is_enabled:on,p_limit_value:limit,p_config:config,p_reason:reason};
+   const {error}=await db.rpc("platform_admin_set_plan_entitlement",args);
+   done++;$("progress").style.width=Math.round(done/total*100)+"%";
+   if(error)errors.push(plan+" / "+key+": "+error.message);
+   status("result","Processed "+done+" / "+total+" rows.\nLatest: "+plan+" / "+key+(error?" — FAILED":" — saved"));
+  }
+ }
+ if(errors.length){
+  status("result","Saved with "+errors.length+" error(s). Do NOT enable enforcement.\n"+errors.join("\n"),"err");
+  $("save").textContent="Retry configuration";$("save").disabled=false;
+ }else{
+  status("result","SUCCESS: All "+done+" plan entitlement rows were saved through the audited admin RPC. Enforcement remains OFF.\nPlease return to ChatGPT for independent database verification.","ok");
+  $("save").textContent="Development plan settings saved";
+ }
+});
+init();
+</script></body></html>
