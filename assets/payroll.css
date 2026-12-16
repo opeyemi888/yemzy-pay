@@ -399,3 +399,10 @@ html[data-theme="dark"] body .mobile-overlay{background:rgba(0,0,0,.66)!importan
 .payroll-trend-row span{color:var(--muted,#64748b)}
 .payroll-trend-row strong{color:var(--text,#263445)}
 html[data-theme="dark"] .payroll-activity-row strong,html[data-theme="dark"] .payroll-trend-row strong{color:#edf4ff}
+
+.payroll-trend-row{display:grid;grid-template-columns:58px minmax(0,1fr) 112px;align-items:center;gap:10px}
+.payroll-trend-track{height:12px;border-radius:20px;background:#e7edf4;overflow:hidden}
+.payroll-trend-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,#142b4a,#0f9d75)}
+.payroll-trend-row strong{text-align:right}
+html[data-theme="dark"] .payroll-trend-track{background:#30445b}
+@media(max-width:520px){.payroll-trend-row{grid-template-columns:42px minmax(0,1fr) 90px;font-size:11px}}
