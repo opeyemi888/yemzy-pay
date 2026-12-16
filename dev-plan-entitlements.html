@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YEMZY PAY Development Plan Setup</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YEMZY PAY Development Plan Setup</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:760px;margin:20px auto;background:white;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}.warn{background:#FFFBEB;color:#92400E}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px}.btn:disabled{opacity:.5}.bar{height:8px;background:#E2E8F0;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#0F9D75}
 </style></head><body><main class="card">
@@ -16,7 +16,20 @@
 const URL="https://ufvgojmafmmwgfuohxph.supabase.co";
 const KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 const UID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
-const db=window.supabase.createClient(URL,KEY);
+let db=null;
+function loadSupabase(){
+ return new Promise((resolve,reject)=>{
+  if(window.supabase?.createClient){resolve();return;}
+  const urls=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
+  let i=0;
+  const next=()=>{
+   if(window.supabase?.createClient){resolve();return;}
+   if(i>=urls.length){reject(new Error("Could not load the Supabase library from either CDN. Check your internet connection or try another browser."));return;}
+   const s=document.createElement("script");s.src=urls[i++];s.onload=()=>window.supabase?.createClient?resolve():next();s.onerror=next;document.head.appendChild(s);
+  };
+  next();
+ });
+}
 const $=id=>document.getElementById(id);
 const plans=["free","starter","professional","business"];
 const keys=[
@@ -67,7 +80,14 @@ const reason="Founder-approved Development subscription plan feature matrix.";
 function status(id,msg,kind){$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");}
 async function init(){
  try{
-  const {data,error}=await db.auth.getSession();if(error)throw error;
+  status("account","Loading secure sign-in check…");
+  await loadSupabase();
+  db=window.supabase.createClient(URL,KEY);
+  const sessionCheck=await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("The Development sign-in check timed out. Reopen the Development app, sign in, then return here.")),15000))
+  ]);
+  const {data,error}=sessionCheck;if(error)throw error;
   const u=data.session?.user;
   if(!u||u.id!==UID||u.app_metadata?.platform_admin!==true){status("account","Access denied. Sign in to the Development app with the authorised founder account, then refresh this page.","err");return;}
   status("account","Verified Development admin: "+u.email,"ok");
@@ -110,5 +130,6 @@ $("save").addEventListener("click",async()=>{
   $("save").textContent="Development plan settings saved";
  }
 });
-init();
+window.addEventListener("error",e=>status("account","Page error: "+(e.message||"JavaScript failed to load."),"err"));
+init().catch(e=>{status("account","Setup could not start: "+(e.message||String(e)),"err");status("preview","No entitlement settings were saved. Fix the issue and reload this page.","err");});
 </script></body></html>
