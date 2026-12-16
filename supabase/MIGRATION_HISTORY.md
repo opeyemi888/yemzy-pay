@@ -280,11 +280,11 @@ Verification used rolled-back transactions:
 - A Starter-only entitlement edit created a history record and did not create or modify the corresponding Free plan row.
 - The transactions were rolled back; no plan, entitlement, subscription, business, employee or payroll data was changed by these tests.
 
-Current live Development migration history reports 50 applied migrations. The five original Business/Enterprise migration SQL bodies from versions `20261216151517` through `20261216151911` remain the only known missing tracked migration files. Do not reset, rebase, clone-and-replay, or promote this Development database until those exact SQL bodies have been recovered and committed.
+At the 2026-12-16 15:55 UTC checkpoint, live Development migration history reports 53 applied migrations. The five original Business/Enterprise migration SQL bodies from versions `20261216151517` through `20261216151911` remain the only known missing tracked migration files. Do not reset, rebase, clone-and-replay, or promote this Development database until those exact SQL bodies have been recovered and committed.
 
 The feature catalogue currently contains 13 active features, but all four active plan entitlement matrices remain intentionally unpopulated and all four active plan enforcement switches remain off. The legacy Enterprise record is inactive and retained only for historical reference. This is deliberate: the commercial Free/Starter/Professional/Business limits and inclusions have not been finalised, so no invented limits have been applied to customer access. The backend now prevents enforcement from being activated before each plan's full feature matrix is configured.
 
-The latest code-change commit is `98c050a934315c2395f02efae970768c4c57b227`; its GitHub Pages deployment workflow completed successfully (run 423). A later documentation-only commit `ef030ef235d5da55bcbfdfcca46b6c850aa5493a` records this verification. The successful workflow confirms the combined site deployment job succeeded; it does not mean the unfinished Business/Enterprise frontend screens are complete. The Development branch is currently 176 commits ahead of and 17 commits behind `main`; no merge or rebase was performed, and Production remains untouched.
+The latest verified Development code/documentation commit at this checkpoint is `cbb5b0c4721e669905f2ee0aec3189a228bfa793`; GitHub Pages workflow run `49838919427` (run 433) completed successfully. This confirms the Development site deployment job succeeded; it does not mean unfinished Business/Enterprise frontend screens are complete. The Development branch is currently 186 commits ahead of and 17 commits behind `main`; no merge or rebase was performed, and Production remains untouched.
 
 
 ## Four-plan subscription catalogue correction (Development only)
@@ -294,3 +294,15 @@ Migration `20261216155218_consolidate_business_and_enterprise_into_four_plans` r
 Verification after the migration: Development reports exactly four active plans, one inactive legacy Enterprise record, zero Enterprise subscriptions, and all four active plans still have enforcement disabled. Production was not changed.
 
 The exact applied migration filenames for the two preceding entitlement guards have also been corrected to match the live database versions `20261216154106` and `20261216154149`. The earlier incorrectly timestamped duplicate files were removed from `yemzy-development`.
+
+
+## Follow-up security and four-plan verification (Development only — 2026-12-16 15:55 UTC)
+
+- Four active subscription plans are now Free, Starter, Professional and Business. The legacy Enterprise plan row remains inactive for historical reference; a database constraint prevents any fifth active plan code. No Enterprise subscriptions existed to migrate, and the existing Free subscription remains unchanged. All four active plan entitlement matrices remain empty and enforcement remains disabled until commercial limits and inclusions are agreed.
+- Migration `20261216155218_consolidate_business_and_enterprise_into_four_plans` records the four-plan change.
+- Migration `20261216155401_scope_business_structure_to_branch_and_department_permissions` changes `get_business_structure` so branch and department lists are filtered by the caller's corresponding scoped view permissions. A rolled-back test confirmed an owner can retrieve the business structure and a non-member is denied.
+- Migration `20261216155441_pin_business_registration_rpc_search_path` pins the business-registration update RPC to an empty search path. A catalog check confirmed the setting.
+- A read-only grants check found zero public tables without RLS policies that still grant SELECT to anon or authenticated. This is why the advisor's RLS-enabled/no-policy informational findings are not automatically direct-access vulnerabilities; private and sensitive application tables remain accessed through scoped RPCs.
+- Catalog inspection found the public SECURITY DEFINER functions use an empty search path, except the internal RLS auto-enable trigger function which pins `pg_catalog`; anon execution is revoked from the inspected functions. The advisor still reports 77 signed-in-callable SECURITY DEFINER RPCs because authenticated RPC access is intentional for these API functions, but each remains subject to manual function-level authorization review.
+- The latest advisor still reports leaked-password protection disabled. This is a Supabase Auth project setting and remains a pre-launch action in the Supabase dashboard; it was not changed by SQL.
+- Five applied migration bodies remain missing from the GitHub migration directory: versions `20261216151517` through `20261216151911`. Do not reset, rebase, clone-and-replay or promote Development until these exact source bodies are recovered and tracked.
