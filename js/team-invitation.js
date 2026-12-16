@@ -70,6 +70,9 @@
       if (!auth) throw new Error("Secure sign-in is unavailable. Please refresh this page.");
 
       const client = auth.getSupabaseClient();
+      const session = await auth.requireAuth();
+      if (!session) return;
+
       const { data: preview, error: previewError } = await client.rpc(
         "get_business_invitation_preview",
         { p_invitation_token: token }
@@ -85,9 +88,6 @@
 
       invitation = preview;
       showDetails(preview);
-
-      const session = await auth.requireAuth();
-      if (!session) return;
 
       const { data: userData, error: userError } = await client.auth.getUser();
       if (userError || !userData.user) throw new Error("Your session has expired. Please sign in again.");
