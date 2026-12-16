@@ -365,3 +365,23 @@ Important remaining constraints:
 - No Edge Functions currently exist in Development. Secure external API/webhook delivery, provider integrations, anomaly detection, assistant workflows, Command Center and backup/restore automation remain future implementation work.
 - The Development login/registration experience remains restricted to the existing test developer accounts during maintenance. This work does not enable public self-registration in Development.
 - No Production database, main branch, Production Pages deployment or Production settings were changed.
+
+## API credential and webhook foundations (Development only — 2026-12-16)
+
+Three additional migrations are applied and tracked:
+- 20261216190704_enterprise_api_keys_and_webhook_delivery_foundation: creates private business API-key records (SHA-256 hash only; the raw key is returned once at creation), permission-scoped key creation/list/revocation RPCs, private webhook endpoint and delivery tables, Vault-backed per-endpoint signing secrets, endpoint management RPCs, service-role-only API-key authentication, event enqueue, delivery claim/completion and signing-secret retrieval RPCs. Direct anon/authenticated table access is revoked and RLS is enabled.
+- 20261216190724_enterprise_api_key_and_webhook_security_corrections: corrects the API-key token length validation and rejects IPv6 literal webhook URLs in addition to local/private host patterns.
+- 20261216190806_harden_webhook_delivery_retries_and_revocation: adds processing leases, reclaims stale processing jobs, fails deliveries after the retry ceiling, and marks pending/processing deliveries failed when an endpoint is revoked.
+
+Verification from Development catalog metadata:
+- The three new private tables have RLS enabled and no direct anon/authenticated SELECT privileges.
+- API key and webhook management RPCs are executable by authenticated users only and perform owner/permission checks; service-only authentication, enqueue, claim, completion and Vault-secret retrieval RPCs are not executable by anon or authenticated users and are granted to service_role only. All inspected new RPCs pin an empty search_path.
+- Vault currently contains only the pre-existing bank encryption secret; no webhook secret or test API key was created during this verification.
+- No critical Supabase security findings were returned. The security warning report contains the existing leaked-password protection setting and generic authenticated SECURITY DEFINER RPC warnings (96 findings); these RPCs require continued per-function review. Performance and health checks returned no warning-level findings at this checkpoint.
+
+Not yet complete:
+- No Edge Functions are deployed in Development. API key verification is a server-only primitive; there is not yet a public API gateway or documented business-resource API surface.
+- Webhook endpoint registration, secret storage and retry queue are present, but delivery is not yet dispatched. There is no worker/scheduler, and existing employee/payroll/business events have not yet been wired into the enqueue RPC. SSRF-safe DNS/IP validation and redirect handling must be implemented in the delivery worker before external delivery is enabled.
+- Accounting, banking, HR and attendance provider integrations are not connected. API key and webhook management frontend screens are not yet built.
+- The rollback-only API/webhook workflow test was blocked by the tool safety layer and was not executed; only schema, ACL, RLS and function-definition checks were completed. No test credentials or Vault secrets were created.
+- No Production database, main branch or Production deployment was changed.
