@@ -53,7 +53,7 @@ Production currently reports 11 applied migration rows. No Production migration 
 | `20261216123332` | `require_verified_business_for_payroll_review` |
 | `20261216123448` | `align_payroll_review_message_with_owner_only_policy` |
 
-Development currently reports 32 applied migration rows after the Business/Enterprise foundation and its trigger hardening follow-up.
+Development currently reports 37 applied migration rows after the Business/Enterprise backend work.
 ## Files currently tracked in Git
 
 ### `main`
@@ -126,7 +126,7 @@ Not yet verified:
 4. Reconcile grants intentionally; do not grant direct employee-table access merely to make the UI work.
 5. Resolve the production Auth leaked-password warning in the dashboard.
 6. Only after the evidence is complete, prepare a production migration plan and obtain explicit approval for the exact production change.
-\n\n## Employee-specific pay schedules and schedule-driven payroll (Development only)\n\nFive additional Development migrations were applied and committed to `yemzy-development`:\n\n- `20261216131724_add_employee_payday_schedules` adds per-employee payday weekday/date, month-end rule, working days, expected payment time, Africa/Lagos timezone, schedule anchor date, and configured state. It adds owner-only create/update/read RPCs. Existing employee rows are preserved and remain unconfigured until an owner sets their schedule.\n- `20261216132209_add_employee_payroll_schedule_workspace` adds the owner-only schedule query and schedule-validated draft creation RPC. It snapshots each employee's payday date/time/timezone into the payroll item.\n- `20261216132735_include_employee_payday_snapshots_in_payroll_detail` exposes those per-employee snapshots in payroll detail.\n- `20261216132847_limit_configured_custom_pay_schedules_to_calendar_units` limits configured custom intervals to days, weeks, months, or years. Hour-based cycles are not exposed because the current payroll periods are date-based.\n- `20261216132947_correct_custom_payroll_period_boundaries` corrects month-end custom cycle boundaries.\n\nThe Development database now has 32 applied migrations, with all 32 SQL files tracked in the Development branch. The employee directory total includes archived records; active/inactive figures remain separate. Existing schedule records were not guessed or backfilled. Owners must set a schedule for existing active employees before they appear in automatic payroll preparation. Daily schedules use selected working days; this is not an attendance system, so the owner must still confirm actual days worked and adjust the draft if needed. Expected payment time is a WAT reminder, not an automatic transfer. Payroll groups are created by pay frequency and pay period, while each employee keeps their own payday/time snapshot.\n\nSchedule tests covered daily working days, weekly weekday, monthly date, quarterly anchor month, custom month-end boundaries, weekly scheduled draft creation, and payroll-item payday snapshot persistence. All test fixtures and test payroll rows were rolled back.\n
+\n\n## Employee-specific pay schedules and schedule-driven payroll (Development only)\n\nFive additional Development migrations were applied and committed to `yemzy-development`:\n\n- `20261216131724_add_employee_payday_schedules` adds per-employee payday weekday/date, month-end rule, working days, expected payment time, Africa/Lagos timezone, schedule anchor date, and configured state. It adds owner-only create/update/read RPCs. Existing employee rows are preserved and remain unconfigured until an owner sets their schedule.\n- `20261216132209_add_employee_payroll_schedule_workspace` adds the owner-only schedule query and schedule-validated draft creation RPC. It snapshots each employee's payday date/time/timezone into the payroll item.\n- `20261216132735_include_employee_payday_snapshots_in_payroll_detail` exposes those per-employee snapshots in payroll detail.\n- `20261216132847_limit_configured_custom_pay_schedules_to_calendar_units` limits configured custom intervals to days, weeks, months, or years. Hour-based cycles are not exposed because the current payroll periods are date-based.\n- `20261216132947_correct_custom_payroll_period_boundaries` corrects month-end custom cycle boundaries.\n\nThe Development database now has 37 applied migrations. The first 32 migration SQL files are tracked in the Development branch; five later applied migrations still require their matching SQL files to be committed before this branch is considered migration-reproducible. The employee directory total includes archived records; active/inactive figures remain separate. Existing schedule records were not guessed or backfilled. Owners must set a schedule for existing active employees before they appear in automatic payroll preparation. Daily schedules use selected working days; this is not an attendance system, so the owner must still confirm actual days worked and adjust the draft if needed. Expected payment time is a WAT reminder, not an automatic transfer. Payroll groups are created by pay frequency and pay period, while each employee keeps their own payday/time snapshot.\n\nSchedule tests covered daily working days, weekly weekday, monthly date, quarterly anchor month, custom month-end boundaries, weekly scheduled draft creation, and payroll-item payday snapshot persistence. All test fixtures and test payroll rows were rolled back.\n
 
 ## Development data snapshot after employee/payroll testing
 
@@ -175,3 +175,39 @@ Not yet implemented or verified at this checkpoint:
 - Unified all-active-employee payroll draft across mixed pay frequencies; existing schedule-grouped payroll remains until its dedicated migration and tests are completed.
 - Live multi-user negative tests for custom roles, branch scoping and cross-business isolation.
 - Frontend integration and browser testing.
+
+
+## Additional Business/Enterprise work applied in Development
+
+The following five migrations have also been applied successfully to the Development Supabase project:
+
+- `20261216151517_business_enterprise_services`: entitlement administration, per-business entitlement overrides, entitlement checks for new branch/department/custom-role operations, private document bucket and Storage policies, document metadata RPCs, employee department assignment, and notification inbox/read RPCs.
+- `20261216151637_unified_mixed_frequency_payroll_batches`: mixed-frequency payroll run support, all-active employee candidate retrieval, one unified payroll draft, editable employee selection, per-employee pay-period snapshots and period editing.
+- `20261216151724_configurable_versioned_payroll_approvals`: versioned approval workflows, approval stages, multi-approver decisions, self-approval controls, workflow snapshots on payroll runs and approval progress retrieval.
+- `20261216151821_organisation_custom_roles_and_permission_engine`: organisation-scoped custom roles, composite tenant/scope constraints, permission evaluation helper, organisation workspace summary and immutable plan-entitlement history.
+- `20261216151911_seed_business_role_templates_and_permissions`: per-business built-in role templates for Business Admin, HR Manager, Payroll Manager, Finance Approver, Operations Manager, Branch Manager and Supervisor, plus permission listing and legacy membership-role mapping.
+
+**Migration tracking warning:** these five SQL bodies were applied successfully to Development through the Supabase migration tool, but their matching SQL files have not yet been committed to `supabase/migrations/`. Do not reset, rebase, clone-and-replay, or promote this Development database until those five migration files have been reconstructed and committed with the exact versions above. The live database migration history is authoritative for what has been applied; the GitHub migration folder is not yet a complete replayable record.
+
+The latest Business/Enterprise rollback tests passed for:
+- Unified payroll candidate retrieval including all active employees regardless of their individual pay frequency.
+- One mixed-frequency sandbox draft, employee removal/re-addition, individual employee period edits, and preservation of no-payment status.
+- A two-stage payroll approval workflow, sequential approval to final `approved`, and rejection stopping the payroll.
+- Self-approval rejection when the configured workflow disallows it.
+- Organisation creation, separate child business creation, organisation custom-role creation and organisation workspace listing.
+- Cross-business branch assignment rejection and authenticated direct-table privilege restrictions.
+
+At the latest Development snapshot, the existing business, employee and payroll records remained present; no real payment rows were created by these tests. The test transactions were rolled back.
+
+The latest Supabase advisor run reported no critical findings. Two warning categories remain: leaked-password protection is disabled, and the advisor flags signed-in-callable `SECURITY DEFINER` functions for review. The new RPCs pin `search_path` and perform explicit identity, membership, scope and role checks, but the warnings still require a broader security review before launch.
+
+Still not complete:
+- Populate the commercial feature/limit matrix for all five plans and test each plan's exact limits.
+- Integrate entitlement enforcement into every existing employee, team, payroll and document operation (the new helper currently covers only selected new operations).
+- Integrate custom permissions throughout every existing employee/payroll/report RPC, rather than only the new permission foundation and approval paths.
+- Add organisation-level consolidated financial reporting with explicit sensitive-data permissions.
+- Add complete team invitation, acceptance, removal and organisation membership lifecycle.
+- Add document upload UI, malware/content validation, signed-download flow and retention/expiry automation.
+- Connect notification creation to all relevant business events and add scheduled reminders.
+- Update the frontend to the unified payroll workspace and Business/Enterprise management screens.
+- Run multi-user end-to-end tests and browser tests.
