@@ -18,6 +18,18 @@
 - `20261215225949_harden_rls_auto_enable_permissions.sql` removes API-role execution permissions from the internal `public.rls_auto_enable()` event-trigger helper. The database event trigger can still call it internally.
 - `20261215230926_align_dev_table_grants_with_production.sql` aligns the five public-table grant sets with the inspected production grant set and removes PUBLIC/API-role execution from the trigger-only verification function. The employee UI uses scoped RPCs rather than direct table reads.
 
+## Development-only Payroll extension
+
+The Development project now includes the secure Payroll data model and RPC layer. Its applied migration chain is recorded in `MIGRATION_HISTORY.md`.
+
+- Private Payroll tables: `payroll_runs`, `payroll_items`, `payroll_payments`, `payroll_payment_failures`, and `payroll_audit_log`.
+- All five tables have RLS enabled and no direct `authenticated` table privileges. The browser uses scoped RPCs; the client cannot directly read or write payroll salary/payment tables.
+- Payroll salary details and payment actions are owner-only at launch. Team salary and approval permissions are not enabled yet.
+- Business verification is checked server-side before payroll submission, release for payment, confirmed payment recording, and failed-payment recording.
+- `is_dev_payroll_preview(uuid)` is a Development-only UI/testing exemption for the email-confirmed developer who owns the business. It does not change verification status or enable approval/payment for sandbox drafts. **Never copy this function or its migration into Production.**
+- The Payroll tables currently contain no payroll runs, items, confirmed payments, failed attempts, or payroll audit rows. Transactional tests used temporary fixtures and rolled back all changes.
+- The Development project does contain test account/business/employee data. The test business remains `unverified`; no verification status was changed permanently.
+
 ## Migration history and reconciliation
 
 See [MIGRATION_HISTORY.md](./MIGRATION_HISTORY.md) for the exact production/development migration rows and tracked-file gaps.
@@ -35,10 +47,11 @@ Do not use a database reset or copy production data into development.
 
 ## Security notes
 
-- Development was confirmed empty at the last data check: no Auth users, identities, businesses, employees, bank details, ledger transactions, or audit rows were present. Recheck before future tests.
+- Development is no longer empty: it contains a test account, business, and employee record. The business remains unverified. Recheck current data before any future test or fixture creation.
 - All eight application tables had RLS enabled in both environments at the last schema check.
 - The internal RLS event-trigger helper is not an API RPC endpoint and must not be executable by `anon`, `authenticated`, or `service_role`.
 - Several business RPCs intentionally use SECURITY DEFINER so they can enforce owner/member access while writing through protected tables. Do not revoke them merely to silence an advisor warning; review each function's authorization logic and execute grants.
-- Private audit and ledger tables had RLS enabled and no direct grants to normal client roles at the last check.
+- Private audit and ledger tables have RLS enabled and no direct grants to normal client roles. The five private Payroll tables have the same protection; the `authenticated` role has no direct SELECT, INSERT, UPDATE, or DELETE privileges on them.
 - The bank-detail read RPC checks authentication and business ownership before decrypting; a live cross-user negative test has not yet been run.
+- Payroll authorization tests confirmed non-members are denied, unverified businesses cannot release payroll or record payment attempts, sandbox drafts cannot be submitted, and payment/failed-attempt lifecycle tests pass inside rolled-back transactions.
 - Supabase Auth leaked-password protection is reported disabled on production. This is a dashboard-level Auth setting and remains an open security action; it has not been changed in this reconciliation.
