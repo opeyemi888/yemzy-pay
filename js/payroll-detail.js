@@ -1,0 +1,102 @@
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
+let supabase,business,runId,detail,sandbox=false,busy=false;
+const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
+const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
+const parseKobo=v=>{const s=String(v).trim().replace(/,/g,"");if(!/^\d+(\.\d{1,2})?$/.test(s))throw new Error("Enter a valid amount.");const [a,b=""]=s.split(".");const n=BigInt(a)*100n+BigInt((b+"00").slice(0,2));if(n>9007199254740991n)throw new Error("Amount is too large.");return Number(n);};
+function error(m){$("detailError").textContent=m||"";}
+function button(label,cls,fn){const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",fn);return b;}
+async function rpc(name,args){const {data,error:e}=await supabase.rpc(name,args);if(e)throw e;return data;}
+async function load(){
+ detail=await rpc("get_payroll_run_detail",{p_business_id:business.business_id,p_payroll_run_id:runId});
+ const r=detail.run;sandbox=!!r.is_sandbox;
+ $("runTitle").textContent=(r.pay_frequency==="custom"?"Custom":r.pay_frequency.charAt(0).toUpperCase()+r.pay_frequency.slice(1))+" payroll";
+ $("runPeriod").textContent=dateLabel(r.period_start)+" – "+dateLabel(r.period_end);
+ $("runTotal").textContent=money(r.total_obligation_kobo);
+ $("runFrequency").textContent=r.pay_frequency==="custom"?r.custom_interval_value+" "+r.custom_interval_unit:r.pay_frequency;
+ $("runStatus").textContent=String(r.status).replaceAll("_"," ");
+ $("runCreated").textContent="Created "+new Date(r.created_at).toLocaleDateString("en-NG");
+ if(sandbox){$("detailBanner").hidden=false;$("detailBanner").textContent="Development sandbox draft. It is isolated from live payroll. Approval, payment release and payment recording are disabled; no funds can move.";}
+ renderActions(r);renderItems(detail.items||[],r);renderAudit(detail.audit||[]);
+}
+function renderActions(r){
+ const box=$("runActions");box.replaceChildren();
+ const desc=$("actionDescription");
+ if(sandbox){desc.textContent="Sandbox mode supports draft review and cancellation only.";box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}
+ if(r.status==="draft"){desc.textContent="Review the salary snapshots, adjust amounts, then submit for approval.";box.append(button("Submit for approval","primary-button",submit),button("Cancel draft","danger-button",cancelDraft));}
+ else if(r.status==="pending_approval"){desc.textContent="Review this payroll before approving or rejecting it.";box.append(button("Approve payroll","primary-button",()=>review("approve")),button("Reject payroll","danger-button",()=>review("reject")));}
+ else if(r.status==="approved"){desc.textContent="Release this approved payroll for manual payment recording. YEMZY PAY does not transfer funds.";box.append(button("Release for payment","primary-button",release));}
+ else if(["processing","partially_paid"].includes(r.status)){desc.textContent="Record confirmed payments against each employee. Only confirmed payments count as paid.";}
+ else if(r.status==="paid"){desc.textContent="All payroll items have been fully paid and recorded.";}
+ else if(r.status==="rejected"){desc.textContent="This payroll was rejected. You may cancel it and prepare a revised draft.";}
+ else {desc.textContent="No further actions are available for this payroll.";}
+}
+function renderItems(items,r){
+ const box=$("itemsList");box.replaceChildren();
+ if(!items.length){box.textContent="No employee snapshots were found.";return;}
+ items.forEach(item=>{
+  const card=document.createElement("article");card.className="detail-item-card";
+  const head=document.createElement("div");head.className="detail-item-head";
+  const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.employee_name;
+  const meta=document.createElement("small");meta.textContent=[item.job_title,item.department,item.pay_frequency].filter(Boolean).join(" · ");
+  info.append(name,meta);const total=document.createElement("strong");total.className="detail-item-total";total.textContent=money(item.net_pay_kobo);head.append(info,total);card.append(head);
+  const grid=document.createElement("div");grid.className="detail-amount-grid";
+  const inputs={};
+  [["Base salary",item.base_salary_kobo],["Allowances",item.allowances_kobo],["Deductions",item.deductions_kobo],["Net pay",item.net_pay_kobo]].forEach(([label,val])=>{
+   const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.value=(Number(val)/100).toFixed(2);
+   if(label==="Net pay")input.disabled=true;else if(r.status!=="draft")input.disabled=true;
+   inputs[label]=input;wrap.append(input);grid.append(wrap);
+  });
+  card.append(grid);
+  if(r.status==="draft"&&!sandbox){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
+   try{error("");const payload={p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
+    p_base_salary_kobo:parseKobo(inputs["Base salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
+    await rpc("update_payroll_draft_item_amounts",payload);await load();
+   }catch(e){error(e.message||"Could not save salary changes.");}
+  }));}
+  const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+item.payment_status;card.append(paid);
+  if(item.payments?.length){const hist=document.createElement("div");hist.className="payment-history";hist.textContent=item.payments.map(p=>dateLabel(p.payment_date)+" · "+money(p.amount_kobo)+" · "+p.payment_method+(p.payment_reference?" · Ref "+p.payment_reference:"")).join(" | ");card.append(hist);}
+  if(["processing","partially_paid"].includes(r.status)&&!sandbox&&item.amount_paid_kobo<item.net_pay_kobo){
+   const form=document.createElement("div");form.className="payment-entry";
+   const amount=field("Amount (₦)","number");amount.input.min="0.01";amount.input.step="0.01";amount.input.max=((item.net_pay_kobo-item.amount_paid_kobo)/100).toFixed(2);
+   const method=field("Payment method","select");["bank_transfer","cash","card","other"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.replaceAll("_"," ");method.input.append(o);});
+   const date=field("Payment date","date");date.input.value=new Date().toISOString().slice(0,10);
+   const ref=field("Payment reference","text");ref.input.placeholder="Optional reference";
+   const notes=field("Notes","text");notes.input.placeholder="Optional note";notes.wrap.classList.add("full");
+   const save=button("Record confirmed payment","primary-button",async()=>{
+    try{error("");const k=parseKobo(amount.input.value);if(k<=0||k>item.net_pay_kobo-item.amount_paid_kobo)throw new Error("Payment must be positive and no greater than the remaining balance.");
+     const idKey=paymentKey(item.id);
+     save.disabled=true;save.textContent="Recording…";
+     await rpc("record_payroll_payment",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,p_amount_kobo:k,
+      p_payment_method:method.input.value,p_payment_date:date.input.value,p_idempotency_key:idKey,p_payment_reference:ref.input.value.trim()||null,p_notes:notes.input.value.trim()||null});
+     localStorage.removeItem(idKey);await load();
+    }catch(e){error(e.message||"Could not record payment.");save.disabled=false;save.textContent="Record confirmed payment";}
+   });
+   form.append(amount.wrap,method.wrap,date.wrap,ref.wrap,notes.wrap,save);card.append(form);
+  }
+  box.append(card);
+ });
+}
+function field(label,type){const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;wrap.append(input);return {wrap,input};}
+function paymentKey(itemId){const key="yemzy_pay_payment_key:"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
+async function submit(){if(busy)return;try{error("");busy=true;await rpc("submit_payroll_for_approval",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();}catch(e){error(e.message||"Could not submit payroll.");}finally{busy=false;}}
+async function review(decision){let reason=null;if(decision==="reject"){reason=prompt("Why are you rejecting this payroll? Please provide at least 10 characters.");if(reason===null)return;}if(!confirm(decision==="approve"?"Approve this payroll?":"Reject this payroll?"))return;try{error("");await rpc("review_payroll",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason});await load();}catch(e){error(e.message||"Could not review payroll.");}}
+async function release(){if(!confirm("Release this approved payroll for manual payment recording? YEMZY PAY will not transfer funds."))return;try{error("");await rpc("release_payroll_for_payment",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();}catch(e){error(e.message||"Could not release payroll.");}}
+async function cancelDraft(){const reason=prompt("Why are you cancelling this draft? Please provide at least 10 characters.");if(reason===null)return;try{error("");await rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:runId,p_reason:reason});await load();}catch(e){error(e.message||"Could not cancel payroll.");}}
+function renderAudit(rows){const box=$("auditList");box.replaceChildren();if(!rows.length){box.textContent="No activity recorded.";return;}rows.forEach(row=>{const line=document.createElement("div");line.className="detail-audit-row";const left=document.createElement("strong");left.textContent=String(row.action).replaceAll("_"," ");const right=document.createElement("span");right.textContent=new Date(row.created_at).toLocaleString("en-NG");line.append(left,right);box.append(line);});}
+async function init(){
+ const auth=window.YemzyAuth;if(!auth){location.replace("login.html");return;}const session=await auth.requireAuth();if(!session)return;
+ supabase=auth.getSupabaseClient();const {data:businesses,error:e}=await supabase.rpc("get_my_businesses");if(e||!Array.isArray(businesses)||!businesses.length)throw new Error("Business access could not be confirmed.");
+ const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
+ business=businesses.find(b=>b.business_id===saved)||businesses[0];if(scoped)localStorage.setItem(scoped,business.business_id);
+ if(business.member_role!=="owner")throw new Error("Only the business owner can access payroll salary details.");
+ if(business.verification_status!=="verified"){const {data,error:pe}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(pe||data!==true)throw new Error("Payroll access is not available.");}
+ runId=new URLSearchParams(location.search).get("run");if(!runId)throw new Error("No payroll record was selected.");
+ await load();
+ const menu=document.querySelector(".sidebar"),overlay=$("mobileOverlay"),btn=$("mobileMenuButton");
+ btn?.addEventListener("click",()=>{menu.classList.toggle("open");overlay.hidden=!menu.classList.contains("open");btn.setAttribute("aria-expanded",String(menu.classList.contains("open")));});
+ overlay?.addEventListener("click",()=>{menu.classList.remove("open");overlay.hidden=true;btn?.setAttribute("aria-expanded","false");});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>init().catch(e=>error(e.message)),{once:true});else init().catch(e=>error(e.message));
+})();
