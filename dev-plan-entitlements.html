@@ -13,7 +13,7 @@
 <div id="result" class="status" aria-live="polite">Waiting for verification.</div>
 </main><script>
 "use strict";
-const URL="https://ufvgojmafmmwgfuohxph.supabase.co";
+const SUPABASE_URL="https://ufvgojmafmmwgfuohxph.supabase.co";
 const KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 const UID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
 let db=null;
@@ -82,7 +82,7 @@ async function init(){
  try{
   status("account","Loading secure sign-in check…");
   await loadSupabase();
-  db=window.supabase.createClient(URL,KEY);
+  db=window.supabase.createClient(SUPABASE_URL,KEY);
   const sessionCheck=await Promise.race([
    db.auth.getSession(),
    new Promise((_,reject)=>setTimeout(()=>reject(new Error("The Development sign-in check timed out. Reopen the Development app, sign in, then return here.")),15000))
