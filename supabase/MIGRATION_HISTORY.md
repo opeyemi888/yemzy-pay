@@ -50,8 +50,9 @@ Production currently reports 11 applied migration rows. No Production migration 
 | `20261216122711` | `require_verified_business_for_payroll_release_and_payments` |
 | `20261216122902` | `exclude_unapproved_drafts_from_payroll_totals` |
 | `20261216122927` | `validate_null_payroll_history_pagination` |
+| `20261216123332` | `require_verified_business_for_payroll_review` |
 
-Development currently reports 22 applied migration rows.
+Development currently reports 23 applied migration rows.
 ## Files currently tracked in Git
 
 ### `main`
@@ -64,7 +65,7 @@ The ten earlier production migration rows have no corresponding SQL files in the
 
 ### `yemzy-development`
 
-The repository tree contains the 22 Development migration files listed in the live migration table above. Each applied Development migration has a matching tracked SQL file. The Development-only payroll preview migration is intentionally absent from Production and must never be copied into `main`.
+The repository tree contains the 23 Development migration files listed in the live migration table above. Each applied Development migration has a matching tracked SQL file. The Development-only payroll preview migration is intentionally absent from Production and must never be copied into `main`.
 
 The Production-only historical helper migration is kept out of the Development migration directory. Development already has the equivalent RLS-helper and private-audit protections through its own baseline and hardening migrations.
 
@@ -95,7 +96,7 @@ Verified from live project metadata:
 - Development maintenance guard is configured as `pgrst.db_pre_request=public.yemzy_maintenance_guard`; the developer JWT passed the guard and an ordinary authenticated JWT was rejected with the maintenance 503 response.
 - Development maintenance guard runs as `SECURITY INVOKER` after the 2026-12-16 hardening migration.
 - The two `public.profiles` RLS policies now wrap `auth.uid()` in a scalar subquery to avoid repeated per-row evaluation.
-- Production has 11 migration rows; Development has 22.
+- Production has 11 migration rows; Development has 23.
 - The current `main` and `yemzy-development` migration-file inventories are listed above.
 - Before the Payroll extension, both environments had matching inspected application schemas. Development now intentionally diverges from Production: it contains private Payroll tables and Payroll RPCs that have not been added to Production. Do not describe the current schemas as identical.
 - The application code inspected for dashboard, workforce overview, settings, setup, and business-finance pages uses the expected scoped RPCs for employee/workforce and financial data; no direct `.from("employees")` call was found in those inspected files.
