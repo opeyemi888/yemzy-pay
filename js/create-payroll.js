@@ -9,6 +9,7 @@
   function showError(message){$("createError").textContent=message||"";}
   function currentFrequency(){return $("payFrequency").value;}
   function eligibleEmployees(){const f=currentFrequency();return employees.filter(e=>e.status==="active" && e.pay_frequency===f && (f!=="custom" || (Number(e.custom_interval_value)===Number($("customIntervalValue").value) && e.custom_interval_unit===$("customIntervalUnit").value)));}
+  function selectAllEligible(){selected.clear();eligibleEmployees().forEach(e=>selected.add(e.id));}
   function renderEmployees(){
     const query=$("employeeSearch").value.trim().toLowerCase();
     const list=$("employeeList");list.replaceChildren();
@@ -55,12 +56,13 @@
     if(employeeError){showError("We couldn't securely load employee salary details.");return;}
     employees=(Array.isArray(rows)?rows:[]).filter(e=>!e.archived_at&&e.status==="active");
     $("periodStart").value=monthStart();$("periodEnd").value=today();
-    $("payFrequency").addEventListener("change",()=>{const custom=currentFrequency()==="custom";$("customValueField").hidden=!custom;$("customUnitField").hidden=!custom;selected.clear();renderEmployees();});
-    ["customIntervalValue","customIntervalUnit"].forEach(id=>$(id).addEventListener("change",()=>{selected.clear();renderEmployees();}));
+    $("payFrequency").addEventListener("change",()=>{const custom=currentFrequency()==="custom";$("customValueField").hidden=!custom;$("customUnitField").hidden=!custom;selectAllEligible();renderEmployees();});
+    ["customIntervalValue","customIntervalUnit"].forEach(id=>$(id).addEventListener("change",()=>{selectAllEligible();renderEmployees();}));
     $("employeeSearch").addEventListener("input",renderEmployees);
     $("selectAllButton").addEventListener("click",()=>{eligibleEmployees().forEach(e=>selected.add(e.id));renderEmployees();});
     $("clearAllButton").addEventListener("click",()=>{selected.clear();renderEmployees();});
     $("createDraftButton").addEventListener("click",createDraft);
+    selectAllEligible();
     renderEmployees();
     const menu=document.querySelector(".sidebar"),overlay=$("mobileOverlay"),btn=$("mobileMenuButton");
     btn?.addEventListener("click",()=>{menu.classList.toggle("open");overlay.hidden=!menu.classList.contains("open");btn.setAttribute("aria-expanded",String(menu.classList.contains("open")));});
