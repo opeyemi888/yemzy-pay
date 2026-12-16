@@ -62,9 +62,10 @@ function renderItems(items,r){
    const form=document.createElement("div");form.className="payment-entry";
    const amount=field("Amount (₦)","number");amount.input.min="0.01";amount.input.step="0.01";amount.input.max=((item.net_pay_kobo-item.amount_paid_kobo)/100).toFixed(2);
    const method=field("Payment method","select");["bank_transfer","cash","card","other"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.replaceAll("_"," ");method.input.append(o);});
-   const date=field("Payment date","date");date.input.value=new Date().toISOString().slice(0,10);
+   const date=field("Payment date","date");const today=new Date();date.input.value=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
    const ref=field("Payment reference","text");ref.input.placeholder="Optional reference";
-   const notes=field("Notes","text");notes.input.placeholder="Optional note";notes.wrap.classList.add("full");
+   const notes=field("Notes","text");notes.input.placeholder="Optional note";
+   const reason=field("Failure reason","text");reason.input.placeholder="Explain why this payment attempt failed";reason.input.minLength=5;reason.input.maxLength=500;reason.wrap.classList.add("full");
    const save=button("Record confirmed payment","primary-button",async()=>{
     try{error("");const k=parseKobo(amount.input.value);if(k<=0||k>item.net_pay_kobo-item.amount_paid_kobo)throw new Error("Payment must be positive and no greater than the remaining balance.");
      const idKey=paymentKey(item.id);
@@ -75,18 +76,17 @@ function renderItems(items,r){
     }catch(e){error(e.message||"Could not record payment.");save.disabled=false;save.textContent="Record confirmed payment";}
    });
    const failed=button("Record failed attempt","danger-button",async()=>{
-    const reason=prompt("Why did this payment attempt fail? Please provide at least 5 characters.");
-    if(reason===null)return;
-    if(reason.trim().length<5){error("Please provide a clear payment failure reason.");return;}
+    const failureReason=reason.input.value.trim();
+    if(failureReason.length<5){error("Enter a clear failure reason of at least 5 characters.");reason.input.focus();return;}
     try{error("");failed.disabled=true;failed.textContent="Recording failure…";
      const idKey=paymentKey(item.id,"failed");
      await rpc("record_payroll_payment_failure",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
       p_amount_kobo:parseKobo(amount.input.value),p_payment_method:method.input.value,p_attempt_date:date.input.value,
-      p_idempotency_key:idKey,p_failure_reason:reason.trim(),p_payment_reference:ref.input.value.trim()||null});
+      p_idempotency_key:idKey,p_failure_reason:failureReason,p_payment_reference:ref.input.value.trim()||null});
      localStorage.removeItem(idKey);await load();
     }catch(e){error(e.message||"Could not record the failed payment attempt.");failed.disabled=false;failed.textContent="Record failed attempt";}
    });
-   form.append(amount.wrap,method.wrap,date.wrap,ref.wrap,notes.wrap,save,failed);card.append(form);
+   form.append(amount.wrap,method.wrap,date.wrap,ref.wrap,notes.wrap,reason.wrap,save,failed);card.append(form);
   }
   box.append(card);
  });
