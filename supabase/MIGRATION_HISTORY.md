@@ -89,7 +89,7 @@ Verified from live project metadata:
 - Development maintenance guard is configured as `pgrst.db_pre_request=public.yemzy_maintenance_guard`; the developer JWT passed the guard and an ordinary authenticated JWT was rejected with the maintenance 503 response.
 - Development maintenance guard runs as `SECURITY INVOKER` after the 2026-12-16 hardening migration.
 - The two `public.profiles` RLS policies now wrap `auth.uid()` in a scalar subquery to avoid repeated per-row evaluation.
-- Production had 11 migration rows; development had 3.
+- Production had 11 migration rows; development had 7.
 - The current `main` and `yemzy-development` migration-file inventories are listed above.
 - Both environments had the same inspected application table columns, constraints, indexes, triggers, policies, RLS flags, and function definitions at the prior schema comparison; table ACL hashes matched. The trigger-only `protect_business_verification()` function had a tighter PUBLIC execute ACL in development than production.
 - The application code inspected for dashboard, workforce overview, settings, setup, and business-finance pages uses the expected scoped RPCs for employee/workforce and financial data; no direct `.from("employees")` call was found in those inspected files.
