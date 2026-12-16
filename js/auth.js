@@ -26,8 +26,12 @@
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 
-  // Only this developer account may use the app during maintenance.
-  const DEVELOPER_EMAIL = "opeyemirufai884@gmail.com";
+  // Development-only allowlist for the founder and the second controlled test account.
+  // This grants developer-mode UI access only; database permissions still apply.
+  const DEVELOPER_EMAILS = new Set([
+    "opeyemirufai884@gmail.com",
+    "rufaimuhammed234@gmail.com"
+  ]);
 
   // Keep in sync with js/setup.js and js/dashboard.js.
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
@@ -132,7 +136,7 @@
 
   function isDeveloperEmail(email) {
     return typeof email === "string" &&
-      email.trim().toLowerCase() === DEVELOPER_EMAIL;
+      DEVELOPER_EMAILS.has(email.trim().toLowerCase());
   }
 
   function isValidEmail(email) {
