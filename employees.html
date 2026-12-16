@@ -430,7 +430,7 @@
             Total Employees
           </div>
           <div class="stat-value" id="totalEmployees">—</div>
-          <div class="stat-description">Non-archived employees</div>
+          <div class="stat-description">All employee records, including archived</div>
         </article>
         <article class="stat-card">
           <div class="stat-heading">
@@ -552,6 +552,7 @@
       const supabase = auth && typeof auth.getSupabaseClient === "function" ? auth.getSupabaseClient() : null;
       let employees = [];
       let archivedEmployees = [];
+      let archivedCount = 0;
       let currentFilter = "all";
       let showingArchived = false;
       let pendingArchiveEmployee = null;
@@ -603,7 +604,7 @@
       function updateStatistics() {
         // Always derive the summary from the same complete, non-archived
         // employee array that feeds the directory (never from search results).
-        const total = employees.length;
+        const total = employees.length + archivedCount;
         const active = employees.filter(employee => String(employee.status || "").trim().toLowerCase() === "active").length;
         const inactive = employees.filter(employee => String(employee.status || "").trim().toLowerCase() !== "active").length;
         totalEmployees.textContent = String(total);
@@ -683,6 +684,16 @@
           button.setAttribute("aria-pressed", String(active));
         });
       }
+      async function refreshArchivedCount() {
+        if (selectedBusiness?.member_role !== "owner") { archivedCount = 0; updateStatistics(); return; }
+        const { data, error } = await supabase.rpc("list_archived_employees", { p_business_id: selectedBusiness.business_id });
+        if (error) {
+          console.warn("Archived employee count could not be refreshed:", error);
+          return;
+        }
+        archivedCount = Array.isArray(data) ? data.length : 0;
+        updateStatistics();
+      }
       async function loadArchivedEmployees() {
         if (selectedBusiness?.member_role !== "owner") return;
         showingArchived = true;
@@ -695,6 +706,8 @@
           return;
         }
         archivedEmployees = Array.isArray(data) ? data : [];
+        archivedCount = archivedEmployees.length;
+        updateStatistics();
         enableDirectoryControls(true);
         renderEmployees();
       }
@@ -733,6 +746,7 @@
         if (error) { console.error("Employee restore error:", error); showToast(error.message || "Could not restore employee."); return; }
         showToast("Employee restored as inactive. You can activate them when ready.");
         await loadEmployees(selectedBusiness.business_id);
+        await refreshArchivedCount();
         currentFilter = "all";
         showingArchived = false;
         updateFilterButtons();
@@ -795,6 +809,7 @@
         currentFilter = "all";
         updateFilterButtons();
         await loadEmployees(selectedBusiness.business_id);
+        await refreshArchivedCount();
       }
 
       async function syncWithDashboardSelection() {
@@ -815,6 +830,7 @@
         currentFilter = "all";
         updateFilterButtons();
         await loadEmployees(selectedBusiness.business_id);
+        await refreshArchivedCount();
       }
       window.goToDashboard = function () { window.location.href = "dashboard.html"; };
       window.goToAddEmployee = function () {
@@ -899,6 +915,7 @@
           showToast("Employee archived successfully.");
           pendingArchiveEmployee = null;
           await loadEmployees(selectedBusiness.business_id);
+          await refreshArchivedCount();
         } finally {
           confirmArchiveButton.disabled = false;
         }
