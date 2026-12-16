@@ -23,7 +23,7 @@ async function load(){
 function renderActions(r){
  const box=$("runActions");box.replaceChildren();
  const desc=$("actionDescription");
- if(sandbox){desc.textContent="Sandbox mode supports draft review and cancellation only.";box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}
+ if(sandbox){desc.textContent="Sandbox mode supports draft editing and cancellation only.";if(["draft","rejected"].includes(r.status))box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}
  if(r.status==="draft"){desc.textContent="Review the salary snapshots, adjust amounts, then submit for approval.";box.append(button("Submit for approval","primary-button",submit),button("Cancel draft","danger-button",cancelDraft));}
  else if(r.status==="pending_approval"){desc.textContent="Review this payroll before approving or rejecting it.";box.append(button("Approve payroll","primary-button",()=>review("approve")),button("Reject payroll","danger-button",()=>review("reject")));}
  else if(r.status==="approved"){desc.textContent="Release this approved payroll for manual payment recording. YEMZY PAY does not transfer funds.";box.append(button("Release for payment","primary-button",release));}
