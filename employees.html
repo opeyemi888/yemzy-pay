@@ -450,7 +450,7 @@
             Inactive
           </div>
           <div class="stat-value" id="inactiveEmployees">—</div>
-          <div class="stat-description">Currently inactive</div>
+          <div class="stat-description">Inactive or archived</div>
         </article>
       </section>
       <section class="directory-section">
@@ -614,7 +614,7 @@
         // employee array that feeds the directory (never from search results).
         const total = employees.length + archivedCount;
         const active = employees.filter(employee => String(employee.status || "").trim().toLowerCase() === "active").length;
-        const inactive = employees.filter(employee => String(employee.status || "").trim().toLowerCase() !== "active").length;
+        const inactive = Math.max(0, total - active);
         totalEmployees.textContent = String(total);
         activeEmployees.textContent = String(active);
         inactiveEmployees.textContent = String(inactive);
