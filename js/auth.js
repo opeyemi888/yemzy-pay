@@ -26,6 +26,9 @@
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 
+  // Only this developer account may use the app during maintenance.
+  const DEVELOPER_EMAIL = "opeyemirufai884@gmail.com";
+
   // Keep in sync with js/setup.js and js/dashboard.js.
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
 
@@ -86,6 +89,17 @@
         return null;
       }
 
+      if (!isDeveloperEmail(session.user?.email)) {
+        try {
+          await getSupabaseClient().auth.signOut({ scope: "local" });
+        } catch (signOutError) {
+          console.warn("Could not clear the local restricted session:", signOutError);
+        }
+
+        window.location.replace("maintenance.html");
+        return null;
+      }
+
       return session;
     } catch (error) {
       console.error("Session check failed:", error);
@@ -115,6 +129,11 @@
   // ----------------------------------------
   // 6. INPUT VALIDATION
   // ----------------------------------------
+
+  function isDeveloperEmail(email) {
+    return typeof email === "string" &&
+      email.trim().toLowerCase() === DEVELOPER_EMAIL;
+  }
 
   function isValidEmail(email) {
     if (typeof email !== "string") {
@@ -197,6 +216,7 @@
     requireAuth,
     logout,
     isValidEmail,
+    isDeveloperEmail,
     isStrongPassword,
     getAuthErrorMessage,
     showMsg
