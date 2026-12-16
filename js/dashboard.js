@@ -39,6 +39,11 @@
       businessName: document.querySelector("#businessSwitcher .business-name"),
       businessSubmenu: document.querySelector("#businessSubmenu"),
       addBusinessButton: document.querySelector("#addBusinessButton"),
+      businessRegistrationButton: document.querySelector("#businessRegistrationButton"),
+      payrollNavLink: document.querySelector("#payrollNavLink"),
+      payrollLockTitle: document.querySelector("#payrollLockTitle"),
+      payrollLockMessage: document.querySelector("#payrollLockMessage"),
+      payrollLockAction: document.querySelector("#payrollLockAction"),
       menuToggle: document.querySelector("#menuToggle"),
       sideMenu: document.querySelector("#sideMenu"),
       drawerOverlay: document.querySelector("#drawerOverlay"),
@@ -142,28 +147,48 @@
   // FIX 3: Verification notice handling
   function updateVerificationNotice() {
     if (!elements.verificationNotice) return;
-    const selected = businesses.find(
-      (b) => b.business_id === selectedBusinessId
-    );
-    // Support different field names returned by get_my_businesses()
-    const isVerified =
-      selected?.is_verified === true ||
-      selected?.verified === true ||
-      selected?.isVerified === true ||
-      selected?.verification_status === "verified" ||
-      selected?.status === "verified";
-    // If no verification field exists, keep notice visible (safe default = unverified)
-    const hasField =
-      selected &&
-      ("is_verified" in selected ||
-        "verified" in selected ||
-        "isVerified" in selected ||
-        "verification_status" in selected ||
-        "status" in selected);
-    if (hasField && isVerified) {
-      elements.verificationNotice.hidden = true;
-    } else {
+    const selected = businesses.find((business) => business.business_id === selectedBusinessId);
+
+    if (!selected) {
       elements.verificationNotice.hidden = false;
+      const noticeText = elements.verificationNotice.querySelector("span");
+      if (noticeText) noticeText.textContent = "Register your business to begin verification and unlock Payroll.";
+      updatePayrollAccess();
+      return;
+    }
+
+    const isVerified = selected.verification_status === "verified";
+    elements.verificationNotice.hidden = isVerified;
+    if (!isVerified) {
+      const noticeText = elements.verificationNotice.querySelector("span");
+      if (noticeText) noticeText.textContent = "Verify your business to unlock Payroll.";
+    }
+    updatePayrollAccess();
+  }
+
+  function updatePayrollAccess() {
+    const selected = businesses.find((business) => business.business_id === selectedBusinessId);
+    const verified = selected?.verification_status === "verified";
+
+    if (elements.payrollNavLink) {
+      elements.payrollNavLink.href = verified ? "#coming-soon" : "#payroll-locked";
+      elements.payrollNavLink.setAttribute("aria-disabled", String(!verified));
+    }
+
+    if (!verified) {
+      const noBusiness = !selected;
+      if (elements.payrollLockTitle) {
+        elements.payrollLockTitle.textContent = noBusiness ? "Register your business first" : "Payroll is locked";
+      }
+      if (elements.payrollLockMessage) {
+        elements.payrollLockMessage.textContent = noBusiness
+          ? "Complete your business registration, then submit it for verification. Payroll will unlock after approval."
+          : "Your business is registered, but Payroll remains locked until its verification is approved.";
+      }
+      if (elements.payrollLockAction) {
+        elements.payrollLockAction.href = noBusiness ? "setup.html" : "#dashboard";
+        elements.payrollLockAction.textContent = noBusiness ? "Business Registration" : "Back to Dashboard";
+      }
     }
   }
 
@@ -411,14 +436,19 @@
 
   function renderBusinessMenu() {
     if (!elements.businessSubmenu) return;
+    const selectedForRegistration = businesses.find((business) => business.business_id === selectedBusinessId);
+    if (elements.businessRegistrationButton) {
+      elements.businessRegistrationButton.hidden = businesses.length > 0 && selectedForRegistration?.member_role !== "owner";
+    }
+    if (elements.addBusinessButton) elements.addBusinessButton.hidden = businesses.length === 0;
     elements.businessSubmenu.replaceChildren();
     if (!businesses.length) {
       const empty = document.createElement("p");
       empty.className = "business-menu-message";
-      empty.textContent = "No business found";
+      empty.textContent = "No business registered yet";
       elements.businessSubmenu.appendChild(empty);
       elements.businessSubmenu.hidden = false;
-      if (elements.businessName) elements.businessName.textContent = "No business found";
+      if (elements.businessName) elements.businessName.textContent = "No business registered";
       if (elements.businessButton) elements.businessButton.disabled = true;
       return;
     }
@@ -475,15 +505,17 @@
     businesses = data;
     if (!businesses.length) {
       selectedBusinessId = null;
-      localStorage.removeItem(SELECTED_BUSINESS_KEY);
+      if (currentUserId) localStorage.removeItem(`${SELECTED_BUSINESS_KEY}:${currentUserId}`);
+      if (localStorage.getItem(LAST_BUSINESS_USER_KEY) === currentUserId) localStorage.removeItem(SELECTED_BUSINESS_KEY);
       if (elements.businessName) elements.businessName.textContent = "No business found";
       if (elements.businessButton) elements.businessButton.disabled = true;
       if (elements.statValues) elements.statValues.forEach((element) => element.textContent = "—");
       if (elements.employeeList) elements.employeeList.replaceChildren();
       if (elements.employeeSection) elements.employeeSection.hidden = true;
-      showMessage("No business found. Add a business to get started.");
+      showMessage("Your dashboard is ready. Use Business Registration in the menu to add your business details when you are ready.");
       renderBusinessMenu();
       updateVerificationNotice();
+      updatePayrollAccess();
       return;
     }
     const storedBusinessId = readSelectedBusinessId();
@@ -700,6 +732,10 @@
       elements.businessButton.setAttribute("aria-expanded", String(!expanded));
       elements.businessSubmenu.hidden = expanded;
       if (!expanded && !businesses.length) refreshBusinessesForMenu();
+    });
+    elements.businessRegistrationButton?.addEventListener("click", () => {
+      closeDrawer(false);
+      window.location.href = "setup.html?mode=registration";
     });
     elements.addBusinessButton?.addEventListener("click", () => {
       closeDrawer(false);

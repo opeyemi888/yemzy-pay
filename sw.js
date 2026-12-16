@@ -1,8 +1,12 @@
 "use strict";
-const CACHE_NAME = "yemzy-pay-pwa-v17";
+const CACHE_NAME = "yemzy-pay-pwa-v29";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./login.html",
+  "./register.html",
+  "./forgot-password.html",
+  "./reset-password.html",
   "./dashboard.html",
   "./manifest.webmanifest",
   "./assets/appearance.css",
@@ -10,7 +14,10 @@ const CORE_ASSETS = [
   "./js/premium.js",
   "./assets/yemzy-app-icon.svg",
   "./assets/yemzy-logo.svg",
-  "./assets/yemzy-logo-dark.svg"
+  "./assets/yemzy-logo-dark.svg",
+  "./settings.html",
+  "./assets/settings.css",
+  "./js/settings.js"
 ];
 
 self.addEventListener("install", event => {

@@ -121,7 +121,7 @@
     .business-menu-message{padding:9px 10px;color:#C5D0DF;font-size:12px;line-height:1.45}.business-menu-retry{margin:5px 10px 8px;padding:8px 12px;border:1px solid #5EE8B5;border-radius:8px;background:transparent;color:#5EE8B5;font-size:12px;font-weight:700;cursor:pointer}
     .business-switcher { margin: 0 0 7px; cursor: pointer; }
     .business-switcher:disabled { opacity: .75; cursor: default; }
-    .add-business-link{display:block;width:100%;padding:11px 12px;margin:0;border:1px solid rgba(94,232,181,.65);border-radius:10px;background:rgba(15,157,117,.15);color:#7EF0C0;text-align:left;font-size:13px;font-weight:700;cursor:pointer}.drawer-divider{height:1px;margin:17px 0 2px;background:rgba(255,255,255,.14)}.logout-button{width:100%;min-height:46px;margin-top:8px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:700}
+    .add-business-link[hidden]{display:none!important}.add-business-link{display:block;width:100%;padding:11px 12px;margin:0;border:1px solid rgba(94,232,181,.65);border-radius:10px;background:rgba(15,157,117,.15);color:#7EF0C0;text-align:left;font-size:13px;font-weight:700;cursor:pointer}.drawer-divider{height:1px;margin:17px 0 2px;background:rgba(255,255,255,.14)}.logout-button{width:100%;min-height:46px;margin-top:8px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:700}
     .overview-card{position:relative;overflow:hidden;width:100%;min-height:116px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;margin:0 0 21px;border:0;border-radius:16px;background:linear-gradient(110deg,#142B4A,#102947);color:#fff;text-align:left;box-shadow:0 5px 18px rgba(15,35,64,.10);transition:transform .18s ease,filter .18s ease}
     .overview-card:after{content:"";position:absolute;right:24px;top:-44px;width:210px;height:210px;border:26px solid rgba(15,157,117,.10);border-radius:48px;transform:rotate(38deg);pointer-events:none}
     .overview-card:hover{transform:translateY(-2px);filter:brightness(1.03)}.overview-card:focus-visible{outline:3px solid #0F9D75;outline-offset:4px}
@@ -278,13 +278,14 @@
         <span aria-hidden="true">⌄</span>
       </button>
       <div class="business-submenu" id="businessSubmenu" hidden></div>
-      <button class="add-business-link" id="addBusinessButton" type="button">+ Add another business</button>
+      <button class="add-business-link" id="businessRegistrationButton" type="button" hidden>+ Business Registration</button>
+      <button class="add-business-link" id="addBusinessButton" type="button" hidden>+ Add Another Business</button>
     </section>
     <section class="drawer-section" aria-labelledby="account-menu-heading">
       <h2 id="account-menu-heading">ACCOUNT &amp; SUPPORT</h2>
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span>My Account / Profile</span><span class="coming-soon-label">Coming soon</span></button>
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Notifications</span><span class="coming-soon-label">Coming soon</span></button>
-      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Settings</span><span class="coming-soon-label">Coming soon</span></button>
+      
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Help &amp; Support</span><span class="coming-soon-label">Coming soon</span></button>
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span>About YEMZY PAY</span><span class="coming-soon-label">Coming soon</span></button>
     </section>
@@ -303,15 +304,22 @@
       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-7 7-7s7 3 7 7v1H2z"/><circle cx="17" cy="8" r="3"/><path d="M17 13c3 0 5 2 5 5v2h-5v-1c0-2-1-4-2-5z"/></svg>
       <span>Employees</span>
     </a>
-    <a class="nav-item" href="#coming-soon">
+    <a class="nav-item" id="payrollNavLink" href="#payroll-locked" aria-disabled="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2M5 5V3h13"/></svg>
       <span>Payroll</span>
     </a>
-    <a class="nav-item" href="#coming-soon">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3h-6l-.3 3a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.5L4.6 11a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 1.7 1l.3 3h6l.3-3a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></svg>
+    <a class="nav-item" href="settings.html" aria-label="Open Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg>
       <span>Settings</span>
     </a>
   </nav>
+  <div class="coming-soon" id="payroll-locked">
+    <div class="coming-soon-card">
+      <h2 id="payrollLockTitle">Payroll is locked</h2>
+      <p id="payrollLockMessage">Register and verify your business before accessing Payroll.</p>
+      <a class="close-message" id="payrollLockAction" href="setup.html">Business Registration</a>
+    </div>
+  </div>
   <div class="coming-soon" id="coming-soon">
     <div class="coming-soon-card">
       <h2>Coming Soon</h2>

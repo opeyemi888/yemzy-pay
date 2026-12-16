@@ -86,6 +86,7 @@
         return null;
       }
 
+
       return session;
     } catch (error) {
       console.error("Session check failed:", error);
@@ -115,6 +116,7 @@
   // ----------------------------------------
   // 6. INPUT VALIDATION
   // ----------------------------------------
+
 
   function isValidEmail(email) {
     if (typeof email !== "string") {
