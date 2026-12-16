@@ -265,3 +265,23 @@ Rolled-back multi-user tests confirmed:
 - With plan enforcement enabled in a rollback test, the active employee cap and branch cap blocked creation beyond their configured limits.
 
 Storage limitations still outstanding: malware/content scanning is not connected; file upload/download UI and signed-download experience are not built; document retention and expiry automation are not built. The 10 MiB cap is a per-file platform guard, separate from the future per-plan total storage quota.
+
+
+## Latest plan enforcement hardening (Development only — 2026-12-16)
+
+Two additional migrations are now applied to Development and their exact SQL files are committed on `yemzy-development`:
+
+- `20261216154106_enforce_advanced_reports_entitlement`: the owner-only business financial overview now checks the `reports.advanced` entitlement on the server. This check remains inactive for pre-launch subscriptions while their plan enforcement switch is off.
+- `20261216154149_require_complete_entitlement_matrix_before_enforcement`: a plan cannot have entitlement enforcement enabled until every active feature-catalog entry has an explicit row for that plan. This prevents a partially configured plan from accidentally blocking customers from unrelated features. The guard applies independently to each plan.
+
+Verification used rolled-back transactions:
+- With the Free plan temporarily enforced and `reports.advanced` disabled, the financial overview RPC was denied; when enabled in the same transaction, the overview returned its expected summary.
+- An attempt to enable enforcement for a plan with missing entitlement rows was rejected and left its enforcement switch unchanged.
+- A Starter-only entitlement edit created a history record and did not create or modify the corresponding Free plan row.
+- The transactions were rolled back; no plan, entitlement, subscription, business, employee or payroll data was changed by these tests.
+
+Current live Development migration history reports 50 applied migrations. The five original Business/Enterprise migration SQL bodies from versions `20261216151517` through `20261216151911` remain the only known missing tracked migration files. Do not reset, rebase, clone-and-replay, or promote this Development database until those exact SQL bodies have been recovered and committed.
+
+The feature catalogue currently contains 13 active features, but all five plan entitlement matrices remain intentionally unpopulated and all five plan enforcement switches remain off. This is deliberate: the commercial Free/Starter/Professional/Business/Enterprise limits and inclusions have not been finalised, so no invented limits have been applied to customer access. The backend now prevents enforcement from being activated before each plan's full feature matrix is configured.
+
+The latest Development branch head is `98c050a934315c2395f02efae970768c4c57b227`. Its GitHub Pages deployment workflow completed successfully (run 423). This confirms the combined site deployment job succeeded; it does not mean the unfinished Business/Enterprise frontend screens are complete. The Development branch is currently 176 commits ahead of and 17 commits behind `main`; no merge or rebase was performed, and Production remains untouched.
