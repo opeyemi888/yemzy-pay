@@ -452,3 +452,15 @@ This section supersedes earlier Development migration counts above; those counts
 - Dedicated account-management/onboarding/training/migration workflows now have Development backend records and service-role operations, but real human account-manager staffing and operational service delivery are external business operations.
 - Invitation sign-in/create-account return-to-invitation convenience is a frontend/auth-routing task and remains for the later frontend phase.
 - The Business/Enterprise entitlement system supports independently editable, versioned feature rows for each active plan, but the commercial matrix is intentionally not populated or enforced yet. Lower-tier plan details and final limits/pricing have not been supplied; Business/Enterprise enforcement must remain off until all 31 active feature rows are deliberately configured and unfinished integration/DR scope is resolved.
+
+
+## Final Development migration reconciliation record — 2026-12-16
+
+A separate recovery inventory has been committed at `supabase/recovery/DEVELOPMENT_MIGRATION_RECONCILIATION.md` on `yemzy-development`. It records the verified live migration ledger, the exact six missing historical source files, and the live catalog inventory. It deliberately does not fabricate original SQL or masquerade as an executable baseline.
+
+- Live Development migration ledger: **96 applied rows**.
+- Tracked Development migration directory: **90 SQL files**; all 90 filenames match applied versions.
+- Remaining discrepancy: exactly the six historical applied migrations listed in the recovery inventory.
+- No migration history rows were repaired, deleted, or rewritten. No database schema or data was changed by this reconciliation.
+- No reset, rebase, replay, merge, or Production operation was performed.
+- Development remains usable in place, but a clean empty-database rebuild is **not certified** until the original SQL is recovered or a complete, independently reviewed forward schema baseline is produced and tested in isolation.
