@@ -464,3 +464,8 @@ A separate recovery inventory has been committed at `supabase/recovery/DEVELOPME
 - No migration history rows were repaired, deleted, or rewritten. No database schema or data was changed by this reconciliation.
 - No reset, rebase, replay, merge, or Production operation was performed.
 - Development remains usable in place, but a clean empty-database rebuild is **not certified** until the original SQL is recovered or a complete, independently reviewed forward schema baseline is produced and tested in isolation.
+
+
+## Development Pages deployment repair (2026-12-16)
+
+The Development branch Pages workflow now assigns a unique artifact name using the GitHub run ID and attempt number, and passes the same name to the deployment action. This prevents duplicate `github-pages` artifacts from colliding when a failed deployment is retried. The change is Development-only; the Production workflow on `main` was not modified.
