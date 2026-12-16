@@ -110,9 +110,31 @@ Deno.serve(async (request: Request) => {
         return respond({ error: "insufficient_scope", required_scopes: ["employees.view"], request_id: requestId }, 403);
       }
 
-      const { data, error } = await supabase.rpc("api_list_business_employees", { p_business_id: businessId });
+      const url = new URL(request.url);
+      const limitValue = url.searchParams.get("limit") ?? "100";
+      const offsetValue = url.searchParams.get("offset") ?? "0";
+      if (!/^\\d+$/.test(limitValue) || !/^\\d+$/.test(offsetValue)) {
+        return respond({ error: "invalid_pagination", message: "limit and offset must be whole numbers.", request_id: requestId }, 400);
+      }
+      const limit = Number(limitValue);
+      const offset = Number(offsetValue);
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 500 || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000) {
+        return respond({ error: "invalid_pagination", message: "limit must be 1-500 and offset 0-100000.", request_id: requestId }, 400);
+      }
+
+      const { data, error } = await supabase.rpc("api_list_business_employees", {
+        p_business_id: businessId,
+        p_limit: limit,
+        p_offset: offset,
+      });
       if (error) throw error;
-      return respond({ data: data ?? [], count: Array.isArray(data) ? data.length : 0, request_id: requestId }, 200, {
+      return respond({
+        data: data?.items ?? [],
+        total: data?.total ?? 0,
+        limit,
+        offset,
+        request_id: requestId,
+      }, 200, {
         "X-RateLimit-Limit": String(authentication.rate_limit_per_minute ?? 60),
         "X-RateLimit-Remaining": String(authentication.rate_limit_remaining ?? 0),
       });
