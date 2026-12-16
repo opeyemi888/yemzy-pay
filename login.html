@@ -305,6 +305,13 @@ loginForm.addEventListener("submit", async function (event) {
     return;
   }
 
+  // During maintenance, only the approved developer account may use the login form.
+  // The database maintenance guard remains the actual data-access boundary.
+  if (!auth.isDeveloperEmail(email)) {
+    window.location.replace("maintenance.html");
+    return;
+  }
+
   loginButton.disabled = true;
   loginButton.textContent = "Logging in...";
 
