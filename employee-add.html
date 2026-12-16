@@ -208,11 +208,11 @@
         <div class="field schedule-field" id="workingDaysGroup" hidden>
           <label>Which days does this employee work?</label>
           <div class="schedule-days">
-            <label><input type="checkbox" name="working_days" value="1" checked> Mon</label>
-            <label><input type="checkbox" name="working_days" value="2" checked> Tue</label>
-            <label><input type="checkbox" name="working_days" value="3" checked> Wed</label>
-            <label><input type="checkbox" name="working_days" value="4" checked> Thu</label>
-            <label><input type="checkbox" name="working_days" value="5" checked> Fri</label>
+            <label><input type="checkbox" name="working_days" value="1"> Mon</label>
+            <label><input type="checkbox" name="working_days" value="2"> Tue</label>
+            <label><input type="checkbox" name="working_days" value="3"> Wed</label>
+            <label><input type="checkbox" name="working_days" value="4"> Thu</label>
+            <label><input type="checkbox" name="working_days" value="5"> Fri</label>
             <label><input type="checkbox" name="working_days" value="6"> Sat</label>
             <label><input type="checkbox" name="working_days" value="7"> Sun</label>
           </div>
@@ -222,13 +222,13 @@
         <div class="field" id="paydayWeekdayGroup" hidden>
           <label for="paydayWeekday">Which day should they be paid?</label>
           <select id="paydayWeekday">
-            <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
-            <option value="4">Thursday</option><option value="5" selected>Friday</option><option value="6">Saturday</option><option value="7">Sunday</option>
+            <option value="" selected disabled>Choose payday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+            <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option>
           </select>
         </div>
         <div class="field" id="paydayMonthGroup" hidden>
           <label for="paydayDayOfMonth">Which date each month?</label>
-          <input type="number" id="paydayDayOfMonth" min="1" max="31" value="25" inputmode="numeric">
+          <input type="number" id="paydayDayOfMonth" min="1" max="31" placeholder="e.g. 25" inputmode="numeric">
           <label class="schedule-check"><input type="checkbox" id="paydayMonthEnd"> Pay on the last day of the month instead</label>
           <p class="field-hint">If the chosen date does not exist in a month, YEMZY will use that month's last day.</p>
           <p class="field-error" id="paydayMonthError"></p>
@@ -238,7 +238,7 @@
         </div>
         <div class="field">
           <label for="paydayTime">Expected payment time<span class="required">*</span></label>
-          <input type="time" id="paydayTime" value="17:00" required>
+          <input type="time" id="paydayTime" required>
           <p class="field-hint">Nigeria time (WAT). This is a reminder time; YEMZY PAY will not transfer money automatically.</p>
           <p class="field-error" id="paydayTimeError"></p>
         </div>
@@ -431,7 +431,7 @@
         clearError(employmentType, "employmentTypeError"); clearError(salaryAmount, "salaryError");
         clearError(businessSelect, "businessError"); clearError(payFrequency, "payFrequencyError");
         clearError(customIntervalValue, "customIntervalError"); clearError(customIntervalUnit, "customIntervalError");
-        clearError(paydayDayOfMonth, "paydayMonthError"); clearError(paydayTime, "paydayTimeError");
+        clearError(paydayDayOfMonth, "paydayMonthError"); clearError(paydayWeekday, "paydayWeekdayError"); clearError(paydayTime, "paydayTimeError");
         const workingDaysError = document.getElementById("workingDaysError");
         workingDaysError.textContent = ""; workingDaysError.classList.remove("visible");
         if (!isAuthed) { showToast("Please log in to add an employee."); return false; }
@@ -449,7 +449,10 @@
           error.classList.add("visible");
           valid = false;
         }
-        if (payFrequency.value === "weekly" && !paydayWeekday.value) valid = false;
+        if (payFrequency.value === "weekly" && !paydayWeekday.value) {
+          setError(paydayWeekday, "paydayWeekdayError", "Choose the employee's weekly payday.");
+          valid = false;
+        }
         if (["monthly","quarterly"].includes(payFrequency.value) && !paydayMonthEnd.checked) {
           const day = Number(paydayDayOfMonth.value);
           if (!Number.isInteger(day) || day < 1 || day > 31) {
@@ -493,6 +496,7 @@
       payFrequency.addEventListener("change", () => { clearError(payFrequency, "payFrequencyError"); clearError(customIntervalValue, "customIntervalError"); updateFrequencyInterface(); });
       paydayMonthEnd.addEventListener("change", updateFrequencyInterface);
       paydayDayOfMonth.addEventListener("input", () => clearError(paydayDayOfMonth, "paydayMonthError"));
+      paydayWeekday.addEventListener("change", () => clearError(paydayWeekday, "paydayWeekdayError"));
       paydayTime.addEventListener("change", () => clearError(paydayTime, "paydayTimeError"));
       workingDayInputs.forEach(input => input.addEventListener("change", () => {
         const error = document.getElementById("workingDaysError");
@@ -535,7 +539,7 @@
             p_payday_weekday: selectedFrequency === "weekly" ? Number(paydayWeekday.value) : null,
             p_payday_day_of_month: ["monthly","quarterly"].includes(selectedFrequency) && !paydayMonthEnd.checked ? Number(paydayDayOfMonth.value) : null,
             p_payday_month_end: ["monthly","quarterly"].includes(selectedFrequency) ? paydayMonthEnd.checked : false,
-            p_working_days: workingDayInputs.filter(input => input.checked).map(input => Number(input.value)),
+            p_working_days: workingDayInputs.filter(input => input.checked).map(input => Number(input.value)).length ? workingDayInputs.filter(input => input.checked).map(input => Number(input.value)) : [1,2,3,4,5],
             p_payday_time: paydayTime.value,
             p_payday_timezone: "Africa/Lagos"
           });
