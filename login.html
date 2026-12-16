@@ -221,12 +221,11 @@ async function routeAuthenticatedUser() {
     throw new Error("INVALID_BUSINESS_RESPONSE");
   }
 
-  // Only a brand-new account with pending onboarding is sent to setup.
-  // Users who skipped it return to the dashboard on later logins.
-  const userId = session?.user?.id;
-  const onboardingPending = session?.user?.user_metadata?.business_setup_status === "pending";
-  const skippedOnThisDevice = userId && localStorage.getItem("yemzy_pay_business_setup_skipped:" + userId) === "1";
-  window.location.replace(onboardingPending && !skippedOnThisDevice ? "setup.html" : "dashboard.html");
+  if (data.length > 0) {
+    window.location.replace("dashboard.html");
+  } else {
+    window.location.replace("setup.html");
+  }
 }
 
 // ----------------------------------------
@@ -243,16 +242,6 @@ async function routeAuthenticatedUser() {
     const session = await auth.getSession();
 
     if (session) {
-      if (!auth.isDeveloperEmail(session.user?.email)) {
-        try {
-          await auth.getSupabaseClient().auth.signOut({ scope: "local" });
-        } catch (signOutError) {
-          console.warn("Could not clear the local restricted session:", signOutError);
-        }
-        window.location.replace("maintenance.html");
-        return;
-      }
-
       loginButton.disabled = true;
       loginButton.textContent = "Checking account...";
 
@@ -305,20 +294,13 @@ loginForm.addEventListener("submit", async function (event) {
     return;
   }
 
-  // During maintenance, only the approved developer account may use the login form.
-  // The database maintenance guard remains the actual data-access boundary.
-  if (!auth.isDeveloperEmail(email)) {
-    window.location.replace("maintenance.html");
-    return;
-  }
-
   loginButton.disabled = true;
   loginButton.textContent = "Logging in...";
 
   try {
     const client = auth.getSupabaseClient();
 
-    const { data, error } = await client.auth.signInWithPassword({
+    const { error } = await client.auth.signInWithPassword({
       email: email,
       password: password
     });
@@ -329,16 +311,6 @@ loginForm.addEventListener("submit", async function (event) {
       loginButton.disabled = false;
       loginButton.textContent = "Log in";
 
-      return;
-    }
-
-    if (!auth.isDeveloperEmail(data?.user?.email || email)) {
-      try {
-        await client.auth.signOut({ scope: "local" });
-      } catch (signOutError) {
-        console.warn("Could not clear the local restricted session:", signOutError);
-      }
-      window.location.replace("maintenance.html");
       return;
     }
 
