@@ -45,6 +45,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const notify=m=>{toast.textContent=m;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3500)};
 const money=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(n/100):"Private"};
 const field=(label,value)=>'<div><div class="field-label">'+label+'</div><div class="field-value">'+esc(value||"—")+'</div></div>';
+const paydayLabel=()=>{if(!employee.pay_schedule_configured)return "Not set yet";const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];if(employee.pay_frequency==="daily")return "Daily · "+(employee.working_days||[]).map(n=>days[Number(n)-1]).join(", ");if(employee.pay_frequency==="weekly")return "Every "+(days[Number(employee.payday_weekday)-1]||"selected weekday");if(["monthly","quarterly"].includes(employee.pay_frequency))return employee.payday_month_end?"Last day of the month":"Day "+employee.payday_day_of_month+" of the month";if(employee.pay_frequency==="custom")return "Every "+employee.custom_interval_value+" "+employee.custom_interval_unit+" from "+employee.pay_schedule_anchor_date;return "Not set";};
 function render(){
 const archived=!!employee.archived_at||archivedView,status=archived?"Archived":employee.status==="active"?"Active":"Inactive";
 const initials=String(employee.full_name||"E").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
@@ -55,6 +56,10 @@ content.innerHTML=`
 <section class="panel"><div style="padding:17px 18px;font-size:13px;font-weight:600;color:var(--navy)">Employment information</div><div class="panel-body info-grid">
 ${field("Email",employee.email)}${field("Phone",employee.phone)}${field("Department",employee.department)}${field("Job title",employee.job_title)}${field("Employment type",employee.employment_type)}${field("Start date",employee.start_date)}${canManage?field("Salary",money(employee.salary_kobo)):""}${canManage?field("Pay frequency",employee.pay_frequency):""}
 </div></section>
+${canManage?`<section class="panel"><div style="padding:17px 18px;font-size:13px;font-weight:600;color:var(--navy)">Salary & pay schedule</div><div class="panel-body info-grid">
+${field("Expected payday",paydayLabel())}${field("Expected payment time",employee.pay_schedule_configured?String(employee.payday_time||"").slice(0,5)+" WAT":"Not set")}${field("Time zone","Africa/Lagos")}${field("Schedule status",employee.pay_schedule_configured?"Configured":"Needs setup")}
+<div style="grid-column:1/-1"><a class="save" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="employee-pay-settings.html?id=${encodeURIComponent(employee.id)}">Edit salary & pay schedule</a></div>
+</div></section>`:""}
 ${canManage?`<details class="panel" id="bankPanel"><summary>Bank Details</summary><div class="panel-body">
 <p class="bank-intro">Secure employee payment details. Only the business owner can view or manage this information.</p>
 <div class="bank-grid">
@@ -106,7 +111,7 @@ const rows=Array.isArray(businesses)?businesses:[],stored=localStorage.getItem(b
 business=rows.find(x=>x.business_id===stored)||rows[0]||null;if(!business)throw new Error("No authorised business was found.");
 if(stored!==business.business_id)localStorage.setItem(businessKey,business.business_id);
 role=String(business.member_role||"").toLowerCase();
-const rpc=role==="owner"?(archivedView?"list_archived_employees":"list_employees_owner"):"list_employees_safe";
+const rpc=role==="owner"?(archivedView?"list_archived_employees":"list_employees_owner_with_schedule"):"list_employees_safe";
 const {data,error}=await supabase.rpc(rpc,{p_business_id:business.business_id});if(error)throw error;
 employee=(Array.isArray(data)?data:[]).find(x=>x.id===id);
 if(!employee)throw new Error("This employee is not available in the selected business.");
