@@ -33,14 +33,47 @@
   async function protectPage() {
     if (!window.YemzyAuth || typeof window.YemzyAuth.requireAuth !== "function") {
       window.location.replace("login.html");
-      return;
+      return false;
     }
+
     const session = await window.YemzyAuth.requireAuth();
-    if (!session) return;
+    if (!session) return false;
+
+    try {
+      const client = window.YemzyAuth.getSupabaseClient();
+      const { data: businesses, error: businessesError } = await client.rpc("get_my_businesses");
+
+      if (businessesError || !Array.isArray(businesses) || businesses.length === 0) {
+        window.location.replace("dashboard.html#payroll-locked");
+        return false;
+      }
+
+      const selectedId = window.localStorage.getItem("yemzy_pay_selected_business_id");
+      const selectedBusiness = businesses.find(item => item.business_id === selectedId) || businesses[0];
+
+      // The server confirms this account is the authorised Development owner.
+      // This permission is preview-only and never authorises payroll execution.
+      const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
+        p_business_id: selectedBusiness.business_id
+      });
+
+      if (previewError || previewAllowed !== true) {
+        console.warn("YEMZY PAY: Development payroll preview access was not granted.", previewError);
+        window.location.replace("dashboard.html#payroll-locked");
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.error("YEMZY PAY: Could not verify Development payroll preview access.", error);
+      window.location.replace("dashboard.html#payroll-locked");
+      return false;
+    }
   }
 
-  function init() {
-    protectPage();
+  async function init() {
+    const allowed = await protectPage();
+    if (!allowed) return;
 
     menuButton?.addEventListener("click", () => {
       sidebar?.classList.contains("open") ? closeMenu() : openMenu();
