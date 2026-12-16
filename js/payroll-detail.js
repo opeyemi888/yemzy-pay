@@ -49,7 +49,7 @@ function renderItems(items,r){
    inputs[label]=input;wrap.append(input);grid.append(wrap);
   });
   card.append(grid);
-  if(r.status==="draft"&&!sandbox){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
+  if(r.status==="draft"){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
    try{error("");const payload={p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
     p_base_salary_kobo:parseKobo(inputs["Base salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
     await rpc("update_payroll_draft_item_amounts",payload);await load();
