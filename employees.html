@@ -590,16 +590,24 @@
       }
       function getFrequencyLabel(employee) {
         const frequency = String(employee.pay_frequency || "").toLowerCase();
-        const standard = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", quarterly: "Every 3 months" };
-        if (standard[frequency]) return standard[frequency];
-        if (frequency === "custom") {
+        const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+        let label = "";
+        if (frequency === "daily") {
+          const workDays = (employee.working_days || []).map(day => days[Number(day)-1]).filter(Boolean);
+          label = "Daily" + (workDays.length ? " · " + workDays.join("/") : "");
+        } else if (frequency === "weekly") {
+          label = "Weekly" + (employee.payday_weekday ? " · " + (days[Number(employee.payday_weekday)-1] || "") : "");
+        } else if (frequency === "monthly" || frequency === "quarterly") {
+          label = frequency === "quarterly" ? "Every 3 months" : "Monthly";
+          if (employee.pay_schedule_configured) label += " · " + (employee.payday_month_end ? "Month end" : (employee.payday_day_of_month ? "Day " + employee.payday_day_of_month : ""));
+        } else if (frequency === "custom") {
           const value = Number(employee.custom_interval_value);
           const unit = String(employee.custom_interval_unit || "").toLowerCase();
-          const allowedUnits = ["hours", "days", "weeks", "months", "years"];
-          if (Number.isInteger(value) && value > 0 && allowedUnits.includes(unit)) return `Every ${value} ${unit}`;
-          return "Custom interval";
-        }
-        return "Pay frequency unavailable";
+          const allowedUnits = ["days","weeks","months","years"];
+          label = Number.isInteger(value) && value > 0 && allowedUnits.includes(unit) ? "Every " + value + " " + unit : "Custom interval";
+        } else label = "Pay frequency unavailable";
+        if (!employee.pay_schedule_configured) return label + " · Payday not set";
+        return label + (employee.payday_time ? " · " + String(employee.payday_time).slice(0,5) : "");
       }
       function updateStatistics() {
         // Always derive the summary from the same complete, non-archived
@@ -758,7 +766,7 @@
         updateStatistics();
         setLoading("Loading employees...");
         enableDirectoryControls(false);
-        const employeeRpc = selectedBusiness?.member_role === "owner" ? "list_employees_owner" : "list_employees_safe";
+        const employeeRpc = selectedBusiness?.member_role === "owner" ? "list_employees_owner_with_schedule" : "list_employees_safe";
         const { data, error } = await supabase.rpc(employeeRpc, { p_business_id: businessId });
         if (requestId !== loadRequest) return;
         if (error) { console.error("Employee directory error:", error); setError("We couldn't load employees. Please try again."); return; }
