@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:760px;margin:20px auto;background:white;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}.warn{background:#FFFBEB;color:#92400E}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px}.btn:disabled{opacity:.5}.bar{height:8px;background:#E2E8F0;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#0F9D75}
 </style></head><body><main class="card">
 <h1>YEMZY PAY — Development Plan Entitlements</h1>
-<p><b>Page version:</b> DEV-ENTITLEMENTS-2026.12.16.2 — if you do not see this exact version, do not save.</p>
+<p><b>Page version:</b> DEV-ENTITLEMENTS-2026.12.16.3 — if you do not see this exact version, do not save.</p>
 <p>Restricted Development-only tool. Saves the founder-approved matrix using the audited Supabase admin RPC. It does not connect to Production.</p>
 <div id="account" class="status">Checking signed-in admin session…</div>
 <div id="preview" class="status">Preparing entitlement matrix…</div>
@@ -14,8 +14,8 @@
 <div id="result" class="status" aria-live="polite">Waiting for verification.</div>
 </main><script>
 "use strict";
-const PAGE_VERSION="DEV-ENTITLEMENTS-2026.12.16.2";
-const REQUIRED_QUERY="?v=DEV-ENTITLEMENTS-2026.12.16.2";
+const PAGE_VERSION="DEV-ENTITLEMENTS-2026.12.16.3";
+const REQUIRED_QUERY="?v=DEV-ENTITLEMENTS-2026.12.16.3";
 if(location.search!==REQUIRED_QUERY){location.replace(location.pathname+REQUIRED_QUERY);}
 const SUPABASE_URL="https://ufvgojmafmmwgfuohxph.supabase.co";
 const KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
@@ -82,6 +82,36 @@ business:{draft_mode:"combined",payroll_history_months:24,payroll_run_employee_l
 };
 const reason="Founder-approved Development subscription plan feature matrix.";
 function status(id,msg,kind){$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");}
+function stableJson(value){
+ if(value===null||typeof value!=="object")return JSON.stringify(value);
+ if(Array.isArray(value))return "["+value.map(stableJson).join(",")+"]";
+ return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stableJson(value[k])).join(",")+"}";
+}
+async function verifySavedMatrix(){
+ const {data,error}=await db.rpc("platform_admin_get_plan_entitlements");
+ if(error)throw new Error("Database read-back failed: "+error.message);
+ if(!Array.isArray(data))throw new Error("Database read-back returned an unexpected response.");
+ const expectedTotal=plans.length*keys.length;
+ if(data.length!==expectedTotal)throw new Error("Expected "+expectedTotal+" entitlement rows, but database returned "+data.length+".");
+ const byKey=new Map(data.map(row=>[row.plan_code+"|"+row.feature_key,row]));
+ const problems=[];
+ for(const plan of plans){
+  for(const key of keys){
+   const row=byKey.get(plan+"|"+key);
+   if(!row){problems.push(plan+" / "+key+": missing");continue;}
+   const expectedEnabled=(enabled[key]||[]).includes(plan)||key==="team.user_seats"||key==="workforce.employee_limit";
+   const expectedLimit=limits[key]?limits[key][plan]:null;
+   const expectedConfig=key==="payroll.bulk_workspace"?sharedConfig[plan]:{};
+   if(row.is_enabled!==expectedEnabled)problems.push(plan+" / "+key+": enabled flag mismatch");
+   if(row.limit_value!==expectedLimit)problems.push(plan+" / "+key+": limit mismatch (expected "+expectedLimit+", received "+row.limit_value+")");
+   if(stableJson(row.config||{})!==stableJson(expectedConfig))problems.push(plan+" / "+key+": configuration mismatch");
+   if(row.entitlements_enforced!==false)problems.push(plan+": enforcement is not OFF");
+  }
+ }
+ if(byKey.size!==expectedTotal)problems.push("Unexpected duplicate or extra entitlement rows detected.");
+ if(problems.length)throw new Error("Database values do not match the approved matrix ("+problems.length+" issue(s)):\n"+problems.slice(0,30).join("\n"));
+ return data.length;
+}
 async function init(){
  try{
   status("account","Loading secure sign-in check…");
@@ -124,8 +154,16 @@ $("save").addEventListener("click",async()=>{
   status("result","Saved with "+errors.length+" error(s). Do NOT enable enforcement.\n"+errors.join("\n"),"err");
   $("save").textContent="Retry configuration";$("save").disabled=false;
  }else{
-  status("result","RPC ACKNOWLEDGED: All "+done+" requests were accepted by the audited admin RPC (page "+PAGE_VERSION+"). This page cannot read the protected entitlement table, so this is NOT database read-back verification. Keep enforcement OFF and return to ChatGPT for independent verification before treating the matrix as complete.","warn");
-  $("save").textContent="RPC requests submitted — verification pending";
+  try{
+   status("result","All write requests acknowledged. Reading the saved database values back for independent verification…");
+   const verifiedRows=await verifySavedMatrix();
+   status("result","SUCCESS — DATABASE VERIFIED. All "+verifiedRows+" entitlement rows match the approved matrix. Free payroll is enabled; employee/team limits are enabled; payroll value caps are unlimited; history and draft settings match; deferred features remain disabled. Enforcement is OFF for all four plans. (Page "+PAGE_VERSION+").","ok");
+   $("save").textContent="Database verification successful";
+  }catch(verificationError){
+   status("result","VERIFICATION FAILED — do not treat this save as complete and do NOT enable enforcement.\n"+(verificationError.message||String(verificationError)),"err");
+   $("save").textContent="Retry configuration";
+   $("save").disabled=false;
+  }
  }
 });
 window.addEventListener("error",e=>status("account","Page error: "+(e.message||"JavaScript failed to load."),"err"));
