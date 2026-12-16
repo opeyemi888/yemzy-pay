@@ -113,7 +113,7 @@ Deno.serve(async (request: Request) => {
       const url = new URL(request.url);
       const limitValue = url.searchParams.get("limit") ?? "100";
       const offsetValue = url.searchParams.get("offset") ?? "0";
-      if (!/^\\d+$/.test(limitValue) || !/^\\d+$/.test(offsetValue)) {
+      if (!/^\d+$/.test(limitValue) || !/^\d+$/.test(offsetValue)) {
         return respond({ error: "invalid_pagination", message: "limit and offset must be whole numbers.", request_id: requestId }, 400);
       }
       const limit = Number(limitValue);
