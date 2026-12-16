@@ -29,7 +29,7 @@ async function load(){
 function renderEmployeePicker(scheduled,items,r){
  const panel=$("employeePickerPanel"),list=$("employeePicker"),save=$("saveEmployeeSelection");
  if(!panel||!list||!save)return;
- panel.hidden=r.status!=="draft";
+ panel.hidden=r.status!=="draft"||r.pay_frequency==="mixed";
  list.replaceChildren();
  if(r.status!=="draft")return;
  const byId=new Map();
@@ -77,6 +77,21 @@ function renderItems(items,r){
   const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.employee_name;
   const meta=document.createElement("small");const payday=item.payday_date?("Payday "+dateLabel(item.payday_date)+(item.payday_time?" · "+String(item.payday_time).slice(0,5)+" WAT":"")):"Payday not configured";meta.textContent=[item.job_title,item.department,item.pay_frequency,payday].filter(Boolean).join(" · ");
   info.append(name,meta);const total=document.createElement("strong");total.className="detail-item-total";total.textContent=money(item.net_pay_kobo);head.append(info,total);card.append(head);
+  if(r.pay_frequency==="mixed"){
+   const period=document.createElement("div");period.className="detail-period-editor";
+   const start=field("Employee pay period starts","date");start.input.value=item.pay_period_start||r.period_start;start.input.disabled=r.status!=="draft";
+   const end=field("Employee pay period ends","date");end.input.value=item.pay_period_end||r.period_end;end.input.disabled=r.status!=="draft";
+   period.append(start.wrap,end.wrap);
+   if(r.status==="draft")period.append(button("Save employee period","secondary-button",async()=>{
+    try{
+     error("");
+     if(!start.input.value||!end.input.value||end.input.value<start.input.value)throw new Error("Choose a valid employee pay period.");
+     await rpc("update_unified_payroll_item_period",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,p_period_start:start.input.value,p_period_end:end.input.value});
+     await load();
+    }catch(e){error(e.message||"Could not save this employee pay period.");}
+   }));
+   card.append(period);
+  }
   const grid=document.createElement("div");grid.className="detail-amount-grid";
   const inputs={};
   [["Base salary",item.base_salary_kobo],["Allowances",item.allowances_kobo],["Deductions",item.deductions_kobo],["Net pay",item.net_pay_kobo]].forEach(([label,val])=>{
