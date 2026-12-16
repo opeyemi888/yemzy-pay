@@ -84,12 +84,22 @@
   // 4. PROTECTED PAGE CHECK
   // ----------------------------------------
 
+  function redirectToLoginPreservingInvitation() {
+    const current = new URL(window.location.href);
+    const isInvitationPage = /\/team-invitation\.html$/i.test(current.pathname);
+    const loginUrl = new URL("./login.html", current);
+    if (isInvitationPage) {
+      loginUrl.searchParams.set("returnTo", current.pathname + current.search);
+    }
+    window.location.replace(loginUrl.toString());
+  }
+
   async function requireAuth() {
     try {
       const session = await getSession();
 
       if (!session) {
-        window.location.replace("login.html");
+        redirectToLoginPreservingInvitation();
         return null;
       }
 
