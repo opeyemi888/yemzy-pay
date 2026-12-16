@@ -13,6 +13,9 @@
     main{width:min(100%,460px);padding:26px;border:1px solid #E2E8F0;border-radius:18px;background:#fff;box-shadow:0 12px 36px rgba(20,43,74,.09)}
     h1{margin:0 0 8px;color:#142B4A;font-size:24px}p{color:#64748B;font-size:13px;line-height:1.6}
     .invitation-status{margin:18px 0;padding:13px;border:1px solid #E2E8F0;border-radius:10px;background:#F7F9FC;font-size:12px;line-height:1.6}
+    .invitation-details{margin:14px 0;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff}
+    .invitation-details p{margin:6px 0;color:#263445;font-size:13px;overflow-wrap:anywhere}
+    .invitation-details strong{color:#142B4A}
     .invitation-status.error{border-color:#F1C9CC;background:#FFF4F4;color:#A82028}.invitation-status.success{border-color:#CBEBDD;background:#F0FAF5;color:#087B5A}
     button{width:100%;min-height:45px;border:0;border-radius:10px;background:#142B4A;color:#fff;font-size:13px;font-weight:800}button:disabled{opacity:.5}
     a{color:#0F9D75;font-size:12px;font-weight:700}
@@ -24,7 +27,9 @@
     <h1>Join a business team</h1>
     <p>You're opening a private YEMZY PAY team invitation. Sign in with the verified email address the invitation was sent to.</p>
     <div class="invitation-status" id="invitationStatus" role="status" aria-live="polite">Checking invitation…</div>
+    <section class="invitation-details" id="invitationDetails" hidden aria-label="Invitation details"></section>
     <button id="acceptInvitation" type="button" disabled>Accept invitation</button>
+    <button id="switchInvitationAccount" type="button" hidden style="margin-top:10px;background:#64748B">Switch account</button>
     <p><a href="./login.html">Return to sign in</a></p>
   </main>
   <script src="./js/auth.js"></script>
