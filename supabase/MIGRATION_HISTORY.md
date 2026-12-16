@@ -103,7 +103,7 @@ Verified from live project metadata:
 - `js/auth.js` points to the production project on `main` and the development project on `yemzy-development`.
 - The Development-only `is_dev_payroll_preview(uuid)` function is restricted to the email-confirmed developer who owns the requested business. It is not a business-verification override and cannot approve or release sandbox payroll. The function does not exist in Production.
 - Development Payroll tables (`payroll_runs`, `payroll_items`, `payroll_payments`, `payroll_payment_failures`, `payroll_audit_log`) have RLS enabled and no direct table privileges for `authenticated`; salary and payment access goes through owner-checked RPCs.
-- Server-side checks now require verified business status before payroll submission, release, confirmed payment recording, and failed-payment recording.
+- Server-side checks now require verified business status before payroll submission, approval/rejection review, release, confirmed payment recording, and failed-payment recording.
 - Transactional tests covered draft creation/editing, duplicate-period protection, sandbox approval blocking, non-member denial, unverified-business denial, partial payment, failed attempts, final payment, idempotent retries, audit history, and detail retrieval. Test transactions were rolled back; no test payroll/payment rows remain.
 
 Not yet verified:
