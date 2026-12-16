@@ -63,7 +63,7 @@ async function validatePublicHttpsUrl(rawUrl: string): Promise<URL> {
 
 async function signPayload(secret: string, timestamp: string, body: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(\`\${timestamp}.\${body}\`));
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(timestamp + "." + body));
   return Array.from(new Uint8Array(signature)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
@@ -108,7 +108,7 @@ Deno.serve(async (request: Request) => {
           "X-Yemzy-Event": delivery.event_type,
           "X-Yemzy-Delivery": delivery.delivery_id,
           "X-Yemzy-Timestamp": timestamp,
-          "X-Yemzy-Signature": \`t=\${timestamp},v1=\${signature}\`,
+          "X-Yemzy-Signature": "t=" + timestamp + ",v1=" + signature,
         },
         body,
       });
@@ -116,7 +116,7 @@ Deno.serve(async (request: Request) => {
       success = response.status >= 200 && response.status < 300;
       if (!success) failureReason = response.status >= 300 && response.status < 400
         ? "Redirect responses are not followed."
-        : \`Receiver returned HTTP \${response.status}.\`;
+        : "Receiver returned HTTP " + response.status + ".";
       await response.body?.cancel();
     } catch (error) {
       failureReason = error instanceof Error ? error.message.slice(0, 900) : "Webhook delivery failed.";
