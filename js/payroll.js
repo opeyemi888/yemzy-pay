@@ -6,14 +6,19 @@
   const overlay = byId("mobileOverlay");
   const menuButton = byId("mobileMenuButton");
   const toast = byId("noticeToast");
+  const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
   let toastTimer = null;
+  let client = null;
+  let business = null;
+  let isSandboxPreview = false;
+  let visibleRuns = [];
 
   function showNotice(message) {
     if (!toast) return;
     toast.textContent = message;
     toast.classList.add("show");
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3200);
+    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3500);
   }
 
   function openMenu() {
@@ -30,44 +35,157 @@
     menuButton.setAttribute("aria-expanded", "false");
   }
 
+  function money(kobo) {
+    const amount = Number(kobo || 0) / 100;
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency", currency: "NGN", maximumFractionDigits: 2
+    }).format(amount);
+  }
+
+  function localDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  function selectedPeriod() {
+    const now = new Date();
+    if (byId("periodSelect")?.value === "previous") {
+      const first = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const last = new Date(now.getFullYear(), now.getMonth(), 0);
+      return { start: localDate(first), end: localDate(last) };
+    }
+    return {
+      start: localDate(new Date(now.getFullYear(), now.getMonth(), 1)),
+      end: localDate(now)
+    };
+  }
+
   async function protectPage() {
     if (!window.YemzyAuth || typeof window.YemzyAuth.requireAuth !== "function") {
       window.location.replace("login.html");
       return false;
     }
-
     const session = await window.YemzyAuth.requireAuth();
     if (!session) return false;
 
     try {
-      const client = window.YemzyAuth.getSupabaseClient();
-      const { data: businesses, error: businessesError } = await client.rpc("get_my_businesses");
-
-      if (businessesError || !Array.isArray(businesses) || businesses.length === 0) {
+      client = window.YemzyAuth.getSupabaseClient();
+      const { data: businesses, error } = await client.rpc("get_my_businesses");
+      if (error || !Array.isArray(businesses) || businesses.length === 0) {
         window.location.replace("dashboard.html#payroll-locked");
         return false;
       }
 
-      const selectedId = window.localStorage.getItem("yemzy_pay_selected_business_id");
-      const selectedBusiness = businesses.find(item => item.business_id === selectedId) || businesses[0];
+      const userId = session.user?.id;
+      const scopedKey = userId ? SELECTED_BUSINESS_KEY + ":" + userId : null;
+      const savedId = (scopedKey && localStorage.getItem(scopedKey)) || localStorage.getItem(SELECTED_BUSINESS_KEY);
+      business = businesses.find(item => item.business_id === savedId) || businesses[0];
+      if (scopedKey && business?.business_id) localStorage.setItem(scopedKey, business.business_id);
 
-      // The server confirms this account is the authorised Development owner.
-      // This permission is preview-only and never authorises payroll execution.
+      if (business.verification_status === "verified") {
+        isSandboxPreview = false;
+        return true;
+      }
+
       const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
-        p_business_id: selectedBusiness.business_id
+        p_business_id: business.business_id
       });
-
       if (previewError || previewAllowed !== true) {
-        console.warn("YEMZY PAY: Development payroll preview access was not granted.", previewError);
+        console.warn("YEMZY PAY: Payroll access was not granted.", previewError);
         window.location.replace("dashboard.html#payroll-locked");
         return false;
       }
 
+      isSandboxPreview = true;
       return true;
     } catch (error) {
-      console.error("YEMZY PAY: Could not verify Development payroll preview access.", error);
+      console.error("YEMZY PAY: Could not verify Payroll access.", error);
       window.location.replace("dashboard.html#payroll-locked");
       return false;
+    }
+  }
+
+  function renderRuns(runs) {
+    const target = document.querySelector(".table-empty");
+    if (!target) return;
+    target.replaceChildren();
+
+    if (!runs.length) {
+      const strong = document.createElement("strong");
+      strong.textContent = "No payroll activity yet";
+      const p = document.createElement("p");
+      p.textContent = "Your payroll runs will appear here after you prepare them.";
+      target.append(strong, p);
+      return;
+    }
+
+    runs.slice(0, 5).forEach(run => {
+      const row = document.createElement("div");
+      row.className = "payroll-activity-row";
+      const info = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = new Date(run.period_start + "T00:00:00").toLocaleDateString("en-NG", {month:"long",year:"numeric"}) + " payroll";
+      const meta = document.createElement("small");
+      meta.textContent = run.is_sandbox ? "Development sandbox · not a real payroll" : String(run.status).replaceAll("_", " ");
+      info.append(title, meta);
+      const amount = document.createElement("strong");
+      amount.textContent = run.is_sandbox ? "Sandbox" : money(run.total_obligation_kobo);
+      row.append(info, amount);
+      target.append(row);
+    });
+  }
+
+  function renderTrend(points) {
+    const target = document.querySelector(".chart-empty");
+    if (!target) return;
+    target.replaceChildren();
+    if (!points.length) {
+      const strong = document.createElement("strong");
+      strong.textContent = "Your payroll trend will appear here";
+      const p = document.createElement("p");
+      p.textContent = "Complete real payroll runs to build a history of salary obligations and payments.";
+      target.append(strong, p);
+      return;
+    }
+    points.forEach(point => {
+      const line = document.createElement("div");
+      line.className = "payroll-trend-row";
+      const label = document.createElement("span");
+      label.textContent = new Date(point.month + "T00:00:00").toLocaleDateString("en-NG", {month:"short",year:"2-digit"});
+      const amount = document.createElement("strong");
+      amount.textContent = money(point.obligation_kobo);
+      line.append(label, amount);
+      target.append(line);
+    });
+  }
+
+  async function loadWorkspace() {
+    if (!client || !business) return;
+    const period = selectedPeriod();
+    const { data, error } = await client.rpc("get_payroll_workspace", {
+      p_business_id: business.business_id,
+      p_period_start: period.start,
+      p_period_end: period.end
+    });
+    if (error) throw error;
+
+    const summary = data?.summary || {};
+    if (byId("totalObligation")) byId("totalObligation").textContent = money(summary.total_obligation_kobo);
+    if (byId("totalPaid")) byId("totalPaid").textContent = money(summary.total_paid_kobo);
+    if (byId("totalOutstanding")) byId("totalOutstanding").textContent = money(summary.total_outstanding_kobo);
+    if (byId("employeesIncluded")) byId("employeesIncluded").textContent = String(summary.employees_included || 0);
+
+    visibleRuns = Array.isArray(data?.runs) ? data.runs : [];
+    renderRuns(visibleRuns);
+    renderTrend(Array.isArray(data?.trend) ? data.trend : []);
+
+    const banner = document.querySelector(".verification-banner small");
+    if (banner && isSandboxPreview) {
+      banner.textContent = "Development sandbox access is active. You can prepare test drafts, but approval, payment release and payment recording remain locked. No funds can move.";
+    } else if (banner) {
+      banner.textContent = "Your business is verified. Payroll actions are still subject to business permissions and server-side checks.";
     }
   }
 
@@ -85,37 +203,53 @@
 
     [byId("createPayrollButton"), byId("emptyCreatePayroll")].forEach(button => {
       button?.addEventListener("click", () => {
-        showNotice("The Create Payroll screen is the next design stage. No payroll has been created.");
+        window.location.href = "create-payroll.html";
       });
     });
 
     document.querySelectorAll("[data-tool]").forEach(link => {
       link.addEventListener("click", event => {
-        event.preventDefault();
         const tool = link.dataset.tool;
-        const messages = {
-          drafts: "Payroll drafts will be available when the payroll workflow is built.",
-          history: "Payroll history will appear after payroll records are connected.",
-          reports: "Payroll reports will be designed after the core payroll workflow."
-        };
         if (tool === "create") {
-          showNotice("The Create Payroll screen is the next design stage.");
-        } else {
-          showNotice(messages[tool] || "This payroll tool is coming in a later stage.");
+          event.preventDefault();
+          window.location.href = "create-payroll.html";
+        } else if (tool === "drafts") {
+          event.preventDefault();
+          const drafts = visibleRuns.filter(run => run.status === "draft");
+          showNotice(drafts.length ? drafts.length + " draft payroll run(s) found in this period." : "There are no drafts in this period.");
+        } else if (tool === "history") {
+          event.preventDefault();
+          showNotice("Use the selected period to review the latest payroll activity. Full history and exports are being connected next.");
+        } else if (tool === "reports") {
+          event.preventDefault();
+          showNotice("Payroll reports will be enabled after the history and export screens are connected.");
         }
       });
     });
 
-    document.querySelector(".global-search input")?.addEventListener("keydown", event => {
-      if (event.key === "Enter" && event.currentTarget.value.trim()) {
-        showNotice("Search will be connected when employee and payroll records are integrated.");
-      }
+    document.querySelector(".global-search input")?.addEventListener("input", event => {
+      const query = event.currentTarget.value.trim().toLowerCase();
+      const filtered = visibleRuns.filter(run =>
+        String(run.status).toLowerCase().includes(query) ||
+        String(run.period_start).includes(query) ||
+        String(run.period_end).includes(query)
+      );
+      renderRuns(query ? filtered : visibleRuns);
     });
 
-    byId("periodSelect")?.addEventListener("change", event => {
-      const label = event.currentTarget.value === "previous" ? "Previous period selected" : "Current period selected";
-      showNotice(label + ". Payroll figures will appear when real records are connected.");
+    byId("periodSelect")?.addEventListener("change", () => {
+      loadWorkspace().catch(error => {
+        console.error("YEMZY PAY: Payroll summary could not be loaded.", error);
+        showNotice("We couldn't load this payroll period. Please try again.");
+      });
     });
+
+    try {
+      await loadWorkspace();
+    } catch (error) {
+      console.error("YEMZY PAY: Payroll workspace could not be loaded.", error);
+      showNotice("Payroll summary could not be loaded. Please refresh the page.");
+    }
   }
 
   if (document.readyState === "loading") {
