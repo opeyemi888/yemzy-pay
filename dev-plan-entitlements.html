@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YEMZY PAY Development Plan Setup</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>YEMZY PAY Development Plan Setup</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:760px;margin:20px auto;background:white;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}.warn{background:#FFFBEB;color:#92400E}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px}.btn:disabled{opacity:.5}.bar{height:8px;background:#E2E8F0;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#0F9D75}
 </style></head><body><main class="card">
 <h1>YEMZY PAY — Development Plan Entitlements</h1>
+<p><b>Page version:</b> DEV-ENTITLEMENTS-2026.12.16.2 — if you do not see this exact version, do not save.</p>
 <p>Restricted Development-only tool. Saves the founder-approved matrix using the audited Supabase admin RPC. It does not connect to Production.</p>
 <div id="account" class="status">Checking signed-in admin session…</div>
 <div id="preview" class="status">Preparing entitlement matrix…</div>
@@ -13,6 +14,9 @@
 <div id="result" class="status" aria-live="polite">Waiting for verification.</div>
 </main><script>
 "use strict";
+const PAGE_VERSION="DEV-ENTITLEMENTS-2026.12.16.2";
+const REQUIRED_QUERY="?v=DEV-ENTITLEMENTS-2026.12.16.2";
+if(location.search!==REQUIRED_QUERY){location.replace(location.pathname+REQUIRED_QUERY);}
 const SUPABASE_URL="https://ufvgojmafmmwgfuohxph.supabase.co";
 const KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 const UID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
@@ -109,9 +113,10 @@ $("save").addEventListener("click",async()=>{
    if(limits[key])limit=limits[key][plan];
    const config=key==="payroll.bulk_workspace"?sharedConfig[plan]:{};
    const args={p_plan_code:plan,p_feature_key:key,p_is_enabled:on,p_limit_value:limit,p_config:config,p_reason:reason};
-   const {error}=await db.rpc("platform_admin_set_plan_entitlement",args);
+   const {data,error}=await db.rpc("platform_admin_set_plan_entitlement",args);
    done++;$("progress").style.width=Math.round(done/total*100)+"%";
    if(error)errors.push(plan+" / "+key+": "+error.message);
+   else if(!data||data.plan_code!==plan||data.feature_key!==key||typeof data.revision!=="number")errors.push(plan+" / "+key+": RPC response did not confirm the expected plan, feature and revision.");
    status("result","Processed "+done+" / "+total+" rows.\nLatest: "+plan+" / "+key+(error?" — FAILED":" — saved"));
   }
  }
@@ -119,8 +124,8 @@ $("save").addEventListener("click",async()=>{
   status("result","Saved with "+errors.length+" error(s). Do NOT enable enforcement.\n"+errors.join("\n"),"err");
   $("save").textContent="Retry configuration";$("save").disabled=false;
  }else{
-  status("result","SUCCESS: All "+done+" plan entitlement rows were saved through the audited admin RPC. Enforcement remains OFF.\nPlease return to ChatGPT for independent database verification.","ok");
-  $("save").textContent="Development plan settings saved";
+  status("result","RPC ACKNOWLEDGED: All "+done+" requests were accepted by the audited admin RPC (page "+PAGE_VERSION+"). This page cannot read the protected entitlement table, so this is NOT database read-back verification. Keep enforcement OFF and return to ChatGPT for independent verification before treating the matrix as complete.","warn");
+  $("save").textContent="RPC requests submitted — verification pending";
  }
 });
 window.addEventListener("error",e=>status("account","Page error: "+(e.message||"JavaScript failed to load."),"err"));
