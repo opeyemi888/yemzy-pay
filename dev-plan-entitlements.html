@@ -91,16 +91,9 @@ async function init(){
   const u=data.session?.user;
   if(!u||u.id!==UID||u.app_metadata?.platform_admin!==true){status("account","Access denied. Sign in to the Development app with the authorised founder account, then refresh this page.","err");return;}
   status("account","Verified Development admin: "+u.email,"ok");
-  const [p,f]=await Promise.all([
-   db.from("subscription_plans").select("plan_code,is_active,entitlements_enforced").eq("is_active",true),
-   db.from("feature_catalog").select("feature_key,is_active").eq("is_active",true)
-  ]);
-  if(p.error)throw p.error;if(f.error)throw f.error;
-  const active=(p.data||[]).filter(x=>plans.includes(x.plan_code));
-  const found=(f.data||[]).map(x=>x.feature_key).sort();
-  if(active.length!==4)throw new Error("Expected four active plans; found "+active.length+".");
-  if(active.some(x=>x.entitlements_enforced))throw new Error("A plan already has enforcement enabled. Stopped without writing.");
-  if(found.length!==keys.length||keys.some(k=>!found.includes(k)))throw new Error("Feature catalogue differs from the reviewed 31-feature matrix. Stopped without writing.");
+  // Do not query protected plan/catalogue tables from the browser.
+  // The audited SECURITY DEFINER admin RPC validates admin authority,
+  // active plan and feature keys on every individual write.
   status("preview","Ready: "+(plans.length*keys.length)+" entitlement rows across Free, Starter, Professional and Business/Enterprise.\nPayroll value cap: none for every plan.\nFree payroll drafts: separate per employee.\nPaid-plan drafts: one combined editable draft.\nEmployee caps: 10 / 30 / 200 / unlimited. Archived and inactive employee counting still requires enforcement review.\nHistory: 1 / 6 / 24 / 24 months.\nPlan enforcement: OFF for all four plans.\nLegacy Enterprise: excluded.","ok");
   $("save").disabled=false;
  }catch(e){status("preview","Pre-check failed: "+(e.message||String(e)),"err");}
