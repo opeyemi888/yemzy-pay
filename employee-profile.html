@@ -58,7 +58,7 @@ ${field("Email",employee.email)}${field("Phone",employee.phone)}${field("Departm
 </div></section>
 ${canManage?`<section class="panel"><div style="padding:17px 18px;font-size:13px;font-weight:600;color:var(--navy)">Salary & pay schedule</div><div class="panel-body info-grid">
 ${field("Expected payday",paydayLabel())}${field("Expected payment time",employee.pay_schedule_configured?String(employee.payday_time||"").slice(0,5)+" WAT":"Not set")}${field("Time zone","Africa/Lagos")}${field("Schedule status",employee.pay_schedule_configured?"Configured":"Needs setup")}
-<div style="grid-column:1/-1"><a class="save" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="employee-pay-settings.html?id=${encodeURIComponent(employee.id)}">Edit salary & pay schedule</a></div>
+<div style="grid-column:1/-1">${archived?`<span class="settings-copy">Archived employee schedules are read-only.</span>`:`<a class="save" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="employee-pay-settings.html?id=${encodeURIComponent(employee.id)}">Edit salary & pay schedule</a>`}</div>
 </div></section>`:""}
 ${canManage?`<details class="panel" id="bankPanel"><summary>Bank Details</summary><div class="panel-body">
 <p class="bank-intro">Secure employee payment details. Only the business owner can view or manage this information.</p>
