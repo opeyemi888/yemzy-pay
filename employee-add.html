@@ -231,6 +231,7 @@
           <input type="number" id="paydayDayOfMonth" min="1" max="31" value="25" inputmode="numeric">
           <label class="schedule-check"><input type="checkbox" id="paydayMonthEnd"> Pay on the last day of the month instead</label>
           <p class="field-hint">If the chosen date does not exist in a month, YEMZY will use that month's last day.</p>
+          <p class="field-error" id="paydayMonthError"></p>
         </div>
         <div class="field" id="customAnchorHint" hidden>
           <p class="field-hint">The repeating cycle starts from the employee's employment start date. If no start date is entered, it starts today.</p>
@@ -430,6 +431,9 @@
         clearError(employmentType, "employmentTypeError"); clearError(salaryAmount, "salaryError");
         clearError(businessSelect, "businessError"); clearError(payFrequency, "payFrequencyError");
         clearError(customIntervalValue, "customIntervalError"); clearError(customIntervalUnit, "customIntervalError");
+        clearError(paydayDayOfMonth, "paydayMonthError"); clearError(paydayTime, "paydayTimeError");
+        const workingDaysError = document.getElementById("workingDaysError");
+        workingDaysError.textContent = ""; workingDaysError.classList.remove("visible");
         if (!isAuthed) { showToast("Please log in to add an employee."); return false; }
         if (lockedUncertain) { showToast("Please check the Employees page before trying again. Do not submit again."); return false; }
         if (!businessSelect.value) { setError(businessSelect, "businessError", "Please select a business."); valid = false; }
