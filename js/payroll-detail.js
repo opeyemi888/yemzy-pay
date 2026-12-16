@@ -11,6 +11,12 @@ async function rpc(name,args){const {data,error:e}=await supabase.rpc(name,args)
 async function load(){
  detail=await rpc("get_payroll_run_detail",{p_business_id:business.business_id,p_payroll_run_id:runId});
  const r=detail.run;sandbox=!!r.is_sandbox;
+ let scheduledEmployees=[];
+ if(r.status==="draft"){
+  try{scheduledEmployees=await rpc("get_payroll_schedule",{p_business_id:business.business_id,p_from_date:r.period_start,p_to_date:r.period_end});}
+  catch(e){console.warn("Draft employee picker could not load eligible employees.",e);}
+ }
+ renderEmployeePicker(Array.isArray(scheduledEmployees)?scheduledEmployees:[],detail.items||[],r);
  $("runTitle").textContent=(r.pay_frequency==="custom"?"Custom":r.pay_frequency.charAt(0).toUpperCase()+r.pay_frequency.slice(1))+" payroll";
  $("runPeriod").textContent=dateLabel(r.period_start)+" – "+dateLabel(r.period_end);
  $("runTotal").textContent=money(r.total_obligation_kobo);
@@ -19,6 +25,36 @@ async function load(){
  $("runCreated").textContent="Created "+new Date(r.created_at).toLocaleDateString("en-NG");
  if(sandbox){$("detailBanner").hidden=false;$("detailBanner").textContent="Development sandbox draft. It is isolated from live payroll. Approval, payment release and payment recording are disabled; no funds can move.";}
  renderActions(r);renderItems(detail.items||[],r);renderAudit(detail.audit||[]);
+}
+function renderEmployeePicker(scheduled,items,r){
+ const panel=$("employeePickerPanel"),list=$("employeePicker"),save=$("saveEmployeeSelection");
+ if(!panel||!list||!save)return;
+ panel.hidden=r.status!=="draft";
+ list.replaceChildren();
+ if(r.status!=="draft")return;
+ const byId=new Map();
+ scheduled.filter(s=>s.period_start===r.period_start&&s.period_end===r.period_end&&s.pay_frequency===r.pay_frequency
+  &&(s.custom_interval_value??null)===(r.custom_interval_value??null)&&(s.custom_interval_unit??null)===(r.custom_interval_unit??null))
+  .forEach(s=>byId.set(s.employee_id,s));
+ const selected=new Set(items.map(i=>i.employee_id));
+ const available=Array.from(byId.values());
+ if(!available.length){const p=document.createElement("p");p.className="employee-picker-empty";p.textContent="No other employees are scheduled for this payroll period.";list.append(p);save.hidden=true;return;}
+ save.hidden=false;
+ available.forEach(e=>{
+  const row=document.createElement("label");row.className="employee-picker-row";
+  const check=document.createElement("input");check.type="checkbox";check.value=e.employee_id;check.checked=selected.has(e.employee_id);
+  const info=document.createElement("span");const name=document.createElement("strong");name.textContent=e.employee_name;
+  const meta=document.createElement("small");meta.textContent="Payday "+dateLabel(e.payday_date)+" · "+(e.payday_time?String(e.payday_time).slice(0,5)+" WAT":"Time not set");
+  info.append(name,meta);const amount=document.createElement("strong");amount.textContent=money(e.salary_kobo);
+  row.append(check,info,amount);list.append(row);
+ });
+ save.disabled=false;save.onclick=async()=>{
+  const ids=Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(x=>x.value);
+  if(!ids.length){error("A payroll draft must contain at least one employee.");return;}
+  save.disabled=true;save.textContent="Saving selection…";
+  try{error("");await rpc("update_payroll_draft_employees",{p_business_id:business.business_id,p_payroll_run_id:runId,p_employee_ids:ids});save.textContent="Save employee selection";await load();}
+  catch(e){error(e.message||"Could not update the employee selection.");save.disabled=false;save.textContent="Save employee selection";}
+ };
 }
 function renderActions(r){
  const box=$("runActions");box.replaceChildren();
@@ -104,7 +140,7 @@ async function init(){
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
  business=businesses.find(b=>b.business_id===saved)||businesses[0];if(scoped)localStorage.setItem(scoped,business.business_id);
  if(business.member_role!=="owner")throw new Error("Only the business owner can access payroll salary details.");
- if(business.verification_status!=="verified"){const {data,error:pe}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(pe||data!==true)throw new Error("Payroll access is not available.");}
+ if(business.verification_status!=="verified"&&!window.YemzyAuth.isDeveloperEmail?.(session.user?.email)){const {data,error:pe}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(pe||data!==true)throw new Error("Payroll access is not available.");}
  runId=new URLSearchParams(location.search).get("run");if(!runId)throw new Error("No payroll record was selected.");
  await load();
  const menu=document.querySelector(".sidebar"),overlay=$("mobileOverlay"),btn=$("mobileMenuButton");
