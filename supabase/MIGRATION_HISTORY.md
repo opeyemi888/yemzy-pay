@@ -385,3 +385,33 @@ Not yet complete:
 - Accounting, banking, HR and attendance provider integrations are not connected. API key and webhook management frontend screens are not yet built.
 - The rollback-only API/webhook workflow test was blocked by the tool safety layer and was not executed; only schema, ACL, RLS and function-definition checks were completed. No test credentials or Vault secrets were created.
 - No Production database, main branch or Production deployment was changed.
+
+
+## Superseding Development reconciliation — 2026-12-16 evening
+
+This section supersedes earlier Development migration counts and Business/Enterprise missing-file counts above. The older entries remain as a historical record of earlier checkpoints.
+
+- The live Development Supabase project now reports **94 applied migration rows**.
+- The new Business/Enterprise work added 31 migrations from `20261216190127` through `20261216193413`. All 31 corresponding SQL source files have been checked into `yemzy-development` under `supabase/migrations/` using the exact applied version and migration name.
+- The following six previously applied migrations still do not have their original SQL source files in the repository. Their source was not reconstructed by guessing:
+  - `20261216151517_business_enterprise_services`
+  - `20261216151637_unified_mixed_frequency_payroll_batches`
+  - `20261216151724_configurable_versioned_payroll_approvals`
+  - `20261216151821_organisation_custom_roles_and_permission_engine`
+  - `20261216151911_seed_business_role_templates_and_permissions`
+  - `20261216160331_connect_real_business_payroll_employee_notifications`
+- Do not reset Development, run a blind replay, or use migration repair to conceal these six gaps. A reviewed forward baseline/recovery snapshot is still required before claiming the Development migration chain is fully reproducible from an empty database.
+- Development now has the following new Edge Function source files:
+  - `supabase/functions/business-api/index.ts`
+  - `supabase/functions/webhook-delivery-worker/index.ts`
+- `supabase/config.toml` records the Development project reference and function JWT settings. The API function authenticates its own YEMZY API key; the webhook worker requires the service-role bearer token.
+- The new feature catalogue contains 30 active feature entries. There are still zero plan-entitlement rows and enforcement remains disabled for all four plans. This is intentional: the approved plan-book matrix has not yet been provided, so no plan grants or limits have been invented.
+- The six missing original SQL sources remain the only known historical Business/Enterprise source gap; all 31 migrations from the latest evening work are tracked.
+
+### New Development scope and test caveats
+
+The latest Development work adds compensation components and payroll snapshots, Payroll Guardian rule checks, employee lifecycle and leave workflows, institutional staffing, shift scheduling, organisation Command Center and executive analytics RPCs, scoped read-only API endpoints, webhook event queue/worker, real notification RPCs/triggers, payroll-intelligence context, and Enterprise customer-success service records.
+
+These additions are schema/function deployments, not proof that every feature is production-ready. Full authenticated multi-user tests remain outstanding for the new API, webhook, institutional, shift, Enterprise support, and notification flows. The webhook worker has no automatic scheduler configured and no live endpoint delivery test has been performed. Backup/PITR configuration and restore drills remain unverified.
+
+No Production migration, Production branch change, merge, or Production deployment was performed. Keep all further work on Development until an explicit Production release approval is given.
