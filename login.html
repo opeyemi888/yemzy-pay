@@ -201,6 +201,26 @@ document.getElementById("togglePass").addEventListener("click", function () {
 // 3. ROUTE AUTHENTICATED USER
 // ----------------------------------------
 
+function getSafeInvitationReturnTarget() {
+  const raw = new URLSearchParams(window.location.search).get("returnTo");
+  if (!raw) return null;
+  try {
+    const target = new URL(raw, window.location.origin);
+    const appBasePath = new URL("./", window.location.href).pathname;
+    const token = target.searchParams.get("token");
+    if (
+      target.origin !== window.location.origin ||
+      !target.pathname.startsWith(appBasePath) ||
+      !/\/team-invitation\.html$/i.test(target.pathname) ||
+      !token ||
+      !/^[a-f0-9]{64}$/i.test(token)
+    ) return null;
+    return target.pathname + target.search;
+  } catch (_) {
+    return null;
+  }
+}
+
 async function routeAuthenticatedUser() {
   const session = await auth.getSession();
   if (session && session.user && session.user.id) {
@@ -208,6 +228,14 @@ async function routeAuthenticatedUser() {
       localStorage.setItem("yemzy_pay_last_user_id", session.user.id);
     } catch (_) {}
   }
+
+  // Return invited users to the exact invitation after authentication.
+  const invitationTarget = getSafeInvitationReturnTarget();
+  if (invitationTarget) {
+    window.location.replace(invitationTarget);
+    return;
+  }
+
   const client = auth.getSupabaseClient();
 
   const { data, error } = await client.rpc("get_my_businesses");
