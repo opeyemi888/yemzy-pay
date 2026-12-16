@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#142B4A"><title>Pay Schedule | YEMZY PAY</title>
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/appearance.js" defer></script>
+  <style>
+    :root{--navy:#142B4A;--green:#0F9D75;--bg:#F4F7FA;--text:#263445;--muted:#64748B;--border:#E2E8F0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
+    header{background:var(--navy);color:#fff;padding:16px 18px;position:sticky;top:0;z-index:3}
+    header a{color:#fff;text-decoration:none;font-weight:600}main{max-width:720px;margin:auto;padding:22px 15px 40px}
+    h1{font-size:23px;color:var(--navy);margin:8px 0}p{color:var(--muted);line-height:1.6}
+    .card{background:#fff;border:1px solid var(--border);border-radius:13px;padding:18px;margin:14px 0}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{min-width:0}.field.full{grid-column:1/-1}
+    label{display:block;font-size:12px;font-weight:600;margin:0 0 7px}
+    input,select{width:100%;height:45px;border:1px solid var(--border);border-radius:8px;padding:0 11px;background:#fff;color:var(--text);font:inherit}
+    input:focus,select:focus{outline:2px solid #0f9d7530;border-color:var(--green)}
+    .days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.days label,.check{display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:11px}
+    .days input,.check input{width:16px;height:16px;accent-color:var(--green)}
+    .hint{font-size:11px;margin-top:6px}.hidden{display:none!important}
+    .actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1;min-height:47px;border-radius:9px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--navy)}
+    .actions .save{background:var(--green);border-color:var(--green);color:#fff}
+    .actions button:disabled{opacity:.55}.notice{padding:12px;border-radius:9px;background:#EFF6FF;color:#24456B;font-size:12px;line-height:1.6}
+    #message{font-size:12px;min-height:20px;color:var(--red)}@media(max-width:420px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.days{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<header><a href="javascript:history.back()">← Back to employee profile</a></header>
+<main>
+  <h1>Salary & pay schedule</h1>
+  <p id="employeeLabel">Update this employee's salary and individual payday. These settings determine when YEMZY includes them in payroll.</p>
+  <div class="notice">The expected payment time is a reminder in Nigeria time (WAT). YEMZY PAY does not automatically transfer money. The owner reviews each payroll before recording payments.</div>
+  <form id="scheduleForm">
+    <section class="card">
+      <div class="grid">
+        <div class="field full"><label for="salary">Salary amount (₦)</label><input id="salary" inputmode="decimal" required></div>
+        <div class="field full"><label for="frequency">How often is this employee paid?</label>
+          <select id="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="quarterly">Every 3 months</option><option value="custom">Custom interval</option></select>
+        </div>
+        <div id="customGroup" class="field full hidden"><div class="grid">
+          <div class="field"><label for="intervalValue">Repeat every</label><input id="intervalValue" type="number" min="1" step="1"></div>
+          <div class="field"><label for="intervalUnit">Time unit</label><select id="intervalUnit"><option value="days">Days</option><option value="weeks">Weeks</option><option value="months">Months</option><option value="years">Years</option><option value="hours">Hours</option></select></div>
+        </div><p class="hint">The cycle starts from the anchor date below.</p></div>
+        <div id="dailyGroup" class="field full hidden"><label>Working days</label><div class="days" id="workingDays">
+          <label><input type="checkbox" value="1">Mon</label><label><input type="checkbox" value="2">Tue</label><label><input type="checkbox" value="3">Wed</label><label><input type="checkbox" value="4">Thu</label><label><input type="checkbox" value="5">Fri</label><label><input type="checkbox" value="6">Sat</label><label><input type="checkbox" value="7">Sun</label>
+        </div><p class="hint">Daily payroll is due only on selected working days.</p></div>
+        <div id="weeklyGroup" class="field full hidden"><label for="weekday">Expected payday</label><select id="weekday"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></div>
+        <div id="monthlyGroup" class="field full hidden"><label for="monthDay">Payday each month</label><input id="monthDay" type="number" min="1" max="31" value="25"><label class="check"><input id="monthEnd" type="checkbox">Use the last day of the month</label><p class="hint">If the chosen date is missing in a month, YEMZY uses that month's last day.</p></div>
+        <div class="field"><label for="payTime">Expected payment time</label><input id="payTime" type="time" required></div>
+        <div class="field"><label for="anchorDate">Schedule starts from</label><input id="anchorDate" type="date" required><p class="hint">Used for custom and quarterly cycles.</p></div>
+      </div>
+    </section>
+    <div id="message" role="alert"></div>
+    <div class="actions"><button type="button" onclick="history.back()">Cancel</button><button class="save" id="saveButton" type="submit">Save pay schedule</button></div>
+  </form>
+</main>
+<script>
+(()=>{"use strict";
+const auth=window.YemzyAuth,supabase=auth?.getSupabaseClient?.(),params=new URLSearchParams(location.search),employeeId=params.get("id"),businessKey="yemzy_pay_selected_business_id";
+const $=id=>document.getElementById(id);let business=null,employee=null,busy=false;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const moneyInput=n=>(Number(n||0)/100).toFixed(2);
+function updateGroups(){const f=$("frequency").value;$("dailyGroup").classList.toggle("hidden",f!=="daily");$("weeklyGroup").classList.toggle("hidden",f!=="weekly");$("monthlyGroup").classList.toggle("hidden",!["monthly","quarterly"].includes(f));$("customGroup").classList.toggle("hidden",f!=="custom");}
+function parseKobo(v){const s=String(v).replace(/,/g,"").trim();if(!/^\d+(\.\d{1,2})?$/.test(s))return null;const [a,b=""]=s.split(".");const n=Number(a)*100+Number((b+"00").slice(0,2));return Number.isSafeInteger(n)?n:null;}
+async function init(){
+ if(!auth||!supabase||!employeeId){$("message").textContent="Employee profile could not be opened.";return;}
+ const session=await auth.requireAuth();if(!session)return;
+ const {data:businesses,error}=await supabase.rpc("get_my_businesses");if(error)throw error;
+ const rows=Array.isArray(businesses)?businesses:[],stored=localStorage.getItem(businessKey);
+ business=rows.find(x=>x.business_id===stored)||rows[0];if(!business||business.member_role!=="owner")throw new Error("Only the business owner can edit pay settings.");
+ const {data,error:loadError}=await supabase.rpc("list_employees_owner_with_schedule",{p_business_id:business.business_id});if(loadError)throw loadError;
+ employee=(Array.isArray(data)?data:[]).find(x=>x.id===employeeId);if(!employee)throw new Error("Employee not found in this business.");
+ $("employeeLabel").textContent="Update "+employee.full_name+"'s salary and individual payday.";
+ $("salary").value=moneyInput(employee.salary_kobo);$("frequency").value=employee.pay_frequency||"monthly";
+ $("intervalValue").value=employee.custom_interval_value||2;$("intervalUnit").value=employee.custom_interval_unit||"weeks";
+ $("weekday").value=employee.payday_weekday||5;$("monthDay").value=employee.payday_day_of_month||25;
+ $("monthEnd").checked=!!employee.payday_month_end;$("payTime").value=String(employee.payday_time||"17:00:00").slice(0,5);
+ $("anchorDate").value=employee.pay_schedule_anchor_date||employee.start_date||today();
+ const selected=new Set(employee.working_days||[1,2,3,4,5]);document.querySelectorAll('#workingDays input').forEach(x=>x.checked=selected.has(Number(x.value)));
+ updateGroups();
+}
+$("frequency").addEventListener("change",updateGroups);
+$("monthEnd").addEventListener("change",()=>{$("monthDay").disabled=$("monthEnd").checked});
+$("scheduleForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(busy||!employee||!business)return;
+ const f=$("frequency").value,salary=parseKobo($("salary").value),days=Array.from(document.querySelectorAll('#workingDays input:checked')).map(x=>Number(x.value));
+ $("message").textContent="";
+ if(salary===null){$("message").textContent="Enter a valid salary amount.";return}
+ if(f==="daily"&&!days.length){$("message").textContent="Select at least one working day.";return}
+ const interval=Number($("intervalValue").value),unit=$("intervalUnit").value;
+ if(f==="custom"&&(!Number.isInteger(interval)||interval<1)){ $("message").textContent="Enter a valid repeating interval.";return}
+ if(["monthly","quarterly"].includes(f)&&!$("monthEnd").checked&&(!Number.isInteger(Number($("monthDay").value))||Number($("monthDay").value)<1||Number($("monthDay").value)>31)){ $("message").textContent="Choose a payday between 1 and 31.";return}
+ if(!$("payTime").value||!$("anchorDate").value){$("message").textContent="Choose a payment time and schedule start date.";return}
+ busy=true;$("saveButton").disabled=true;$("saveButton").textContent="Saving…";
+ try{
+  const {error}=await supabase.rpc("update_employee_pay_schedule",{
+   p_business_id:business.business_id,p_employee_id:employee.id,p_salary_kobo:salary,p_pay_frequency:f,
+   p_custom_interval_value:f==="custom"?interval:null,p_custom_interval_unit:f==="custom"?unit:null,
+   p_payday_weekday:f==="weekly"?Number($("weekday").value):null,
+   p_payday_day_of_month:["monthly","quarterly"].includes(f)&&!$("monthEnd").checked?Number($("monthDay").value):null,
+   p_payday_month_end:["monthly","quarterly"].includes(f)?$("monthEnd").checked:false,
+   p_working_days:days.length?days:[1,2,3,4,5],p_payday_time:$("payTime").value,
+   p_payday_timezone:"Africa/Lagos",p_anchor_date:$("anchorDate").value
+  });
+  if(error)throw error;location.href="employee-profile.html?id="+encodeURIComponent(employee.id);
+ }catch(err){$("message").textContent=err.message||"Could not save this pay schedule."}
+ finally{busy=false;$("saveButton").disabled=false;$("saveButton").textContent="Save pay schedule"}
+});
+init().catch(e=>{$("message").textContent=e.message||"Could not load employee pay settings."});
+})();
+</script>
+</body></html>
