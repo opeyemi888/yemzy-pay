@@ -246,6 +246,11 @@
 
     try {
       await loadWorkspace();
+      const createdId = new URLSearchParams(window.location.search).get("created");
+      if (createdId) {
+        showNotice(isSandboxPreview ? "Development payroll draft created successfully. It is a sandbox record only." : "Payroll draft created successfully.");
+        window.history.replaceState({}, "", "payroll.html");
+      }
     } catch (error) {
       console.error("YEMZY PAY: Payroll workspace could not be loaded.", error);
       showNotice("Payroll summary could not be loaded. Please refresh the page.");
