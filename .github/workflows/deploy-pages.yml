@@ -1,4 +1,4 @@
-# DO NOT EDIT ON ONE BRANCH ONLY — KEEP IDENTICAL ON main AND yemzy-development
+# Development-only Pages artifact fix. Keep Production workflow unchanged until separately approved.
 name: Deploy YEMZY PAY Website
 
 on:
@@ -65,11 +65,14 @@ jobs:
 
           touch public/.nojekyll
 
-      - name: Upload website artifact
+      - name: Upload uniquely named website artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: public
 
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
