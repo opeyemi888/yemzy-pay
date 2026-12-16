@@ -1,0 +1,7 @@
+project_id = "ufvgojmafmmwgfuohxph"
+
+[functions.business-api]
+verify_jwt = false
+
+[functions.webhook-delivery-worker]
+verify_jwt = true
