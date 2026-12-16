@@ -29,13 +29,14 @@ function isPublicIPv4(value: string): boolean {
 
 function isPublicIPv6(value: string): boolean {
   const ip = value.toLowerCase();
-  if (ip === "::" || ip === "::1" || ip.startsWith("fc") || ip.startsWith("fd") ||
-      ip.startsWith("fe8") || ip.startsWith("fe9") || ip.startsWith("fea") ||
-      ip.startsWith("feb") || ip.startsWith("ff") || ip.startsWith("2001:db8:")) return false;
   if (ip.startsWith("::ffff:")) {
     const mapped = ip.slice(7);
     return mapped.includes(".") ? isPublicIPv4(mapped) : false;
   }
+  const firstHextet = Number.parseInt(ip.split(":")[0] || "0", 16);
+  if (!Number.isFinite(firstHextet) || firstHextet < 0x2000 || firstHextet > 0x3fff) return false;
+  if (ip.startsWith("2001:0:") || ip.startsWith("2001:20:") ||
+      ip.startsWith("2001:db8:") || ip.startsWith("2002:")) return false;
   return true;
 }
 
@@ -69,6 +70,9 @@ async function signPayload(secret: string, timestamp: string, body: string): Pro
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!supabaseUrl || !serviceRoleKey) return json({ error: "service_unavailable" }, 503);
+  if (request.headers.get("authorization") !== `Bearer ${serviceRoleKey}`) {
+    return json({ error: "service_role_required" }, 401);
+  }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: deliveries, error: claimError } = await supabase.rpc("claim_business_webhook_deliveries", { p_limit: 25 });
