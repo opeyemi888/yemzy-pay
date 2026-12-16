@@ -52,7 +52,7 @@ const enabled={
 "organisation.command_center":["business"],
 "organisation.multiple_businesses":["business"],
 "payroll.approval_workflows":["professional","business"],
-"payroll.bulk_workspace":["starter","professional","business"],
+"payroll.bulk_workspace":["free","starter","professional","business"],
 "payroll.guardian":["business"],
 "payroll.salary_structures":["professional","business"],
 "platform.secure_api":["business"],
@@ -104,7 +104,7 @@ $("save").addEventListener("click",async()=>{
  status("result","Saving entitlement rows through the protected admin RPC…");
  for(const plan of plans){
   for(const key of keys){
-   const on=(enabled[key]||[]).includes(plan);
+   const on=(enabled[key]||[]).includes(plan) || key==="team.user_seats" || key==="workforce.employee_limit";
    let limit=null;
    if(limits[key])limit=limits[key][plan];
    const config=key==="payroll.bulk_workspace"?sharedConfig[plan]:{};
