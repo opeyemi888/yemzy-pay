@@ -1,0 +1,1 @@
+alter function public.update_business_registration(uuid,text,text,text,text,text,text,text,text) set search_path = '';
