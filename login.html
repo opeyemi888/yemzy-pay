@@ -243,6 +243,12 @@ async function routeAuthenticatedUser() {
     const session = await auth.getSession();
 
     if (session) {
+      if (!auth.isDeveloperEmail(session.user?.email)) {
+        await auth.getSupabaseClient().auth.signOut({ scope: "local" });
+        window.location.replace("maintenance.html");
+        return;
+      }
+
       loginButton.disabled = true;
       loginButton.textContent = "Checking account...";
 
@@ -301,7 +307,7 @@ loginForm.addEventListener("submit", async function (event) {
   try {
     const client = auth.getSupabaseClient();
 
-    const { error } = await client.auth.signInWithPassword({
+    const { data, error } = await client.auth.signInWithPassword({
       email: email,
       password: password
     });
@@ -312,6 +318,12 @@ loginForm.addEventListener("submit", async function (event) {
       loginButton.disabled = false;
       loginButton.textContent = "Log in";
 
+      return;
+    }
+
+    if (!auth.isDeveloperEmail(data?.user?.email || email)) {
+      await client.auth.signOut({ scope: "local" });
+      window.location.replace("maintenance.html");
       return;
     }
 
