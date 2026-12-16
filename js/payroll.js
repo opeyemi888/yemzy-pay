@@ -73,7 +73,8 @@
     try {
       client = window.YemzyAuth.getSupabaseClient();
       const { data: businesses, error } = await client.rpc("get_my_businesses");
-      if (error || !Array.isArray(businesses) || businesses.length === 0) {
+      if (error) throw error;
+      if (!Array.isArray(businesses) || businesses.length === 0) {
         window.location.replace("dashboard.html#payroll-locked");
         return false;
       }
@@ -107,7 +108,7 @@
       return true;
     } catch (error) {
       console.error("YEMZY PAY: Could not verify Payroll access.", error);
-      window.location.replace("dashboard.html#payroll-locked");
+      showNotice("We couldn't verify Payroll access just now. Your business verification has not changed. Please retry.");
       return false;
     }
   }
