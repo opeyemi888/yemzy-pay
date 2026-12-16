@@ -47,8 +47,8 @@
         <div id="dailyGroup" class="field full hidden"><label>Working days</label><div class="days" id="workingDays">
           <label><input type="checkbox" value="1">Mon</label><label><input type="checkbox" value="2">Tue</label><label><input type="checkbox" value="3">Wed</label><label><input type="checkbox" value="4">Thu</label><label><input type="checkbox" value="5">Fri</label><label><input type="checkbox" value="6">Sat</label><label><input type="checkbox" value="7">Sun</label>
         </div><p class="hint">Daily payroll is due only on selected working days.</p></div>
-        <div id="weeklyGroup" class="field full hidden"><label for="weekday">Expected payday</label><select id="weekday"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></div>
-        <div id="monthlyGroup" class="field full hidden"><label for="monthDay">Payday each month</label><input id="monthDay" type="number" min="1" max="31" value="25"><label class="check"><input id="monthEnd" type="checkbox">Use the last day of the month</label><p class="hint">If the chosen date is missing in a month, YEMZY uses that month's last day.</p></div>
+        <div id="weeklyGroup" class="field full hidden"><label for="weekday">Expected payday</label><select id="weekday"><option value="" selected disabled>Choose payday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></div>
+        <div id="monthlyGroup" class="field full hidden"><label for="monthDay">Payday each month</label><input id="monthDay" type="number" min="1" max="31" placeholder="e.g. 25"><label class="check"><input id="monthEnd" type="checkbox">Use the last day of the month</label><p class="hint">If the chosen date is missing in a month, YEMZY uses that month's last day.</p></div>
         <div class="field"><label for="payTime">Expected payment time</label><input id="payTime" type="time" required></div>
         <div class="field"><label for="anchorDate">Schedule starts from</label><input id="anchorDate" type="date" required><p class="hint">Used for custom and quarterly cycles.</p></div>
       </div>
@@ -75,12 +75,12 @@ async function init(){
  employee=(Array.isArray(data)?data:[]).find(x=>x.id===employeeId);if(!employee)throw new Error("Employee not found in this business.");
  $("employeeLabel").textContent="Update "+employee.full_name+"'s salary and individual payday.";
  $("salary").value=moneyInput(employee.salary_kobo);$("frequency").value=employee.pay_frequency||"monthly";
- $("intervalValue").value=employee.custom_interval_value||2;$("intervalUnit").value=employee.custom_interval_unit||"weeks";
- $("weekday").value=employee.payday_weekday||5;$("monthDay").value=employee.payday_day_of_month||25;
- $("monthEnd").checked=!!employee.payday_month_end;$("payTime").value=String(employee.payday_time||"17:00:00").slice(0,5);
+ $("intervalValue").value=employee.pay_schedule_configured&&employee.pay_frequency==="custom"?(employee.custom_interval_value||""):"";$("intervalUnit").value=employee.custom_interval_unit||"weeks";
+ $("weekday").value=employee.pay_schedule_configured?(employee.payday_weekday||""):"";$("monthDay").value=employee.pay_schedule_configured?(employee.payday_day_of_month||""):"";
+ $("monthEnd").checked=employee.pay_schedule_configured&&!!employee.payday_month_end;$("payTime").value=employee.pay_schedule_configured?String(employee.payday_time||"").slice(0,5):"";
  $("anchorDate").value=employee.pay_schedule_anchor_date||employee.start_date||today();
- const selected=new Set(employee.working_days||[1,2,3,4,5]);document.querySelectorAll('#workingDays input').forEach(x=>x.checked=selected.has(Number(x.value)));
- updateGroups();
+ const selected=new Set(employee.pay_schedule_configured?(employee.working_days||[]):[]);document.querySelectorAll('#workingDays input').forEach(x=>x.checked=selected.has(Number(x.value)));
+ updateGroups();$("monthDay").disabled=$("monthEnd").checked;
 }
 $("frequency").addEventListener("change",updateGroups);
 $("monthEnd").addEventListener("change",()=>{$("monthDay").disabled=$("monthEnd").checked});
@@ -89,7 +89,7 @@ $("scheduleForm").addEventListener("submit",async e=>{
  const f=$("frequency").value,salary=parseKobo($("salary").value),days=Array.from(document.querySelectorAll('#workingDays input:checked')).map(x=>Number(x.value));
  $("message").textContent="";
  if(salary===null){$("message").textContent="Enter a valid salary amount.";return}
- if(f==="daily"&&!days.length){$("message").textContent="Select at least one working day.";return}
+ if(f==="daily"&&!days.length){$("message").textContent="Select at least one working day.";return}if(f==="weekly"&&!$("weekday").value){$("message").textContent="Choose the weekly payday.";return}
  const interval=Number($("intervalValue").value),unit=$("intervalUnit").value;
  if(f==="custom"&&(!Number.isInteger(interval)||interval<1)){ $("message").textContent="Enter a valid repeating interval.";return}
  if(["monthly","quarterly"].includes(f)&&!$("monthEnd").checked&&(!Number.isInteger(Number($("monthDay").value))||Number($("monthDay").value)<1||Number($("monthDay").value)>31)){ $("message").textContent="Choose a payday between 1 and 31.";return}
