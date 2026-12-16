@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142B4A">
+  <meta name="description" content="Manage salary preparation, payroll activity and payment records with YEMZY PAY.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <link rel="stylesheet" href="./assets/payroll.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/appearance.js" defer></script>
+  <script src="./js/premium.js" defer></script>
+  <title>Payroll | YEMZY PAY</title>
+</head>
+<body>
+  <div class="payroll-app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="sidebar-brand" href="dashboard.html">
+        <span class="brand-mark"><img src="./assets/yemzy-logo-dark.svg" alt=""></span>
+        <span><strong>YEMZY PAY</strong><small>Business made simple.</small></span>
+      </a>
+      <nav class="sidebar-nav">
+        <a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
+        <a class="nav-link" href="employees.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1zM17 11a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 4 5v2h-3"/></svg><span>Employees</span></a>
+        <a class="nav-link active" href="payroll.html" aria-current="page"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9h19M15 14h3"/></svg><span>Payroll</span></a>
+        <a class="nav-link" href="business-overview.html"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 2 6-7"/></svg><span>Business Overview</span></a>
+        <a class="nav-link" href="business-finances.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 14h3"/></svg><span>Business Finances</span></a>
+        <a class="nav-link" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 13.5 1.2.9-1.4 2.4-1.4-.5a7 7 0 0 1-1.3.8l-.2 1.5h-2.8l-.3-1.5a7 7 0 0 1-1.4-.1l-1 1.1-2.4-1.4.5-1.4a7 7 0 0 1-.8-1.3l-1.5-.2v-2.8l1.5-.3a7 7 0 0 1 .1-1.4l-1.1-1 1.4-2.4 1.4.5a7 7 0 0 1 1.3-.8l.2-1.5h2.8l.3 1.5a7 7 0 0 1 1.4.1l1-1.1 2.4 1.4-.5 1.4a7 7 0 0 1 .8 1.3l1.5.2v2.8l-1.5.3a7 7 0 0 1-.1 1.4Z"/></svg><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-upgrade">
+        <span class="upgrade-crown">✦</span>
+        <strong>Grow with YEMZY PAY</strong>
+        <p>Explore tools designed to make payroll simpler as your business grows.</p>
+        <a href="settings.html#subscription-section">Explore plans <span>→</span></a>
+      </div>
+      <div class="sidebar-footer"><span class="footer-avatar">YP</span><span><strong>Business workspace</strong><small>Secure payroll management</small></span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <a class="mobile-brand" href="dashboard.html"><img src="./assets/yemzy-logo.svg" alt=""><strong>YEMZY PAY</strong></a>
+        <label class="global-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Search employees and payroll..." aria-label="Search"></label>
+        <div class="topbar-actions">
+          <button class="icon-action" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+          <a class="profile-chip" href="settings.html"><span class="profile-avatar">YP</span><span><strong>Business workspace</strong><small>Account settings</small></span><span class="chevron">⌄</span></a>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-intro">
+          <div><span class="eyebrow">PAYROLL WORKSPACE</span><h1>Payroll Overview</h1><p>Prepare salaries, follow payment progress and keep your payroll records organised.</p></div>
+          <div class="intro-actions"><label class="period-select"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/></svg><select id="periodSelect" aria-label="Payroll period"><option value="current">Current period</option><option value="previous">Previous period</option></select></label><button class="primary-button" id="createPayrollButton" type="button"><span>＋</span> Create Payroll</button></div>
+        </section>
+
+        <section class="verification-banner" aria-label="Payroll verification information">
+          <span class="verification-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></span>
+          <span><strong>Business verification protects payroll execution</strong><small>Complete business verification before executing payroll. You can review the payroll workspace while setting up your business.</small></span>
+          <a href="settings.html#business-verification">View verification <span>→</span></a>
+        </section>
+
+        <section class="metrics-grid" aria-label="Payroll summary">
+          <article class="metric-card metric-primary"><div class="metric-top"><span>Total payroll obligation</span><span class="metric-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 9h20M15 14h3"/></svg></span></div><strong class="metric-value" id="totalObligation">—</strong><small>For the selected payroll period</small><span class="metric-footnote">Awaiting payroll records</span></article>
+          <article class="metric-card"><div class="metric-top"><span>Total paid</span><span class="metric-icon green"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div><strong class="metric-value" id="totalPaid">—</strong><small>Confirmed payments only</small><span class="metric-footnote">No payment data yet</span></article>
+          <article class="metric-card"><div class="metric-top"><span>Outstanding</span><span class="metric-icon amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><strong class="metric-value" id="totalOutstanding">—</strong><small>Unpaid or remaining balances</small><span class="metric-footnote">No outstanding data yet</span></article>
+          <article class="metric-card"><div class="metric-top"><span>Employees included</span><span class="metric-icon blue"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1zM17 11a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 4 5v2h-3"/></svg></span></div><strong class="metric-value" id="employeesIncluded">—</strong><small>Employees in this payroll</small><span class="metric-footnote">No payroll run yet</span></article>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="panel trend-panel"><div class="panel-heading"><div><h2>Payroll trend</h2><p>Payroll totals will appear after completed runs.</p></div><span class="panel-heading-icon">↗</span></div><div class="chart-empty"><span class="chart-empty-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 15l4-5 4 3 4-7"/></svg></span><strong>Your payroll trend will appear here</strong><p>Complete your first payroll to start building a clear view of salary obligations and payment activity.</p></div></article>
+          <article class="panel status-panel"><div class="panel-heading"><div><h2>Payroll status</h2><p>Payment progress for the selected period.</p></div><span class="panel-heading-icon green">◉</span></div><div class="status-empty"><div class="empty-ring"><span>—</span><small>Paid</small></div><p>No payment status to display yet.</p></div><div class="status-legend"><span><i class="dot paid"></i>Paid</span><span><i class="dot pending"></i>Outstanding</span><span><i class="dot failed"></i>Failed</span></div></article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent payroll activity</h2><p>Your latest payroll runs and their progress.</p></div><a href="#payroll-history" class="text-link">View history <span>→</span></a></div><div class="table-empty"><span class="table-empty-icon">▤</span><strong>No payroll activity yet</strong><p>Payroll runs you prepare will appear here with their payment status and dates.</p><button class="text-button" id="emptyCreatePayroll" type="button">Create your first payroll <span>→</span></button></div></article>
+          <article class="panel tools-panel"><div class="panel-heading"><div><h2>Payroll tools</h2><p>Everything you need to manage payroll.</p></div></div><a class="tool-row" href="#create-payroll" data-tool="create"><span class="tool-icon green">＋</span><span><strong>Create new payroll</strong><small>Prepare salaries for your employees</small></span><span class="tool-arrow">›</span></a><a class="tool-row" href="#payroll-drafts" data-tool="drafts"><span class="tool-icon blue">▤</span><span><strong>Payroll drafts</strong><small>Continue preparing payroll</small></span><span class="tool-arrow">›</span></a><a class="tool-row" href="#payroll-history" data-tool="history"><span class="tool-icon navy">◷</span><span><strong>Payroll history</strong><small>Review previous payroll runs</small></span><span class="tool-arrow">›</span></a><a class="tool-row" href="#payroll-reports" data-tool="reports"><span class="tool-icon amber">▥</span><span><strong>Payroll reports</strong><small>Explore payroll summaries and reports</small></span><span class="tool-arrow">›</span></a></article>
+        </section>
+
+        <footer class="security-footer"><span class="security-shield"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></span><span><strong>Your payroll data deserves careful protection</strong><small>Payroll access, approvals and payment records will be protected by business-level permissions and security controls.</small></span><a href="settings.html">Security settings <span>→</span></a></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay" hidden></div>
+  <nav class="mobile-bottom-nav" aria-label="Main navigation">
+    <a href="dashboard.html"><span>⌂</span>Home</a><a href="employees.html"><span>♙</span>Employees</a><a href="payroll.html" class="active" aria-current="page"><span>▣</span>Payroll</a><a href="settings.html"><span>⚙</span>Settings</a>
+  </nav>
+  <div class="notice-toast" id="noticeToast" role="status" aria-live="polite"></div>
+  <script src="./js/payroll.js" defer></script>
+</body>
+</html>
