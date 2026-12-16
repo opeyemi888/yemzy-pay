@@ -89,6 +89,11 @@
         return true;
       }
 
+      if (window.YemzyAuth.isDeveloperEmail?.(session.user?.email)) {
+        isSandboxPreview = true;
+        return true;
+      }
+
       const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
         p_business_id: business.business_id
       });
