@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Development Admin Setup | YEMZY PAY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#F4F7FA;color:#263445;font:16px Arial,sans-serif;min-height:100vh;display:grid;place-items:center}.card{width:100%;max-width:480px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px}h1{color:#142B4A;font-size:24px}p{line-height:1.55;color:#64748B}.btn{width:100%;padding:14px;border:0;border-radius:8px;background:#0F9D75;color:#fff;font-weight:700;font-size:16px}.btn:disabled{opacity:.55}.status{margin-top:16px;padding:12px;border-radius:8px;background:#F1F5F9;overflow-wrap:anywhere}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>YEMZY PAY Development Admin</h1>
+<p>This one-time setup is restricted by the server to the verified Development founder account. It does not affect Production.</p>
+<p id="account">Checking your Development login…</p>
+<button id="enable" class="btn" disabled>Enable Development Admin</button>
+<div id="status" class="status" role="status" aria-live="polite">Waiting for account verification.</div>
+</main>
+<script>
+"use strict";
+const SUPABASE_URL="https://ufvgojmafmmwgfuohxph.supabase.co";
+const SUPABASE_KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
+const EXPECTED_UID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const account=document.getElementById("account");
+const button=document.getElementById("enable");
+const statusBox=document.getElementById("status");
+function status(message,type){statusBox.textContent=message;statusBox.className="status"+(type?" "+type:"")}
+(async function(){
+ try{
+  const {data,error}=await client.auth.getSession();
+  if(error) throw error;
+  const user=data.session?.user;
+  if(!user){account.textContent="No active Development session. Log in to the Development app first, then reopen this page.";status("Not signed in.");return;}
+  if(user.id!==EXPECTED_UID){account.textContent="Signed in with an account that is not authorised for this setup.";status("Access denied.","err");return;}
+  account.textContent="Verified Development account: "+user.email;
+  button.disabled=false;
+  status("Account verified. You can enable the Development admin claim.");
+ }catch(e){status("Could not verify session: "+(e.message||"Unknown error"),"err")}
+})();
+button.addEventListener("click",async()=>{
+ button.disabled=true;button.textContent="Enabling…";status("Requesting the restricted Development admin grant…");
+ try{
+  const {data,error}=await client.functions.invoke("dev-platform-admin-bootstrap",{body:{}});
+  if(error) throw error;
+  if(!data?.success||data.user_id!==EXPECTED_UID||data.platform_admin!==true&&!data.already_enabled){
+   throw new Error(data?.error||"The server did not confirm the admin grant.");
+  }
+  const {error:refreshError}=await client.auth.refreshSession();
+  if(refreshError) throw refreshError;
+  const {data:sessionData}=await client.auth.getSession();
+  if(sessionData.session?.user?.app_metadata?.platform_admin!==true){
+   throw new Error("Grant succeeded, but refreshed session does not yet show the admin claim. Sign out and sign in again.");
+  }
+  status("SUCCESS: Development platform-admin access is enabled and verified. You can return to YEMZY PAY.","ok");
+  button.textContent="Development Admin Enabled";
+ }catch(e){
+  status("Setup not completed: "+(e.message||"Please retry after signing in."),"err");
+  button.disabled=false;button.textContent="Retry Development Admin Setup";
+ }
+});
+</script>
+</body>
+</html>
