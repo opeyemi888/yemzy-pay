@@ -415,3 +415,40 @@ The latest Development work adds compensation components and payroll snapshots, 
 These additions are schema/function deployments, not proof that every feature is production-ready. Full authenticated multi-user tests remain outstanding for the new API, webhook, institutional, shift, Enterprise support, and notification flows. The webhook worker has no automatic scheduler configured and no live endpoint delivery test has been performed. Backup/PITR configuration and restore drills remain unverified.
 
 No Production migration, Production branch change, merge, or Production deployment was performed. Keep all further work on Development until an explicit Production release approval is given.
+
+## Development reconciliation update — 2026-12-16, latest backend work
+
+This section supersedes earlier Development migration counts above; those counts remain as historical checkpoints from when they were written.
+
+- The Development Supabase project currently reports **96 applied migration rows**.
+- The yemzy-development branch currently contains **90 migration SQL files**.
+- All 90 tracked filenames now match an applied migration version. There are no un-applied/misnamed migration files in the Development migration directory.
+- **Six applied migrations still have no matching SQL source file** and remain a migration-reproducibility blocker:
+  - 20261216151517_business_enterprise_services
+  - 20261216151637_unified_mixed_frequency_payroll_batches
+  - 20261216151724_configurable_versioned_payroll_approvals
+  - 20261216151821_organisation_custom_roles_and_permission_engine
+  - 20261216151911_seed_business_role_templates_and_permissions
+  - 20261216160331_connect_real_business_payroll_employee_notifications
+- Do not invent these six original SQL bodies, reset Development, or use migration repair to conceal the gap. Recover the originals from a trustworthy source or create a separately reviewed forward-recovery baseline before any reset/rebase/promotion.
+- The two latest backend migrations are tracked under their exact applied versions: 20261216194010_add_missing_foreign_key_covering_indexes and 20261216194251_schedule_secure_webhook_delivery_worker.
+- The developer-test-account migration is now named 20261216173912_add_second_development_test_developer.sql, matching the live migration version.
+
+### Latest Development backend checks
+
+- All 141 public-schema SECURITY DEFINER functions inspected have a pinned search_path; no anonymous-role execution grants were found for these functions.
+- The security advisor currently reports zero critical issues. Remaining warnings include Supabase Auth leaked-password protection being disabled and 124 authenticated-callable SECURITY DEFINER RPCs. Those RPC warnings are expected for the application's RPC architecture only where each function performs its own authentication, tenant, permission, and entitlement checks; continue auditing them as code changes.
+- RLS-no-policy informational findings include private tables and public tables with no direct anon/authenticated table grants. Do not add blanket policies or direct table grants merely to silence this informational warning.
+- All 105 previously reported unindexed foreign keys now have covering indexes. The advisor reports additional unused indexes in this fresh Development workload; do not drop them blindly because foreign-key indexes also protect delete/update performance.
+- The Business API Edge Function is deployed at version 3. A numeric pagination validation bug was corrected.
+- The webhook delivery worker is deployed at version 3 and authenticates scheduled invocations using a Vault-backed HMAC signature with timestamp and one-time nonce protection. A one-minute pg_cron job is active, and a real dispatch test returned HTTP 200 with zero pending deliveries.
+- The Development project only was changed. No Production database migration, Production Edge Function, main branch content, or Production deployment was intentionally modified by this backend work.
+
+### Remaining work that is not honestly classed as complete
+
+- Provider-specific accounting, banking, HR, and attendance integrations still need actual provider adapters, credentials, and sync contracts. Feature catalog entries alone are not a completed integration.
+- Payroll Intelligence currently has a secure, permission-scoped data-context provider; a conversational AI response layer still needs a configured model/provider secret and evaluation.
+- Backup and disaster-recovery readiness is not proven by application tables or audit logs. Supabase backup/PITR configuration and a restore drill must be verified at the project/plan level.
+- Dedicated account-management/onboarding/training/migration workflows now have Development backend records and service-role operations, but real human account-manager staffing and operational service delivery are external business operations.
+- Invitation sign-in/create-account return-to-invitation convenience is a frontend/auth-routing task and remains for the later frontend phase.
+- The Business/Enterprise entitlement system supports independently editable, versioned feature rows for each active plan, but the commercial matrix is intentionally not populated or enforced yet. Lower-tier plan details and final limits/pricing have not been supplied; Business/Enterprise enforcement must remain off until all 31 active feature rows are deliberately configured and unfinished integration/DR scope is resolved.
