@@ -76,7 +76,7 @@ Deno.serve(async (request: Request) => {
   const nonce = request.headers.get("x-yemzy-nonce") || "";
   const signature = request.headers.get("x-yemzy-signature") || "";
   const timestamp = Number(timestampHeader);
-  if (!/^\\d{10}$/.test(timestampHeader) || !Number.isSafeInteger(timestamp) ||
+  if (!/^\d{10}$/.test(timestampHeader) || !Number.isSafeInteger(timestamp) ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(nonce) ||
       !/^[a-f0-9]{64}$/i.test(signature)) {
     return json({ error: "unauthorized" }, 401);
