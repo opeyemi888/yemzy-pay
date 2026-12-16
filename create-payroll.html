@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142B4A">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <link rel="stylesheet" href="./assets/payroll.css">
+  <link rel="stylesheet" href="./assets/create-payroll.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/appearance.js" defer></script>
+  <title>Create Payroll | YEMZY PAY</title>
+</head>
+<body>
+  <div class="payroll-app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="sidebar-brand" href="dashboard.html"><span class="brand-mark"><img src="./assets/yemzy-logo-dark.svg" alt="YEMZY"></span><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a>
+      <nav class="sidebar-nav">
+        <a class="nav-link" href="dashboard.html"><span>⌂</span><span>Dashboard</span></a>
+        <a class="nav-link" href="employees.html"><span>♙</span><span>Employees</span></a>
+        <a class="nav-link active" href="payroll.html"><span>▣</span><span>Payroll</span></a>
+        <a class="nav-link" href="business-overview.html"><span>↗</span><span>Business Overview</span></a>
+        <a class="nav-link" href="business-finances.html"><span>▤</span><span>Business Finances</span></a>
+        <a class="nav-link" href="settings.html"><span>⚙</span><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-footer"><span class="footer-avatar">YP</span><span><strong>Business workspace</strong><small>Secure payroll management</small></span></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <a class="mobile-brand" href="dashboard.html"><img src="./assets/yemzy-logo.svg" data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" alt="YEMZY"><strong>YEMZY PAY</strong></a>
+        <div class="topbar-page-title">Create Payroll</div>
+        <div class="topbar-actions"><a class="profile-chip" href="settings.html"><span class="profile-avatar">YP</span><span><strong>Business workspace</strong><small>Account settings</small></span></a></div>
+      </header>
+      <div class="page-content create-payroll-content">
+        <section class="page-intro">
+          <div><span class="eyebrow">PAYROLL WORKSPACE</span><h1>Create payroll</h1><p>Choose a pay cycle and the employees to include. Salary details are copied into a payroll snapshot.</p></div>
+          <a class="secondary-button" href="payroll.html">← Back to Payroll</a>
+        </section>
+        <div class="create-preview-banner" id="previewBanner" hidden><strong>Development sandbox</strong><span>This creates a test draft only. Approval, payment release and payment recording are disabled. No money moves.</span></div>
+        <section class="create-layout">
+          <div class="create-main-column">
+            <article class="panel create-panel">
+              <div class="create-panel-heading"><span class="step-number">01</span><div><h2>Payroll period</h2><p>Set the dates and pay frequency for this run.</p></div></div>
+              <div class="create-form-grid">
+                <label>Period starts<input id="periodStart" type="date" required></label>
+                <label>Period ends<input id="periodEnd" type="date" required></label>
+                <label class="full-field">Pay frequency<select id="payFrequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="quarterly">Quarterly</option><option value="custom">Custom interval</option></select></label>
+                <label id="customValueField" hidden>Interval value<input id="customIntervalValue" type="number" min="1" max="17520" step="1" placeholder="e.g. 2"></label>
+                <label id="customUnitField" hidden>Interval unit<select id="customIntervalUnit"><option value="hours">Hours</option><option value="days">Days</option><option value="weeks">Weeks</option><option value="months">Months</option><option value="years">Years</option></select></label>
+              </div>
+            </article>
+            <article class="panel create-panel">
+              <div class="create-panel-heading"><span class="step-number">02</span><div><h2>Select employees</h2><p>All active employees on this pay frequency are selected by default.</p></div></div>
+              <div class="employee-picker-toolbar">
+                <label class="employee-search"><span>⌕</span><input id="employeeSearch" type="search" placeholder="Search employees"></label>
+                <button type="button" class="text-button" id="selectAllButton">Select all</button>
+                <button type="button" class="text-button" id="clearAllButton">Clear</button>
+              </div>
+              <div id="employeeList" class="payroll-employee-list"><div class="employee-picker-empty">Loading employees…</div></div>
+              <p class="field-help" id="employeeCount">Loading eligible employees…</p>
+            </article>
+          </div>
+          <aside class="create-side-column">
+            <article class="panel payroll-summary-panel">
+              <span class="eyebrow">PAYROLL SUMMARY</span>
+              <h2>Review your selection</h2>
+              <div class="summary-line"><span>Selected employees</span><strong id="selectedCount">0</strong></div>
+              <div class="summary-line"><span>Base salary total</span><strong id="salaryTotal">₦0.00</strong></div>
+              <div class="summary-note">This is the total of the employees’ saved salary amounts for the selected pay frequency. Allowances and deductions can be adjusted in the draft.</div>
+              <button type="button" class="primary-button create-draft-button" id="createDraftButton" disabled>Create payroll draft</button>
+              <p class="create-error" id="createError" role="alert"></p>
+              <p class="field-help">Creating a draft does not transfer money or mark employees as paid.</p>
+            </article>
+          </aside>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-overlay" id="mobileOverlay" hidden></div>
+  <nav class="mobile-bottom-nav" aria-label="Main navigation"><a href="dashboard.html"><span>⌂</span>Home</a><a href="employees.html"><span>♙</span>Employees</a><a href="payroll.html" class="active"><span>▣</span>Payroll</a><a href="settings.html"><span>⚙</span>Settings</a></nav>
+  <script src="./js/create-payroll.js" defer></script>
+</body>
+</html>
