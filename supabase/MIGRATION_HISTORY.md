@@ -53,7 +53,7 @@ Production currently reports 11 applied migration rows. No Production migration 
 | `20261216123332` | `require_verified_business_for_payroll_review` |
 | `20261216123448` | `align_payroll_review_message_with_owner_only_policy` |
 
-Development currently reports 37 applied migration rows after the Business/Enterprise backend work.
+Development currently reports 40 applied migration rows after Business/Enterprise backend work and subsequent authorization hardening.
 ## Files currently tracked in Git
 
 ### `main`
@@ -66,7 +66,7 @@ The ten earlier production migration rows have no corresponding SQL files in the
 
 ### `yemzy-development`
 
-The repository tree contains the 24 Development migration files listed in the live migration table above. Each applied Development migration has a matching tracked SQL file. The Development-only payroll preview migration is intentionally absent from Production and must never be copied into `main`.
+The repository tree contains 35 Development migration SQL files. Their filename versions match 35 of the 40 live Development migration rows; five applied Business/Enterprise migrations still lack their exact SQL files. The Development-only payroll preview migration is intentionally absent from Production and must never be copied into `main`.
 
 The Production-only historical helper migration is kept out of the Development migration directory. Development already has the equivalent RLS-helper and private-audit protections through its own baseline and hardening migrations.
 
@@ -126,7 +126,7 @@ Not yet verified:
 4. Reconcile grants intentionally; do not grant direct employee-table access merely to make the UI work.
 5. Resolve the production Auth leaked-password warning in the dashboard.
 6. Only after the evidence is complete, prepare a production migration plan and obtain explicit approval for the exact production change.
-\n\n## Employee-specific pay schedules and schedule-driven payroll (Development only)\n\nFive additional Development migrations were applied and committed to `yemzy-development`:\n\n- `20261216131724_add_employee_payday_schedules` adds per-employee payday weekday/date, month-end rule, working days, expected payment time, Africa/Lagos timezone, schedule anchor date, and configured state. It adds owner-only create/update/read RPCs. Existing employee rows are preserved and remain unconfigured until an owner sets their schedule.\n- `20261216132209_add_employee_payroll_schedule_workspace` adds the owner-only schedule query and schedule-validated draft creation RPC. It snapshots each employee's payday date/time/timezone into the payroll item.\n- `20261216132735_include_employee_payday_snapshots_in_payroll_detail` exposes those per-employee snapshots in payroll detail.\n- `20261216132847_limit_configured_custom_pay_schedules_to_calendar_units` limits configured custom intervals to days, weeks, months, or years. Hour-based cycles are not exposed because the current payroll periods are date-based.\n- `20261216132947_correct_custom_payroll_period_boundaries` corrects month-end custom cycle boundaries.\n\nThe Development database now has 37 applied migrations. The first 32 migration SQL files are tracked in the Development branch; five later applied migrations still require their matching SQL files to be committed before this branch is considered migration-reproducible. The employee directory total includes archived records; active/inactive figures remain separate. Existing schedule records were not guessed or backfilled. Owners must set a schedule for existing active employees before they appear in automatic payroll preparation. Daily schedules use selected working days; this is not an attendance system, so the owner must still confirm actual days worked and adjust the draft if needed. Expected payment time is a WAT reminder, not an automatic transfer. Payroll groups are created by pay frequency and pay period, while each employee keeps their own payday/time snapshot.\n\nSchedule tests covered daily working days, weekly weekday, monthly date, quarterly anchor month, custom month-end boundaries, weekly scheduled draft creation, and payroll-item payday snapshot persistence. All test fixtures and test payroll rows were rolled back.\n
+\n\n## Employee-specific pay schedules and schedule-driven payroll (Development only)\n\nFive additional Development migrations were applied and committed to `yemzy-development`:\n\n- `20261216131724_add_employee_payday_schedules` adds per-employee payday weekday/date, month-end rule, working days, expected payment time, Africa/Lagos timezone, schedule anchor date, and configured state. It adds owner-only create/update/read RPCs. Existing employee rows are preserved and remain unconfigured until an owner sets their schedule.\n- `20261216132209_add_employee_payroll_schedule_workspace` adds the owner-only schedule query and schedule-validated draft creation RPC. It snapshots each employee's payday date/time/timezone into the payroll item.\n- `20261216132735_include_employee_payday_snapshots_in_payroll_detail` exposes those per-employee snapshots in payroll detail.\n- `20261216132847_limit_configured_custom_pay_schedules_to_calendar_units` limits configured custom intervals to days, weeks, months, or years. Hour-based cycles are not exposed because the current payroll periods are date-based.\n- `20261216132947_correct_custom_payroll_period_boundaries` corrects month-end custom cycle boundaries.\n\nThe Development database now has 40 applied migrations. The Development branch tracks 35 migration SQL files with matching applied version numbers. Five applied Business/Enterprise migrations still require their SQL bodies to be reconstructed and committed before the branch is migration-reproducible. The employee directory total includes archived records; active/inactive figures remain separate. Existing schedule records were not guessed or backfilled. Owners must set a schedule for existing active employees before they appear in automatic payroll preparation. Daily schedules use selected working days; this is not an attendance system, so the owner must still confirm actual days worked and adjust the draft if needed. Expected payment time is a WAT reminder, not an automatic transfer. Payroll groups are created by pay frequency and pay period, while each employee keeps their own payday/time snapshot.\n\nSchedule tests covered daily working days, weekly weekday, monthly date, quarterly anchor month, custom month-end boundaries, weekly scheduled draft creation, and payroll-item payday snapshot persistence. All test fixtures and test payroll rows were rolled back.\n
 
 ## Development data snapshot after employee/payroll testing
 
@@ -199,15 +199,41 @@ The latest Business/Enterprise rollback tests passed for:
 
 At the latest Development snapshot, the existing business, employee and payroll records remained present; no real payment rows were created by these tests. The test transactions were rolled back.
 
-The latest Supabase advisor run reported no critical findings. Two warning categories remain: leaked-password protection is disabled, and the advisor flags signed-in-callable `SECURITY DEFINER` functions for review. The new RPCs pin `search_path` and perform explicit identity, membership, scope and role checks, but the warnings still require a broader security review before launch.
+The Supabase advisor run before the latest three authorization migrations reported no critical findings. Warning categories included leaked-password protection being disabled and signed-in-callable `SECURITY DEFINER` functions. Re-run the advisor after the latest changes before treating this as a current security assessment. The new RPCs pin `search_path` and perform explicit identity, membership, scope and role checks, but the warnings still require a broader security review before launch.
 
 Still not complete:
 - Populate the commercial feature/limit matrix for all five plans and test each plan's exact limits.
-- Integrate entitlement enforcement into every existing employee, team, payroll and document operation (the new helper currently covers only selected new operations).
-- Integrate custom permissions throughout every existing employee/payroll/report RPC, rather than only the new permission foundation and approval paths.
+- Complete entitlement enforcement across all legacy employee and payroll RPCs, team invitations/seats, organisation business creation, and every document/storage path. Current guards cover branch/department/custom-role creation, employee creation/activation, unified payroll creation/editing and selected document operations.
+- Finish custom permission integration for employee read/list scoping, archive/restore, all legacy payroll entry points, organisation membership lifecycle and reports. Current permissions cover branch/department/role management, employee create/status/pay settings, unified payroll preparation, payroll views, approval, release, manual payment and draft editing.
 - Add organisation-level consolidated financial reporting with explicit sensitive-data permissions.
 - Add complete team invitation, acceptance, removal and organisation membership lifecycle.
 - Add document upload UI, malware/content validation, signed-download flow and retention/expiry automation.
 - Connect notification creation to all relevant business events and add scheduled reminders.
 - Update the frontend to the unified payroll workspace and Business/Enterprise management screens.
 - Run multi-user end-to-end tests and browser tests.
+
+
+## Authorization and plan-gate hardening after the five untracked migrations
+
+Three additional Development migrations have been applied and their matching SQL files committed to `yemzy-development`:
+
+- `20261216152738_harden_enterprise_role_scope_and_tenant_checks`: corrected department-scoped permission evaluation; replaced legacy owner/admin-only checks in branch, department and custom-role management with permission checks; prevented admins from delegating permissions they do not hold; added separate document view/manage permissions and document-scope/storage entitlement checks; tightened organisation workspace access; fixed NULL-sensitive membership checks.
+- `20261216152903_connect_employee_and_unified_payroll_entitlements`: connected employee creation and pay-setting operations to employee/salary permissions and the active-employee plan limit; connected employee activation to the plan limit; connected the all-active unified payroll candidate/draft flow to payroll permissions and its plan feature; enabled payroll submission and approval-status access through explicit permissions.
+- `20261216153001_permission_based_payroll_workflow_access`: integrated custom permissions into payroll workspace/history, salary detail, schedule access, draft cancellation/employee selection/amount edits, payroll release and manual payment recording.
+
+Verification in rolled-back Development transactions:
+- Eight unauthorised management attempts by a non-member were rejected.
+- An HR custom role could create an employee when granted employee and salary management permissions, but could not create a branch without branch-management permission.
+- A payroll-view-only role could read payroll workspace and history but was denied salary detail without `salary.view`.
+- Explicitly disabling the unified payroll feature for Free blocked candidate retrieval server-side.
+- Changing one plan's entitlement changed only that plan's revision and left all other plans unchanged.
+- Owner branch, department and custom-role operations passed; test records were rolled back.
+
+The three new migrations are tracked with their exact applied versions. The five applied migrations still missing exact SQL files are:
+- `20261216151517_business_enterprise_services`
+- `20261216151637_unified_mixed_frequency_payroll_batches`
+- `20261216151724_configurable_versioned_payroll_approvals`
+- `20261216151821_organisation_custom_roles_and_permission_engine`
+- `20261216151911_seed_business_role_templates_and_permissions`
+
+Do not reset, rebase, clone-and-replay, or promote Development until those five SQL bodies have been recovered and committed. No Production branch or Production Supabase project has been changed.
