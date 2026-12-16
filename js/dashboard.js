@@ -61,6 +61,7 @@
   const BUSINESS_MIGRATION_PREFIX = "yemzy_pay_selected_business_migrated_v1:";
   const LAST_BUSINESS_USER_KEY = "yemzy_pay_last_business_user_id";
   let currentUserId = null;
+  let isDeveloperAccount = false;
   function userBusinessKey() {
     return currentUserId ? `${SELECTED_BUSINESS_KEY}:${currentUserId}` : SELECTED_BUSINESS_KEY;
   }
@@ -147,6 +148,7 @@
   // FIX 3: Verification notice handling
   function updateVerificationNotice() {
     if (!elements.verificationNotice) return;
+    if (isDeveloperAccount) { elements.verificationNotice.hidden = true; updatePayrollAccess(); return; }
     const selected = businesses.find((business) => business.business_id === selectedBusinessId);
 
     if (!selected) {
@@ -195,17 +197,17 @@
     // Ignore stale checks if the user switched businesses while the RPC was running.
     if (checkId !== payrollAccessCheckId) return;
 
-    const canOpenPayroll = verified || developerPreview;
+    const canOpenPayroll = verified || developerPreview || isDeveloperAccount;
 
     if (elements.payrollNavLink) {
       elements.payrollNavLink.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
       elements.payrollNavLink.setAttribute("aria-disabled", String(!canOpenPayroll));
     }
 
-    if (developerPreview && elements.verificationNotice) {
+    if ((developerPreview || isDeveloperAccount) && elements.verificationNotice) {
       const noticeText = elements.verificationNotice.querySelector("span");
       if (noticeText) {
-        noticeText.textContent = "Development preview enabled. Real payroll execution remains locked until business verification is approved.";
+        noticeText.textContent = "Developer Mode is active. Payroll testing uses sandbox drafts; real payroll actions remain locked.";
       }
     }
 
@@ -817,6 +819,7 @@
         return;
       }
       currentUserId = user.id;
+      isDeveloperAccount = auth.isDeveloperEmail?.(user.email) === true;
       await loadProfile(user);
       await loadBusinesses();
     } catch (error) {
