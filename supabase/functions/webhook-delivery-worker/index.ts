@@ -70,11 +70,25 @@ async function signPayload(secret: string, timestamp: string, body: string): Pro
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!supabaseUrl || !serviceRoleKey) return json({ error: "service_unavailable" }, 503);
-  if (request.headers.get("authorization") !== `Bearer ${serviceRoleKey}`) {
-    return json({ error: "service_role_required" }, 401);
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  const timestampHeader = request.headers.get("x-yemzy-timestamp") || "";
+  const nonce = request.headers.get("x-yemzy-nonce") || "";
+  const signature = request.headers.get("x-yemzy-signature") || "";
+  const timestamp = Number(timestampHeader);
+  if (!/^\\d{10}$/.test(timestampHeader) || !Number.isSafeInteger(timestamp) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(nonce) ||
+      !/^[a-f0-9]{64}$/i.test(signature)) {
+    return json({ error: "unauthorized" }, 401);
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: authenticated, error: verificationError } = await supabase.rpc(
+    "verify_webhook_worker_request",
+    { p_timestamp: timestamp, p_nonce: nonce, p_signature: signature },
+  );
+  if (verificationError || authenticated !== true) {
+    return json({ error: "unauthorized" }, 401);
+  }
   const { data: deliveries, error: claimError } = await supabase.rpc("claim_business_webhook_deliveries", { p_limit: 25 });
   if (claimError) {
     console.error("Webhook delivery claim failed", { code: claimError.code });
