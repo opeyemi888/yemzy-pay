@@ -78,7 +78,7 @@ async function init(){
  $("intervalValue").value=employee.pay_schedule_configured&&employee.pay_frequency==="custom"?(employee.custom_interval_value||""):"";$("intervalUnit").value=employee.custom_interval_unit||"weeks";
  $("weekday").value=employee.pay_schedule_configured?(employee.payday_weekday||""):"";$("monthDay").value=employee.pay_schedule_configured?(employee.payday_day_of_month||""):"";
  $("monthEnd").checked=employee.pay_schedule_configured&&!!employee.payday_month_end;$("payTime").value=employee.pay_schedule_configured?String(employee.payday_time||"").slice(0,5):"";
- $("anchorDate").value=employee.pay_schedule_anchor_date||employee.start_date||today();
+ $("anchorDate").value=employee.pay_schedule_configured?(employee.pay_schedule_anchor_date||employee.start_date||today()):(employee.start_date||today());
  const selected=new Set(employee.pay_schedule_configured?(employee.working_days||[]):[]);document.querySelectorAll('#workingDays input').forEach(x=>x.checked=selected.has(Number(x.value)));
  updateGroups();$("monthDay").disabled=$("monthEnd").checked;
 }
