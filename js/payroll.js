@@ -153,14 +153,21 @@
       target.append(strong, p);
       return;
     }
+    const max = Math.max(...points.map(point => Number(point.obligation_kobo) || 0), 1);
     points.forEach(point => {
       const line = document.createElement("div");
       line.className = "payroll-trend-row";
       const label = document.createElement("span");
       label.textContent = new Date(point.month + "T00:00:00").toLocaleDateString("en-NG", {month:"short",year:"2-digit"});
+      const track = document.createElement("div");
+      track.className = "payroll-trend-track";
+      const bar = document.createElement("div");
+      bar.className = "payroll-trend-bar";
+      bar.style.width = Math.max(2, (Number(point.obligation_kobo) || 0) / max * 100) + "%";
+      track.append(bar);
       const amount = document.createElement("strong");
       amount.textContent = money(point.obligation_kobo);
-      line.append(label, amount);
+      line.append(label, track, amount);
       target.append(line);
     });
   }
