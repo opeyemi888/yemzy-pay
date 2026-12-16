@@ -166,16 +166,50 @@
     updatePayrollAccess();
   }
 
-  function updatePayrollAccess() {
+  let payrollAccessCheckId = 0;
+
+  async function updatePayrollAccess() {
+    const checkId = ++payrollAccessCheckId;
     const selected = businesses.find((business) => business.business_id === selectedBusinessId);
     const verified = selected?.verification_status === "verified";
+    let developerPreview = false;
 
-    if (elements.payrollNavLink) {
-      elements.payrollNavLink.href = verified ? "#coming-soon" : "#payroll-locked";
-      elements.payrollNavLink.setAttribute("aria-disabled", String(!verified));
+    // This RPC exists only in the Development Supabase project.
+    // It grants a UI preview to the authenticated developer-owner only.
+    // It never changes verification status or authorises payroll execution.
+    if (selected && !verified) {
+      try {
+        const { data, error } = await supabase.rpc("is_dev_payroll_preview", {
+          p_business_id: selected.business_id
+        });
+        if (error) {
+          console.warn("YEMZY PAY: Development payroll preview check failed.", error);
+        } else {
+          developerPreview = data === true;
+        }
+      } catch (error) {
+        console.warn("YEMZY PAY: Development payroll preview is unavailable.", error);
+      }
     }
 
-    if (!verified) {
+    // Ignore stale checks if the user switched businesses while the RPC was running.
+    if (checkId !== payrollAccessCheckId) return;
+
+    const canOpenPayroll = verified || developerPreview;
+
+    if (elements.payrollNavLink) {
+      elements.payrollNavLink.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
+      elements.payrollNavLink.setAttribute("aria-disabled", String(!canOpenPayroll));
+    }
+
+    if (developerPreview && elements.verificationNotice) {
+      const noticeText = elements.verificationNotice.querySelector("span");
+      if (noticeText) {
+        noticeText.textContent = "Development preview enabled. Real payroll execution remains locked until business verification is approved.";
+      }
+    }
+
+    if (!canOpenPayroll) {
       const noBusiness = !selected;
       if (elements.payrollLockTitle) {
         elements.payrollLockTitle.textContent = noBusiness ? "Register your business first" : "Payroll is locked";
