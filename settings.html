@@ -12,7 +12,7 @@
   <title>Settings | YEMZY PAY</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="./assets/appearance.css">
-  <link rel="stylesheet" href="./assets/settings.css">
+  <link rel="stylesheet" href="./assets/settings.css">\n  <link rel="stylesheet" href="./assets/team-management.css">
   <script src="./js/appearance.js" defer></script>
   <script src="./js/premium.js" defer></script>
 </head>
@@ -75,10 +75,7 @@
     <button class="settings-primary-action" id="submitBusinessVerification" type="button" disabled>Submit for verification</button>
   </div>
 </details>
-<details class="settings-feature" id="team-permissions" data-search="team permissions invite members roles owner admin manager access salary">
-        <summary><span><strong>Team &amp; Permissions</strong><small>Invite team members and control what they can access.</small></span><span class="coming-tag">Coming soon</span></summary>
-        <div class="detail-content"><div class="permission-preview"><div><strong>Owner</strong><small>Full control of business settings and sensitive actions.</small></div><div><strong>Admin</strong><small>Access based on permissions granted by the owner.</small></div><div><strong>Manager</strong><small>Access limited to assigned operational responsibilities.</small></div></div><p class="detail-note">Invitations, role changes and permission enforcement will be connected securely before this feature is enabled.</p><button class="planned-action" type="button" disabled>Invite team member · Coming soon</button></div>
-      </details>
+
 <details class="settings-feature" id="business-management" data-search="business management deactivate archive delete permanently danger zone">
         <summary><span><strong>Business Management</strong><small>Manage the lifecycle of this business.</small></span><span class="detail-state danger-state">Danger zone</span></summary>
         <div class="detail-content">
@@ -87,6 +84,52 @@
           <p class="detail-note">These actions affect this business only. They do not delete the owner's personal YEMZY PAY account or other businesses.</p>
         </div>
       </details></div>
+</details>
+<details class="settings-section" id="team-section" data-section-search="team management invite team members roles permissions invitations access">
+  <summary class="section-summary">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+    <span class="section-summary-copy"><strong>Team Management</strong><small>Invite members, review access and manage business roles.</small></span>
+    <span class="detail-state" id="teamAccessState">Checking access…</span>
+    <svg class="section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="section-content team-content">
+    <div class="team-message" id="teamMessage" role="status" aria-live="polite">Checking your team access…</div>
+    <section class="team-panel" id="teamInvitePanel" hidden>
+      <div class="team-panel-heading"><div><h3>Invite a team member</h3><p>Send an invitation to a verified email address.</p></div></div>
+      <form id="teamInviteForm" class="team-form">
+        <label>Email address<input id="teamInviteEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></label>
+        <label>Role<select id="teamInviteRole" required><option value="">Loading roles…</option></select></label>
+        <label id="teamInviteBranchWrap" hidden>Branch<select id="teamInviteBranch"><option value="">Choose branch</option></select></label>
+        <label id="teamInviteDepartmentWrap" hidden>Department<select id="teamInviteDepartment"><option value="">Choose department</option></select></label>
+        <button class="team-primary" id="teamInviteSubmit" type="submit">Create invitation</button>
+      </form>
+      <div class="team-invite-link" id="teamInviteLink" hidden>
+        <strong>Invitation link created</strong>
+        <p>This link contains a private, single-use invitation token. Share it only with the invited person.</p>
+        <input id="teamInviteUrl" type="text" readonly aria-label="Invitation link">
+        <button class="team-secondary" id="teamCopyInvite" type="button">Copy invitation link</button>
+        <small id="teamInviteExpiry"></small>
+      </div>
+    </section>
+    <section class="team-panel" id="teamMembersPanel" hidden>
+      <div class="team-panel-heading"><div><h3>Business team</h3><p>Members and their current role assignments.</p></div><button class="team-secondary" id="teamRefresh" type="button">Refresh</button></div>
+      <div class="team-list" id="teamMembersList"><p>Loading team members…</p></div>
+    </section>
+    <section class="team-panel" id="teamInvitationsPanel" hidden>
+      <div class="team-panel-heading"><div><h3>Invitations</h3><p>Pending, accepted, expired and revoked invitations.</p></div></div>
+      <div class="team-list" id="teamInvitationsList"><p>Loading invitations…</p></div>
+    </section>
+    <section class="team-panel" id="teamRolesPanel" hidden>
+      <div class="team-panel-heading"><div><h3>Custom roles</h3><p>Create a role using only permissions you are authorised to delegate.</p></div></div>
+      <form id="teamRoleForm" class="team-form">
+        <label>Role name<input id="teamRoleName" type="text" minlength="2" maxlength="80" required placeholder="e.g. Office Coordinator"></label>
+        <label>Scope<select id="teamRoleScope"><option value="business">Entire business</option><option value="branch">One branch</option><option value="department">One department</option></select></label>
+        <label>Description<input id="teamRoleDescription" type="text" maxlength="240" placeholder="What this role is responsible for"></label>
+        <fieldset class="team-permission-fieldset"><legend>Permissions</legend><div id="teamPermissionChoices" class="team-permission-groups">Loading permissions…</div></fieldset>
+        <button class="team-primary" id="teamRoleSubmit" type="submit">Create custom role</button>
+      </form>
+    </section>
+  </div>
 </details>
 <details class="settings-section" id="payroll-section" data-section-search="payroll settings set up how payroll will be scheduled, reviewed and documented.">
   <summary class="section-summary">
@@ -148,7 +191,7 @@
   </nav>
 
   <script src="./js/auth.js"></script>
-  <script src="./js/settings.js"></script>
+  <script src="./js/settings.js"></script>\n  <script src="./js/team-management.js"></script>
   <script>
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", {scope:"./"}).catch(error => console.warn("YEMZY PAY offline support could not be registered:", error)));
   </script>
