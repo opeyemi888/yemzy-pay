@@ -214,6 +214,22 @@
     .side-menu .logout-button .drawer-item-icon{width:18px;height:18px;flex-basis:18px}
     .drawer-close{font-family:inherit;font-weight:500;line-height:1}
     @media(max-width:360px){.side-menu{width:min(88vw,320px);padding-left:15px;padding-right:15px}.drawer-item{font-size:13px;gap:7px}.coming-soon-label{font-size:8px;padding:5px 6px}}
+
+    /* Keep every hamburger-menu label and icon high-contrast in Light mode. */
+    html[data-theme="light"] body .side-menu .drawer-brand strong,
+    html[data-theme="light"] body .side-menu .drawer-item,
+    html[data-theme="light"] body .side-menu .business-switcher,
+    html[data-theme="light"] body .side-menu .logout-button{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+    html[data-theme="light"] body .side-menu .drawer-brand small{color:#D5E0ED!important}
+    html[data-theme="light"] body .side-menu .drawer-section h2{color:#C3D1E2!important}
+    html[data-theme="light"] body .side-menu .drawer-item-icon,
+    html[data-theme="light"] body .side-menu .drawer-chevron{color:#FFFFFF!important;stroke:currentColor!important}
+    html[data-theme="light"] body .side-menu .drawer-item:disabled{color:#DCE6F1!important;-webkit-text-fill-color:#DCE6F1!important}
+    html[data-theme="light"] body .side-menu .coming-soon-label{background:#294766!important;color:#F1F6FC!important;border-color:#54708D!important;-webkit-text-fill-color:#F1F6FC!important}
+    html[data-theme="light"] body .side-menu .business-option{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;background:rgba(255,255,255,.12)!important}
+    html[data-theme="light"] body .side-menu .add-business-link{color:#A7F3D0!important;-webkit-text-fill-color:#A7F3D0!important;background:rgba(15,157,117,.24)!important;border-color:#6EE7B7!important}
+    html[data-theme="light"] body .side-menu .drawer-item:not(.active):not(:disabled):hover{background:rgba(255,255,255,.14)!important;color:#FFFFFF!important}
+
     @media(prefers-reduced-motion:reduce){.drawer-chevron{transition:none}}
 
   </style>
