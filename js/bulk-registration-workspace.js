@@ -222,7 +222,7 @@
   (Array.isArray(data)?data:[]).forEach(a=>{
    const item=el("div",{class:"audit-item"}),left=el("div");
    left.appendChild(el("strong",{},String(a.action||"activity").replaceAll("_"," ")));
-   left.appendChild(el("div",{class:"muted"},String(a.event_source||"event")+" · "+new Date(a.created_at).toLocaleString()));
+   left.appendChild(el("div",{class:"muted"},(a.actor_name||"System")+" · "+String(a.event_source||"event")+" · "+new Date(a.created_at).toLocaleString()));
    const detail=auditSummary(a);if(detail)left.appendChild(el("div",{class:"muted"},detail));
    item.append(left,el("span",{class:"muted"},a.entity_id?String(a.entity_id).slice(0,8):"—"));box.appendChild(item);
   });
