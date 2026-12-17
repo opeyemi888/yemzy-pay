@@ -262,7 +262,7 @@
   const {data:members,error:memberError}=await supabase.rpc("get_business_team",{p_business_id:business.business_id});if(memberError)throw memberError;
   teamOptions=options;
   const choices=$("permissionChoices");choices.replaceChildren();
-  const allowed=(options.permissions||[]).filter(p=>["Employees","workforce","Salary","payroll","team","Workforce"].includes(p.category)||p.permission_key==="employees.bulk_import.approve");
+  const allowed=(options.permissions||[]).filter(p=>["employees","workforce","salary","payroll","team","reports","settings"].includes(String(p.category||"").toLowerCase())||p.permission_key==="employees.bulk_import.approve");
   allowed.forEach(p=>{
    const label=el("label",{style:"display:flex;gap:7px;align-items:flex-start;padding:8px;border:1px solid var(--yp-line);border-radius:8px"});
    const check=el("input",{type:"checkbox",value:p.permission_key,"data-permission":p.permission_key});label.append(check,el("span",{},p.permission_key+" · "+p.description));choices.appendChild(label);
