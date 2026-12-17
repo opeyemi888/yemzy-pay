@@ -4,9 +4,9 @@
  const businessKey="yemzy_pay_selected_business_id";
  const fields=[
   ["full_name","Full name","text"],["email","Email","email"],["phone","Phone","tel"],["job_title","Job title","text"],["department","Department","text"],
-  ["employment_type","Employment type","select",["full-time","part-time","contract","temporary","intern"]],
+  ["employment_type","Employment type","select",["full-time","part-time","contract"]],
   ["salary_naira","Salary (₦)","number"],["pay_frequency","Pay frequency","select",["daily","weekly","monthly","quarterly","custom"]],
-  ["custom_interval_value","Custom interval","number"],["custom_interval_unit","Interval unit","select",["hours","days","weeks","months","years"]],
+  ["custom_interval_value","Custom interval","number"],["custom_interval_unit","Interval unit","select",["days","weeks","months","years"]],
   ["start_date","Start date","date"],["payday_weekday","Weekly payday (1-7)","number"],["payday_day_of_month","Monthly payday (1-31)","number"],
   ["payday_month_end","Month end?","select",["false","true"]],["working_days","Working days (1-7)","text"],["payday_time","Payday time","time"],["payday_timezone","Timezone","text"],
   ["bank_name","Bank name","text"],["bank_account_name","Account name","text"],["bank_account_number","Account number","text"]
