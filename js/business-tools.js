@@ -23,7 +23,7 @@ async function init(){
    analytics:!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&(owner||permissions.has("reports.view")),
    audit:!!features["security.audit_trails"]?.enabled&&owner,
    team:owner||permissions.has("team.view")||permissions.has("team.manage"),
-   support:e?.plan_code==="business"&&!!features["enterprise.account_support"]?.enabled
+   support:e?.plan_code==="business"
   };
   let visible=0;
   document.querySelectorAll("[data-tool]").forEach(card=>{const allowed=!!rules[card.dataset.tool];card.hidden=!allowed;if(allowed)visible++});
