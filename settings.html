@@ -98,6 +98,14 @@
   </summary>
   <div class="section-content team-content">
     <div class="team-message" id="teamMessage" role="status" aria-live="polite">Checking your team access…</div>
+    <section class="team-seat-card" id="teamSeatCard" hidden aria-label="Team seat allowance">
+      <div class="team-seat-top">
+        <div><span class="team-seat-kicker">TEAM SEATS · OWNER INCLUDED</span><strong id="teamSeatCount">—</strong></div>
+        <span class="team-seat-availability" id="teamSeatAvailability">—</span>
+      </div>
+      <div class="team-seat-track"><span id="teamSeatProgress" role="progressbar" aria-label="Team seats used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
+      <p id="teamSeatNote">The owner counts as one seat. Pending invitations reserve seats; employees do not use team seats.</p>
+    </section>
     <section class="team-panel" id="teamInvitePanel" hidden>
       <div class="team-panel-heading"><div><h3>Create a team invitation</h3><p>Create a single-use invitation link for a verified email address. Email delivery is not connected yet, so you will share the link yourself.</p></div></div>
       <form id="teamInviteForm" class="team-form">
@@ -149,7 +157,7 @@
       <label>Current plan<input id="subscriptionPlanName" readonly value="Loading…"></label>
       <label>Subscription status<input id="subscriptionPlanStatus" readonly value="Loading…"></label>
       <label>Employee allowance<input id="subscriptionEmployeeLimit" readonly value="Loading…"></label>
-      <label>Additional team members<input id="subscriptionSeatLimit" readonly value="Loading…"></label>
+      <label>Team seats (owner included)<input id="subscriptionSeatLimit" readonly value="Loading…"></label>
       <label>Payroll history<input id="subscriptionHistoryLimit" readonly value="Loading…"></label>
       <label>Payroll draft mode<input id="subscriptionDraftMode" readonly value="Loading…"></label>
     </div>
