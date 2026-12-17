@@ -82,3 +82,21 @@ html[data-plan] :is(.stat-card,.employee-card,.settings-section,.settings-featur
 html[data-plan] :is(button,a,.card,.stat-card,.employee-card){transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease}
 html[data-plan] button:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){html[data-plan] *,html[data-plan] *::before,html[data-plan] *::after{transition:none!important;animation:none!important}}
+
+/* Signature surfaces across Dashboard, Payroll, Employees and Settings. */
+html[data-plan="free"] :is(.overview-card,.settings-hero){background:#142B4A;color:#fff;border:1px solid #203D60}
+html[data-plan="starter"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#145A49,#168B70);color:#fff;border:1px solid #2D9F7E}
+html[data-plan="professional"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#10243D,#1B3A5C 72%,#214A65);color:#fff;border:1px solid #35516F;box-shadow:0 16px 36px rgba(20,43,74,.18)}
+html[data-plan="business"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#09192D,#142B4A 68%,#1C4054);color:#fff;border:1px solid #304A65;box-shadow:0 18px 42px rgba(9,25,45,.2)}
+html[data-plan="free"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#172B45,#203C5B)}
+html[data-plan="starter"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#123B30,#1B5A46)}
+html[data-plan="professional"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#071426,#102B48 75%,#17415A)}
+html[data-plan="business"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#050D19,#0C1C30 72%,#15374A)}
+html[data-plan] :is(.overview-card,.settings-hero) :is(h1,h2,h3,p,span,strong,small){color:#fff}
+html[data-plan] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.tools-panel,.directory-section,.settings-section,.team-panel,.setup-card){background:var(--yp-surface);border-color:var(--yp-line);color:var(--yp-ink);box-shadow:var(--yp-shadow)}
+html[data-plan] :is(.stat-icon,.overview-card-icon,.section-icon,.hero-settings-icon){background:var(--yp-accent-soft);color:var(--yp-accent)}
+html[data-plan] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3){color:var(--yp-heading)}
+html[data-plan] .employee-card:hover,html[data-plan] .stat-card:hover,html[data-plan] .metric-card:hover{transform:translateY(-2px);box-shadow:var(--yp-shadow)}
+html[data-plan] .drawer-item:hover,html[data-plan] .nav-item:hover,html[data-plan] .nav-link:hover{background:var(--yp-accent-soft);color:var(--yp-accent-strong)}
+html[data-plan][data-theme="dark"] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.tools-panel,.directory-section,.settings-section,.team-panel,.setup-card,.employee-card,.stat-card){background:var(--yp-surface)!important;border-color:var(--yp-line)!important;color:var(--yp-ink)!important}
+html[data-plan][data-theme="dark"] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3,.employee-name){color:var(--yp-heading)!important}
