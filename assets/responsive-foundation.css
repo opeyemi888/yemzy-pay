@@ -1,0 +1,73 @@
+/* YEMZY PAY responsive foundation — shared by every customer-facing page. */
+:root { color-scheme: light dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; min-width: 320px; min-height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; min-width: 320px; min-height: 100vh; margin: 0; overflow-x: hidden; }
+img, video, canvas, svg { max-width: 100%; }
+img, video { height: auto; }
+button, input, select, textarea { max-width: 100%; font: inherit; }
+input, select, textarea { min-width: 0; }
+table { max-width: 100%; }
+:where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, .auth-wrap, .setup-wrap, .support-wrap, .notification-wrap) { min-width: 0; }
+:where(.page-content, .main-content, .settings-page, .sub-shell, .report-content, .content-grid) > * { min-width: 0; }
+:where(.table-wrap, .table-responsive, .data-table-wrap, .history-table-wrap) { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+:where(.panel, .card, .stat-card, .metric-card, .settings-card, .team-panel, .detail-actions-panel, .detail-items-panel, .detail-audit-panel) { min-width: 0; }
+:where(p, label, small, .muted, .field-help) { overflow-wrap: anywhere; }
+:where(a, button) { touch-action: manipulation; }
+@media (max-width: 600px) {
+  body { font-size: 14px; }
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+    width: calc(100% - 24px);
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  :where(.page-heading, .page-intro, .settings-hero, .section-heading) { min-width: 0; }
+  :where(.page-heading h1, .page-intro h1, .settings-hero h1) { font-size: clamp(24px, 7vw, 32px); line-height: 1.15; }
+  :where(button, .button, input, select) { min-height: 42px; }
+  :where(textarea) { min-height: 88px; }
+  :where(.panel, .card, .settings-card) { max-width: 100%; }
+  :where(.grid, .content-grid, .settings-grid, .overview-grid) { min-width: 0; }
+}
+@media (min-width: 601px) and (max-width: 899px) {
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+    width: calc(100% - 40px);
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+@media (min-width: 900px) {
+  body { font-size: 15px; }
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+    width: calc(100% - clamp(48px, 5vw, 112px));
+    max-width: 1760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  :where(.page-heading h1, .page-intro h1, .settings-hero h1, .auth-heading h1, .setup-heading h1) {
+    font-size: clamp(30px, 2.4vw, 42px);
+    line-height: 1.12;
+  }
+  :where(.page-heading p, .page-intro p, .settings-hero p, .auth-heading p, .setup-heading p) {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  :where(.panel, .card, .settings-card, .team-panel, .history-panel, .report-chart-panel, .report-runs-panel) {
+    min-width: 0;
+  }
+  :where(.payroll-app) { min-height: 100vh; width: 100%; }
+  :where(.payroll-app .main-area) { min-width: 0; width: calc(100% - var(--pay-sidebar, 0px)); }
+  :where(.payroll-app .page-content) { width: 100%; max-width: none; margin: 0; padding-left: clamp(26px, 3vw, 54px); padding-right: clamp(26px, 3vw, 54px); }
+  :where(.payroll-app .topbar) { padding-left: clamp(26px, 3vw, 54px); padding-right: clamp(26px, 3vw, 54px); }
+  :where(.sub-shell) { max-width: 1760px; }
+}
+@media (min-width: 1440px) {
+  body { font-size: 16px; }
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+    width: calc(100% - 112px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
