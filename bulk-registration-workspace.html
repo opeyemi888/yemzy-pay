@@ -64,7 +64,13 @@ tbody tr:focus-within td{background:var(--yp-accent-soft,#F0FAF5)}
 <div class="muted">Submitted employee imports wait here for the business owner’s decision. Approving an import registers its completed rows.</div><div class="approval-list" id="approvals"></div>
 </section>
 <section class="panel advanced" id="analyticsPanel" hidden>
-<div class="section-title"><h2>Business/Enterprise · Bulk workforce analytics</h2><button id="refreshAnalytics">Refresh analytics</button></div><div class="metrics" id="metrics"></div><div id="monthly" class="muted" style="margin-top:10px"></div>
+<div class="section-title"><h2>Business/Enterprise · Workforce analytics</h2><div style="display:flex;gap:7px;flex-wrap:wrap"><button id="refreshAnalytics">Refresh</button><button id="exportAnalytics">Export Excel</button></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><label class="muted">From <input id="analyticsStart" type="date"></label><label class="muted">To <input id="analyticsEnd" type="date"></label><button id="applyAnalytics">Apply date range</button></div>
+<div class="metrics" id="metrics"></div><div id="monthly" class="muted" style="margin-top:10px"></div><div id="workforceDetails" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px"></div>
+</section>
+<section class="panel advanced" id="errorReportsPanel" hidden>
+<div class="section-title"><h2>Business/Enterprise · Saved import error reports</h2><button id="refreshErrorReports">Refresh reports</button></div>
+<div class="muted">Validation issues are saved securely so they can be downloaded again later.</div><div id="errorReports" class="history"></div>
 </section>
 <section class="panel advanced" id="auditPanel" hidden>
 <div class="section-title"><h2>Business/Enterprise · Employee & business audit history</h2><button id="refreshAudit">Refresh audit</button></div><div class="audit-list" id="audit"></div>
