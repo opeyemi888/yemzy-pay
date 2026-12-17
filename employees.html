@@ -174,6 +174,22 @@
     .employee-list {
       display:grid;grid-template-columns:1fr;gap:12px;padding:15px;
     }
+    .directory-pagination {
+      display:flex;align-items:center;justify-content:center;gap:12px;
+      flex-wrap:wrap;padding:0 15px 18px;
+    }
+    .directory-pagination[hidden] { display:none; }
+    .directory-pagination button {
+      min-height:39px;padding:0 16px;border:1px solid var(--border);
+      border-radius:8px;background:var(--white);color:var(--navy);
+      font-size:11px;font-weight:600;
+    }
+    .directory-pagination button:hover {
+      border-color:var(--emerald);color:var(--emerald-dark);
+    }
+    .directory-pagination button:focus-visible {
+      outline:3px solid rgba(15,157,117,.22);outline-offset:2px;
+    }
     .employee-card {
       border:1px solid var(--border);border-radius:10px;
       padding:15px;background:var(--white);min-width:0;
@@ -512,6 +528,9 @@
         <div class="employee-list" id="employeeList" aria-live="polite">
           <div class="loading-state">Loading your employee directory...</div>
         </div>
+        <div class="directory-pagination" id="directoryPagination" hidden>
+          <button type="button" id="directoryPaginationButton">See More</button>
+        </div>
       </section>
     </main>
     </div>
@@ -569,6 +588,8 @@
       const activeEmployees = document.getElementById("activeEmployees");
       const inactiveEmployees = document.getElementById("inactiveEmployees");
       const directoryCount = document.getElementById("directoryCount");
+      const directoryPagination = document.getElementById("directoryPagination");
+      const directoryPaginationButton = document.getElementById("directoryPaginationButton");
       const toast = document.getElementById("toast");
       const filterButtons = document.querySelectorAll(".filter-button");
       const archivedFilterButton = document.querySelector('[data-filter="archived"]');
@@ -584,6 +605,7 @@
       let employeeSummary = null;
       let employeeSummaryRequestId = 0;
       let currentFilter = "all";
+      let visibleEmployeeCount = 5;
       let showingArchived = false;
       let pendingArchiveEmployee = null;
       let selectedBusiness = null;
@@ -601,10 +623,12 @@
       function setLoading(message) {
         employeeList.innerHTML = `<div class="loading-state">${escapeHtml(message)}</div>`;
         directoryCount.textContent = message;
+        directoryPagination.hidden = true;
       }
       function setError(message) {
         employeeList.innerHTML = `<div class="error-state">${escapeHtml(message)}</div>`;
         directoryCount.textContent = "Unable to load employees";
+        directoryPagination.hidden = true;
         totalEmployees.textContent = "—";
         activeEmployees.textContent = "—";
         inactiveEmployees.textContent = "—";
@@ -690,13 +714,29 @@
         updateStatistics();
         const searchTerm = employeeSearch.value.trim().toLowerCase();
         const sourceEmployees = showingArchived ? archivedEmployees : employees;
-        const filteredEmployees = sourceEmployees.filter(employee => {
-          const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
-          const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
-          return matchesFilter && searchableText.includes(searchTerm);
-        });
-        directoryCount.textContent = `${filteredEmployees.length} ${showingArchived ? "archived " : ""}employee${filteredEmployees.length === 1 ? "" : "s"}`;
+        const filteredEmployees = sourceEmployees
+          .map((employee, originalIndex) => ({ employee, originalIndex }))
+          .sort((a, b) => {
+            const aTime = Date.parse(a.employee.created_at || "");
+            const bTime = Date.parse(b.employee.created_at || "");
+            const aValid = Number.isFinite(aTime);
+            const bValid = Number.isFinite(bTime);
+            if (aValid && bValid && aTime !== bTime) return bTime - aTime;
+            if (aValid !== bValid) return aValid ? -1 : 1;
+            const aId = String(a.employee.id || "");
+            const bId = String(b.employee.id || "");
+            return aId && bId ? aId.localeCompare(bId) : a.originalIndex - b.originalIndex;
+          })
+          .map(item => item.employee)
+          .filter(employee => {
+            const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
+            const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
+            return matchesFilter && searchableText.includes(searchTerm);
+          });
+
         if (filteredEmployees.length === 0) {
+          directoryCount.textContent = `0 ${showingArchived ? "archived " : ""}employees`;
+          directoryPagination.hidden = true;
           const isEmpty = sourceEmployees.length === 0;
           employeeList.innerHTML = `
             <div class="empty-state">
@@ -709,7 +749,17 @@
           `;
           return;
         }
-        employeeList.innerHTML = filteredEmployees.map(createEmployeeCard).join("");
+
+        const shownEmployees = filteredEmployees.slice(0, visibleEmployeeCount);
+        const hasMore = shownEmployees.length < filteredEmployees.length;
+        directoryCount.textContent = filteredEmployees.length > 5
+          ? `Showing ${shownEmployees.length} of ${filteredEmployees.length} ${showingArchived ? "archived " : ""}employees`
+          : `${filteredEmployees.length} ${showingArchived ? "archived " : ""}employee${filteredEmployees.length === 1 ? "" : "s"}`;
+        employeeList.innerHTML = shownEmployees.map(createEmployeeCard).join("");
+        directoryPagination.hidden = filteredEmployees.length <= 5;
+        directoryPaginationButton.textContent = hasMore
+          ? `See More (${filteredEmployees.length - shownEmployees.length} remaining)`
+          : "Show Less";
       }
       function updateFilterButtons() {
         filterButtons.forEach(button => {
@@ -811,6 +861,7 @@
       async function loadArchivedEmployees() {
         if (selectedBusiness?.member_role !== "owner") return;
         showingArchived = true;
+        visibleEmployeeCount = 5;
         setLoading("Loading archived employees...");
         enableDirectoryControls(false);
         const { data, error } = await supabase.rpc("list_archived_employees", { p_business_id: selectedBusiness.business_id });
@@ -867,6 +918,7 @@
       async function loadEmployees(businessId) {
         const requestId = ++loadRequest;
         employees = [];
+        visibleEmployeeCount = 5;
         employeeSummary = null;
         employeeSummaryRequestId++;
         updateStatistics();
@@ -982,7 +1034,23 @@
           setError("Something went wrong while loading this page.");
         }
       }
-      employeeSearch.addEventListener("input", renderEmployees);
+      employeeSearch.addEventListener("input", () => {
+        visibleEmployeeCount = 5;
+        renderEmployees();
+      });
+      directoryPaginationButton.addEventListener("click", () => {
+        const searchTerm = employeeSearch.value.trim().toLowerCase();
+        const sourceEmployees = showingArchived ? archivedEmployees : employees;
+        const filteredCount = sourceEmployees.filter(employee => {
+          const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
+          const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
+          return matchesFilter && searchableText.includes(searchTerm);
+        }).length;
+        visibleEmployeeCount = visibleEmployeeCount < filteredCount
+          ? Math.min(visibleEmployeeCount + 5, filteredCount)
+          : 5;
+        renderEmployees();
+      });
       exportEmployeesButton?.addEventListener("click",exportEmployeesCsv);
       downloadEmployeeTemplateButton?.addEventListener("click",downloadEmployeeTemplate);
       importEmployeesButton?.addEventListener("click",()=>importEmployeesFile?.click());
@@ -998,6 +1066,7 @@
             return;
           }
           showingArchived = false;
+          visibleEmployeeCount = 5;
           currentFilter = filter;
           updateFilterButtons();
           renderEmployees();
