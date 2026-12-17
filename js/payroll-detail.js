@@ -23,7 +23,7 @@ async function load(){
  $("runFrequency").textContent=r.pay_frequency==="custom"?r.custom_interval_value+" "+r.custom_interval_unit:r.pay_frequency;
  $("runStatus").textContent=String(r.status).replaceAll("_"," ");
  $("runCreated").textContent="Created "+new Date(r.created_at).toLocaleDateString("en-NG");
- if(sandbox){$("detailBanner").hidden=false;$("detailBanner").textContent="Development sandbox draft. It is isolated from live payroll. Approval, payment release and payment recording are disabled; no funds can move.";}
+ if(sandbox){$("detailBanner").hidden=false;$("detailBanner").textContent="Development sandbox draft. It is isolated from live payroll. Approval, payment release and payment recording are disabled; no funds can move.";}else if(business.verification_status!=="verified"){$("detailBanner").hidden=false;$("detailBanner").textContent="Business verification is pending. You can edit and revise this draft, but submission for approval, approval, release and payment recording remain locked until verification succeeds.";}else{$("detailBanner").hidden=true;}
  renderActions(r);renderItems(detail.items||[],r);renderAudit(detail.audit||[]);
 }
 function renderEmployeePicker(scheduled,items,r){
@@ -59,7 +59,7 @@ function renderEmployeePicker(scheduled,items,r){
 function renderActions(r){
  const box=$("runActions");box.replaceChildren();
  const desc=$("actionDescription");
- if(sandbox){desc.textContent="Sandbox mode supports draft editing and cancellation only.";if(["draft","rejected"].includes(r.status))box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}
+ if(sandbox){desc.textContent="Sandbox mode supports draft editing and cancellation only.";if(["draft","rejected"].includes(r.status))box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}if(business.verification_status!=="verified"){desc.textContent=["draft","rejected"].includes(r.status)?"You can edit and revise this draft. Verify the business before submitting it for approval.":"Business verification is required before payroll approval, release or payment recording.";if(["draft","rejected"].includes(r.status))box.append(button("Cancel draft","danger-button",cancelDraft));return;}
  if(r.status==="draft"){desc.textContent="Review the salary snapshots, adjust amounts, then submit for approval.";box.append(button("Submit for approval","primary-button",submit),button("Cancel draft","danger-button",cancelDraft));}
  else if(r.status==="pending_approval"){desc.textContent="Review this payroll before approving or rejecting it.";box.append(button("Approve payroll","primary-button",()=>review("approve")),button("Reject payroll","danger-button",()=>review("reject")));}
  else if(r.status==="approved"){desc.textContent="Release this approved payroll for manual payment recording. YEMZY PAY does not transfer funds.";box.append(button("Release for payment","primary-button",release));}
@@ -155,7 +155,7 @@ async function init(){
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
  business=businesses.find(b=>b.business_id===saved)||businesses[0];if(scoped)localStorage.setItem(scoped,business.business_id);
  if(business.member_role!=="owner")throw new Error("Only the business owner can access payroll salary details.");
- if(business.verification_status!=="verified"&&!window.YemzyAuth.isDeveloperEmail?.(session.user?.email)){const {data,error:pe}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(pe||data!==true)throw new Error("Payroll access is not available.");}
+ 
  runId=new URLSearchParams(location.search).get("run");if(!runId)throw new Error("No payroll record was selected.");
  await load();
  const menu=document.querySelector(".sidebar"),overlay=$("mobileOverlay"),btn=$("mobileMenuButton");

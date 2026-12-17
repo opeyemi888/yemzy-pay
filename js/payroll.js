@@ -85,26 +85,19 @@
       business = businesses.find(item => item.business_id === savedId) || businesses[0];
       if (scopedKey && business?.business_id) localStorage.setItem(scopedKey, business.business_id);
 
-      if (business.verification_status === "verified") {
-        isSandboxPreview = false;
-        return true;
+      isSandboxPreview = false;
+      if (business.verification_status !== "verified") {
+        // Only the Development backend may mark an unverified draft as sandbox.
+        // If the preview RPC is unavailable, ordinary draft preparation remains allowed.
+        try {
+          const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
+            p_business_id: business.business_id
+          });
+          if (!previewError && previewAllowed === true) isSandboxPreview = true;
+        } catch (previewError) {
+          console.warn("YEMZY PAY: Sandbox preview check unavailable; continuing with ordinary draft access.", previewError);
+        }
       }
-
-      if (window.YemzyAuth.isDeveloperEmail?.(session.user?.email)) {
-        isSandboxPreview = true;
-        return true;
-      }
-
-      const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
-        p_business_id: business.business_id
-      });
-      if (previewError || previewAllowed !== true) {
-        console.warn("YEMZY PAY: Payroll access was not granted.", previewError);
-        window.location.replace("dashboard.html#payroll-locked");
-        return false;
-      }
-
-      isSandboxPreview = true;
       return true;
     } catch (error) {
       console.error("YEMZY PAY: Could not verify Payroll access.", error);
@@ -201,6 +194,10 @@
     const banner = document.querySelector(".verification-banner small");
     if (banner && isSandboxPreview) {
       banner.textContent = "Development sandbox access is active. You can prepare test drafts, but approval, payment release and payment recording remain locked. No funds can move.";
+    } else if (banner && business?.verification_status !== "verified") {
+      banner.textContent = "Business verification is pending. You can prepare and revise payroll drafts; submission for approval, approval, release and payment recording remain locked until verification succeeds.";
+    } else if (banner) {
+      banner.textContent = "Your business is verified. Payroll approval and release remain subject to your permissions and plan limits.";
     } else if (banner) {
       banner.textContent = "Your business is verified. Payroll actions are still subject to business permissions and server-side checks.";
     }

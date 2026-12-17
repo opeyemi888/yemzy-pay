@@ -150,22 +150,18 @@
   // FIX 3: Verification notice handling
   function updateVerificationNotice() {
     if (!elements.verificationNotice) return;
-    if (isDeveloperAccount) { elements.verificationNotice.hidden = true; updatePayrollAccess(); return; }
     const selected = businesses.find((business) => business.business_id === selectedBusinessId);
-
+    const noticeText = elements.verificationNotice.querySelector("span");
     if (!selected) {
       elements.verificationNotice.hidden = false;
-      const noticeText = elements.verificationNotice.querySelector("span");
-      if (noticeText) noticeText.textContent = "Register your business to begin verification and unlock Payroll.";
+      if (noticeText) noticeText.textContent = "Register your business before preparing payroll drafts.";
       updatePayrollAccess();
       return;
     }
-
     const isVerified = selected.verification_status === "verified";
     elements.verificationNotice.hidden = isVerified;
-    if (!isVerified) {
-      const noticeText = elements.verificationNotice.querySelector("span");
-      if (noticeText) noticeText.textContent = "Verify your business to unlock Payroll.";
+    if (!isVerified && noticeText) {
+      noticeText.textContent = "You can prepare and revise payroll drafts while verification is pending. Verify your business before submitting for approval or releasing payroll.";
     }
     updatePayrollAccess();
   }
@@ -199,7 +195,7 @@
     // Ignore stale checks if the user switched businesses while the RPC was running.
     if (checkId !== payrollAccessCheckId) return;
 
-    const canOpenPayroll = verified || developerPreview || isDeveloperAccount;
+    const canOpenPayroll = !!selected;
 
     if (elements.payrollNavLink) {
       elements.payrollNavLink.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
@@ -209,7 +205,7 @@
     if ((developerPreview || isDeveloperAccount) && elements.verificationNotice) {
       const noticeText = elements.verificationNotice.querySelector("span");
       if (noticeText) {
-        noticeText.textContent = "Developer Mode is active. Payroll testing uses sandbox drafts; real payroll actions remain locked.";
+        noticeText.textContent = "Development sandbox drafts are active. Approval, release and payment recording remain locked until business verification.";
       }
     }
 
@@ -221,7 +217,7 @@
       if (elements.payrollLockMessage) {
         elements.payrollLockMessage.textContent = noBusiness
           ? "Complete your business registration, then submit it for verification. Payroll will unlock after approval."
-          : "Your business is registered, but Payroll remains locked until its verification is approved.";
+          : "Register your business before preparing payroll drafts.";
       }
       if (elements.payrollLockAction) {
         elements.payrollLockAction.href = noBusiness ? "setup.html" : "#dashboard";
