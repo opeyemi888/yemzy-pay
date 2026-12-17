@@ -48,6 +48,11 @@
   const td=el("td");td.appendChild(el("button",{type:"button","data-remove":String(grid.children.length),class:"danger"},"×"));tr.appendChild(td);grid.appendChild(tr);updateCount();
  }
  function updateCount(){$("rowCount").textContent=grid.children.length+" / "+capacity}
+ function setGridLocked(locked){
+  grid.querySelectorAll("input,select,button").forEach(control=>control.disabled=locked);
+  ["sheetName","addRow","addTen","removeLast","saveDraft","register","importExcel","fileInput"].forEach(id=>$(id).disabled=locked);
+  $("newSheet").disabled=false;$("exportExcel").disabled=false;
+ }
  function collectRaw(){
   return [...grid.querySelectorAll("tr")].map(tr=>{
    const r={};tr.querySelectorAll("[data-field]").forEach(input=>r[input.dataset.field]=input.value.trim());return r;
@@ -131,14 +136,14 @@
   await saveDraft();
   if(plan==="business"&&features["employees.bulk_approval_workflow"]?.enabled){
    const {error}=await supabase.rpc("submit_bulk_employee_import_for_approval",{p_business_id:business.business_id,p_batch_id:currentBatch});if(error)throw error;
-   message("Import submitted for approval. No employees have been created yet.");notice("Pending approval. The import will register only after an authorised approver approves it.");await loadApprovals();await loadHistory();return;
+   setGridLocked(true);message("Import submitted for approval. No employees have been created yet.");notice("Pending approval. This spreadsheet is locked until an authorised approver decides.");await loadApprovals();await loadHistory();return;
   }
   if(!confirm("Register "+rows.length+" employees for "+business.business_name+"? This creates employee records."))return;
   message("Registering employee records securely…");
   const {data,error}=await supabase.rpc("bulk_register_employees",{p_business_id:business.business_id,p_batch_id:currentBatch,p_rows:rows});if(error)throw error;
   message("Successfully registered "+Number(data?.created_count||0)+" employees.");
-  notice("Registration completed. "+Number(data?.created_count||0)+" employee records created.");
-  currentBatch=null;await refreshRemaining();await loadHistory();
+  notice("Registration completed. "+Number(data?.created_count||0)+" employee records created. Start a new spreadsheet to register another group.");
+  currentBatch=null;setGridLocked(true);await refreshRemaining();await loadHistory();
  }
  async function refreshRemaining(){
   const {data,error}=await supabase.rpc("get_employee_summary",{p_business_id:business.business_id});if(error)throw error;
@@ -164,7 +169,7 @@
  async function openDraft(id){
   message("Opening encrypted spreadsheet…");
   const {data,error}=await supabase.rpc("get_bulk_employee_import_draft",{p_business_id:business.business_id,p_batch_id:id});if(error)throw error;
-  currentBatch=id;grid.replaceChildren();
+  currentBatch=id;setGridLocked(false);grid.replaceChildren();
   (data.rows||[]).forEach(r=>addRow({
    ...r,salary_naira:r.salary_kobo==null?"":(Number(r.salary_kobo)/100).toFixed(2),
    bank_name:r.bank_details?.bank_name||"",bank_account_name:r.bank_details?.account_name||"",bank_account_number:r.bank_details?.account_number||""
@@ -195,6 +200,8 @@
   message(decision==="approve"?"Approving and registering…":"Rejecting import…");
   const {data,error}=await supabase.rpc("decide_bulk_employee_import_approval",{p_business_id:business.business_id,p_batch_id:batch,p_decision:decision,p_reason:reason});if(error)throw error;
   message(decision==="approve"?"Approved. "+Number(data?.registration?.created_count||0)+" employees registered.":"Import rejected.");
+  if(decision==="approve"&&currentBatch===batch){currentBatch=null;setGridLocked(true)}
+  if(decision==="reject"&&currentBatch===batch)setGridLocked(false);
   if(decision==="approve"&&currentBatch===batch)currentBatch=null;
   await loadApprovals();await loadHistory();await refreshRemaining();await loadAudit();await loadAnalytics();
  }
@@ -376,7 +383,7 @@
   $("newSheet").disabled=false;
  }
  renderHeaders();
- $("newSheet").addEventListener("click",()=>{currentBatch=null;grid.replaceChildren();for(let i=0;i<10;i++)addRow();$("sheetName").value="Employee spreadsheet";$("sheetHint").textContent="New unsaved spreadsheet";notice("");message("New spreadsheet ready.")});
+ $("newSheet").addEventListener("click",()=>{currentBatch=null;setGridLocked(false);grid.replaceChildren();for(let i=0;i<10;i++)addRow();$("sheetName").value="Employee spreadsheet";$("sheetHint").textContent="New unsaved spreadsheet";notice("");message("New spreadsheet ready.")});
  $("addRow").addEventListener("click",()=>addRow());
  $("addTen").addEventListener("click",()=>{for(let i=0;i<10&&grid.children.length<capacity;i++)addRow()});
  $("removeLast").addEventListener("click",()=>{if(grid.lastElementChild){grid.lastElementChild.remove();[...grid.children].forEach((tr,i)=>tr.firstElementChild.textContent=String(i+1));updateCount()}});
