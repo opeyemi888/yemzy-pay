@@ -1,63 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#142B4A"><title>Spreadsheet Workspace | YEMZY PAY</title>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142B4A"><title>YEMZY PAY Spreadsheet</title>
 <link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/appearance.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./js/auth.js"></script>
 <script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script><script src="./js/plan-appearance.js" defer></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:var(--yp-page,#F4F7FA);color:var(--yp-ink,#263445);font:13px Inter,system-ui,sans-serif}
-header{position:sticky;top:0;z-index:10;background:var(--yp-surface,#fff);border-bottom:1px solid var(--yp-line,#E2E8F0);padding:12px 16px}
-.head{max-width:1600px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;color:var(--yp-heading,#142B4A);font-size:16px}.muted{color:var(--yp-muted,#64748B);font-size:11px;line-height:1.5}
-main{max-width:1600px;margin:auto;padding:16px 14px 60px}
-button,a.btn{border:1px solid var(--yp-line,#E2E8F0);border-radius:8px;min-height:36px;padding:0 11px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap}
-button.primary{background:var(--yp-accent,#0F9D75);border-color:var(--yp-accent,#0F9D75);color:#fff}button.danger{color:#B42318}button:disabled{opacity:.5;cursor:not-allowed}
-.toolbar,.panel{background:var(--yp-surface,#fff);border:1px solid var(--yp-line,#E2E8F0);border-radius:12px;padding:12px;margin-bottom:12px}
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input{height:36px;border:1px solid var(--yp-line,#E2E8F0);border-radius:8px;padding:0 10px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);min-width:180px}
-.meta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}.meta strong{color:var(--yp-heading,#142B4A)}
-.grid-shell{border:1px solid var(--yp-line,#E2E8F0);border-radius:10px;overflow:auto;max-height:66vh;background:var(--yp-surface,#fff);overscroll-behavior:contain}
-table{border-collapse:separate;border-spacing:0;min-width:2650px;width:100%;font-size:11px}
-thead th{position:sticky;top:0;z-index:3;background:var(--yp-surface-alt,#F1F5F9);color:var(--yp-heading,#142B4A);padding:10px 7px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--yp-line,#E2E8F0)}
-tbody td{padding:4px;border-bottom:1px solid var(--yp-line,#E2E8F0);background:var(--yp-surface,#fff)}
-th:first-child,td:first-child{position:sticky;left:0;z-index:4;background:var(--yp-surface-alt,#F1F5F9);text-align:center;min-width:44px}
-tbody input,tbody select{height:34px;width:100%;min-width:105px;border:1px solid transparent;border-radius:5px;padding:0 7px;background:transparent;color:var(--yp-ink,#263445);font:inherit}
-tbody input:focus,tbody select:focus{outline:2px solid rgba(15,157,117,.25);border-color:var(--yp-accent,#0F9D75);background:var(--yp-surface,#fff)}
-tbody tr:focus-within td{background:var(--yp-accent-soft,#F0FAF5)}
-.row-number{font-weight:700;color:var(--yp-muted,#64748B)}
-.status{white-space:pre-wrap;margin-top:9px}.error{color:#B42318}.success{color:#087443}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.section-title h2{font-size:15px;color:var(--yp-heading,#142B4A);margin:0}
-.history,.approval-list,.audit-list{display:grid;gap:7px;margin-top:10px}
-.history-item,.queue-item,.audit-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--yp-line,#E2E8F0);border-radius:8px;flex-wrap:wrap}
-.history-item button{min-height:32px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
-.metric{border:1px solid var(--yp-line,#E2E8F0);border-radius:9px;padding:12px}.metric strong{display:block;font-size:20px;color:var(--yp-heading,#142B4A);margin-top:5px}
-#notice{padding:10px;border-radius:8px;background:var(--yp-accent-soft,#E6F6EF);margin:10px 0;white-space:pre-wrap}#notice.bad{background:#FFF1F0;color:#9F2525}
-.advanced{border-left:3px solid var(--yp-accent,#0F9D75)}
-@media(max-width:700px){header{padding:10px}main{padding:10px 8px 40px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-shell{max-height:62vh}}
-@media print{body *{visibility:hidden!important}#analyticsPanel,#analyticsPanel *{visibility:visible!important}#analyticsPanel{position:absolute;left:0;top:0;width:100%;border:0}#analyticsPanel button,#analyticsPanel input{display:none!important}}
+:root{--excel-line:#cbd5e1;--excel-green:#217346;--excel-row:34px}
+*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden}
+body{background:#fff;color:#263445;font:13px Inter,system-ui,sans-serif}
+#app{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.topbar{height:46px;min-height:46px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#142b4a;color:#fff}
+.brand{font-weight:800;white-space:nowrap}.business{font-size:11px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .spacer{flex:1}.topbar a,.topbar button{height:30px;padding:0 10px;border:1px solid #ffffff55;border-radius:5px;background:transparent;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:650;white-space:nowrap}
+.ribbon{min-height:45px;display:flex;align-items:center;gap:5px;padding:5px 8px;border-bottom:1px solid var(--excel-line);background:#f7f9fc;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
+.ribbon button{height:32px;padding:0 10px;border:1px solid #d4dbe5;border-radius:5px;background:#fff;color:#24364b;font-weight:650;white-space:nowrap}
+.ribbon button.primary{background:var(--excel-green);border-color:var(--excel-green);color:#fff}
+.ribbon button:disabled{opacity:.45}.ribbon .divider{height:24px;border-left:1px solid #cbd5e1;margin:0 3px}
+#sheetName{height:31px;width:190px;min-width:120px;border:1px solid #cbd5e1;border-radius:5px;padding:0 8px;background:#fff;color:#1f2937}
+.formula{height:37px;min-height:37px;display:flex;align-items:center;gap:8px;padding:4px 9px;border-bottom:1px solid var(--excel-line)}
+#nameBox{width:72px;min-width:72px;height:27px;border:1px solid #cbd5e1;border-radius:3px;text-align:center;font-weight:700}
+.fx{font:italic 700 15px Georgia;color:#64748b}#formulaInput{height:27px;min-width:0;flex:1;border:1px solid #cbd5e1;border-radius:3px;padding:0 8px}
+#gridShell{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:#fff}
+#gridShell::-webkit-scrollbar{width:13px;height:13px}#gridShell::-webkit-scrollbar-thumb{background:#aab6c5;border:3px solid #f1f5f9;border-radius:10px}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%;font:12px Arial,sans-serif}
+thead th{position:sticky;top:0;z-index:5;height:42px;background:#e9eef5;color:#27384d;border-right:1px solid #cbd5e1;border-bottom:1px solid #aebaca;padding:3px 7px;text-align:left;white-space:normal;vertical-align:middle;user-select:none;resize:horizontal;overflow:hidden;min-width:115px;width:155px}
+thead th .letter{display:block;font-size:10px;font-weight:700;color:#64748b;line-height:12px}thead th .heading{display:block;font-weight:700;line-height:16px}
+thead th.corner{left:0;z-index:8;position:sticky;min-width:48px;width:48px;text-align:center;resize:none}
+tbody td{height:var(--excel-row);padding:0;border-right:1px solid #d9e0e8;border-bottom:1px solid #d9e0e8;background:#fff;overflow:hidden}
+tbody td.row-number{position:sticky;left:0;z-index:3;width:48px;min-width:48px;text-align:center;background:#edf1f6;color:#536273;font-weight:600;user-select:none}
+tbody input,tbody select{display:block;width:100%;height:33px;min-width:0;border:0;border-radius:0;outline:0;padding:0 7px;background:transparent;color:#17212f;font:12px Arial,sans-serif}
+tbody input:focus,tbody select:focus{position:relative;z-index:2;outline:2px solid var(--excel-green);outline-offset:-2px;background:#fff}
+tbody td.selected{background:#e8f3ed;box-shadow:inset 0 0 0 1px #16834b}tbody td.range-selected{background:#eaf2ff}
+tbody tr.spacer td{padding:0;border:0;line-height:0;font-size:0}
+.statusbar{height:27px;min-height:27px;display:flex;align-items:center;gap:14px;padding:0 10px;border-top:1px solid var(--excel-line);background:#f1f4f8;color:#536273;font-size:11px;white-space:nowrap;overflow:hidden}
+#status{overflow:hidden;text-overflow:ellipsis}#notice{display:none}
+#workbookDialog{width:min(1100px,96vw);height:min(85dvh,850px);max-width:none;max-height:none;border:1px solid #cbd5e1;border-radius:10px;padding:0;background:#f8fafc;color:#1f2937;box-shadow:0 20px 70px #0f172a55;overflow:auto}
+#workbookDialog::backdrop{background:#0f172a88}.dialog-head{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#142b4a;color:#fff}
+.dialog-head button{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:5px;padding:7px 12px}
+.dialog-content{padding:12px;display:grid;gap:12px}.dialog-content .panel{background:#fff;border:1px solid #dce3eb;border-radius:8px;padding:12px}
+.dialog-content .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dialog-content h2{font-size:15px;margin:0;color:#142b4a}.dialog-content .muted{font-size:11px;color:#64748b;line-height:1.5}
+.dialog-content button,.dialog-content a.btn{min-height:32px;border:1px solid #d4dbe5;border-radius:6px;background:#fff;color:#24364b;padding:0 9px;text-decoration:none}
+.dialog-content button.primary{background:#217346;color:#fff;border-color:#217346}
+.history,.approval-list,.audit-list{display:grid;gap:7px;margin-top:10px}.history-item,.queue-item,.audit-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #dce3eb;border-radius:7px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}.metric{border:1px solid #dce3eb;border-radius:7px;padding:10px}.metric strong{display:block;font-size:18px;margin-top:4px}
+.advanced{border-left:3px solid #0f9d75}
+@media(max-width:650px){.topbar{gap:6px;padding:0 7px}.brand{font-size:11px}.business{max-width:90px}.ribbon{gap:4px;padding:5px}.ribbon button{padding:0 8px;font-size:11px}#sheetName{width:125px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#workbookDialog{width:100vw;height:94dvh;border-radius:8px}}
 </style></head>
 <body>
-<header><div class="head"><div><div class="brand">YEMZY PAY · Spreadsheet Workspace</div><div class="muted" id="businessLabel">Loading business…</div></div><a class="btn" href="./bulk-registration.html">← Bulk Registration</a></div></header>
-<main>
-<section class="toolbar">
-<input id="sheetName" maxlength="100" value="Employee spreadsheet" aria-label="Spreadsheet name">
-<button id="newSheet">New spreadsheet</button><button id="addRow" class="primary">+ Add row</button><button id="addTen">+ Add 10 rows</button><button id="removeLast">Remove last row</button>
-<button id="saveDraft" class="primary">Save draft</button><button id="register">Review & register</button>
-<button id="importExcel">Import Excel</button><button id="exportExcel">Export Excel</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
-</section>
-<section class="panel">
-<div class="meta"><span>Plan: <strong id="planName">—</strong></span><span>Rows in sheet: <strong id="rowCount">0</strong></span><span>Maximum: <strong id="capacity">—</strong></span><span>Employees available: <strong id="remaining">Checking…</strong></span></div>
-<div class="muted">Spreadsheet tip: paste a block copied from Excel or Google Sheets into any cell. Scroll horizontally and vertically. Column headings and row numbers stay in place. Only rows containing employee information are validated; completely blank rows are ignored.</div>
-<div id="notice" hidden></div><div id="status" class="status muted" aria-live="polite"></div>
-</section>
-<section class="panel">
-<div class="section-title"><h2>Employee spreadsheet</h2><span class="muted" id="sheetHint">Unsaved spreadsheet</span></div>
-<div class="grid-shell"><table><thead><tr id="headers"></tr></thead><tbody id="grid"></tbody></table></div>
-<p class="muted" style="margin-top:9px">Salary is entered in naira. Working days: 1=Monday … 7=Sunday, comma-separated. Payday timezone defaults to Africa/Lagos.</p>
-</section>
-<section class="panel">
+<div id="app">
+ <div class="topbar"><a href="./bulk-registration.html">‹ Back</a><div class="brand">YEMZY PAY · WORKSHEET</div><div class="business" id="businessLabel">Loading…</div><div class="spacer"></div><button id="openWorkbook">Sheets & tools</button></div>
+ <div class="ribbon"><input id="sheetName" maxlength="100" value="Employee spreadsheet" aria-label="Workbook name">
+ <button id="newSheet">New</button><span class="divider"></span><button id="saveDraft" class="primary">Save</button><button id="register">Review & register</button><span class="divider"></span>
+ <button id="importExcel">Import Excel</button><button id="exportExcel">Export Excel</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden><span class="divider"></span><button id="refreshHistory">Refresh sheets</button></div>
+ <div class="formula"><input id="nameBox" value="A1" readonly aria-label="Selected cell"><span class="fx">fx</span><input id="formulaInput" aria-label="Cell value or formula bar" placeholder="Select a cell to edit"></div>
+ <div id="gridShell"><table><thead><tr id="headers"></tr></thead><tbody id="grid"></tbody></table></div>
+ <div class="statusbar"><span id="rowCount">Loading rows…</span><span id="sheetHint">New workbook</span><span id="status" role="status" aria-live="polite"></span><span id="notice" hidden></span><span hidden><span id="planName"></span><span id="capacity"></span><span id="remaining"></span></span></div>
+</div>
+<dialog id="workbookDialog"><div class="dialog-head"><strong>Saved sheets & business tools</strong><button id="closeWorkbook">Close</button></div><div class="dialog-content"><section class="panel">
 <div class="section-title"><h2>Saved spreadsheets & import history</h2><button id="refreshHistory">Refresh</button></div><div class="muted">Save as many separate spreadsheets as you need. Reopen a saved draft to continue editing.</div><div class="history" id="history">Loading…</div>
 </section>
 <section class="panel advanced" id="approvalPanel" hidden>
@@ -100,6 +102,6 @@ tbody tr:focus-within td{background:var(--yp-accent-soft,#F0FAF5)}
 </div>
 <div style="margin-top:12px"><button id="assignRole" class="primary">Replace member role</button><span id="teamStatus" class="muted" style="margin-left:10px"></span></div>
 </section>
-</main>
+</div></dialog>
 <script src="./js/bulk-registration-workspace.js"></script>
 </body></html>
