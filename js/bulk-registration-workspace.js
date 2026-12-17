@@ -14,7 +14,7 @@
   ["working_days","Working days (1–7)","text"],["payday_time","Payday time","time"],["payday_timezone","Timezone","text"],
   ["bank_name","Bank name","text"],["bank_account_name","Account name","text"],["bank_account_number","Account number","text"]
  ];
- let business=null,plan="",capacity=0,features={},currentBatch=null,employeeLimit=null;
+ let business=null,plan="",capacity=0,features={},currentBatch=null,employeeLimit=null,isOwner=false,permissionKeys=new Set();
  const grid=$("grid");
  const meaningfulKeys=["full_name","email","phone","job_title","department","salary_naira","bank_name","bank_account_name","bank_account_number"];
  function message(text,error=false){$("status").textContent=text||"";$("status").className="status "+(error?"error":"muted")}
@@ -167,7 +167,7 @@
   message("Draft reopened. Edit any cells and save again.");
  }
  async function loadApprovals(){
-  if(plan!=="business"||!features["employees.bulk_approval_workflow"]?.enabled)return;
+  if(plan!=="business"||!features["employees.bulk_approval_workflow"]?.enabled||!permissionKeys.has("employees.bulk_import.approve"))return;
   const box=$("approvals");box.replaceChildren();
   const {data,error}=await supabase.rpc("list_bulk_employee_import_approvals",{p_business_id:business.business_id});
   if(error){box.textContent=error.message;return}
@@ -191,20 +191,20 @@
   await loadApprovals();await loadHistory();await refreshRemaining();await loadAudit();await loadAnalytics();
  }
  async function loadAudit(){
-  if(!features["employees.bulk_audit_history"]?.enabled)return;
+  if(!features["security.audit_trails"]?.enabled||!isOwner)return;
   const box=$("audit");box.replaceChildren();
-  const {data,error}=await supabase.rpc("get_bulk_employee_import_audit_history",{p_business_id:business.business_id,p_limit:100});
+  const {data,error}=await supabase.rpc("get_business_audit_trail",{p_business_id:business.business_id,p_limit:100,p_offset:0});
   if(error){box.textContent=error.message;return}
-  (data||[]).forEach(a=>{
+  (Array.isArray(data)?data:[]).forEach(a=>{
    const item=el("div",{class:"audit-item"}),left=el("div");
-   left.appendChild(el("strong",{},a.action.replaceAll("_"," ")));
-   left.appendChild(el("div",{class:"muted"},a.row_count+" rows · "+new Date(a.created_at).toLocaleString()));
-   item.append(left,el("span",{class:"muted"},a.batch_id?String(a.batch_id).slice(0,8):"—"));box.appendChild(item);
+   left.appendChild(el("strong",{},String(a.action||"activity").replaceAll("_"," ")));
+   left.appendChild(el("div",{class:"muted"},String(a.event_source||"event")+" · "+new Date(a.created_at).toLocaleString()));
+   item.append(left,el("span",{class:"muted"},a.entity_id?String(a.entity_id).slice(0,8):"—"));box.appendChild(item);
   });
-  if(!box.children.length)box.textContent="No import audit events yet.";
+  if(!box.children.length)box.textContent="No employee or business audit events yet.";
  }
  async function loadAnalytics(){
-  if(!features["reports.executive_intelligence"]?.enabled)return;
+  if(!features["reports.executive_intelligence"]?.enabled||!permissionKeys.has("reports.view"))return;
   const {data,error}=await supabase.rpc("get_bulk_employee_import_analytics",{p_business_id:business.business_id});
   if(error){$("metrics").textContent=error.message;return}
   const entries=[["Total spreadsheets",data.total_batches||0],["Completed imports",data.completed_batches||0],["Saved drafts",data.draft_batches||0],["Employees registered",data.employees_registered||0]];
@@ -261,7 +261,10 @@
   const selected=localStorage.getItem(businessKey);
   business=(bs||[]).find(b=>b.business_id===selected)||(bs||[])[0];if(!business)throw Error("No authorised business was found.");
   $("businessLabel").textContent=business.business_name;
-  if(business.member_role!=="owner")throw Error("Only the business owner can manage bulk employee registration.");
+  isOwner=business.member_role==="owner";
+  const {data:permissionRows,error:permissionError}=await supabase.rpc("get_my_business_permissions",{p_business_id:business.business_id});if(permissionError)throw permissionError;
+  permissionKeys=new Set((permissionRows||[]).map(p=>p.permission_key));
+  if(!isOwner&&(!permissionKeys.has("employees.manage")||!permissionKeys.has("salary.manage")||!permissionKeys.has("salary.view")))throw Error("Your team role needs employee management, salary management and salary viewing permissions to use this workspace.");
   const {data:e,error}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(error)throw error;
   plan=e?.plan_code||"";features=e?.features||{};
   if(!features["employees.bulk_import_export"]?.enabled||!["professional","business"].includes(plan))throw Error("Bulk registration is available on Professional and Business/Enterprise plans.");
@@ -270,9 +273,9 @@
   $("planName").textContent=plan==="business"?"Business/Enterprise":"Professional";
   $("capacity").textContent=capacity+" rows per spreadsheet";
   if(plan==="business"){
-   if(features["employees.bulk_approval_workflow"]?.enabled)$("approvalPanel").hidden=false;
-   if(features["reports.executive_intelligence"]?.enabled)$("analyticsPanel").hidden=false;
-   if(features["employees.bulk_audit_history"]?.enabled)$("auditPanel").hidden=false;
+   if(features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"))$("approvalPanel").hidden=false;
+   if(features["reports.executive_intelligence"]?.enabled&&permissionKeys.has("reports.view"))$("analyticsPanel").hidden=false;
+   if(features["security.audit_trails"]?.enabled&&isOwner)$("auditPanel").hidden=false;
    if(features["team.advanced_permissions"]?.enabled) $("sheetHint").textContent="Business/Enterprise advanced permissions enabled";
   }
   await refreshRemaining();renderHeaders();
