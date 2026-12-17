@@ -64,7 +64,7 @@
    custom_interval_unit:r.custom_interval_unit||null,start_date:r.start_date||null,
    payday_weekday:r.payday_weekday===""?null:Number(r.payday_weekday),
    payday_day_of_month:r.payday_day_of_month===""?null:Number(r.payday_day_of_month),
-   payday_month_end:r.payday_month_end==="true",working_days:working,
+   payday_month_end:r.payday_month_end==="true",working_days:working,working_days_input:r.working_days||"1,2,3,4,5",
    payday_time:r.payday_time||"09:00",payday_timezone:r.payday_timezone||"Africa/Lagos",
    bank_details:{bank_name:r.bank_name||null,account_name:r.bank_account_name||null,account_number:r.bank_account_number||null}
   };
@@ -83,7 +83,8 @@
    if(r.pay_frequency==="weekly"&&(!Number.isInteger(r.payday_weekday)||r.payday_weekday<1||r.payday_weekday>7))fail("payday_weekday","Choose a weekly payday from 1 to 7.");
    if(["monthly","quarterly"].includes(r.pay_frequency)&&!r.payday_month_end&&(!Number.isInteger(r.payday_day_of_month)||r.payday_day_of_month<1||r.payday_day_of_month>31))fail("payday_day_of_month","Choose a payday from 1 to 31 or select month end.");
    if(r.pay_frequency==="custom"&&(!Number.isInteger(r.custom_interval_value)||r.custom_interval_value<1||!r.custom_interval_unit))fail("custom_interval_value","Complete the custom interval.");
-   if(r.working_days.length<1||r.working_days.some(d=>!Number.isInteger(d)||d<1||d>7)||new Set(r.working_days).size!==r.working_days.length)fail("working_days","Working days must be unique numbers from 1 to 7.");
+   const workInput=String(r.working_days_input||"").split(",").map(x=>x.trim());
+   if(!workInput.length||workInput.some(x=>!/^\d+$/.test(x)||Number(x)<1||Number(x)>7)||new Set(workInput).size!==workInput.length)fail("working_days","Working days must be unique numbers from 1 to 7.");
    const b=r.bank_details,hasBank=!!(b.bank_name||b.account_name||b.account_number);
    if(hasBank&&(!b.bank_name||!b.account_name||!/^\d{10}$/.test(b.account_number||"")))fail("bank_account_number","Complete all bank fields and enter a 10-digit account number.");
   });
@@ -102,8 +103,13 @@
  }
  async function persistErrors(errors){
   if(plan!=="business"||!features["employees.bulk_error_reports"]?.enabled||!errors.length)return;
-  try{if(!currentBatch)currentBatch=uuid();await supabase.rpc("save_bulk_employee_import_error_report",{p_business_id:business.business_id,p_batch_id:currentBatch,p_errors:errors});}
-  catch(e){message("Errors shown, but the secure report could not be saved: "+e.message,true)}
+  try{
+   if(!currentBatch)currentBatch=uuid();
+   await saveDraft();
+   const {error}=await supabase.rpc("save_bulk_employee_import_error_report",{p_business_id:business.business_id,p_batch_id:currentBatch,p_errors:errors});
+   if(error)throw error;
+   await loadErrorReports();
+  }catch(e){message("Errors shown, but the secure report could not be saved: "+e.message,true)}
  }
  async function saveDraft(){
   const rows=collectPayload();if(rows.length>capacity)throw Error("This spreadsheet exceeds your plan capacity.");
@@ -298,8 +304,10 @@
     const wb=XLSX.read(e.target.result,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
     if(!matrix.length)throw Error("The selected spreadsheet is empty.");
     const header=matrix[0].map(v=>String(v).trim().toLowerCase()),fieldNames=columns.map(c=>c[0]);
-    const hasHeader=header.some(h=>fieldNames.includes(h));
-    const keys=hasHeader?header:fieldNames;
+    const aliases={"name":"full_name","employee name":"full_name","salary":"salary_naira","salary (₦)":"salary_naira","account name":"bank_account_name","bank account name":"bank_account_name","account number":"bank_account_number","bank account number":"bank_account_number"};
+    const normalized=header.map(h=>fieldNames.includes(h)?h:(columns.find(c=>c[1].toLowerCase()===h)?.[0]||aliases[h]||""));
+    const hasHeader=normalized.some(Boolean);
+    const keys=hasHeader?normalized:fieldNames;
     const body=hasHeader?matrix.slice(1):matrix;
     const converted=body.filter(r=>r.some(v=>String(v).trim()!=="")).map(r=>{
      const o={};keys.forEach((key,i)=>{if(fieldNames.includes(key))o[key]=String(r[i]??"")});
