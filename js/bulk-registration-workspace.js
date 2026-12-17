@@ -386,16 +386,23 @@
   $("newSheet").disabled=false;
  }
  renderHeaders();
- $("newSheet").addEventListener("click",()=>{currentBatch=null;setGridLocked(false);grid.replaceChildren();for(let i=0;i<10;i++)addRow();$("sheetName").value="Employee spreadsheet";$("sheetHint").textContent="New unsaved spreadsheet";notice("");message("New spreadsheet ready.")});
- $("addRow").addEventListener("click",()=>addRow());
- $("addTen").addEventListener("click",()=>{for(let i=0;i<10&&grid.children.length<capacity;i++)addRow()});
- $("removeLast").addEventListener("click",()=>{if(grid.lastElementChild){grid.lastElementChild.remove();[...grid.children].forEach((tr,i)=>tr.firstElementChild.textContent=String(i+1));updateCount()}});
+ $("newSheet").addEventListener("click",()=>{currentBatch=null;setGridLocked(false);sheetRows=makeRows(capacity);renderWindow(true);gridShell.scrollTop=0;$("sheetName").value="Employee spreadsheet";$("sheetHint").textContent="New unsaved workbook";notice("");message("New worksheet ready.")});
+ $("openWorkbook").addEventListener("click",()=>{loadHistory();if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","")});
+ $("closeWorkbook").addEventListener("click",()=>$("workbookDialog").close());
+ $("workbookDialog").addEventListener("click",e=>{if(e.target===$("workbookDialog"))$("workbookDialog").close()});
  $("saveDraft").addEventListener("click",()=>saveDraft().catch(e=>message(e.message,true)));
  $("register").addEventListener("click",()=>register().catch(e=>message(e.message,true)));
  $("refreshHistory").addEventListener("click",()=>loadHistory());
  $("history").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openDraft(b.dataset.open).catch(x=>message(x.message,true))});
- $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;b.closest("tr").remove();[...grid.children].forEach((tr,i)=>{tr.firstElementChild.textContent=String(i+1)});updateCount()});
+ gridShell.addEventListener("scroll",()=>renderWindow(),{passive:true});
+ $("grid").addEventListener("input",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);sheetRows[r][columns[c][0]]=input.value;selectedCell={row:r,col:c};$("nameBox").value=columnLetter(c)+(r+1);$("formulaInput").value=input.value;updateCount()});
+ $("grid").addEventListener("change",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);sheetRows[r][columns[c][0]]=input.value;updateCount()});
+ $("grid").addEventListener("focusin",e=>{const input=e.target.closest("[data-field]");if(!input)return;selectedCell={row:Number(input.dataset.rowIndex),col:Number(input.dataset.colIndex)};selectedRange=null;refreshSelection()});
+ $("grid").addEventListener("click",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);if(e.shiftKey)selectedRange={r1:selectedCell.row,c1:selectedCell.col,r2:r,c2:c};else{selectedCell={row:r,col:c};selectedRange=null}refreshSelection()});
  $("grid").addEventListener("paste",pasteGrid);
+ $("grid").addEventListener("keydown",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);let nr=r,nc=c;if(e.key==="Enter")nr=Math.min(capacity-1,r+1);else if(e.key==="Tab"){nc=c+1;if(nc>=columns.length){nc=0;nr=Math.min(capacity-1,r+1)}}else if(e.key==="ArrowDown"&&e.target.selectionStart===e.target.selectionEnd)nr=Math.min(capacity-1,r+1);else if(e.key==="ArrowUp"&&e.target.selectionStart===e.target.selectionEnd)nr=Math.max(0,r-1);else if(e.key==="ArrowRight"&&e.target.selectionStart===e.target.selectionEnd&&e.target.selectionEnd===e.target.value.length)nc=Math.min(columns.length-1,c+1);else if(e.key==="ArrowLeft"&&e.target.selectionStart===0&&e.target.selectionEnd===0)nc=Math.max(0,c-1);else return;e.preventDefault();focusCell(nr,nc)});
+ function focusCell(r,c){const top=r*ROW_HEIGHT,bottom=top+ROW_HEIGHT;if(top<gridShell.scrollTop)gridShell.scrollTop=top;else if(bottom>gridShell.scrollTop+gridShell.clientHeight)gridShell.scrollTop=bottom-gridShell.clientHeight;renderWindow(true);selectedCell={row:r,col:c};selectedRange=null;refreshSelection();const target=grid.querySelector('[data-row-index="'+r+'"][data-col-index="'+c+'"]');if(target)target.focus()}
+ $("formulaInput").addEventListener("input",()=>{const key=columns[selectedCell.col][0];sheetRows[selectedCell.row][key]=$("formulaInput").value;const input=grid.querySelector('[data-row-index="'+selectedCell.row+'"][data-col-index="'+selectedCell.col+'"]');if(input)input.value=$("formulaInput").value;updateCount()});
  $("importExcel").addEventListener("click",()=>$("fileInput").click());
  $("fileInput").addEventListener("change",e=>{if(e.target.files?.[0])importExcel(e.target.files[0]);e.target.value=""});
  $("exportExcel").addEventListener("click",()=>{try{exportExcel()}catch(e){message(e.message,true)}});
