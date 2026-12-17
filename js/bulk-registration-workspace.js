@@ -76,11 +76,11 @@
   };
  }
  function collectPayload(){return collectRaw().map(toPayload)}
- function employeeRows(){return collectRaw().filter(hasContent).map(toPayload)}
+ function employeeRows(){return collectRaw().map((r,i)=>hasContent(r)?{...toPayload(r),_sheet_row:i+1}:null).filter(Boolean)}
  function validate(rows){
   const errors=[],emails=new Set();
   rows.forEach((r,i)=>{
-   const row=i+1;
+   const row=r._sheet_row||i+1;
    const fail=(field,msg)=>errors.push({row,field,message:msg});
    if(!r.full_name)fail("full_name","Full name is required.");
    if(r.salary_kobo===null||!Number.isSafeInteger(r.salary_kobo)||r.salary_kobo<0)fail("salary_naira","Enter a valid non-negative salary.");
@@ -141,7 +141,7 @@
   }
   if(!confirm("Register "+rows.length+" employees for "+business.business_name+"? This creates employee records."))return;
   message("Registering employee records securely…");
-  const {data,error}=await supabase.rpc("bulk_register_employees",{p_business_id:business.business_id,p_batch_id:currentBatch,p_rows:rows});if(error)throw error;
+  const {data,error}=await supabase.rpc("bulk_register_employees",{p_business_id:business.business_id,p_batch_id:currentBatch,p_rows:rows.map(({_sheet_row,...row})=>row)});if(error)throw error;
   message("Successfully registered "+Number(data?.created_count||0)+" employees.");
   notice("Registration completed. "+Number(data?.created_count||0)+" employee records created. Start a new spreadsheet to register another group.");
   currentBatch=null;setGridLocked(true);await refreshRemaining();await loadHistory();
@@ -175,7 +175,7 @@
    ...r,salary_naira:r.salary_kobo==null?"":(Number(r.salary_kobo)/100).toFixed(2),
    bank_name:r.bank_details?.bank_name||"",bank_account_name:r.bank_details?.account_name||"",bank_account_number:r.bank_details?.account_number||""
   }};});
-  renderWindow(true);
+  gridShell.scrollTop=0;renderWindow(true);
   $("sheetName").value="Saved employee spreadsheet";$("sheetHint").textContent="Reopened saved draft";
   message("Draft reopened. Edit any cells and save again.");
  }
