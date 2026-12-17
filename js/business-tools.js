@@ -1,0 +1,35 @@
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const key="yemzy_pay_selected_business_id";
+function status(title,detail,error){const box=$("toolsStatus");box.replaceChildren();const strong=document.createElement("strong");strong.textContent=title;box.append(strong,document.createTextNode(detail));box.style.borderColor=error?"#F1C9CC":"";box.style.color=error?"#A82028":"";}
+async function init(){
+ try{
+  const auth=window.YemzyAuth;if(!auth)throw Error("Secure sign-in is unavailable. Refresh and sign in again.");
+  await auth.requireAuth();const db=auth.getSupabaseClient();
+  const {data:bs,error:be}=await db.rpc("get_my_businesses");if(be)throw be;
+  const stored=localStorage.getItem(key);const business=(bs||[]).find(x=>x.business_id===stored)||(bs||[])[0];
+  if(!business)throw Error("No business is available for this account.");
+  const [{data:e,error:ee},{data:p,error:pe}]=await Promise.all([
+   db.rpc("get_business_entitlements",{p_business_id:business.business_id}),
+   db.rpc("get_my_business_permissions",{p_business_id:business.business_id})
+  ]);
+  if(ee)throw ee;if(pe&&business.member_role!=="owner")throw pe;
+  const features=e?.features||{},permissions=new Set((p||[]).map(x=>x.permission_key)),owner=business.member_role==="owner";
+  const rules={
+   bulk:!!features["employees.bulk_import_export"]?.enabled,
+   approvals:!!features["employees.bulk_approval_workflow"]?.enabled&&(owner||permissions.has("employees.bulk_import.approve")),
+   errors:!!features["employees.bulk_error_reports"]?.enabled,
+   analytics:!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&(owner||permissions.has("reports.view")),
+   audit:!!features["security.audit_trails"]?.enabled&&owner,
+   team:owner||permissions.has("team.view")||permissions.has("team.manage"),
+   support:e?.plan_code==="business"&&!!features["enterprise.account_support"]?.enabled
+  };
+  let visible=0;
+  document.querySelectorAll("[data-tool]").forEach(card=>{const allowed=!!rules[card.dataset.tool];card.hidden=!allowed;if(allowed)visible++});
+  $("toolsEmpty").classList.toggle("show",visible===0);
+  status("You're in "+(e?.plan_name||"your business")+" workspace","Showing "+visible+" tool"+(visible===1?"":"s")+" available to your plan and role.");
+ }catch(error){status("Business tools unavailable",error.message||"We couldn't confirm your access.",true);$("toolsGrid").hidden=true;}
+}
+init();
+})();
