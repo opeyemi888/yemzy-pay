@@ -6,6 +6,7 @@ let supabase=null,businessId=null,lastReport=null;
 function setStatus(title,message,isError=false){const box=$("analyticsStatus");box.hidden=false;$("analyticsContent").hidden=true;box.replaceChildren();const strong=document.createElement("strong");strong.textContent=title;box.append(strong,document.createTextNode(message));box.setAttribute("role",isError?"alert":"status");}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function money(kobo){if(kobo===null||kobo===undefined)return "Restricted by your role";return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(Number(kobo)/100);}
+function localDateValue(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
 function renderBars(id,rows,labelKey){
  const host=$(id);host.replaceChildren();if(!rows?.length){host.append(el("div","control-empty","No records for this section yet."));return;}
  const max=Math.max(1,...rows.map(x=>Number(x.employees||0)));
@@ -49,7 +50,7 @@ async function init(){
  const {data:permissions,error:permissionError}=await supabase.rpc("get_my_business_permissions",{p_business_id:businessId});if(permissionError)throw permissionError;
  if(!(permissions||[]).some(x=>x.permission_key==="reports.view"))throw new Error("Your team role does not include Reports access. Ask your business owner to update your permissions.");
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth()-11,1);
- $("analyticsStart").value=start.toISOString().slice(0,10);$("analyticsEnd").value=now.toISOString().slice(0,10);
+ $("analyticsStart").value=localDateValue(start);$("analyticsEnd").value=localDateValue(now);
  document.documentElement.dataset.plan="business";document.documentElement.dataset.planSource="server";
  await loadReport();
 }
