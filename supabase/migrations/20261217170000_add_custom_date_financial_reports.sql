@@ -1,14 +1,9 @@
--- Custom-date business financial reporting for Professional and Business/Enterprise.
-CREATE OR REPLACE FUNCTION public.get_business_financial_report(
-  p_business_id uuid,
-  p_start_date date,
-  p_end_date date
-)
-RETURNS jsonb
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path TO ''
+-- Development custom-date financial reports for Professional and Business/Enterprise.
+CREATE OR REPLACE FUNCTION public.get_business_financial_report(p_business_id uuid, p_start_date date, p_end_date date)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
 AS $function$
 DECLARE
   v_actor uuid:=auth.uid();
@@ -101,6 +96,6 @@ BEGIN
 
   RETURN v_result;
 END;
-$function$;
+$function$
 REVOKE ALL ON FUNCTION public.get_business_financial_report(uuid,date,date) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.get_business_financial_report(uuid,date,date) TO authenticated;
