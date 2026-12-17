@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>YEMZY PAY Development Plan Assignment</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:720px;margin:20px auto;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}label{display:block;font-weight:700;margin:16px 0 7px}select,input{width:100%;padding:13px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#263445;font:inherit}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px;margin-top:16px}.btn:disabled{opacity:.5}.business{padding:12px;border:1px solid #E2E8F0;border-radius:9px;margin:9px 0}.muted{font-size:13px;color:#64748B}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:720px;margin:20px auto;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}label{display:block;font-weight:700;margin:16px 0 7px}select,input{width:100%;padding:13px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#263445;font:inherit}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px;margin-top:16px}.btn:disabled{opacity:.5}.business-choice{display:block;width:100%;text-align:left;padding:14px;border:2px solid #E2E8F0;border-radius:11px;margin:9px 0;background:#fff;color:#263445;font:inherit;cursor:pointer}.business-choice.selected{border-color:#0F9D75;background:#ECFDF5}.business-choice:focus-visible{outline:3px solid #0F9D75;outline-offset:2px}.business-choice strong{display:block;color:#142B4A;margin-bottom:5px}.business-choice small{color:#64748B}.muted{font-size:13px;color:#64748B}
 </style></head><body><main class="card">
 <h1>YEMZY PAY — Development Plan Assignment</h1>
 <p><b>DEV-PLAN-ASSIGNMENT-2026.12.17.1</b></p>
 <p>Restricted Development-only tool. Assigns a test subscription to a selected business. It does not enable enforcement or connect to Production.</p>
 <div id="account" class="status">Checking administrator session…</div>
 <div id="businesses" class="status">Loading businesses…</div>
-<label for="business">Business</label><select id="business" disabled><option value="">Loading businesses…</option></select>
+<label>Choose a business</label><div id="businessChoices" aria-label="Available Development businesses"><p class="muted">Loading business choices…</p></div>
 <label for="plan">Plan to assign</label><select id="plan"><option value="free">Free</option><option value="starter">Starter</option><option value="professional">Professional</option><option value="business">Business/Enterprise</option></select>
 <label for="reason">Reason (required for audit)</label><input id="reason" maxlength="500" minlength="8" value="Development subscription limit testing">
 <button id="assign" class="btn" disabled>Assign plan to selected business</button>
@@ -20,7 +20,7 @@
 const SUPABASE_URL="https://ufvgojmafmmwgfuohxph.supabase.co";
 const KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 const ADMIN_UID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
-const $=id=>document.getElementById(id);let db=null;
+const $=id=>document.getElementById(id);let db=null;let selectedBusinessId="";
 function show(id,message,kind){$(id).textContent=message;$(id).className="status"+(kind?" "+kind:"");}
 async function init(){
  try{
@@ -41,8 +41,8 @@ function withTimeout(promise,ms,label){
  ]).finally(()=>clearTimeout(timer));
 }
 async function loadBusinesses(){
- const select=$("business");
- select.disabled=true;$("assign").disabled=true;
+ const choices=$("businessChoices");
+ selectedBusinessId="";$("assign").disabled=true;choices.innerHTML="<p class=\"muted\">Loading business choices…</p>";
  show("business","Contacting the Development database…");
  const response=await withTimeout(
   db.rpc("platform_admin_list_business_subscriptions"),
@@ -53,28 +53,32 @@ async function loadBusinesses(){
  let rows=response.data;
  if(rows&& !Array.isArray(rows)&&Array.isArray(rows.data))rows=rows.data;
  if(!Array.isArray(rows))throw new Error("The database returned an unexpected business-list format. Please report this message.");
- select.innerHTML="";
+ choices.innerHTML="";
  if(rows.length===0){
-  const option=document.createElement("option");option.value="";option.textContent="No Development businesses found";
-  select.appendChild(option);
+  choices.textContent="No Development businesses found.";
   show("business","The administrator request succeeded, but no businesses were returned.","err");
   return;
  }
  rows.forEach((item,index)=>{
   if(!item||!item.business_id||!item.business_name)throw new Error("Business row "+(index+1)+" is missing its business ID or name.");
-  const option=document.createElement("option");
-  option.value=String(item.business_id);
-  const plan=item.plan_name||item.plan_code||"No plan assigned";
-  const status=item.subscription_status?" · "+item.subscription_status:"";
-  option.textContent=String(item.business_name)+" — "+plan+status;
-  option.dataset.currentPlan=item.plan_code||"";
-  select.appendChild(option);
+  const button=document.createElement("button");
+  button.type="button";button.className="business-choice";button.dataset.businessId=String(item.business_id);
+  const name=document.createElement("strong");name.textContent=String(item.business_name);
+  const details=document.createElement("small");details.textContent="Current plan: "+String(item.plan_name||item.plan_code||"No plan assigned")+(item.subscription_status?" · "+String(item.subscription_status):"");
+  button.append(name,details);
+  button.addEventListener("click",()=>{
+   selectedBusinessId=String(item.business_id);
+   choices.querySelectorAll(".business-choice").forEach(card=>{const active=card.dataset.businessId===selectedBusinessId;card.classList.toggle("selected",active);card.setAttribute("aria-pressed",active?"true":"false");});
+   $("assign").disabled=false;
+   show("business","Selected: "+String(item.business_name)+". Choose a plan and assign when ready.","ok");
+  });
+  button.setAttribute("aria-pressed","false");choices.appendChild(button);
  });
- select.disabled=false;$("assign").disabled=false;
- show("business","Loaded "+rows.length+" Development business(es). Select one to assign a test plan.","ok");
+ $("assign").disabled=true;
+ show("business","Loaded "+rows.length+" Development business(es). Tap one business card to select it.","ok");
 }
 $("assign").addEventListener("click",async()=>{
- const businessId=$("business").value,planCode=$("plan").value,reason=$("reason").value.trim();
+ const businessId=selectedBusinessId,planCode=$("plan").value,reason=$("reason").value.trim();
  if(!businessId||reason.length<8){show("result","Choose a business and enter an audit reason of at least 8 characters.","err");return;}
  if(!confirm("Assign the "+planCode+" plan to this Development business? This replaces its current test plan."))return;
  $("assign").disabled=true;show("result","Assigning plan through the protected database function…");
@@ -88,7 +92,7 @@ $("assign").addEventListener("click",async()=>{
   await loadBusinesses();
   show("result","SUCCESS — "+data.plan_name+" assigned to this business. Subscription status: "+data.status+". Refresh Settings → Subscription to see the updated plan. Enforcement is still OFF.","ok");
  }catch(e){show("result","Assignment failed: "+(e.message||String(e)),"err");}
- finally{$("assign").disabled=!$("business").value;}
+ finally{$("assign").disabled=!selectedBusinessId;}
 });
 (function loadLibrary(){
  const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
