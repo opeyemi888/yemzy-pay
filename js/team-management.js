@@ -57,9 +57,23 @@
     const host = el("teamPermissionChoices");
     host.replaceChildren();
     const groups = new Map();
+    const categoryLabels = {
+      business: "Business administration",
+      documents: "Documents & records",
+      employees: "Employee operations",
+      integrations: "Integrations & API access",
+      payroll: "Payroll operations",
+      salary: "Salary & bank details",
+      reports: "Reports & analytics",
+      settings: "Business settings",
+      team: "Team administration",
+      workforce: "Workforce management"
+    };
     state.permissions.forEach(item => {
-      if (!groups.has(item.category)) groups.set(item.category, []);
-      groups.get(item.category).push(item);
+      const key = String(item.category || "").toLowerCase();
+      const category = categoryLabels[key] || "Other permissions";
+      if (!groups.has(category)) groups.set(category, []);
+      groups.get(category).push(item);
     });
     groups.forEach((items, category) => {
       const group = document.createElement("div");
