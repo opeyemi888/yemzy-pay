@@ -524,7 +524,8 @@ The Development Supabase project received the following applied migrations for t
 - `20261217211536_enforce_business_approval_entitlement_on_decision`
 - `20261217211659_require_business_wide_bulk_import_approver_roles`
 - `20261217211723_include_employee_change_details_in_business_audit_feed`
-- `20261217211908_lock_bulk_spreadsheets_while_pending_approval`\n- `20261217212119_include_payroll_change_details_in_business_audit_feed`
+- `20261217211908_lock_bulk_spreadsheets_while_pending_approval`
+- `20261217212119_include_payroll_change_details_in_business_audit_feed`
 
 ### Behaviour and security now applied
 
