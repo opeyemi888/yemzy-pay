@@ -15,49 +15,50 @@
   ["bank_name","Bank name","text"],["bank_account_name","Account name","text"],["bank_account_number","Account number","text"]
  ];
  let business=null,plan="",capacity=0,features={},currentBatch=null,employeeLimit=null,isOwner=false,permissionKeys=new Set(),teamOptions=null,lastWorkforceAnalytics=null;
- const grid=$("grid");
+ const grid=$("grid"),gridShell=$("gridShell");
+ let sheetRows=[],selectedCell={row:0,col:0},selectedRange=null,renderStart=-1,renderEnd=-1;
+ const ROW_HEIGHT=34,OVERSCAN=8;
+ const columnWidths=columns.map(()=>155);
  const meaningfulKeys=["full_name","email","phone","job_title","department","salary_naira","bank_name","bank_account_name","bank_account_number"];
  function message(text,error=false){$("status").textContent=text||"";$("status").className="status "+(error?"error":"muted")}
  function notice(text,error=false){const n=$("notice");n.hidden=!text;n.textContent=text||"";n.classList.toggle("bad",error)}
  function uuid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2)}
  function el(tag,attrs={},text=""){const node=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));node.textContent=text;return node}
  function defaults(data={}){return {...data,employment_type:data.employment_type||"full-time",pay_frequency:data.pay_frequency||"monthly",custom_interval_unit:data.custom_interval_unit||"days",payday_day_of_month:data.payday_day_of_month??"1",payday_month_end:String(data.payday_month_end===true||data.payday_month_end==="true"),working_days:Array.isArray(data.working_days)?data.working_days.join(","):(data.working_days||"1,2,3,4,5"),payday_time:data.payday_time||"09:00",payday_timezone:data.payday_timezone||"Africa/Lagos"}}
+ function columnLetter(index){let n=index+1,out="";while(n){const r=(n-1)%26;out=String.fromCharCode(65+r)+out;n=Math.floor((n-1)/26)}return out}
+ function makeRows(count){return Array.from({length:count},()=>defaults({}))}
  function renderHeaders(){
-  const row=$("headers");row.replaceChildren(el("th",{},"#"));
-  columns.forEach(c=>row.appendChild(el("th",{},c[1])));
-  row.appendChild(el("th",{},"Remove"));
+  const row=$("headers");row.replaceChildren();row.appendChild(el("th",{class:"corner"},""));
+  columns.forEach((c,i)=>{const th=el("th");th.style.width=(columnWidths[i]||155)+"px";th.append(el("span",{class:"letter"},columnLetter(i)),el("span",{class:"heading"},c[1]));row.appendChild(th)});
  }
- function addRow(data={}){
-  if(grid.children.length>=capacity){message("You have reached the row capacity for this plan.",true);return}
-  const d=defaults(data),tr=el("tr",{"data-row":String(grid.children.length)});
-  tr.appendChild(el("td",{class:"row-number"},String(grid.children.length+1)));
-  columns.forEach(c=>{
-   const td=el("td");let input;
-   if(c[2]==="select"){
-    input=el("select",{"data-field":c[0]});
-    c[3].forEach(v=>input.appendChild(el("option",{value:v},v)));
-    input.value=String(d[c[0]]??(c[0]==="payday_month_end"?"false":""));
-   }else{
-    input=el("input",{type:c[2],"data-field":c[0],autocomplete:"off"});
-    if(c[0]==="salary_naira")input.step="0.01";
-    if(c[0]==="salary_naira"||c[0]==="custom_interval_value"||c[0]==="payday_weekday"||c[0]==="payday_day_of_month")input.min="0";
-    input.value=d[c[0]]??"";
-   }
-   td.appendChild(input);tr.appendChild(td);
-  });
-  const td=el("td");td.appendChild(el("button",{type:"button","data-remove":String(grid.children.length),class:"danger"},"×"));tr.appendChild(td);grid.appendChild(tr);updateCount();
+ function renderWindow(force=false){
+  if(!sheetRows.length||!capacity)return;
+  const top=gridShell.scrollTop,view=gridShell.clientHeight||600,first=Math.max(0,Math.floor(top/ROW_HEIGHT)-OVERSCAN),count=Math.ceil(view/ROW_HEIGHT)+OVERSCAN*2,last=Math.min(capacity,first+count);
+  if(!force&&first===renderStart&&last===renderEnd)return;renderStart=first;renderEnd=last;
+  const frag=document.createDocumentFragment(),colspan=columns.length+1;
+  if(first){const tr=el("tr",{class:"spacer"}),td=el("td",{colspan:String(colspan)});td.style.height=(first*ROW_HEIGHT)+"px";tr.appendChild(td);frag.appendChild(tr)}
+  for(let r=first;r<last;r++){
+   const tr=el("tr",{"data-row":String(r)});tr.appendChild(el("td",{class:"row-number"},String(r+1)));
+   columns.forEach((c,i)=>{const td=el("td",{"data-cell":r+":"+i});
+    if(selectedRange&&r>=Math.min(selectedRange.r1,selectedRange.r2)&&r<=Math.max(selectedRange.r1,selectedRange.r2)&&i>=Math.min(selectedRange.c1,selectedRange.c2)&&i<=Math.max(selectedRange.c1,selectedRange.c2))td.classList.add("range-selected");
+    if(selectedCell.row===r&&selectedCell.col===i)td.classList.add("selected");let input;
+    if(c[2]==="select"){input=el("select",{"data-field":c[0],"data-row-index":String(r),"data-col-index":String(i)});c[3].forEach(v=>input.appendChild(el("option",{value:v},v)));input.value=String(sheetRows[r][c[0]]??"");}
+    else{input=el("input",{type:c[2],"data-field":c[0],"data-row-index":String(r),"data-col-index":String(i),autocomplete:"off",spellcheck:"false"});if(c[0]==="salary_naira")input.step="0.01";if(["salary_naira","custom_interval_value","payday_weekday","payday_day_of_month"].includes(c[0]))input.min="0";input.value=sheetRows[r][c[0]]??"";}
+    td.appendChild(input);tr.appendChild(td);});frag.appendChild(tr);
+  }
+  if(last<capacity){const tr=el("tr",{class:"spacer"}),td=el("td",{colspan:String(colspan)});td.style.height=((capacity-last)*ROW_HEIGHT)+"px";tr.appendChild(td);frag.appendChild(tr)}
+  grid.replaceChildren(frag);updateCount();
  }
- function updateCount(){$("rowCount").textContent=grid.children.length+" / "+capacity}
- function setGridLocked(locked){
-  grid.querySelectorAll("input,select,button").forEach(control=>control.disabled=locked);
-  ["sheetName","addRow","addTen","removeLast","saveDraft","register","importExcel","fileInput"].forEach(id=>$(id).disabled=locked);
-  $("newSheet").disabled=false;$("exportExcel").disabled=false;
+ function refreshSelection(){
+  $("nameBox").value=columnLetter(selectedCell.col)+(selectedCell.row+1);$("formulaInput").value=sheetRows[selectedCell.row]?.[columns[selectedCell.col][0]]??"";
+  grid.querySelectorAll("td.selected,td.range-selected").forEach(td=>td.classList.remove("selected","range-selected"));
+  if(selectedRange){const rlo=Math.min(selectedRange.r1,selectedRange.r2),rhi=Math.max(selectedRange.r1,selectedRange.r2),clo=Math.min(selectedRange.c1,selectedRange.c2),chi=Math.max(selectedRange.c1,selectedRange.c2);grid.querySelectorAll("tr[data-row]").forEach(tr=>{const r=Number(tr.dataset.row);if(r<rlo||r>rhi)return;tr.querySelectorAll("td[data-cell]").forEach(td=>{const c=Number(td.dataset.cell.split(":")[1]);if(c>=clo&&c<=chi)td.classList.add("range-selected")})})}
+  const cell=grid.querySelector('td[data-cell="'+selectedCell.row+":"+selectedCell.col+'"]');if(cell){cell.classList.remove("range-selected");cell.classList.add("selected")}
  }
- function collectRaw(){
-  return [...grid.querySelectorAll("tr")].map(tr=>{
-   const r={};tr.querySelectorAll("[data-field]").forEach(input=>r[input.dataset.field]=input.value.trim());return r;
-  });
- }
+ function updateCount(){const filled=sheetRows.filter(hasContent).length;$("rowCount").textContent=filled+" filled · "+capacity+" rows"}
+ function addRow(data={}){const index=sheetRows.findIndex(r=>!hasContent(r));if(index<0){message("All worksheet rows are occupied.",true);return}sheetRows[index]={...defaults({}),...data};renderWindow(true)}
+ function setGridLocked(locked){grid.querySelectorAll("input,select").forEach(c=>c.disabled=locked);["sheetName","saveDraft","register","importExcel","fileInput","formulaInput"].forEach(id=>$(id).disabled=locked);$("newSheet").disabled=false;$("exportExcel").disabled=false}
+ function collectRaw(){return sheetRows.map(r=>({...r}))}
  function hasContent(r){return meaningfulKeys.some(k=>String(r[k]??"").trim()!=="")}
  function toPayload(r){
   const salary=r.salary_naira===""?null:Math.round(Number(r.salary_naira)*100);
