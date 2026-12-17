@@ -19,17 +19,17 @@ function addMenuLinks(){
   const a=document.createElement("a");a.className="drawer-item";a.href="plan-preview.html";a.dataset.ypPreviewLink="1";a.innerHTML='<span class="drawer-label">◈ Plan Design Preview</span>';const subscription=account.querySelector('[data-yp-subscription-link]');account.insertBefore(a,subscription?subscription.nextSibling:null);
  }
 }
-function loadWallpaperStyles(){
- const existing=document.querySelector('link[data-yp-wallpaper-styles]');
+function loadPremiumUiStyles(){
+ const existing=document.querySelector('link[data-yp-premium-ui]');
  if(existing)return;
  const link=document.createElement("link");
  link.rel="stylesheet";
- link.href="./assets/plan-wallpapers.css";
- link.dataset.ypWallpaperStyles="1";
+ link.href="./assets/plan-ui-polish.css";
+ link.dataset.ypPremiumUi="1";
  document.head.appendChild(link);
 }
 async function init(){
- if(!document.body.classList.contains("subscription-page"))loadWallpaperStyles();
+ if(!document.body.classList.contains("subscription-page")&&!authPage)loadPremiumUiStyles();
  setPlan("free");
  if(authPage){try{const last=localStorage.getItem(LAST_USER_KEY);const hint=last&&localStorage.getItem(PLAN_HINT_KEY+last);if(allowed.has(hint))setPlan(hint);}catch(_){}return;}
  if(!window.YemzyAuth||typeof window.YemzyAuth.getSession!=="function")return;
