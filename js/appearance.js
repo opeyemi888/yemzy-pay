@@ -23,7 +23,8 @@
     } catch (_) { return null; }
   }
   function savedLoginTheme() {
-    if (!loginPage) return "light";
+    // Auth/onboarding pages honour the last account's saved appearance.
+    // First-time visitors without a saved account preference remain in Light mode.
     try {
       const lastUserId = localStorage.getItem(LAST_USER_KEY);
       if (!lastUserId) return "light";
