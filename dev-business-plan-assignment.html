@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>YEMZY PAY Development Plan Assignment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:720px;margin:20px auto;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}label{display:block;font-weight:700;margin:16px 0 7px}select,input{width:100%;padding:13px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#263445;font:inherit}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px;margin-top:16px}.btn:disabled{opacity:.5}.business{padding:12px;border:1px solid #E2E8F0;border-radius:9px;margin:9px 0}.muted{font-size:13px;color:#64748B}
+</style></head><body><main class="card">
+<h1>YEMZY PAY — Development Plan Assignment</h1>
+<p><b>DEV-PLAN-ASSIGNMENT-2026.12.17.1</b></p>
+<p>Restricted Development-only tool. Assigns a test subscription to a selected business. It does not enable enforcement or connect to Production.</p>
+<div id="account" class="status">Checking administrator session…</div>
+<div id="businesses" class="status">Loading businesses…</div>
+<label for="business">Business</label><select id="business" disabled><option value="">Loading businesses…</option></select>
+<label for="plan">Plan to assign</label><select id="plan"><option value="free">Free</option><option value="starter">Starter</option><option value="professional">Professional</option><option value="business">Business/Enterprise</option></select>
+<label for="reason">Reason (required for audit)</label><input id="reason" maxlength="500" minlength="8" value="Development subscription limit testing">
+<button id="assign" class="btn" disabled>Assign plan to selected business</button>
+<div id="result" class="status" aria-live="polite">No changes made yet.</div>
+<p class="muted">Every assignment is restricted to platform administrators and recorded in the business audit log. This tool changes only the selected Development business subscription. Enforcement remains OFF.</p>
+</main>
+<script>
+"use strict";
+const URL="https://ufvgojmafmmwgfuohxph.supabase.co";
+const KEY="sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
+const ADMIN_UID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
+const $=id=>document.getElementById(id);let db=null;
+function show(id,message,kind){$(id).textContent=message;$(id).className="status"+(kind?" "+kind:"");}
+async function init(){
+ try{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  const user=data.session?.user;
+  if(!user||user.id!==ADMIN_UID||user.app_metadata?.platform_admin!==true){show("account","Access denied. Sign in to Development with the authorised founder account.","err");return;}
+  show("account","Verified Development administrator: "+user.email,"ok");
+  await loadBusinesses();
+ }catch(e){show("account","Could not verify administrator session: "+(e.message||String(e)),"err");}
+}
+async function loadBusinesses(){
+ const {data,error}=await db.rpc("platform_admin_list_business_subscriptions");
+ if(error)throw error;
+ const select=$("business");select.innerHTML="";
+ (data||[]).forEach(item=>{
+  const option=document.createElement("option");option.value=item.business_id;
+  option.textContent=item.business_name+" — "+(item.plan_name||"No plan assigned");
+  option.dataset.currentPlan=item.plan_code||"";select.appendChild(option);
+ });
+ select.disabled=!data?.length;$("assign").disabled=!data?.length;
+ show("business",(data||[]).length+" Development business(es) available. Existing assignments are shown beside each business.", "ok");
+ if(!data?.length){const option=document.createElement("option");option.textContent="No businesses found";select.appendChild(option);}
+}
+$("assign").addEventListener("click",async()=>{
+ const businessId=$("business").value,planCode=$("plan").value,reason=$("reason").value.trim();
+ if(!businessId||reason.length<8){show("result","Choose a business and enter an audit reason of at least 8 characters.","err");return;}
+ if(!confirm("Assign the "+planCode+" plan to this Development business? This replaces its current test plan."))return;
+ $("assign").disabled=true;show("result","Assigning plan through the protected database function…");
+ try{
+  const {data,error}=await db.rpc("platform_admin_assign_business_plan",{p_business_id:businessId,p_plan_code:planCode,p_reason:reason});
+  if(error)throw error;
+  await loadBusinesses();
+  show("result","SUCCESS — "+data.plan_name+" assigned to this business. Subscription status: "+data.status+". Refresh Settings → Subscription to see the updated plan. Enforcement is still OFF.","ok");
+ }catch(e){show("result","Assignment failed: "+(e.message||String(e)),"err");}
+ finally{$("assign").disabled=false;}
+});
+(function loadLibrary(){
+ const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+ s.onload=()=>{db=window.supabase.createClient(URL,KEY);init();};
+ s.onerror=()=>show("account","Could not load Supabase JS. Check your internet connection and reload.","err");
+ document.head.appendChild(s);
+})();
+</script></body></html>
