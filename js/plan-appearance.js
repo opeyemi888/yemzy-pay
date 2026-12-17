@@ -29,7 +29,7 @@ function loadWallpaperStyles(){
  document.head.appendChild(link);
 }
 async function init(){
- loadWallpaperStyles();
+ if(!document.body.classList.contains("subscription-page"))loadWallpaperStyles();
  setPlan("free");
  if(authPage){try{const last=localStorage.getItem(LAST_USER_KEY);const hint=last&&localStorage.getItem(PLAN_HINT_KEY+last);if(allowed.has(hint))setPlan(hint);}catch(_){}return;}
  if(!window.YemzyAuth||typeof window.YemzyAuth.getSession!=="function")return;
