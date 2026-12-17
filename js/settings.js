@@ -112,7 +112,10 @@
       if (!data || !data.plan_code || !data.features) throw new Error("The current subscription details are incomplete.");
       const features = data.features;
       const employeeLimit = features["workforce.employee_limit"]?.limit;
-      const seatLimit = features["team.user_seats"]?.limit;
+      const additionalSeatLimit = features["team.user_seats"]?.limit;
+      const seatLimit = additionalSeatLimit === null || additionalSeatLimit === undefined
+        ? null
+        : Number(additionalSeatLimit) + 1;
       const payrollConfig = features["payroll.bulk_workspace"]?.config || {};
       const formatLimit = value => value === null || value === undefined ? "Unlimited" : String(value);
       targets.name.value = data.plan_name || data.plan_code;
