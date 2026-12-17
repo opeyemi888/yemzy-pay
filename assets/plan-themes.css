@@ -100,3 +100,5 @@ html[data-plan] .employee-card:hover,html[data-plan] .stat-card:hover,html[data-
 html[data-plan] .drawer-item:hover,html[data-plan] .nav-item:hover,html[data-plan] .nav-link:hover{background:var(--yp-accent-soft);color:var(--yp-accent-strong)}
 html[data-plan][data-theme="dark"] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.tools-panel,.directory-section,.settings-section,.team-panel,.setup-card,.employee-card,.stat-card){background:var(--yp-surface)!important;border-color:var(--yp-line)!important;color:var(--yp-ink)!important}
 html[data-plan][data-theme="dark"] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3,.employee-name){color:var(--yp-heading)!important}
+
+html[data-plan] body{font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}html[data-plan] :is(h1,h2,h3,h4,h5,h6,.page-title,.section-title){font-family:Manrope,Inter,system-ui,sans-serif;letter-spacing:-.025em}
