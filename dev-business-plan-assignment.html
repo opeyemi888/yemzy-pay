@@ -33,18 +33,45 @@ async function init(){
   catch(e){show("business","Could not load businesses: "+(e.message||String(e)),"err");throw e;}
  }catch(e){show("account","Initialisation failed: "+(e.message||String(e)),"err");}
 }
+function withTimeout(promise,ms,label){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out after "+Math.round(ms/1000)+" seconds. Check your connection and retry.")),ms);})
+ ]).finally(()=>clearTimeout(timer));
+}
 async function loadBusinesses(){
- const {data,error}=await db.rpc("platform_admin_list_business_subscriptions");
- if(error)throw error;
- const select=$("business");select.innerHTML="";
- (data||[]).forEach(item=>{
-  const option=document.createElement("option");option.value=item.business_id;
-  option.textContent=item.business_name+" — "+(item.plan_name||"No plan assigned");
-  option.dataset.currentPlan=item.plan_code||"";select.appendChild(option);
+ const select=$("business");
+ select.disabled=true;$("assign").disabled=true;
+ show("business","Contacting the Development database…");
+ const response=await withTimeout(
+  db.rpc("platform_admin_list_business_subscriptions"),
+  15000,
+  "Business-list request"
+ );
+ if(response.error)throw response.error;
+ let rows=response.data;
+ if(rows&& !Array.isArray(rows)&&Array.isArray(rows.data))rows=rows.data;
+ if(!Array.isArray(rows))throw new Error("The database returned an unexpected business-list format. Please report this message.");
+ select.innerHTML="";
+ if(rows.length===0){
+  const option=document.createElement("option");option.value="";option.textContent="No Development businesses found";
+  select.appendChild(option);
+  show("business","The administrator request succeeded, but no businesses were returned.","err");
+  return;
+ }
+ rows.forEach((item,index)=>{
+  if(!item||!item.business_id||!item.business_name)throw new Error("Business row "+(index+1)+" is missing its business ID or name.");
+  const option=document.createElement("option");
+  option.value=String(item.business_id);
+  const plan=item.plan_name||item.plan_code||"No plan assigned";
+  const status=item.subscription_status?" · "+item.subscription_status:"";
+  option.textContent=String(item.business_name)+" — "+plan+status;
+  option.dataset.currentPlan=item.plan_code||"";
+  select.appendChild(option);
  });
- select.disabled=!data?.length;$("assign").disabled=!data?.length;
- show("business",(data||[]).length+" Development business(es) available. Existing assignments are shown beside each business.", "ok");
- if(!data?.length){const option=document.createElement("option");option.textContent="No businesses found";select.appendChild(option);}
+ select.disabled=false;$("assign").disabled=false;
+ show("business","Loaded "+rows.length+" Development business(es). Select one to assign a test plan.","ok");
 }
 $("assign").addEventListener("click",async()=>{
  const businessId=$("business").value,planCode=$("plan").value,reason=$("reason").value.trim();
@@ -52,12 +79,16 @@ $("assign").addEventListener("click",async()=>{
  if(!confirm("Assign the "+planCode+" plan to this Development business? This replaces its current test plan."))return;
  $("assign").disabled=true;show("result","Assigning plan through the protected database function…");
  try{
-  const {data,error}=await db.rpc("platform_admin_assign_business_plan",{p_business_id:businessId,p_plan_code:planCode,p_reason:reason});
+  const {data,error}=await withTimeout(
+   db.rpc("platform_admin_assign_business_plan",{p_business_id:businessId,p_plan_code:planCode,p_reason:reason}),
+   15000,
+   "Plan-assignment request"
+  );
   if(error)throw error;
   await loadBusinesses();
   show("result","SUCCESS — "+data.plan_name+" assigned to this business. Subscription status: "+data.status+". Refresh Settings → Subscription to see the updated plan. Enforcement is still OFF.","ok");
  }catch(e){show("result","Assignment failed: "+(e.message||String(e)),"err");}
- finally{$("assign").disabled=false;}
+ finally{$("assign").disabled=!$("business").value;}
 });
 (function loadLibrary(){
  const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
