@@ -143,7 +143,7 @@
   await saveDraft();
   if(plan==="business"&&features["employees.bulk_approval_workflow"]?.enabled){
    const {error}=await supabase.rpc("submit_bulk_employee_import_for_approval",{p_business_id:business.business_id,p_batch_id:currentBatch});if(error)throw error;
-   setGridLocked(true);message("Import submitted for approval. No employees have been created yet.");notice("Pending approval. This spreadsheet is locked until an authorised approver decides.");await loadApprovals();await loadHistory();return;
+   setGridLocked(true);message("Import submitted for approval. No employees have been created yet.");notice("Pending approval. This spreadsheet is locked until an authorised approver decides. Open Approvals from the dashboard menu to review it.");await loadHistory();return;
   }
   if(!confirm("Register "+rows.length+" employees for "+business.business_name+"? This creates employee records."))return;
   message("Registering employee records securely…");
@@ -211,7 +211,7 @@
   if(decision==="approve"&&currentBatch===batch){currentBatch=null;setGridLocked(true)}
   if(decision==="reject"&&currentBatch===batch)setGridLocked(false);
   if(decision==="approve"&&currentBatch===batch)currentBatch=null;
-  await loadApprovals();await loadHistory();await refreshRemaining();await loadAudit();await loadAnalytics();
+  await loadHistory();await refreshRemaining();
  }
  function auditSummary(a){
   const d=a.details||{};
@@ -380,16 +380,9 @@
   employeeLimit=features["workforce.employee_limit"]?.limit??null;
   $("planName").textContent=plan==="business"?"Business/Enterprise":"Professional";
   $("capacity").textContent="";
-  if(plan==="business"){
-   if(features["enterprise.account_management"]?.enabled)$("enterpriseSupportPanel").hidden=false;
-   if(features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"))$("approvalPanel").hidden=false;
-   if(features["reports.executive_intelligence"]?.enabled&&features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view"))$("analyticsPanel").hidden=false;
-   if(features["employees.bulk_error_reports"]?.enabled)$("errorReportsPanel").hidden=false;
-   if(features["security.audit_trails"]?.enabled&&isOwner)$("auditPanel").hidden=false;
-   if(features["team.advanced_permissions"]?.enabled&&permissionKeys.has("roles.manage")&&(permissionKeys.has("team.view")||permissionKeys.has("team.manage")||isOwner))$("teamPanel").hidden=false;
-  }
+  if(plan==="business"&&features["employees.bulk_error_reports"]?.enabled)$("errorReportsPanel").hidden=false;
   await refreshRemaining();renderHeaders();sheetRows=makeRows(capacity);renderWindow(true);
-  await Promise.all([loadHistory(),loadApprovals(),loadAudit(),loadAnalytics(),loadErrorReports(),$("teamPanel").hidden?Promise.resolve():loadTeamPermissions()]);
+  await Promise.all([loadHistory(),loadErrorReports()]);
   $("newSheet").disabled=false;
   document.body.classList.add("picker-open");
   if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
