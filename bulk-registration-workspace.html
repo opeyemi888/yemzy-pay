@@ -36,7 +36,7 @@ tbody td.selected{background:#e8f3ed;box-shadow:inset 0 0 0 1px #16834b}tbody td
 tbody tr.spacer td{padding:0;border:0;line-height:0;font-size:0}
 .statusbar{height:27px;min-height:27px;display:flex;align-items:center;gap:14px;padding:0 10px;border-top:1px solid var(--excel-line);background:#f1f4f8;color:#536273;font-size:11px;white-space:nowrap;overflow:hidden}
 #status{overflow:hidden;text-overflow:ellipsis}#notice{color:#a12626;font-weight:650}
-#workbookDialog{width:min(1100px,96vw);height:min(85dvh,850px);max-width:none;max-height:none;border:1px solid #cbd5e1;border-radius:10px;padding:0;background:#f8fafc;color:#1f2937;box-shadow:0 20px 70px #0f172a55;overflow:auto}
+#workbookDialog{width:min(680px,94vw);height:auto;max-height:82dvh;max-width:none;border:1px solid #cbd5e1;border-radius:10px;padding:0;background:#f8fafc;color:#1f2937;box-shadow:0 20px 70px #0f172a55;overflow:auto}
 #workbookDialog::backdrop{background:#0f172a88}.dialog-head{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#142b4a;color:#fff}
 .dialog-head button{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:5px;padding:7px 12px}
 .dialog-content{padding:12px;display:grid;gap:12px}.dialog-content .panel{background:#fff;border:1px solid #dce3eb;border-radius:8px;padding:12px}
@@ -44,15 +44,15 @@ tbody tr.spacer td{padding:0;border:0;line-height:0;font-size:0}
 .dialog-content h2{font-size:15px;margin:0;color:#142b4a}.dialog-content .muted{font-size:11px;color:#64748b;line-height:1.5}
 .dialog-content button,.dialog-content a.btn{min-height:32px;border:1px solid #d4dbe5;border-radius:6px;background:#fff;color:#24364b;padding:0 9px;text-decoration:none}
 .dialog-content button.primary{background:#217346;color:#fff;border-color:#217346}
-.history,.approval-list,.audit-list{display:grid;gap:7px;margin-top:10px}.history-item,.queue-item,.audit-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #dce3eb;border-radius:7px;flex-wrap:wrap}
+.history,.approval-list,.audit-list{display:grid;gap:7px;margin-top:10px}.history-item,.queue-item,.audit-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #dce3eb;border-radius:7px;flex-wrap:wrap}.history-info{min-width:0;flex:1}.history-info strong{display:block;overflow-wrap:anywhere}.history-actions{display:flex;align-items:center;gap:8px}.history-status{font-size:11px;color:#64748b;font-weight:650}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}.metric{border:1px solid #dce3eb;border-radius:7px;padding:10px}.metric strong{display:block;font-size:18px;margin-top:4px}
 .advanced{border-left:3px solid #0f9d75}
-@media(max-width:650px){.topbar{gap:6px;padding:0 7px}.brand{font-size:11px}.business{max-width:90px}.ribbon{gap:4px;padding:5px}.ribbon button{padding:0 8px;font-size:11px}#sheetName{width:125px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#workbookDialog{width:100vw;height:94dvh;border-radius:8px}}
+@media(max-width:650px){.topbar{gap:6px;padding:0 7px}.brand{font-size:11px}.business{max-width:90px}.ribbon{gap:4px;padding:5px}.ribbon button{padding:0 8px;font-size:11px}#sheetName{width:125px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#workbookDialog{width:94vw;max-height:86dvh;border-radius:8px}.history-item{align-items:flex-start}.history-actions{width:100%;justify-content:flex-end}}
 </style></head>
 <body>
 <div id="app">
- <div class="topbar"><a href="./bulk-registration.html">‹ Back</a><div class="brand">YEMZY PAY · WORKSHEET</div><div class="business" id="businessLabel">Loading…</div><div class="spacer"></div><button id="openWorkbook">Sheets & tools</button></div>
- <div class="ribbon"><input id="sheetName" maxlength="100" value="Employee spreadsheet" aria-label="Workbook name">
+ <div class="topbar"><a href="./bulk-registration.html">‹ Back</a><div class="brand">YEMZY PAY · WORKSHEET</div><div class="business" id="businessLabel">Loading…</div><div class="spacer"></div><button id="openWorkbook">Open saved spreadsheets</button></div>
+ <div class="ribbon"><input id="sheetName" maxlength="100" value="" placeholder="Name this spreadsheet (optional)" aria-label="Workbook name">
  <button id="newSheet">New</button><span class="divider"></span><button id="saveDraft" class="primary">Save</button><button id="register">Review & register</button><span class="divider"></span>
  <button id="importExcel">Import Excel</button><button id="exportExcel">Export Excel</button><span class="divider"></span><button id="clearCells">Clear cells</button><button id="fillDown">Fill down</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden></div>
  <div class="formula"><input id="nameBox" value="A1" readonly aria-label="Selected cell"><span class="fx">fx</span><input id="formulaInput" aria-label="Cell value or formula bar" placeholder="Select a cell to edit"></div>
