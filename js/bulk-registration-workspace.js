@@ -143,7 +143,7 @@
   await saveDraft();
   if(plan==="business"&&features["employees.bulk_approval_workflow"]?.enabled){
    const {error}=await supabase.rpc("submit_bulk_employee_import_for_approval",{p_business_id:business.business_id,p_batch_id:currentBatch});if(error)throw error;
-   setGridLocked(true);message("Import submitted for approval. No employees have been created yet.");notice("Pending approval. This spreadsheet is locked until an authorised approver decides. Open Approvals from the dashboard menu to review it.");await loadHistory();return;
+   setGridLocked(true);message("Import submitted for approval. No employees have been created yet.");notice("Pending approval. This spreadsheet is locked until an authorised approver decides. Open Business Tools → Import Approvals to review it.");await loadHistory();return;
   }
   if(!confirm("Register "+rows.length+" employees for "+business.business_name+"? This creates employee records."))return;
   message("Registering employee records securely…");
@@ -389,25 +389,15 @@
   employeeLimit=features["workforce.employee_limit"]?.limit??null;
   $("planName").textContent=plan==="business"?"Business/Enterprise":"Professional";
   $("capacity").textContent="";
-  const canApprove=plan==="business"&&!!features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve");
-  const canAnalytics=!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view");
-  const canErrors=plan==="business"&&!!features["employees.bulk_error_reports"]?.enabled;
-  const canAudit=!!features["security.audit_trails"]?.enabled&&isOwner;
-  const canSupport=plan==="business";
-  const canManageRoles=plan==="business"&&!!features["team.custom_roles"]?.enabled&&(isOwner||permissionKeys.has("roles.manage"));
-  $("approvalPanel").hidden=!canApprove;$("analyticsPanel").hidden=!canAnalytics;$("errorReportsPanel").hidden=!canErrors;
-  $("auditPanel").hidden=!canAudit;$("enterpriseSupportPanel").hidden=!canSupport;$("teamPanel").hidden=!canManageRoles;
+  // Specialist Business/Enterprise tools now live in their own focused workspaces.
+  // Keep the worksheet picker limited to saved spreadsheets and import history.
+  $("approvalPanel").hidden=true;$("analyticsPanel").hidden=true;$("errorReportsPanel").hidden=true;
+  $("auditPanel").hidden=true;$("enterpriseSupportPanel").hidden=true;$("teamPanel").hidden=true;
   await refreshRemaining();renderHeaders();sheetRows=makeRows(capacity);renderWindow(true);
-  await Promise.all([loadHistory(),loadErrorReports()]);
-  if(canApprove)await loadApprovals();if(canAnalytics)await loadAnalytics();if(canAudit)await loadAudit();if(canManageRoles)await loadTeamPermissions();
+  await loadHistory();
   $("newSheet").disabled=false;
-  const route=String(location.hash||"").slice(1),routePanels={approvals:"approvalPanel",analytics:"analyticsPanel",errors:"errorReportsPanel",audit:"auditPanel",team:"teamPanel",support:"enterpriseSupportPanel"};
-  const targetId=routePanels[route],target=targetId?$(targetId):null;
-  if(target&&!target.hidden){
-   $("history").closest(".panel").hidden=true;
-   [$("approvalPanel"),$("analyticsPanel"),$("errorReportsPanel"),$("auditPanel"),$("enterpriseSupportPanel"),$("teamPanel")].forEach(panel=>{if(panel!==target)panel.hidden=true});
-   target.hidden=false;document.body.classList.add("picker-open");
-   if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
+  document.body.classList.add("picker-open");
+  if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
    target.scrollIntoView({block:"start"});return;
   }
   document.body.classList.add("picker-open");
