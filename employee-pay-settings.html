@@ -26,6 +26,7 @@
     .actions button:disabled{opacity:.55}.notice{padding:12px;border-radius:9px;background:#EFF6FF;color:#24456B;font-size:12px;line-height:1.6}
     #message{font-size:12px;min-height:20px;color:var(--red)}@media(max-width:420px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.days{grid-template-columns:repeat(3,1fr)}}
   </style>
+  <link rel="stylesheet" href="./assets/plan-themes.css">
 </head>
 <body>
 <header><a href="javascript:history.back()">← Back to employee profile</a></header>
@@ -112,4 +113,5 @@ $("scheduleForm").addEventListener("submit",async e=>{
 init().catch(e=>{$("message").textContent=e.message||"Could not load employee pay settings."});
 })();
 </script>
+  <script src="./js/plan-appearance.js" defer></script>
 </body></html>
