@@ -75,7 +75,8 @@
       if (!groups.has(category)) groups.set(category, []);
       groups.get(category).push(item);
     });
-    groups.forEach((items, category) => {
+    [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([category, items]) => {
+      items.sort((a,b)=>String(a.description || a.permission_key).localeCompare(String(b.description || b.permission_key)));
       const group = document.createElement("div");
       group.className = "team-permission-group";
       const heading = document.createElement("h4");
