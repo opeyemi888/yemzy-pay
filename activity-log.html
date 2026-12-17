@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142B4A"><title>Activity & Audit Logs | YEMZY PAY</title>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <link rel="stylesheet" href="./assets/appearance.css"><link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/plan-experience.css"><link rel="stylesheet" href="./assets/responsive-foundation.css"><link rel="stylesheet" href="./assets/admin-workspaces.css">
+ <script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script>
+</head>
+<body>
+<main class="control-page">
+ <header class="control-header"><a class="control-brand" href="dashboard.html"><img data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" src="./assets/yemzy-logo.svg" alt=""><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a><a class="control-back" href="settings.html#activity-section">← Settings</a></header>
+ <section class="control-hero"><span class="control-eyebrow">BUSINESS SECURITY</span><h1>Activity & audit logs</h1><p>A chronological record of important business, employee, salary, payroll, bank-detail and bulk-import actions.</p></section>
+ <div class="control-status" id="auditStatus" role="status"><strong>Checking your access</strong>Securely loading your business permissions.</div>
+ <section class="control-content" id="auditContent" hidden>
+  <div class="control-toolbar"><div><h2>Business activity</h2><p>Visible to the business owner on the Business/Enterprise plan.</p></div><button class="control-button" id="refreshAudit" type="button">Refresh</button></div>
+  <div class="control-list" id="auditList"></div>
+  <div style="display:flex;justify-content:center;margin-top:16px"><button class="control-button" id="loadOlderAudit" type="button">Load older activity</button></div>
+ </section>
+</main>
+<script src="./js/auth.js"></script><script src="./js/activity-log.js"></script>
+</body></html>
