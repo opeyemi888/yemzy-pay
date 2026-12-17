@@ -21,7 +21,8 @@
 - Plan limits and entitlement rows configured; enforcement enabled for all four Development plans.
 - Archived and inactive employee records count toward employee caps.
 - Free individual payroll draft mode and paid combined draft mode are enforced in backend payroll paths.
-- Verification checks remain required before payroll release/execution.
+- Draft preparation, editing and revision are allowed before verification. Submission, review/approval, release and payment recording require successful business verification.
+- Free/Starter use a direct owner-confirmation route after verification; Professional/Business use the approval workflow feature. The direct route is unavailable to plans that include approval workflows.
 - Payroll history windows are applied to payroll read paths.
 - Salary history capture/read UI for Professional and Business/Enterprise.
 - Employee CSV export, new employee import and existing employee salary bulk update for Professional and Business/Enterprise.
@@ -58,7 +59,9 @@
 6. Test downgrade safety: existing records remain visible; adding employees beyond the new cap is blocked.
 7. Test verification blocks payroll release/execution until business verification is successful.
 8. Test payroll and financial history cutoffs at 1, 6 and 24 months.
-9. Test permissions: members without salary.view cannot receive salary totals/history.
-10. Test all PDF/Excel, CSV import/export, notification and support flows in the Development browser.
+9. Test that unverified businesses can create/edit drafts but cannot submit, approve, release or record payment; verify Free/Starter direct owner confirmation after verification and Pro/Business approval workflow paths.
+10. Test permissions: members without salary.view cannot receive salary totals/history.
+11. Test all PDF/Excel, CSV import/export, notification and support flows in the Development browser.
+
 
 **Important:** Enforcement is already ON in Development. These are validation tasks, not a request to turn it on again. Production remains untouched.

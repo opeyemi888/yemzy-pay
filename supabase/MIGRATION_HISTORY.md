@@ -3,9 +3,9 @@
 ## Current Development snapshot — verified 2026-12-17 (authoritative)
 
 - Development project: `ufvgojmafmmwgfuohxph`.
-- Live Supabase migration ledger: **111 applied rows**, latest version `20261217141456`.
-- After the source-file reconciliation in this commit, Development will have **105 tracked migration SQL files**. Six historical applied migration bodies remain unavailable and are listed in `supabase/recovery/DEVELOPMENT_MIGRATION_RECONCILIATION.md`.
-- The ten 2026-12-17 migrations have been renamed so each source filename uses the exact applied ledger `version` prefix. The migration ledger's `name` field preserves the migration name supplied at apply time; it is not the filename version.
+- Live Supabase migration ledger: **114 applied rows**, latest version `20261217142926`.
+- After the source-file reconciliation in this commit, Development now has **108 tracked migration SQL files**. Six historical applied migration bodies remain unavailable and are listed in `supabase/recovery/DEVELOPMENT_MIGRATION_RECONCILIATION.md`.
+- The thirteen 2026-12-17 migrations have been renamed so each source filename uses the exact applied ledger `version` prefix. The migration ledger's `name` field preserves the migration name supplied at apply time; it is not the filename version.
 - Active plan catalogue: **35 features**; active plan entitlement rows: **140** (35 × 4 plans).
 - Plan enforcement is **ON for Free, Starter, Professional and Business/Enterprise** in Development. The four changes were recorded in `private.business_platform_audit_log` on 2026-12-17 with the founder-approved reason “Founder approved Development plan enforcement after entitlement readiness checks”.
 - Current plan limits: Free 10 employees / 0 additional seats / 10 per payroll; Starter 30 / 2 / 30; Professional 200 / 7 / 200; Business/Enterprise no configured employee, seat or payroll-run cap. Archived and inactive employee records count toward the employee cap.
@@ -15,7 +15,7 @@
 - The webhook delivery worker is scheduled and active in Development through `pg_cron` every minute.
 - Production project, `main`, Production subscription data and Production deployment remain untouched.
 
-The 2026-12-16 tables and counts below are historical snapshots and are superseded by this verified 2026-12-17 state.
+Draft preparation is allowed while business verification is pending. Approval, review, release and payment recording remain verification-gated. Free and Starter use direct owner confirmation after verification; Professional and Business/Enterprise use the approval workflow feature.\n\nThe 2026-12-16 tables and counts below are historical snapshots and are superseded by this verified 2026-12-17 state.
 
 ### Applied Development migrations on 2026-12-17
 
@@ -31,6 +31,9 @@ The 2026-12-16 tables and counts below are historical snapshots and are supersed
 | `20261217141154` | add_priority_support_requests |
 | `20261217141328` | fix_employee_summary_salary_totals |
 | `20261217141456` | scope_employee_salary_summary_visibility |
+| `20261217142340` | allow_payroll_draft_preparation_before_business_verification |
+| `20261217142751` | add_owner_direct_payroll_confirmation_for_free_and_starter |
+| `20261217142926` | harden_owner_direct_payroll_confirmation_subscription_check |
 
 ---
 

@@ -139,3 +139,13 @@ This section supersedes the subscription-plan readiness figures in the original 
 Plan enforcement is active in Development, but full end-to-end negative testing of every feature gate and every plan boundary is still required. Do not interpret the founder's successful plan assignment/display tests as proof that every advanced feature is production-ready.
 
 No Production database, `main` branch, merge, or Production deployment was changed.
+
+
+### Payroll verification and execution flow — 2026-12-17 follow-up
+
+- Draft preparation, editing, employee selection and revision are now allowed while business verification is pending.
+- Business verification remains mandatory before submission for approval, approval/review, release for payment and payment recording.
+- Free and Starter do not receive the paid approval-workflow feature. After verification, the business owner uses the direct confirmation path before release.
+- Professional and Business/Enterprise use the approval workflow feature; Business supports multi-level workflow configuration.
+- The direct owner-confirmation RPC is restricted to plans without approval workflows, requires an existing active subscription, a live non-sandbox draft, a business owner and verified business status. It records an approval audit event.
+- Development sandbox drafts remain isolated and cannot be approved, released or used to record payments.

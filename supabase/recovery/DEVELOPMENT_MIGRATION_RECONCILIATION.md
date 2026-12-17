@@ -3,13 +3,13 @@
 **Environment:** Development only  
 **Supabase project:** `ufvgojmafmmwgfuohxph`  
 **Git branch:** `yemzy-development`  
-**Captured:** 2026-12-17  
+**Captured:** 2026-12-17 (updated after payroll verification-flow work)  
 **Status:** Current ledger/source reconciliation completed; six historical source bodies remain unavailable.
 
 ## Verified current migration ledger
 
-- Supabase Development reports **111 applied migration rows**.
-- The `yemzy-development` repository contains **105 SQL files** in `supabase/migrations/` after this reconciliation.
+- Supabase Development reports **114 applied migration rows**.
+- The `yemzy-development` repository contains **108 SQL files** in `supabase/migrations/` after this reconciliation.
 - All 105 tracked migration filenames use the exact applied ledger `version` prefix.
 - Six historical applied rows have no matching tracked SQL source:
 
@@ -38,6 +38,9 @@ These are **missing historical source files**, not unapplied migrations. Their o
 | 20261217141154 | add_priority_support_requests |
 | 20261217141328 | fix_employee_summary_salary_totals |
 | 20261217141456 | scope_employee_salary_summary_visibility |
+| 20261217142340 | allow_payroll_draft_preparation_before_business_verification |
+| 20261217142751 | add_owner_direct_payroll_confirmation_for_free_and_starter |
+| 20261217142926 | harden_owner_direct_payroll_confirmation_subscription_check |
 
 The Supabase migration application tool records the actual application timestamp in `schema_migrations.version` and preserves the supplied migration name separately. The repository filenames have been reconciled to the actual ledger version prefixes so a future Supabase CLI run will not treat these applied migrations as new work.
 
@@ -51,7 +54,7 @@ The Supabase migration application tool records the actual application timestamp
 - Additional team seats: Free 0, Starter 2, Professional 7, Business/Enterprise unlimited.
 - Payroll-run employee limits: 10, 30, 200, unlimited respectively.
 - Payroll history: 1, 6, 24, 24 months respectively.
-- Payroll draft modes: Free per-employee; all paid plans combined.
+- Payroll draft modes: Free per-employee; all paid plans combined. Draft preparation/editing is allowed before business verification. Approval, review, release and payment recording remain verification-gated. Free/Starter use direct owner confirmation after verification; Professional/Business use approval workflows.
 - No YEMZY-imposed payroll monetary value ceiling on any plan.
 - Webhook delivery worker: active, scheduled every minute through `pg_cron`.
 
