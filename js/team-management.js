@@ -357,7 +357,7 @@
     } catch (error) {
       message(error.message || "We couldn't create the invitation.", "error");
     } finally {
-      button.disabled = false;
+      button.disabled = state.seatLimit !== null && state.usedSeats >= state.seatLimit;
       button.textContent = "Create invitation";
     }
   }
