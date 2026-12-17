@@ -540,7 +540,18 @@
   async function loadBusinesses() {
     const data = await fetchAuthorisedBusinesses();
     await applyAuthorisedBusinesses(data);
-    if (selectedBusinessId) await loadBusinessDashboard(selectedBusinessId);
+    if (selectedBusinessId) {
+      try {
+        const { data: promptState, error: promptError } = await supabase.rpc("get_my_subscription_prompt_state", { p_business_id: selectedBusinessId });
+        if (!promptError && promptState?.should_show_first_prompt === true) {
+          window.location.replace("subscription.html?source=onboarding");
+          return;
+        }
+      } catch (promptError) {
+        console.warn("YEMZY PAY: First-plan prompt check unavailable.", promptError);
+      }
+      await loadBusinessDashboard(selectedBusinessId);
+    }
   }
 
   async function refreshBusinessesForMenu() {

@@ -59,6 +59,6 @@ async function init(){
  }catch(e){grid.innerHTML="";const el=document.createElement("div");el.className="loading";el.textContent=e.message||"We couldn't load subscription details.";grid.append(el)}
 }
 document.querySelectorAll("[data-period]").forEach(b=>b.addEventListener("click",()=>{period=b.dataset.period;document.querySelectorAll("[data-period]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("billingHint").textContent=period==="yearly"?"Pay for 10 months and get 2 months free.":period==="daily"?"Daily access is billed every 24 hours.":period==="weekly"?"Weekly access is billed every 7 days.":"Flexible monthly billing. Cancel before your next renewal.";render()}));
-document.getElementById("closeSubscription").addEventListener("click",()=>{const params=new URLSearchParams(location.search);location.href=params.get("source")==="settings"?"settings.html":"dashboard.html"});
+document.getElementById("closeSubscription").addEventListener("click",async()=>{const params=new URLSearchParams(location.search);if(params.get("source")==="onboarding"&&client&&businessId){const {error}=await client.rpc("dismiss_my_first_plan_prompt",{p_business_id:businessId});if(error){message("We couldn't save your choice to view plans later. Please try again.","error");return}}location.href=params.get("source")==="settings"?"settings.html":"dashboard.html"});
 init();
 })();
