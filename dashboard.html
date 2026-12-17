@@ -186,6 +186,36 @@
   .notification-drawer-link{text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:space-between}
   .drawer-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#0F9D75;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
   .drawer-count[hidden]{display:none}
+
+    /* Premium hamburger drawer typography and brand mark alignment. */
+    .side-menu{font-family:"Manrope",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .drawer-brand-tile{width:42px;height:42px;padding:3px;border-radius:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13)}
+    .drawer-brand-mark{width:100%;height:100%;object-fit:contain;object-position:center}
+    .drawer-brand strong{font-family:inherit;font-size:17px;font-weight:800;letter-spacing:.015em;line-height:1.2}
+    .drawer-brand small{font-family:inherit;font-size:11px;font-weight:500;letter-spacing:.01em;line-height:1.4}
+    .drawer-section h2{font-family:inherit;font-size:10px;line-height:1.4;letter-spacing:.12em;font-weight:800;color:#B8C8DC}
+    .drawer-item{font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;letter-spacing:-.01em;min-height:49px;padding:12px 13px;border-radius:12px;color:#F7FAFF}
+    .drawer-item .drawer-label{display:flex;align-items:center;gap:12px;min-width:0}
+    .drawer-item-icon{width:19px;height:19px;flex:0 0 19px;display:block;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .drawer-item.active{background:rgba(15,157,117,.95);box-shadow:inset 0 0 0 1px rgba(126,240,192,.25);color:#fff}
+    .drawer-item:not(.active):not(:disabled):hover{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.07)}
+    .drawer-item:disabled{color:#D7E0EC}
+    .coming-soon-label{font-family:inherit;font-size:9px;line-height:1;letter-spacing:.01em;padding:6px 8px;background:rgba(255,255,255,.1);color:#DCE7F4;border:1px solid rgba(255,255,255,.09)}
+    .business-switcher{margin-bottom:7px}
+    .business-switcher .business-name{font-family:inherit;font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+    .business-switcher .drawer-label{flex:1}
+    .drawer-chevron{width:17px;height:17px;flex:0 0 17px;transition:transform .18s ease}
+    .business-switcher[aria-expanded="true"] .drawer-chevron{transform:rotate(180deg)}
+    .business-option{font-family:inherit;font-size:12px;font-weight:600;line-height:1.45;padding:11px 12px}
+    .business-menu-message{font-family:inherit;font-size:12px;line-height:1.5}
+    .add-business-link{font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;padding:12px 13px;border-radius:11px}
+    .drawer-count{font-family:inherit;font-variant-numeric:tabular-nums}
+    .side-menu .logout-button{display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.005em;line-height:1.3}
+    .side-menu .logout-button .drawer-item-icon{width:18px;height:18px;flex-basis:18px}
+    .drawer-close{font-family:inherit;font-weight:500;line-height:1}
+    @media(max-width:360px){.side-menu{width:min(88vw,320px);padding-left:15px;padding-right:15px}.drawer-item{font-size:13px;gap:7px}.coming-soon-label{font-size:8px;padding:5px 6px}}
+    @media(prefers-reduced-motion:reduce){.drawer-chevron{transition:none}}
+
   </style>
 
   <link rel="stylesheet" href="./assets/appearance.css">
@@ -277,13 +307,12 @@
       <div class="drawer-brand"><span class="drawer-brand-tile"><img class="drawer-brand-mark" data-theme-logo data-light-src="assets/yemzy-logo.svg" data-dark-src="assets/yemzy-logo-dark.svg" data-theme-fixed="dark" src="assets/yemzy-logo-dark.svg" alt=""></span><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></div>
       <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button>
     </div>
-    <section class="drawer-section"><a class="drawer-item active" href="dashboard.html"><span class="drawer-label">⌂ Dashboard</span></a></section>
+    <section class="drawer-section"><a class="drawer-item active" href="dashboard.html"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Dashboard</span></a></section>
     <section class="drawer-section" aria-labelledby="business-menu-heading">
       <h2 id="business-menu-heading">BUSINESS MANAGEMENT</h2>
       <button class="business-switcher drawer-item" id="businessSwitcher" type="button" aria-expanded="false" aria-controls="businessSubmenu">
-        <svg class="business-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V9h6v12M3 9h18M8 6h.01M12 6h.01M16 6h.01"/></svg>
-        <span class="business-name">Loading business…</span>
-        <span aria-hidden="true">⌄</span>
+        <span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V9h6v12M3 9h18M8 6h.01M12 6h.01M16 6h.01"/></svg><span class="business-name">Loading business…</span></span>
+        <svg class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="business-submenu" id="businessSubmenu" hidden></div>
       <button class="add-business-link" id="businessRegistrationButton" type="button" hidden>+ Business Registration</button>
@@ -291,17 +320,16 @@
     </section>
     <section class="drawer-section" aria-labelledby="account-menu-heading">
       <h2 id="account-menu-heading">ACCOUNT &amp; SUPPORT</h2>
-      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>My Account / Profile</span><span class="coming-soon-label">Coming soon</span></button>
-      <a class="drawer-item notification-drawer-link" href="notifications.html"><span>Notifications</span><span class="drawer-count" id="notificationCountBadge" hidden></span></a>
-      
-      <a class="drawer-item notification-drawer-link" href="support.html"><span>Help &amp; Support</span></a>
-      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>About YEMZY PAY</span><span class="coming-soon-label">Coming soon</span></button>
-      <a class="drawer-item" href="settings.html"><span class="drawer-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg>Settings</span></a>
+      <button class="drawer-item" type="button" disabled aria-disabled="true"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My Account / Profile</span><span class="coming-soon-label">Coming soon</span></button>
+      <a class="drawer-item notification-drawer-link" href="notifications.html"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>Notifications</span><span class="drawer-count" id="notificationCountBadge" hidden></span></a>
+      <a class="drawer-item" href="support.html"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.8 1.4-1.8 3"/><path d="M12 17h.01"/></svg>Help &amp; Support</span></a>
+      <button class="drawer-item" type="button" disabled aria-disabled="true"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>About YEMZY PAY</span><span class="coming-soon-label">Coming soon</span></button>
+      <a class="drawer-item" href="settings.html"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg>Settings</span></a>
     </section>
     <div class="drawer-divider"></div>
     <section class="drawer-section" aria-labelledby="action-menu-heading">
       <h2 id="action-menu-heading">ACCOUNT ACTION</h2>
-      <button class="logout-button" id="logoutButton" type="button">Logout</button>
+      <button class="logout-button" id="logoutButton" type="button"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Log out</button>
     </section>
   </aside>
   <nav class="bottom-nav" aria-label="Main navigation">
