@@ -523,7 +523,7 @@ The Development Supabase project received the following applied migrations for t
 - `20261217211459_enforce_bulk_approval_role_entitlement_for_all_assignments`
 - `20261217211536_enforce_business_approval_entitlement_on_decision`
 - `20261217211659_require_business_wide_bulk_import_approver_roles`
-- `20261217211723_include_employee_change_details_in_business_audit_feed`
+- `20261217211723_include_employee_change_details_in_business_audit_feed`\n- `20261217211908_lock_bulk_spreadsheets_while_pending_approval`\n- `20261217212119_include_payroll_change_details_in_business_audit_feed`
 
 ### Behaviour and security now applied
 
@@ -539,4 +539,12 @@ The Development Supabase project received the following applied migrations for t
 
 ### Migration source reconciliation warning
 
-The live Development database currently reports 133 applied migration ledger rows, while the Development repository contains 117 SQL migration files. The current version comparison identifies 23 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
+The live Development database currently reports 135 applied migration ledger rows, while the Development repository contains 120 SQL migration files. The current version comparison identifies 22 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
+
+
+### Follow-up integrity and spreadsheet supply-chain hardening
+
+- Spreadsheets awaiting Business/Enterprise approval are now locked against editing in both the UI and database. The history shows pending/rejected/completed states; rejected drafts can be revised and resubmitted.
+- The latest audit feed includes before/after payroll details, employee profile changes and salary history, while bank-account audit data remains masked to the last four digits.
+- SQL source files for the employee audit-detail, pending-approval lock and payroll audit-detail follow-up migrations are now tracked in `supabase/migrations`. Other missing historical source files remain a documented rebuild limitation.
+- The spreadsheet library was upgraded to the official SheetJS Community Edition 0.20.3 standalone release after identifying that the previously used 0.18.5 package fell within the vendor's affected version ranges for published security advisories.
