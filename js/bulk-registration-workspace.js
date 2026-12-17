@@ -348,18 +348,12 @@
  }
  function pasteGrid(event){
   const target=event.target.closest("[data-field]");if(!target||!event.clipboardData)return;
-  const text=event.clipboardData.getData("text/plain");if(!text.includes("\t")&&!text.includes("\n"))return;
-  event.preventDefault();
-  const tr=target.closest("tr"),startRow=[...grid.children].indexOf(tr),startCol=columns.findIndex(c=>c[0]===target.dataset.field);
+  const text=event.clipboardData.getData("text/plain");if(!text.includes("\t")&&!text.includes("\n"))return;event.preventDefault();
+  const startRow=Number(target.dataset.rowIndex),startCol=Number(target.dataset.colIndex);
   const matrix=text.replace(/\r/g,"").split("\n").filter((v,i,a)=>v.length||i<a.length-1).map(v=>v.split("\t"));
-  matrix.forEach((line,ri)=>{
-   while(grid.children.length<=startRow+ri&&grid.children.length<capacity)addRow();
-   line.forEach((value,ci)=>{
-    const col=columns[startCol+ci];if(!col)return;
-    const input=grid.children[startRow+ri]?.querySelector('[data-field="'+col[0]+'"]');if(input)input.value=value.trim();
-   });
-  });
-  message("Pasted "+matrix.length+" row(s). Review the data before registering.");
+  matrix.forEach((line,ri)=>line.forEach((value,ci)=>{const r=startRow+ri,c=startCol+ci;if(r<capacity&&c<columns.length)sheetRows[r][columns[c][0]]=value.trim()}));
+  selectedCell={row:startRow,col:startCol};selectedRange={r1:startRow,c1:startCol,r2:Math.min(capacity-1,startRow+matrix.length-1),c2:Math.min(columns.length-1,startCol+Math.max(...matrix.map(x=>x.length))-1)};
+  renderWindow(true);refreshSelection();message("Pasted "+matrix.length+" row(s). Review the data before registering.");
  }
  async function init(){
   if(!supabase)throw Error("Application could not initialize.");
@@ -378,7 +372,7 @@
   capacity=plan==="business"?1000:200;
   employeeLimit=features["workforce.employee_limit"]?.limit??null;
   $("planName").textContent=plan==="business"?"Business/Enterprise":"Professional";
-  $("capacity").textContent=capacity+" rows per spreadsheet";
+  $("capacity").textContent="";
   if(plan==="business"){
    if(features["enterprise.account_management"]?.enabled)$("enterpriseSupportPanel").hidden=false;
    if(features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"))$("approvalPanel").hidden=false;
@@ -387,9 +381,7 @@
    if(features["security.audit_trails"]?.enabled&&isOwner)$("auditPanel").hidden=false;
    if(features["team.advanced_permissions"]?.enabled&&permissionKeys.has("roles.manage")&&(permissionKeys.has("team.view")||permissionKeys.has("team.manage")||isOwner))$("teamPanel").hidden=false;
   }
-  await refreshRemaining();renderHeaders();
-  if(new URLSearchParams(location.search).get("new")==="1"){for(let i=0;i<20;i++)addRow();}
-  else{for(let i=0;i<10;i++)addRow();}
+  await refreshRemaining();renderHeaders();sheetRows=makeRows(capacity);renderWindow(true);
   await Promise.all([loadHistory(),loadApprovals(),loadAudit(),loadAnalytics(),loadErrorReports(),$("teamPanel").hidden?Promise.resolve():loadTeamPermissions()]);
   $("newSheet").disabled=false;
  }
