@@ -398,10 +398,6 @@
   $("newSheet").disabled=false;
   document.body.classList.add("picker-open");
   if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
-   target.scrollIntoView({block:"start"});return;
-  }
-  document.body.classList.add("picker-open");
-  if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
  }
  renderHeaders();
  $("newSheet").addEventListener("click",()=>{document.body.classList.remove("picker-open");document.body.classList.add("workbook-active");if($("workbookDialog").open)$("workbookDialog").close();currentBatch=null;setGridLocked(false);sheetRows=makeRows(capacity);selectedCell={row:0,col:0};selectionAnchor={row:0,col:0};selectedRange=null;gridShell.scrollTop=0;renderWindow(true);$("sheetName").value="";$("sheetName").placeholder="Name this spreadsheet (optional)";$("sheetHint").textContent="New unsaved workbook";notice("");message("New worksheet ready. Save it to keep it in your saved spreadsheets.")});
