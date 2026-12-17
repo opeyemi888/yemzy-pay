@@ -1,0 +1,79 @@
+/* Desktop and laptop layout: use the available viewport instead of a narrow mobile canvas. */
+@media (min-width: 900px) {
+  html, body { min-height: 100%; }
+  body { padding-bottom: 112px; }
+  .app {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100vh - 112px);
+    margin: 0;
+    padding: 28px clamp(28px, 4vw, 68px) 36px;
+  }
+  .header { padding: 8px 0 24px; }
+  .brand-logo { width: 68px; height: 58px; }
+  .brand-name { font-size: 29px; }
+  .brand-motto { font-size: 14px; }
+  .business-switcher { min-height: 64px; padding: 14px 18px; }
+  .business-name { font-size: 17px; }
+  .verification-notice { font-size: 13px; padding: 12px 15px; }
+  .welcome-card { min-height: 172px; padding: 30px 34px; margin-bottom: 24px; }
+  .welcome-copy h1 { font-size: clamp(27px, 2.2vw, 36px); }
+  .welcome-copy p { font-size: 15px; }
+  .welcome-graph { width: 160px; height: 118px; }
+  .overview-card { min-height: 138px; padding: 26px 30px; }
+  .overview-card strong { font-size: 30px; }
+  .overview-card p { font-size: 14px; }
+  .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 30px; }
+  .stat-card { min-height: 126px; padding: 18px; gap: 15px; }
+  .stat-icon { width: 50px; height: 50px; }
+  .stat-value { font-size: clamp(25px, 2vw, 34px); }
+  .stat-value.salary { font-size: clamp(20px, 1.6vw, 27px); }
+  .stat-label { font-size: 13px; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .section-title { font-size: 22px; }
+  .see-all { font-size: 14px; }
+  .employee-list { gap: 12px; }
+  .employee-card { min-height: 88px; padding: 14px 16px; gap: 14px; }
+  .employee-name { font-size: 15px; }
+  .employee-role { font-size: 13px; }
+  .employee-salary { font-size: 14px; }
+  .security-notice { align-self: start; padding: 18px; gap: 14px; }
+  .security-copy strong { font-size: 14px; }
+  .security-copy p { font-size: 12px; }
+  .learn-more { font-size: 12px; }
+  .bottom-nav {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 82px;
+    padding: 8px clamp(24px, 5vw, 80px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-radius: 0;
+  }
+  .nav-item { min-height: 62px; font-size: 13px; gap: 6px; }
+  .nav-item svg { width: 24px; height: 24px; }
+  .side-menu { width: min(390px, 32vw); }
+  .drawer-item { min-height: 52px; font-size: 15px; }
+  .tier-workspace { width: 100%; max-width: none; }
+  .tier-head h1 { font-size: clamp(32px, 2.6vw, 44px); }
+  .tier-head p { font-size: 15px; }
+  .tier-kpi { padding: 24px; }
+  .tier-kpi-label { font-size: 12px; }
+  .tier-kpi-value { font-size: clamp(28px, 2.2vw, 38px); }
+  .tier-kpi-note { font-size: 13px; }
+  .tier-layout { grid-template-columns: minmax(0, 1.7fr) minmax(340px, .9fr); gap: 22px; }
+  .tier-panel { padding: 24px; }
+  .tier-panel-head h2 { font-size: 17px; }
+  .tier-panel-head span, .tier-control, .tier-control strong, .tier-control span { font-size: 13px; }
+}
+@media (min-width: 1440px) {
+  .app { padding-left: clamp(56px, 5vw, 100px); padding-right: clamp(56px, 5vw, 100px); }
+  .main-grid { gap: 32px; }
+  .stats-grid { gap: 20px; }
+}
