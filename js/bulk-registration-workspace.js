@@ -14,7 +14,7 @@
   ["working_days","Working days (1–7)","text"],["payday_time","Payday time","time"],["payday_timezone","Timezone","text"],
   ["bank_name","Bank name","text"],["bank_account_name","Account name","text"],["bank_account_number","Account number","text"]
  ];
- let business=null,plan="",capacity=0,features={},currentBatch=null,employeeLimit=null,isOwner=false,permissionKeys=new Set();
+ let business=null,plan="",capacity=0,features={},currentBatch=null,employeeLimit=null,isOwner=false,permissionKeys=new Set(),teamOptions=null,lastWorkforceAnalytics=null;
  const grid=$("grid");
  const meaningfulKeys=["full_name","email","phone","job_title","department","salary_naira","bank_name","bank_account_name","bank_account_number"];
  function message(text,error=false){$("status").textContent=text||"";$("status").className="status "+(error?"error":"muted")}
@@ -204,12 +204,91 @@
   if(!box.children.length)box.textContent="No employee or business audit events yet.";
  }
  async function loadAnalytics(){
-  if(!features["reports.executive_intelligence"]?.enabled||!permissionKeys.has("reports.view"))return;
-  const {data,error}=await supabase.rpc("get_bulk_employee_import_analytics",{p_business_id:business.business_id});
+  if(!features["reports.executive_intelligence"]?.enabled||!features["workforce.advanced_management"]?.enabled||!permissionKeys.has("reports.view"))return;
+  const start=$("analyticsStart").value||null,end=$("analyticsEnd").value||null;
+  const {data,error}=await supabase.rpc("get_enterprise_workforce_analytics",{p_business_id:business.business_id,p_start_date:start,p_end_date:end});
   if(error){$("metrics").textContent=error.message;return}
-  const entries=[["Total spreadsheets",data.total_batches||0],["Completed imports",data.completed_batches||0],["Saved drafts",data.draft_batches||0],["Employees registered",data.employees_registered||0]];
+  lastWorkforceAnalytics=data;
+  const money=kobo=>"₦"+(Number(kobo||0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const entries=[["Total employees",data.total_employees||0],["Active",data.active_employees||0],["Inactive",data.inactive_employees||0],["Archived",data.archived_employees||0],["Registrations in range",data.registrations_in_range||0]];
+  if(data.salary_visible)entries.push(["Monthly base salary · monthly-paid staff",money(data.monthly_base_salary_kobo)]);
   $("metrics").replaceChildren(...entries.map(([label,value])=>{const m=el("div",{class:"metric"});m.append(el("span",{class:"muted"},label),el("strong",{},String(value)));return m}));
-  const months=data.monthly||[];$("monthly").textContent=months.length?"Monthly registrations (last 12 months): "+months.map(m=>m.month+": "+m.employees).join(" · "):"No completed import activity recorded yet.";
+  const months=data.monthly_registrations||[];
+  $("monthly").textContent=months.length?"Employee registrations by month: "+months.map(m=>m.month+": "+m.employees).join(" · "):"No employee registrations in this date range.";
+  const details=$("workforceDetails");details.replaceChildren();
+  const groups=[["Departments",data.department_distribution||[],"department"],["Branches",data.branch_distribution||[],"branch"],["Pay frequency",data.pay_frequency_distribution||[],"frequency"]];
+  groups.forEach(([title,items,key])=>{
+   const card=el("div",{class:"metric"});card.appendChild(el("strong",{},title));
+   if(!items.length)card.appendChild(el("div",{class:"muted"},"No records yet."));
+   items.forEach(item=>card.appendChild(el("div",{class:"muted"},item[key]+": "+item.employees)));
+   details.appendChild(card);
+  });
+ }
+ function exportAnalytics(){
+  if(!lastWorkforceAnalytics||!window.XLSX)throw Error("Refresh workforce analytics before exporting.");
+  const d=lastWorkforceAnalytics,wb=XLSX.utils.book_new();
+  const summary=[["Metric","Value"],["Total employees",d.total_employees],["Active",d.active_employees],["Inactive",d.inactive_employees],["Archived",d.archived_employees],["Registrations in range",d.registrations_in_range]];
+  if(d.salary_visible)summary.push(["Monthly base salary (kobo)",d.monthly_base_salary_kobo]);
+  const sheets=[["Summary",summary],["Departments",[["Department","Employees"],...(d.department_distribution||[]).map(x=>[x.department,x.employees])]],["Branches",[["Branch","Employees"],...(d.branch_distribution||[]).map(x=>[x.branch,x.employees])]],["Pay frequency",[["Frequency","Employees"],...(d.pay_frequency_distribution||[]).map(x=>[x.frequency,x.employees])]],["Monthly hires",[["Month","Employees"],...(d.monthly_registrations||[]).map(x=>[x.month,x.employees])]]];
+  sheets.forEach(([name,rows])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),name));
+  XLSX.writeFile(wb,"YEMZY-PAY-workforce-analytics.xlsx");
+ }
+ async function loadErrorReports(){
+  if(!features["employees.bulk_error_reports"]?.enabled)return;
+  const box=$("errorReports");box.replaceChildren();
+  const {data,error}=await supabase.rpc("list_bulk_employee_import_error_reports",{p_business_id:business.business_id});
+  if(error){box.textContent=error.message;return}
+  (data||[]).forEach(report=>{
+   const item=el("div",{class:"history-item"}),info=el("div");
+   info.append(el("strong",{},"Import validation report"));
+   info.append(el("div",{class:"muted"},report.error_count+" issues · "+new Date(report.created_at).toLocaleString()));
+   const button=el("button",{"data-report":report.report_id},"Download CSV");
+   button.addEventListener("click",()=>downloadCsv("YEMZY-import-errors-"+String(report.report_id).slice(0,8)+".csv",["row","field","message"],report.errors||[]));
+   item.append(info,button);box.appendChild(item);
+  });
+  if(!box.children.length)box.textContent="No saved error reports yet.";
+ }
+ async function loadTeamPermissions(){
+  const {data:options,error}=await supabase.rpc("get_business_team_options",{p_business_id:business.business_id});if(error)throw error;
+  if(!options?.can_manage_roles)throw Error("Your role does not have permission to manage team roles.");
+  const {data:members,error:memberError}=await supabase.rpc("get_business_team",{p_business_id:business.business_id});if(memberError)throw memberError;
+  teamOptions=options;
+  const choices=$("permissionChoices");choices.replaceChildren();
+  const allowed=(options.permissions||[]).filter(p=>["Employees","workforce","Salary","payroll","team","Workforce"].includes(p.category)||p.permission_key==="employees.bulk_import.approve");
+  allowed.forEach(p=>{
+   const label=el("label",{style:"display:flex;gap:7px;align-items:flex-start;padding:8px;border:1px solid var(--yp-line);border-radius:8px"});
+   const check=el("input",{type:"checkbox",value:p.permission_key,"data-permission":p.permission_key});label.append(check,el("span",{},p.permission_key+" · "+p.description));choices.appendChild(label);
+  });
+  const roleSelect=$("teamRole");roleSelect.replaceChildren();
+  (options.roles||[]).forEach(r=>roleSelect.appendChild(el("option",{value:r.id},r.name+" ("+r.scope+")")));
+  const memberSelect=$("teamMember");memberSelect.replaceChildren();
+  const unique=new Map();(members||[]).forEach(m=>{if(m.legacy_role!=="owner"&&!unique.has(m.user_id))unique.set(m.user_id,m)});
+  unique.forEach(m=>memberSelect.appendChild(el("option",{value:m.user_id},m.email+" · "+(m.role_name||m.legacy_role||"Member"))));
+  const fill=(id,items,label)=>{const select=$(id);select.replaceChildren(el("option",{value:""},label));(items||[]).forEach(x=>select.appendChild(el("option",{value:x.id},x.name)))};
+  fill("branchScope",options.branches,"Choose branch");fill("departmentScope",options.departments,"Choose department");
+  $("teamStatus").textContent=(options.roles||[]).length+" custom roles · "+unique.size+" assignable team members";
+ }
+ async function createAdvancedRole(){
+  const keys=[...$("permissionChoices").querySelectorAll("input:checked")].map(x=>x.value);
+  const name=$("roleName").value.trim(),scope=$("roleScope").value;
+  if(!name||!keys.length)throw Error("Enter a role name and select at least one permission.");
+  const {data,error}=await supabase.rpc("create_business_role",{p_business_id:business.business_id,p_name:name,p_scope:scope,p_description:$("roleDescription").value.trim()||null,p_permission_keys:keys});
+  if(error)throw error;
+  $("roleName").value="";$("roleDescription").value="";
+  $("permissionChoices").querySelectorAll("input").forEach(x=>x.checked=false);
+  await loadTeamPermissions();$("teamStatus").textContent="Role created securely.";
+ }
+ async function assignAdvancedRole(){
+  const member=$("teamMember").value,roleId=$("teamRole").value;
+  const role=(teamOptions?.roles||[]).find(r=>r.id===roleId);
+  if(!member||!role)throw Error("Choose a team member and a custom role.");
+  const branch=role.scope==="branch"?$("branchScope").value:null;
+  const department=role.scope==="department"?$("departmentScope").value:null;
+  if(role.scope==="branch"&&!branch)throw Error("Choose the branch this role should cover.");
+  if(role.scope==="department"&&!department)throw Error("Choose the department this role should cover.");
+  const {error}=await supabase.rpc("replace_business_member_role",{p_business_id:business.business_id,p_user_id:member,p_role_id:roleId,p_branch_id:branch,p_department_id:department});
+  if(error)throw error;
+  $("teamStatus").textContent="Team member role updated.";await loadTeamPermissions();
  }
  function importExcel(file){
   if(!window.XLSX)throw Error("Excel import library could not load.");
@@ -274,14 +353,15 @@
   $("capacity").textContent=capacity+" rows per spreadsheet";
   if(plan==="business"){
    if(features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"))$("approvalPanel").hidden=false;
-   if(features["reports.executive_intelligence"]?.enabled&&permissionKeys.has("reports.view"))$("analyticsPanel").hidden=false;
+   if(features["reports.executive_intelligence"]?.enabled&&features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view"))$("analyticsPanel").hidden=false;
+   if(features["employees.bulk_error_reports"]?.enabled)$("errorReportsPanel").hidden=false;
    if(features["security.audit_trails"]?.enabled&&isOwner)$("auditPanel").hidden=false;
-   if(features["team.advanced_permissions"]?.enabled) $("sheetHint").textContent="Business/Enterprise advanced permissions enabled";
+   if(features["team.advanced_permissions"]?.enabled&&permissionKeys.has("roles.manage")&&(permissionKeys.has("team.view")||permissionKeys.has("team.manage")||isOwner))$("teamPanel").hidden=false;
   }
   await refreshRemaining();renderHeaders();
   if(new URLSearchParams(location.search).get("new")==="1"){for(let i=0;i<20;i++)addRow();}
   else{for(let i=0;i<10;i++)addRow();}
-  await Promise.all([loadHistory(),loadApprovals(),loadAudit(),loadAnalytics()]);
+  await Promise.all([loadHistory(),loadApprovals(),loadAudit(),loadAnalytics(),loadErrorReports(),$("teamPanel").hidden?Promise.resolve():loadTeamPermissions()]);
   $("newSheet").disabled=false;
  }
  renderHeaders();
@@ -306,5 +386,12 @@
  });
  $("refreshAudit").addEventListener("click",()=>loadAudit());
  $("refreshAnalytics").addEventListener("click",()=>loadAnalytics());
+ $("applyAnalytics").addEventListener("click",()=>loadAnalytics());
+ $("exportAnalytics").addEventListener("click",()=>{try{exportAnalytics()}catch(e){message(e.message,true)}});
+ $("refreshErrorReports").addEventListener("click",()=>loadErrorReports());
+ $("createRole").addEventListener("click",()=>createAdvancedRole().catch(e=>$("teamStatus").textContent=e.message));
+ $("assignRole").addEventListener("click",()=>assignAdvancedRole().catch(e=>$("teamStatus").textContent=e.message));
+ $("roleScope").addEventListener("change",()=>{const v=$("roleScope").value;$("branchScopeWrap").hidden=v!=="branch";$("departmentScopeWrap").hidden=v!=="department"});
+ $("teamRole").addEventListener("change",()=>{const role=(teamOptions?.roles||[]).find(r=>r.id===$("teamRole").value);const v=role?.scope;$("branchScopeWrap").hidden=v!=="branch";$("departmentScopeWrap").hidden=v!=="department"});
  init().catch(e=>{notice(e.message,true);message("Spreadsheet workspace could not be opened.",true);document.querySelectorAll("button").forEach(b=>b.disabled=true)});
 })();
