@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./assets/settings.css">\n  <link rel="stylesheet" href="./assets/team-management.css">
   <script src="./js/appearance.js" defer></script>
   <script src="./js/premium.js" defer></script>
+  <link rel="stylesheet" href="./assets/plan-themes.css">
 </head>
 <body>
   <main class="settings-page">
@@ -216,5 +217,6 @@
   <script>
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", {scope:"./"}).catch(error => console.warn("YEMZY PAY offline support could not be registered:", error)));
   </script>
+  <script src="./js/plan-appearance.js" defer></script>
 </body>
 </html>
