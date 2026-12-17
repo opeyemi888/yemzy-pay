@@ -4,37 +4,58 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142B4A"><title>Bulk Employee Registration | YEMZY PAY</title>
 <link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/appearance.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./js/auth.js"></script><script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script><script src="./js/plan-appearance.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/auth.js"></script><script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script><script src="./js/plan-appearance.js" defer></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,sans-serif;background:var(--yp-page,#F4F7FA);color:var(--yp-ink,#263445)}
-main{max-width:1500px;margin:auto;padding:22px 16px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{font-size:24px;color:var(--yp-heading,#142B4A);margin:0}.muted{color:var(--yp-muted,#64748B);font-size:12px;line-height:1.6}
-button,a.btn{border:1px solid var(--yp-line,#E2E8F0);border-radius:8px;min-height:40px;padding:0 13px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-button.primary{background:var(--yp-accent,#0F9D75);border-color:var(--yp-accent,#0F9D75);color:white}
-button:disabled{opacity:.55;cursor:not-allowed}
-.panel{background:var(--yp-surface,#fff);border:1px solid var(--yp-line,#E2E8F0);border-radius:13px;padding:16px;margin-bottom:15px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.meta strong{color:var(--yp-heading,#142B4A)}
-.notice{padding:12px;border-radius:9px;background:var(--yp-accent-soft,#E5F6EF);color:var(--yp-ink,#263445);margin:12px 0;font-size:12px}.error{background:#FFF1F0;color:#9F2525}.history{display:flex;gap:8px;flex-wrap:wrap}.history button{text-align:left;min-height:34px;font-size:11px}
-.table-wrap{overflow:auto;max-height:68vh;border:1px solid var(--yp-line,#E2E8F0);border-radius:10px;background:var(--yp-surface,#fff)}
-table{border-collapse:separate;border-spacing:0;min-width:2600px;width:100%;font-size:12px}
-th{position:sticky;top:0;z-index:2;background:var(--yp-surface-alt,#F8FAFC);color:var(--yp-heading,#142B4A);text-align:left;padding:10px 7px;border-bottom:1px solid var(--yp-line,#E2E8F0);white-space:nowrap}
-td{padding:5px;border-bottom:1px solid var(--yp-line,#E2E8F0);background:var(--yp-surface,#fff)}
-td input,td select{width:100%;min-width:100px;height:36px;border:1px solid var(--yp-line,#E2E8F0);border-radius:6px;padding:0 7px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);font:inherit}
-td input:focus,td select:focus{outline:2px solid var(--yp-focus,rgba(15,157,117,.18));border-color:var(--yp-accent,#0F9D75)}
-td:first-child,th:first-child{position:sticky;left:0;z-index:3;background:var(--yp-surface-alt,#F8FAFC);min-width:48px;text-align:center}
-td:last-child input{min-width:90px}.row-actions{display:flex;gap:4px}.row-actions button{min-height:30px;padding:0 8px}
-.status{font-size:12px;white-space:pre-wrap;margin-top:10px}.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
-@media(max-width:600px){main{padding:14px 10px 45px}h1{font-size:20px}.panel{padding:12px}.table-wrap{max-height:62vh}}
-</style></head>
+*{box-sizing:border-box}body{margin:0;background:var(--yp-page,#F4F7FA);color:var(--yp-ink,#263445);font:14px Inter,system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:28px 16px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;color:var(--yp-heading,#142B4A);margin:0}.muted{color:var(--yp-muted,#64748B);font-size:12px;line-height:1.6}
+.panel{background:var(--yp-surface,#fff);border:1px solid var(--yp-line,#E2E8F0);border-radius:15px;padding:20px;margin:14px 0}
+button,a.btn{border:1px solid var(--yp-line,#E2E8F0);border-radius:9px;min-height:42px;padding:0 14px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+button.primary{background:var(--yp-accent,#0F9D75);border-color:var(--yp-accent,#0F9D75);color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.plan{border:1px solid var(--yp-line,#E2E8F0);border-radius:12px;padding:16px}.plan h3{margin:0 0 7px;color:var(--yp-heading,#142B4A)}
+.plan strong{color:var(--yp-accent,#0F9D75);font-size:20px}.plan ul{padding-left:18px;color:var(--yp-muted,#64748B);font-size:12px;line-height:1.8}
+#message{margin-top:12px;white-space:pre-wrap}.error{color:#B42318}
+@media(max-width:650px){main{padding:18px 12px 45px}.plans{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
 <body><main>
-<div class="top"><div><h1>Bulk Employee Registration</h1><p class="muted" id="businessLabel">Loading business…</p></div><div class="actions"><a class="btn" href="./employees.html">← Employees</a></div></div>
-<section class="panel"><div class="meta"><span>Plan: <strong id="planName">Checking…</strong></span><span>Table capacity: <strong id="capacity">—</strong></span><span>Employee allowance remaining: <strong id="remaining">Checking…</strong></span></div>
-<p class="muted" style="margin-top:8px">Create multiple employee records in one editable table. Paste tab-separated cells from Excel or Google Sheets. Bank details are encrypted before storage; drafts are encrypted on the server.</p>
-<div id="notice" class="notice" role="status" hidden></div>
-<div class="actions" style="margin-top:12px"><button id="newBatch" class="primary">New table</button><button id="addRow">Add row</button><button id="saveDraft">Save draft</button><button id="submitBatch" class="primary">Review & register</button></div>
-<div class="status muted" id="status" aria-live="polite"></div></section>
-<section class="panel"><strong>Import history & saved drafts</strong><p class="muted" style="margin:4px 0 10px">Open a saved draft to continue editing. Completed batches remain in history.</p><div id="history" class="history">Loading…</div></section>
-<section class="panel"><div class="foot"><div><strong id="tableTitle">New registration table</strong><p class="muted">Swipe horizontally to reach all fields. One row creates one employee.</p></div><span class="muted" id="rowCount">0 rows</span></div>
-<div class="table-wrap"><table><thead><tr id="headers"></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="foot"><span class="muted">Salary is entered in naira. Working days: 1=Mon … 7=Sun (comma separated).</span><div class="actions"><button id="addRowBottom">Add row</button><button id="removeRows">Remove last row</button></div></div></section>
-</main><script src="./js/bulk-registration.js"></script></body></html>
+<div class="top"><div><h1>Bulk Employee Registration</h1><p class="muted" id="business">Loading your business…</p></div><a class="btn" href="./employees.html">← Employees</a></div>
+<section class="panel">
+<h2 style="margin:0;color:var(--yp-heading,#142B4A)">Your employee spreadsheet workspace</h2>
+<p class="muted" style="margin-top:8px">Create a spreadsheet, add only the rows you need, save incomplete work and return whenever you're ready. Blank rows will never create employee records.</p>
+<div class="actions"><button class="primary" id="openWorkspace" disabled>Open spreadsheet workspace</button><button id="resumeWorkspace" disabled>Open saved spreadsheets</button></div>
+<p class="muted" id="message" aria-live="polite">Checking your plan and business access…</p>
+</section>
+<section class="panel">
+<h2 style="margin:0;color:var(--yp-heading,#142B4A)">Spreadsheet capacity</h2>
+<div class="plans">
+<div class="plan"><h3>Professional</h3><strong>200 rows</strong><p class="muted">Per spreadsheet</p><ul><li>Multiple saved spreadsheets</li><li>Save incomplete drafts and resume</li><li>Excel import and export</li><li>Standard row validation</li></ul></div>
+<div class="plan"><h3>Business/Enterprise</h3><strong>1,000 rows</strong><p class="muted">Per spreadsheet</p><ul><li>Everything in Professional</li><li>Employee import approval workflow</li><li>Detailed downloadable error reports</li><li>Bulk import audit history</li><li>Advanced workforce analytics and management</li><li>Granular team permissions and priority account support</li></ul></div>
+</div>
+</section>
+</main>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id),auth=window.YemzyAuth,supabase=auth?.getSupabaseClient?.();
+ try{
+  if(!supabase)throw Error("Application could not initialize.");
+  await auth.requireAuth();
+  const {data:bs,error:be}=await supabase.rpc("get_my_businesses");if(be)throw be;
+  const key="yemzy_pay_selected_business_id",selected=localStorage.getItem(key);
+  const business=(bs||[]).find(b=>b.business_id===selected)||(bs||[])[0];if(!business)throw Error("No authorised business was found.");
+  $("business").textContent="Business: "+business.business_name;
+  if(business.member_role!=="owner")throw Error("Only the business owner can use this bulk registration workspace.");
+  const {data:e,error}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(error)throw error;
+  const plan=e?.plan_code,allowed=e?.features?.["employees.bulk_import_export"]?.enabled===true;
+  if(!allowed||!["professional","business"].includes(plan))throw Error("This workspace is available on Professional and Business/Enterprise plans.");
+  $("message").textContent=(plan==="business"?"Business/Enterprise · 1,000 rows per spreadsheet":"Professional · 200 rows per spreadsheet");
+  $("openWorkspace").disabled=false;$("resumeWorkspace").disabled=false;
+  $("openWorkspace").onclick=()=>location.href="./bulk-registration-workspace.html?new=1";
+  $("resumeWorkspace").onclick=()=>location.href="./bulk-registration-workspace.html";
+ }catch(e){$("message").textContent=e.message;$("message").classList.add("error")}
+})();
+</script>
+</body></html>
