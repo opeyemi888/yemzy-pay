@@ -1048,7 +1048,7 @@
           return matchesFilter && searchableText.includes(searchTerm);
         }).length;
         visibleEmployeeCount = visibleEmployeeCount < filteredCount
-          ? Math.min(visibleEmployeeCount + 5, filteredCount)
+          ? filteredCount
           : 5;
         renderEmployees();
       });
