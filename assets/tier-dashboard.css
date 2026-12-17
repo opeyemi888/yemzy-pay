@@ -59,3 +59,33 @@ html[data-plan="business"] .tier-dot{background:#B9944E}
 html[data-plan="business"] .tier-person-avatar{background:var(--yp-accent-soft);color:var(--yp-accent)}
 @media(max-width:760px){.tier-layout{grid-template-columns:1fr}.tier-head{align-items:flex-start;flex-direction:column;margin-bottom:16px}.tier-date{align-self:flex-start}.tier-kpis{gap:9px}.tier-kpi{padding:14px;border-radius:13px}.tier-kpi-value{font-size:22px}.tier-panel{padding:16px;border-radius:14px}}
 @media(max-width:430px){.tier-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tier-kpi:last-child{grid-column:1/-1}.tier-kpi-value{font-size:21px}.tier-head h1{font-size:27px}.tier-executive{padding:18px}}
+
+/* Keep the Professional "Open payroll" action readable in both themes. */
+html[data-plan="professional"] .tier-workspace .tier-link.primary,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:link,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:visited,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:hover,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:focus,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:focus-visible,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:active {
+  background: #075985 !important;
+  border-color: #075985 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  opacity: 1 !important;
+  text-decoration: none !important;
+}
+
+html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.primary,
+html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.primary:link,
+html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.primary:visited,
+html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.primary:hover,
+html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.primary:focus,
+html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.primary:focus-visible,
+html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.primary:active {
+  background: #075985 !important;
+  border-color: #075985 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  opacity: 1 !important;
+}
