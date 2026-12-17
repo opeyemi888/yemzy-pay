@@ -749,7 +749,7 @@
         }catch(error){setBulkToolsMessage(error.message||"Could not export employee records.",true);}
       }
       function downloadEmployeeTemplate(){
-        const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_kobo","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
+        const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_naira","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
         downloadCsv("yemzy-pay-employee-import-template.csv",[headers,["","Example Employee","","","","","full-time","0.00","monthly","","","2026-12-17","active"]]);
         setBulkToolsMessage("Template downloaded. Leave employee_id blank for new employees. For existing IDs, salary_naira is the field this bulk tool updates.");
       }
