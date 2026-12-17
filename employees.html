@@ -335,7 +335,8 @@
         transition-duration:.01ms!important;
       }
     }
-  </style>
+  .bulk-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.bulk-tools .filter-button{white-space:nowrap}.bulk-tools-message{font-size:12px;color:var(--muted);margin:8px 0 0}.bulk-tools-message.error{color:var(--danger,#C62828)}
+</style>
 
   <link rel="stylesheet" href="./assets/appearance.css">
   <script src="./js/appearance.js" defer></script>
@@ -464,7 +465,14 @@
               <svg class="icon icon-sm"><use href="#i-plus"/></svg>
               Add Employee
             </button>
+            <div class="bulk-tools" id="bulkTools" hidden>
+              <button class="filter-button" id="exportEmployeesButton" type="button">Export CSV</button>
+              <button class="filter-button" id="downloadEmployeeTemplateButton" type="button">CSV Template</button>
+              <button class="filter-button" id="importEmployeesButton" type="button">Import / Update CSV</button>
+              <input id="importEmployeesFile" type="file" accept=".csv,text/csv" hidden>
+            </div>
           </div>
+          <p class="bulk-tools-message" id="bulkToolsMessage" role="status" aria-live="polite" hidden></p>
           <div class="directory-controls">
             <div class="search-box">
               <svg class="icon icon-sm"><use href="#i-search"/></svg>
@@ -536,6 +544,12 @@
       const employeeSearch = document.getElementById("employeeSearch");
       const businessContext = document.getElementById("businessContext");
       const addEmployeeButton = document.getElementById("addEmployeeButton");
+      const bulkTools = document.getElementById("bulkTools");
+      const exportEmployeesButton = document.getElementById("exportEmployeesButton");
+      const downloadEmployeeTemplateButton = document.getElementById("downloadEmployeeTemplateButton");
+      const importEmployeesButton = document.getElementById("importEmployeesButton");
+      const importEmployeesFile = document.getElementById("importEmployeesFile");
+      const bulkToolsMessage = document.getElementById("bulkToolsMessage");
       const totalEmployees = document.getElementById("totalEmployees");
       const activeEmployees = document.getElementById("activeEmployees");
       const inactiveEmployees = document.getElementById("inactiveEmployees");
@@ -699,6 +713,85 @@
         if(error||!data||typeof data!=="object"){employeeSummary=null;updateStatistics();console.error("Employee summary could not be refreshed:",error||"Invalid summary");return;}
         employeeSummary=data;updateStatistics();
       }
+      function setBulkToolsMessage(text,isError=false){
+        if(!bulkToolsMessage)return;
+        bulkToolsMessage.hidden=!text;
+        bulkToolsMessage.textContent=text||"";
+        bulkToolsMessage.classList.toggle("error",!!isError);
+      }
+      async function refreshBulkToolsAccess(){
+        if(!bulkTools||selectedBusiness?.member_role!=="owner"){if(bulkTools)bulkTools.hidden=true;return;}
+        const {data,error}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedBusiness.business_id});
+        const enabled=!error&&data?.features?.["employees.bulk_import_export"]?.enabled===true;
+        bulkTools.hidden=!enabled;
+        if(error)console.warn("Bulk employee tools entitlement could not be checked:",error);
+      }
+      function csvEscape(value){
+        const text=value===null||value===undefined?"":String(value);
+        return /[",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;
+      }
+      function downloadCsv(filename,rows){
+        const csv=rows.map(row=>row.map(csvEscape).join(",")).join("\r\n");
+        const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+        const url=URL.createObjectURL(blob),link=document.createElement("a");
+        link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+      }
+      async function exportEmployeesCsv(){
+        if(selectedBusiness?.member_role!=="owner")return;
+        setBulkToolsMessage("Preparing employee export…");
+        try{
+          const {data,error}=await supabase.rpc("list_employees_owner_with_schedule",{p_business_id:selectedBusiness.business_id});
+          if(error)throw error;
+          const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_kobo","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
+          const rows=[headers,...(Array.isArray(data)?data:[]).map(x=>[x.id,x.full_name,x.email,x.phone,x.job_title,x.department,x.employment_type,x.salary_kobo,x.pay_frequency,x.custom_interval_value,x.custom_interval_unit,x.start_date,x.status])];
+          downloadCsv("yemzy-pay-employees-"+new Date().toISOString().slice(0,10)+".csv",rows);
+          setBulkToolsMessage("Employee CSV exported. Existing employee IDs update salary_kobo; blank IDs create new employee records.");
+        }catch(error){setBulkToolsMessage(error.message||"Could not export employee records.",true);}
+      }
+      function downloadEmployeeTemplate(){
+        const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_kobo","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
+        downloadCsv("yemzy-pay-employee-import-template.csv",[headers,["","Example Employee","","","","","full-time","0","monthly","","","2026-12-17","active"]]);
+        setBulkToolsMessage("Template downloaded. Leave employee_id blank for new employees. For existing IDs, salary_kobo is the field this bulk tool updates.");
+      }
+      function parseCsv(text){
+        const rows=[];let row=[],field="",quoted=false;
+        for(let i=0;i<text.length;i++){
+          const ch=text[i];
+          if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
+          else if(ch==='"')quoted=true;
+          else if(ch===","){row.push(field);field="";}
+          else if(ch==="\n"){row.push(field.replace(/\r$/,""));rows.push(row);row=[];field="";}
+          else field+=ch;
+        }
+        if(field.length||row.length){row.push(field.replace(/\r$/,""));rows.push(row);}
+        return rows;
+      }
+      async function importEmployeesCsv(file){
+        if(!file||selectedBusiness?.member_role!=="owner")return;
+        setBulkToolsMessage("Reading employee CSV…");
+        try{
+          const rows=parseCsv((await file.text()).replace(/^\uFEFF/,""));
+          if(rows.length<2)throw new Error("The CSV must contain a header and at least one employee row.");
+          const headers=rows[0].map(x=>String(x||"").trim().toLowerCase());
+          const get=(row,key)=>{const index=headers.indexOf(key);return index<0?"":String(row[index]??"").trim();};
+          if(!headers.includes("employee_id")||!headers.includes("full_name")||!headers.includes("salary_kobo"))throw new Error("Required CSV columns: employee_id, full_name and salary_kobo.");
+          const payload=rows.slice(1).filter(row=>row.some(cell=>String(cell||"").trim()!=="")).map(row=>{
+            const employeeId=get(row,"employee_id")||null,fullName=get(row,"full_name"),salaryText=get(row,"salary_kobo");
+            const salary=salaryText===""?null:Number(salaryText);
+            if(salary!==null&&(!Number.isSafeInteger(salary)||salary<0))throw new Error("Salary must be a whole non-negative kobo amount.");
+            if(employeeId&&salary===null)throw new Error("Every existing employee row must include salary_kobo.");
+            if(!employeeId&&!fullName)throw new Error("Every new employee row must include full_name.");
+            return {employee_id:employeeId,full_name:fullName,email:get(row,"email")||null,phone:get(row,"phone")||null,job_title:get(row,"job_title")||null,department:get(row,"department")||null,employment_type:get(row,"employment_type")||"full-time",salary_kobo:salary,pay_frequency:get(row,"pay_frequency")||"monthly",custom_interval_value:get(row,"custom_interval_value")?Number(get(row,"custom_interval_value")):null,custom_interval_unit:get(row,"custom_interval_unit")||null,start_date:get(row,"start_date")||null};
+          });
+          if(!payload.length)throw new Error("No employee rows were found in this CSV.");
+          if(payload.length>100)throw new Error("Import up to 100 employees at a time.");
+          const {data,error}=await supabase.rpc("bulk_import_employees",{p_business_id:selectedBusiness.business_id,p_rows:payload});
+          if(error)throw error;
+          setBulkToolsMessage("Import complete: "+Number(data?.created_count||0)+" new employees created; "+Number(data?.updated_count||0)+" existing salaries updated. Existing IDs update salary only.");
+          await loadEmployees(selectedBusiness.business_id);
+        }catch(error){setBulkToolsMessage(error.message||"Could not import employee CSV.",true);}
+        finally{if(importEmployeesFile)importEmployeesFile.value="";}
+      }
       async function loadArchivedEmployees() {
         if (selectedBusiness?.member_role !== "owner") return;
         showingArchived = true;
@@ -817,8 +910,8 @@
         employeeSearch.value = "";
         currentFilter = "all";
         updateFilterButtons();
+        await refreshBulkToolsAccess();
         await loadEmployees(selectedBusiness.business_id);
-        
       }
 
       async function syncWithDashboardSelection() {
@@ -833,6 +926,7 @@
         employeeSummary = null;
         employeeSummaryRequestId++;
         updateStatistics();
+        await refreshBulkToolsAccess();
         addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
         archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
         showingArchived = false;
@@ -873,6 +967,10 @@
         }
       }
       employeeSearch.addEventListener("input", renderEmployees);
+      exportEmployeesButton?.addEventListener("click",exportEmployeesCsv);
+      downloadEmployeeTemplateButton?.addEventListener("click",downloadEmployeeTemplate);
+      importEmployeesButton?.addEventListener("click",()=>importEmployeesFile?.click());
+      importEmployeesFile?.addEventListener("change",event=>{const file=event.target.files?.[0];if(file)importEmployeesCsv(file);});
       filterButtons.forEach(button => {
         button.addEventListener("click", async () => {
           const filter = button.dataset.filter;

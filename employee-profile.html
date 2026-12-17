@@ -27,7 +27,7 @@ h1{font-size:21px;color:var(--navy);margin:0}.sub{font-size:12px;color:var(--mut
 .settings-copy{font-size:12px;color:var(--muted);margin:0 0 13px}.settings-actions{display:flex;flex-wrap:wrap;gap:9px}.danger-action{border:1px solid #F2C7C5;background:#FFF5F4;color:var(--red);border-radius:8px;min-height:39px;padding:0 13px;font:500 13px Inter}.restore-action{border:1px solid #B7E8D5;background:#E6F7F0;color:#0C7F5E;border-radius:8px;min-height:39px;padding:0 13px;font:600 12px Inter}
 .loading,.error{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;color:var(--muted);font-size:13px}.error{color:var(--red)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 15px;border-radius:8px;font-size:12px;max-width:calc(100% - 30px);display:none}.toast.show{display:block}
 @media(max-width:520px){main{padding:18px 13px 45px}.info-grid,.bank-grid{grid-template-columns:1fr}.heading{align-items:flex-start}.status{font-size:10px}.panel summary{padding:15px}.panel-body{padding:15px}}
-</style>
+.salary-history-list{display:grid;gap:10px}.salary-history-item{border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;gap:5px}.salary-history-item strong{color:var(--navy);font-size:13px}.salary-history-meta{font-size:12px;color:var(--muted)}</style>
   <link rel="stylesheet" href="./assets/appearance.css">
   <script src="./js/appearance.js" defer></script>
   <script src="./js/premium.js" defer></script>
@@ -60,7 +60,8 @@ ${canManage?`<section class="panel"><div style="padding:17px 18px;font-size:13px
 ${field("Expected payday",paydayLabel())}${field("Expected payment time",employee.pay_schedule_configured?String(employee.payday_time||"").slice(0,5)+" WAT":"Not set")}${field("Time zone","Africa/Lagos")}${field("Schedule status",employee.pay_schedule_configured?"Configured":"Needs setup")}
 <div style="grid-column:1/-1">${archived?`<span class="settings-copy">Archived employee schedules are read-only.</span>`:`<a class="save" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="employee-pay-settings.html?id=${encodeURIComponent(employee.id)}">Edit salary & pay schedule</a>`}</div>
 </div></section>`:""}
-${canManage?`<details class="panel" id="bankPanel"><summary>Bank Details</summary><div class="panel-body">
+${canManage?`<details class="panel" id="salaryHistoryPanel"><summary>Salary History</summary><div class="panel-body"><div id="salaryHistoryContent" class="salary-history-list">Checking subscription access…</div></div></details>`:""}
+ ${canManage?`<details class="panel" id="bankPanel"><summary>Bank Details</summary><div class="panel-body">
 <p class="bank-intro">Secure employee payment details. Only the business owner can view or manage this information.</p>
 <div class="bank-grid">
 <div class="bank-field"><label for="bankName">Bank name</label><select id="bankName"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>United Bank for Africa</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Stanbic IBTC</option><option>Wema Bank</option><option>Union Bank</option><option>Ecobank</option><option>FCMB</option><option>Other</option></select></div>
@@ -102,6 +103,29 @@ if(!confirm("Restore this employee? They will return as inactive."))return;
 const {error}=await supabase.rpc("restore_employee",{p_business_id:business.business_id,p_employee_id:id});
 if(error){notify(error.message||"Could not restore employee.");return;}notify("Employee restored as inactive.");location.href="employees.html";
 }
+async function loadSalaryHistory(){
+ const target=document.getElementById("salaryHistoryContent");if(!target||role!=="owner")return;
+ const {data:entitlements,error:planError}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});
+ if(planError||!entitlements?.features){target.textContent="Salary history access could not be confirmed.";return;}
+ const enabled=entitlements.features["employees.salary_history"]?.enabled===true;
+ if(!enabled){target.textContent="Salary history is available on Professional and Business/Enterprise plans.";return;}
+ const {data,error}=await supabase.rpc("get_employee_salary_history",{p_business_id:business.business_id,p_employee_id:employee.id});
+ if(error){target.textContent=error.message||"Salary history could not be loaded.";return;}
+ target.replaceChildren();
+ if(!Array.isArray(data)||!data.length){target.textContent="No salary changes have been recorded yet.";return;}
+ const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
+ data.forEach(item=>{
+  const card=document.createElement("div");card.className="salary-history-item";
+  const title=document.createElement("strong");
+  if(item.event_type==="initial_snapshot")title.textContent="Starting salary: "+money(item.new_salary_kobo);
+  else if(item.old_salary_kobo!==item.new_salary_kobo)title.textContent="Salary changed: "+money(item.old_salary_kobo)+" → "+money(item.new_salary_kobo);
+  else title.textContent="Pay schedule updated";
+  const frequency=document.createElement("div");frequency.className="salary-history-meta";frequency.textContent=(item.old_pay_frequency||"—")+" → "+(item.new_pay_frequency||"—");
+  const date=document.createElement("div");date.className="salary-history-meta";date.textContent=new Date(item.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});
+  const actor=document.createElement("div");actor.className="salary-history-meta";actor.textContent="Recorded by "+(item.changed_by||"System");
+  card.append(title,frequency,date,actor);target.append(card);
+ });
+}
 async function init(){
 if(!id||!supabase){content.className="error";content.textContent="Employee profile could not be opened. Please return to Employees.";return;}
 try{const guard=await auth.requireAuth();if(guard===false||guard===null)return;
@@ -116,6 +140,7 @@ const {data,error}=await supabase.rpc(rpc,{p_business_id:business.business_id});
 employee=(Array.isArray(data)?data:[]).find(x=>x.id===id);
 if(!employee)throw new Error("This employee is not available in the selected business.");
 render();
+ await loadSalaryHistory();
 }catch(e){console.error("Employee profile load failed:",e);content.className="error";content.textContent=e.message||"We couldn't load this employee profile. Please try again.";}
 }
 document.getElementById("backButton").onclick=()=>location.href="employees.html";
