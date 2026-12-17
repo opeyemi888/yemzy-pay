@@ -715,9 +715,12 @@
       const hasOverview=!entitlementResult.error&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
       if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!hasOverview;
       showDrawerLink("drawerBulkRegistration",!!features["employees.bulk_import_export"]?.enabled);
+      showDrawerLink("drawerImportErrorReports",!!features["employees.bulk_error_reports"]?.enabled&&(selectedBusiness?.member_role==="owner"||permissionKeys.has("employees.manage")));
       const canApproveImports = ["employees.bulk_import.approve","employees.manage","salary.manage","salary.view"].every(key=>permissionKeys.has(key));
       showDrawerLink("drawerImportApprovals",!!features["employees.bulk_approval_workflow"]?.enabled&&canApproveImports);
       showDrawerLink("drawerBusinessOverview",hasOverview);
+      const canOpenBusinessTools=!!features["employees.bulk_import_export"]?.enabled||!!features["employees.bulk_approval_workflow"]?.enabled||!!features["employees.bulk_error_reports"]?.enabled||!!features["reports.executive_intelligence"]?.enabled||!!features["security.audit_trails"]?.enabled;
+      showDrawerLink("drawerBusinessTools",canOpenBusinessTools);
       showDrawerLink("drawerWorkforceAnalytics",!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view"));
       showDrawerLink("drawerPayrollReports",selectedBusiness?.member_role==="owner"&&!!overviewConfig.financial_reports&&overviewConfig.financial_reports!=="none");
       const canViewTeam=selectedBusiness?.member_role==="owner"||permissionKeys.has("team.view")||permissionKeys.has("team.manage");
