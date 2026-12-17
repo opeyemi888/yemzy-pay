@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142B4A"><title>Spreadsheet Workspace | YEMZY PAY</title>
+<link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/appearance.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./js/auth.js"></script>
+<script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script><script src="./js/plan-appearance.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--yp-page,#F4F7FA);color:var(--yp-ink,#263445);font:13px Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:10;background:var(--yp-surface,#fff);border-bottom:1px solid var(--yp-line,#E2E8F0);padding:12px 16px}
+.head{max-width:1600px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--yp-heading,#142B4A);font-size:16px}.muted{color:var(--yp-muted,#64748B);font-size:11px;line-height:1.5}
+main{max-width:1600px;margin:auto;padding:16px 14px 60px}
+button,a.btn{border:1px solid var(--yp-line,#E2E8F0);border-radius:8px;min-height:36px;padding:0 11px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap}
+button.primary{background:var(--yp-accent,#0F9D75);border-color:var(--yp-accent,#0F9D75);color:#fff}button.danger{color:#B42318}button:disabled{opacity:.5;cursor:not-allowed}
+.toolbar,.panel{background:var(--yp-surface,#fff);border:1px solid var(--yp-line,#E2E8F0);border-radius:12px;padding:12px;margin-bottom:12px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input{height:36px;border:1px solid var(--yp-line,#E2E8F0);border-radius:8px;padding:0 10px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);min-width:180px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}.meta strong{color:var(--yp-heading,#142B4A)}
+.grid-shell{border:1px solid var(--yp-line,#E2E8F0);border-radius:10px;overflow:auto;max-height:66vh;background:var(--yp-surface,#fff);overscroll-behavior:contain}
+table{border-collapse:separate;border-spacing:0;min-width:2650px;width:100%;font-size:11px}
+thead th{position:sticky;top:0;z-index:3;background:var(--yp-surface-alt,#F1F5F9);color:var(--yp-heading,#142B4A);padding:10px 7px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--yp-line,#E2E8F0)}
+tbody td{padding:4px;border-bottom:1px solid var(--yp-line,#E2E8F0);background:var(--yp-surface,#fff)}
+th:first-child,td:first-child{position:sticky;left:0;z-index:4;background:var(--yp-surface-alt,#F1F5F9);text-align:center;min-width:44px}
+tbody input,tbody select{height:34px;width:100%;min-width:105px;border:1px solid transparent;border-radius:5px;padding:0 7px;background:transparent;color:var(--yp-ink,#263445);font:inherit}
+tbody input:focus,tbody select:focus{outline:2px solid rgba(15,157,117,.25);border-color:var(--yp-accent,#0F9D75);background:var(--yp-surface,#fff)}
+tbody tr:focus-within td{background:var(--yp-accent-soft,#F0FAF5)}
+.row-number{font-weight:700;color:var(--yp-muted,#64748B)}
+.status{white-space:pre-wrap;margin-top:9px}.error{color:#B42318}.success{color:#087443}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.section-title h2{font-size:15px;color:var(--yp-heading,#142B4A);margin:0}
+.history,.approval-list,.audit-list{display:grid;gap:7px;margin-top:10px}
+.history-item,.queue-item,.audit-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--yp-line,#E2E8F0);border-radius:8px;flex-wrap:wrap}
+.history-item button{min-height:32px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.metric{border:1px solid var(--yp-line,#E2E8F0);border-radius:9px;padding:12px}.metric strong{display:block;font-size:20px;color:var(--yp-heading,#142B4A);margin-top:5px}
+#notice{padding:10px;border-radius:8px;background:var(--yp-accent-soft,#E6F6EF);margin:10px 0;white-space:pre-wrap}#notice.bad{background:#FFF1F0;color:#9F2525}
+.advanced{border-left:3px solid var(--yp-accent,#0F9D75)}
+@media(max-width:700px){header{padding:10px}main{padding:10px 8px 40px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-shell{max-height:62vh}}
+</style></head>
+<body>
+<header><div class="head"><div><div class="brand">YEMZY PAY · Spreadsheet Workspace</div><div class="muted" id="businessLabel">Loading business…</div></div><a class="btn" href="./bulk-registration.html">← Bulk Registration</a></div></header>
+<main>
+<section class="toolbar">
+<input id="sheetName" maxlength="100" value="Employee spreadsheet" aria-label="Spreadsheet name">
+<button id="newSheet">New spreadsheet</button><button id="addRow" class="primary">+ Add row</button><button id="addTen">+ Add 10 rows</button><button id="removeLast">Remove last row</button>
+<button id="saveDraft" class="primary">Save draft</button><button id="register">Review & register</button>
+<button id="importExcel">Import Excel</button><button id="exportExcel">Export Excel</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
+</section>
+<section class="panel">
+<div class="meta"><span>Plan: <strong id="planName">—</strong></span><span>Rows in sheet: <strong id="rowCount">0</strong></span><span>Maximum: <strong id="capacity">—</strong></span><span>Employees available: <strong id="remaining">Checking…</strong></span></div>
+<div class="muted">Spreadsheet tip: paste a block copied from Excel or Google Sheets into any cell. Scroll horizontally and vertically. Column headings and row numbers stay in place. Only rows containing employee information are validated; completely blank rows are ignored.</div>
+<div id="notice" hidden></div><div id="status" class="status muted" aria-live="polite"></div>
+</section>
+<section class="panel">
+<div class="section-title"><h2>Employee spreadsheet</h2><span class="muted" id="sheetHint">Unsaved spreadsheet</span></div>
+<div class="grid-shell"><table><thead><tr id="headers"></tr></thead><tbody id="grid"></tbody></table></div>
+<p class="muted" style="margin-top:9px">Salary is entered in naira. Working days: 1=Monday … 7=Sunday, comma-separated. Payday timezone defaults to Africa/Lagos.</p>
+</section>
+<section class="panel">
+<div class="section-title"><h2>Saved spreadsheets & import history</h2><button id="refreshHistory">Refresh</button></div><div class="muted">Save as many separate spreadsheets as you need. Reopen a saved draft to continue editing.</div><div class="history" id="history">Loading…</div>
+</section>
+<section class="panel advanced" id="approvalPanel" hidden>
+<div class="section-title"><h2>Business/Enterprise · Import approval inbox</h2><button id="refreshApprovals">Refresh inbox</button></div>
+<div class="muted">Submitted employee imports wait here for the business owner’s decision. Approving an import registers its completed rows.</div><div class="approval-list" id="approvals"></div>
+</section>
+<section class="panel advanced" id="analyticsPanel" hidden>
+<div class="section-title"><h2>Business/Enterprise · Bulk workforce analytics</h2><button id="refreshAnalytics">Refresh analytics</button></div><div class="metrics" id="metrics"></div><div id="monthly" class="muted" style="margin-top:10px"></div>
+</section>
+<section class="panel advanced" id="auditPanel" hidden>
+<div class="section-title"><h2>Business/Enterprise · Bulk import audit history</h2><button id="refreshAudit">Refresh audit</button></div><div class="audit-list" id="audit"></div>
+</section>
+</main>
+<script src="./js/bulk-registration-workspace.js"></script>
+</body></html>
