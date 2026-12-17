@@ -688,11 +688,12 @@
       const employeeRpc = selectedBusiness?.member_role === "owner"
         ? "list_employees_owner"
         : "list_employees_safe";
-      const [employeeResult,summaryResult,entitlementResult,notificationResult]=await Promise.all([
+      const [employeeResult,summaryResult,entitlementResult,notificationResult,permissionResult]=await Promise.all([
         supabase.rpc(employeeRpc,{p_business_id:businessId}),
         supabase.rpc("get_employee_summary",{p_business_id:businessId}),
         supabase.rpc("get_business_entitlements",{p_business_id:businessId}),
-        supabase.rpc("get_my_unread_notification_count",{p_business_id:businessId})
+        supabase.rpc("get_my_unread_notification_count",{p_business_id:businessId}),
+        supabase.rpc("get_my_business_permissions",{p_business_id:businessId})
       ]);
       if(requestId!==dashboardRequestId)return;
       if(employeeResult.error)throw new Error("We couldn't load employees for this business. Please try again.");
@@ -707,8 +708,20 @@
         document.documentElement.dataset.planSource = "server";
       }
       renderTierDashboard(activePlan, selectedBusiness, employees, summary);
-      const overviewConfig=entitlementResult.data?.features?.["payroll.bulk_workspace"]?.config||{};
-      if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!!entitlementResult.error||!overviewConfig.business_overview||overviewConfig.business_overview==="none";
+      const features=entitlementResult.data?.features||{};
+      const overviewConfig=features["payroll.bulk_workspace"]?.config||{};
+      const permissionKeys=new Set(permissionResult.error?[]:(permissionResult.data||[]).map(item=>item.permission_key));
+      const showDrawerLink=(id,visible)=>{const link=document.getElementById(id);if(link)link.hidden=!visible;};
+      const hasOverview=!entitlementResult.error&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
+      if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!hasOverview;
+      showDrawerLink("drawerBulkRegistration",!!features["employees.bulk_import_export"]?.enabled);
+      showDrawerLink("drawerImportApprovals",!!features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"));
+      showDrawerLink("drawerBusinessOverview",hasOverview);
+      showDrawerLink("drawerWorkforceAnalytics",!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view"));
+      const canViewTeam=selectedBusiness?.member_role==="owner"||permissionKeys.has("team.view")||permissionKeys.has("team.manage");
+      showDrawerLink("drawerTeamManagement",canViewTeam);
+      showDrawerLink("drawerActivityLog",selectedBusiness?.member_role==="owner"&&!!features["security.audit_trails"]?.enabled);
+      if(permissionResult.error)console.warn("YEMZY PAY: Team and report navigation permissions unavailable.",permissionResult.error);
       if(entitlementResult.error)console.error("YEMZY PAY: Business Overview entitlement unavailable.",entitlementResult.error);
       if(elements.notificationCountBadge){
         const unreadCount=Number(notificationResult.data||0);
