@@ -52,7 +52,7 @@ function render(){
  ordered.forEach(item=>{
   const card=make("article","control-item approval-item"),main=make("div","control-item-main");
   main.append(make("strong","","Employee import · "+(item.title|| (item.status==="pending"?"Awaiting approval":item.status))));
-  main.append(make("p","",Number(item.row_count||0)+" spreadsheet rows · Submitted "+dateText(item.submitted_at)));
+  main.append(make("p","","Submitted "+dateText(item.submitted_at)+" · Review the saved spreadsheet before deciding."));
   if(item.decided_at)main.append(make("p","","Decision recorded "+dateText(item.decided_at)));
   if(item.decision_reason)main.append(make("p","","Reason: "+item.decision_reason));
   main.append(make("span","control-pill",String(item.status||"unknown").replaceAll("_"," ")));
