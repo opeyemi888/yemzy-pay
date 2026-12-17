@@ -29,6 +29,7 @@
  function columnLetter(index){let n=index+1,out="";while(n){const r=(n-1)%26;out=String.fromCharCode(65+r)+out;n=Math.floor((n-1)/26)}return out}
  function rawSalary(value){return String(value??"").replace(/,/g,"").trim()}
  function formatSalary(value){const raw=rawSalary(value);if(!raw)return "";const parts=raw.split(".");const whole=parts.shift();if(whole!==""&&!/^\d+$/.test(whole))return raw;const grouped=whole===""?"0":Number(whole).toLocaleString("en-NG",{maximumFractionDigits:0});return grouped+(parts.length?"."+parts.join("").slice(0,2):"")}
+ function formatSalaryField(input,value){const raw=rawSalary(value),old=input.value,cursor=input.selectionStart??old.length,digitsBefore=old.slice(0,cursor).replace(/\D/g,"").length,formatted=formatSalary(raw);input.value=formatted;if(document.activeElement===input&&typeof input.setSelectionRange==="function"){let pos=0,digits=0;while(pos<formatted.length&&digits<digitsBefore){if(/\d/.test(formatted[pos]))digits++;pos++}input.setSelectionRange(pos,pos)}}
  function makeRows(count){return Array.from({length:count},()=>defaults({}))}
  function renderHeaders(){
   const row=$("headers");row.replaceChildren();row.appendChild(el("th",{class:"corner"},""));
@@ -390,18 +391,22 @@
   await refreshRemaining();renderHeaders();sheetRows=makeRows(capacity);renderWindow(true);
   await Promise.all([loadHistory(),loadApprovals(),loadAudit(),loadAnalytics(),loadErrorReports(),$("teamPanel").hidden?Promise.resolve():loadTeamPermissions()]);
   $("newSheet").disabled=false;
+  document.body.classList.add("picker-open");
+  if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
  }
  renderHeaders();
- $("newSheet").addEventListener("click",()=>{currentBatch=null;setGridLocked(false);sheetRows=makeRows(capacity);selectedCell={row:0,col:0};selectionAnchor={row:0,col:0};selectedRange=null;gridShell.scrollTop=0;renderWindow(true);$("sheetName").value="";$("sheetName").placeholder="Name this spreadsheet (optional)";$("sheetHint").textContent="New unsaved workbook";notice("");message("New worksheet ready. Save it to keep it in your saved spreadsheets.")});
- $("openWorkbook").addEventListener("click",async()=>{try{await loadHistory();if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","")}catch(e){message(e.message,true)}});
+ $("newSheet").addEventListener("click",()=>{document.body.classList.remove("picker-open");document.body.classList.add("workbook-active");if($("workbookDialog").open)$("workbookDialog").close();currentBatch=null;setGridLocked(false);sheetRows=makeRows(capacity);selectedCell={row:0,col:0};selectionAnchor={row:0,col:0};selectedRange=null;gridShell.scrollTop=0;renderWindow(true);$("sheetName").value="";$("sheetName").placeholder="Name this spreadsheet (optional)";$("sheetHint").textContent="New unsaved workbook";notice("");message("New worksheet ready. Save it to keep it in your saved spreadsheets.")});
+ $("openWorkbook").addEventListener("click",async()=>{try{await loadHistory();document.body.classList.add("picker-open");if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","")}catch(e){message(e.message,true)}});
  $("closeWorkbook").addEventListener("click",()=>$("workbookDialog").close());
+ $("workbookDialog").addEventListener("close",()=>document.body.classList.remove("picker-open"));
+ $("newWorkbookFromPicker").addEventListener("click",()=>$("newSheet").click());
  $("workbookDialog").addEventListener("click",e=>{if(e.target===$("workbookDialog"))$("workbookDialog").close()});
  $("saveDraft").addEventListener("click",()=>saveDraft().catch(e=>message(e.message,true)));
  $("register").addEventListener("click",()=>register().catch(e=>message(e.message,true)));
  $("refreshHistory").addEventListener("click",()=>loadHistory());
- $("history").addEventListener("click",async e=>{const b=e.target.closest("[data-open]");if(!b)return;b.disabled=true;try{await openDraft(b.dataset.open);$("workbookDialog").close()}catch(x){message(x.message,true)}finally{b.disabled=false}});
+ $("history").addEventListener("click",async e=>{const b=e.target.closest("[data-open]");if(!b)return;b.disabled=true;try{await openDraft(b.dataset.open);document.body.classList.add("workbook-active");document.body.classList.remove("picker-open");$("workbookDialog").close()}catch(x){message(x.message,true)}finally{b.disabled=false}});
  gridShell.addEventListener("scroll",()=>renderWindow(),{passive:true});
- $("grid").addEventListener("input",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex),key=columns[c][0],value=key==="salary_naira"?rawSalary(input.value):input.value;sheetRows[r][key]=value;selectedCell={row:r,col:c};$("nameBox").value=columnLetter(c)+(r+1);$("formulaInput").value=key==="salary_naira"?formatSalary(value):value;updateCount()});
+ $("grid").addEventListener("input",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex),key=columns[c][0],value=key==="salary_naira"?rawSalary(input.value):input.value;sheetRows[r][key]=value;if(key==="salary_naira")formatSalaryField(input,value);selectedCell={row:r,col:c};$("nameBox").value=columnLetter(c)+(r+1);$("formulaInput").value=key==="salary_naira"?formatSalary(value):value;updateCount()});
  $("grid").addEventListener("focusout",e=>{const input=e.target.closest("[data-field=\"salary_naira\"]");if(input)input.value=formatSalary(sheetRows[Number(input.dataset.rowIndex)].salary_naira)});
  $("grid").addEventListener("change",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex),key=columns[c][0];sheetRows[r][key]=key==="salary_naira"?rawSalary(input.value):input.value;if(key==="salary_naira")input.value=formatSalary(sheetRows[r][key]);updateCount()});
  $("grid").addEventListener("focusin",e=>{const input=e.target.closest("[data-field]");if(!input||restoringFocus)return;selectedCell={row:Number(input.dataset.rowIndex),col:Number(input.dataset.colIndex)};selectedRange=null;refreshSelection()});
