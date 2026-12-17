@@ -467,6 +467,7 @@
       el("teamInvitationsPanel").hidden = !state.canManage;
       el("teamInvitePanel").hidden = !state.canManage;
       el("teamRolesPanel").hidden = !state.canManageRoles || !state.canCreateCustomRoles;
+      el("teamCustomRolesNotice").hidden = state.canCreateCustomRoles;
       el("teamInviteRole").addEventListener("change", updateInviteScope);
       el("teamInviteForm").addEventListener("submit", createInvitation);
       el("teamCopyInvite").addEventListener("click", copyInvitation);
