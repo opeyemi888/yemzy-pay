@@ -1,0 +1,68 @@
+/* YEMZY PAY plan identities — visual layer only. Entitlements remain backend-controlled. */
+:root{
+ --yp-accent:#0F9D75;--yp-accent-strong:#0C7F5E;--yp-accent-soft:#E5F6EF;
+ --yp-page:#F4F7FA;--yp-surface:#FFFFFF;--yp-surface-alt:#F8FAFC;
+ --yp-ink:#263445;--yp-heading:#142B4A;--yp-muted:#64748B;--yp-line:#E2E8F0;
+ --yp-focus:rgba(15,157,117,.18);--yp-shadow:0 10px 28px rgba(20,43,74,.07);
+}
+html[data-plan="free"][data-theme="dark"]{
+ --yp-page:#0F1724;--yp-surface:#172233;--yp-surface-alt:#1D2B3F;--yp-ink:#E7EDF5;
+ --yp-heading:#F4F7FB;--yp-muted:#A6B4C6;--yp-line:#2B3A4F;--yp-accent-soft:#15392F;
+ --yp-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+html[data-plan="starter"]{
+ --yp-accent:#168B70;--yp-accent-strong:#0F725B;--yp-accent-soft:#DDF5EC;
+ --yp-page:#F1FAF6;--yp-surface:#FFFFFF;--yp-surface-alt:#F5FBF8;
+ --yp-ink:#233A35;--yp-heading:#174B3D;--yp-muted:#627D74;--yp-line:#D9EDE4;
+ --yp-shadow:0 12px 30px rgba(22,139,112,.09);
+}
+html[data-plan="starter"][data-theme="dark"]{
+ --yp-page:#0D1D1A;--yp-surface:#142923;--yp-surface-alt:#1B352D;
+ --yp-ink:#E3F2EC;--yp-heading:#F0FBF6;--yp-muted:#A6C2B6;--yp-line:#29483D;
+ --yp-accent:#58C9A5;--yp-accent-strong:#36A985;--yp-accent-soft:#1C4739;
+ --yp-shadow:0 14px 34px rgba(0,0,0,.24);
+}
+html[data-plan="professional"]{
+ --yp-accent:#168D78;--yp-accent-strong:#0D7565;--yp-accent-soft:#E1F0F0;
+ --yp-page:#F2F6FB;--yp-surface:#FFFFFF;--yp-surface-alt:#EAF0F7;
+ --yp-ink:#24364B;--yp-heading:#142B4A;--yp-muted:#63758B;--yp-line:#D8E2EE;
+ --yp-shadow:0 14px 34px rgba(20,43,74,.1);
+}
+html[data-plan="professional"][data-theme="dark"]{
+ --yp-page:#091321;--yp-surface:#111F31;--yp-surface-alt:#172A41;
+ --yp-ink:#E7EEF7;--yp-heading:#F4F8FD;--yp-muted:#A5B5C9;--yp-line:#2A3E57;
+ --yp-accent:#48C7A2;--yp-accent-strong:#26A984;--yp-accent-soft:#163D36;
+ --yp-shadow:0 16px 38px rgba(0,0,0,.28);
+}
+html[data-plan="business"]{
+ --yp-accent:#13856F;--yp-accent-strong:#0C6B5B;--yp-accent-soft:#E5F0EF;
+ --yp-page:#EEF3F8;--yp-surface:#FFFFFF;--yp-surface-alt:#E8EEF5;
+ --yp-ink:#243449;--yp-heading:#10243D;--yp-muted:#62748A;--yp-line:#D5DFEA;
+ --yp-shadow:0 16px 38px rgba(16,36,61,.11);
+}
+html[data-plan="business"][data-theme="dark"]{
+ --yp-page:#07111F;--yp-surface:#101D2D;--yp-surface-alt:#17283C;
+ --yp-ink:#E7EDF5;--yp-heading:#F7F9FC;--yp-muted:#A8B6C8;--yp-line:#2B3B50;
+ --yp-accent:#55C5A2;--yp-accent-strong:#2AA783;--yp-accent-soft:#173B35;
+ --yp-shadow:0 18px 42px rgba(0,0,0,.3);
+}
+/* Map the shared design tokens used by the existing pages. */
+html[data-plan] body{background:var(--yp-page);color:var(--yp-ink);transition:background-color .28s ease,color .22s ease}
+html[data-plan] :is(.app,.main-content,.main-area,.page-content,.settings-page){color:var(--yp-ink)}
+html[data-plan] :is(.stat-card,.employee-card,.settings-section,.settings-feature,.auth-card,.setup-card,.card,.panel,.content-card){
+ background:var(--yp-surface);border-color:var(--yp-line);box-shadow:var(--yp-shadow)
+}
+html[data-plan] :is(h1,h2,h3,.page-heading h1,.page-intro h1){color:var(--yp-heading)}
+html[data-plan] :is(p,.page-heading p,.page-intro p,.muted,.business-label){color:var(--yp-muted)}
+html[data-plan] :is(button,.btn,.primary-button,.add-button,.action-button):not(.appearance-choice){
+ transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease
+}
+html[data-plan] :is(.btn-primary,.primary-button,.add-button,.action-button){background:var(--yp-accent);border-color:var(--yp-accent);color:#fff}
+html[data-plan] :is(input,select,textarea){border-color:var(--yp-line);background:var(--yp-surface);color:var(--yp-ink)}
+html[data-plan] :is(input,select,textarea):focus{border-color:var(--yp-accent);box-shadow:0 0 0 3px var(--yp-focus)}
+html[data-plan="professional"] .welcome-card,html[data-plan="business"] .welcome-card{
+ background:linear-gradient(118deg,#10243D,#1B3A5C);border:1px solid rgba(111,157,198,.24)
+}
+html[data-plan="starter"] .welcome-card{background:linear-gradient(118deg,#145A49,#168B70)}
+html[data-plan="free"] .welcome-card{background:#142B4A}
+@media(prefers-reduced-motion:reduce){html[data-plan] *,html[data-plan] *::before,html[data-plan] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
