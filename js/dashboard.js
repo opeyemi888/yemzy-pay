@@ -715,7 +715,8 @@
       const hasOverview=!entitlementResult.error&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
       if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!hasOverview;
       showDrawerLink("drawerBulkRegistration",!!features["employees.bulk_import_export"]?.enabled);
-      showDrawerLink("drawerImportApprovals",!!features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"));
+      const canApproveImports = ["employees.bulk_import.approve","employees.manage","salary.manage","salary.view"].every(key=>permissionKeys.has(key));
+      showDrawerLink("drawerImportApprovals",!!features["employees.bulk_approval_workflow"]?.enabled&&canApproveImports);
       showDrawerLink("drawerBusinessOverview",hasOverview);
       showDrawerLink("drawerWorkforceAnalytics",!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view"));
       showDrawerLink("drawerPayrollReports",selectedBusiness?.member_role==="owner"&&!!overviewConfig.financial_reports&&overviewConfig.financial_reports!=="none");
