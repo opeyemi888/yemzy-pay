@@ -34,7 +34,9 @@ async function init(){
   };
   let visible=0;
   document.querySelectorAll("[data-tool]").forEach(card=>{const allowed=!!rules[card.dataset.tool];card.hidden=!allowed;if(allowed)visible++});
+  document.querySelectorAll(".tool-group").forEach(group=>{group.hidden=!Array.from(group.querySelectorAll("[data-tool]")).some(card=>!card.hidden);});
   $("toolsEmpty").classList.toggle("show",visible===0);
+  $("toolsGrid").hidden=visible===0;
   status("You're in "+(e?.plan_name||"your business")+" workspace","Showing "+visible+" tool"+(visible===1?"":"s")+" available to your plan and role.");
  }catch(error){status("Business tools unavailable",error.message||"We couldn't confirm your access.",true);$("toolsGrid").hidden=true;}
 }
