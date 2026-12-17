@@ -4,6 +4,7 @@ const KEY="yemzy_pay_selected_business_id";
 const statusBox=document.getElementById("approvalStatus");
 const content=document.getElementById("approvalContent");
 let supabase=null,businessId=null,rows=[];
+const reviewedBatchIds=new Set();
 const $=id=>document.getElementById(id);
 function status(title,message,isError=false){
  statusBox.hidden=false;content.hidden=true;statusBox.replaceChildren();
@@ -19,6 +20,28 @@ function make(tag,className,text){
  const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;
 }
 function dateText(value){const d=new Date(value);return Number.isNaN(d.getTime())?"Date unavailable":d.toLocaleString();}
+function salaryText(kobo){return kobo===null||kobo===undefined?"—":new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(kobo)/100);}
+function previewTable(data){
+ const box=make("div","approval-preview");
+ const heading=make("div","approval-preview-heading");
+ heading.append(make("strong","",data.title||"Employee spreadsheet"));
+ heading.append(make("p","","Review "+Number(data.row_count||0)+" employee rows before making a decision. Full bank account numbers are never shown."));
+ box.append(heading);
+ const wrap=make("div","control-table-wrap approval-preview-table"),table=make("table","control-table");
+ const thead=make("thead",""),headRow=make("tr","");
+ ["Row","Employee","Email / phone","Job / department","Salary","Pay schedule","Bank details"].forEach(label=>headRow.append(make("th","",label)));
+ thead.append(headRow);table.append(thead);
+ const tbody=make("tbody","");
+ (data.rows||[]).forEach(row=>{
+  const tr=make("tr","");
+  const frequency=row.pay_frequency==="custom"?[row.custom_interval_value,row.custom_interval_unit].filter(Boolean).join(" "):String(row.pay_frequency||"—").replaceAll("_"," ");
+  const bank=[row.bank_name,row.bank_account_name,row.bank_account_last4?"•••• "+row.bank_account_last4:null].filter(Boolean).join(" · ")||"Not supplied";
+  [row.row_number,row.full_name||"—",[row.email,row.phone].filter(Boolean).join(" · ")||"—",[row.job_title,row.department].filter(Boolean).join(" · ")||"—",salaryText(row.salary_kobo),frequency,bank].forEach(value=>tr.append(make("td","",String(value??"—"))));
+  tbody.append(tr);
+ });
+ if(!(data.rows||[]).length){const tr=make("tr","");const td=make("td","","No employee rows were found in this submission.");td.colSpan=7;tr.append(td);tbody.append(tr);}
+ table.append(tbody);wrap.append(table);box.append(wrap);return box;
+}
 function render(){
  $("pendingCount").textContent=rows.filter(x=>x.status==="pending").length;
  $("approvedCount").textContent=rows.filter(x=>x.status==="approved").length;
@@ -27,18 +50,19 @@ function render(){
  const ordered=[...rows].sort((a,b)=>(a.status==="pending"?0:1)-(b.status==="pending"?0:1)||new Date(b.submitted_at)-new Date(a.submitted_at));
  if(!ordered.length){host.append(make("div","control-empty","There are no import submissions yet."));return;}
  ordered.forEach(item=>{
-  const card=make("article","control-item"),main=make("div","control-item-main");
-  main.append(make("strong", "", item.status==="pending"?"Employee import awaiting approval":"Employee import · "+item.status));
+  const card=make("article","control-item approval-item"),main=make("div","control-item-main");
+  main.append(make("strong","","Employee import · "+(item.title|| (item.status==="pending"?"Awaiting approval":item.status))));
   main.append(make("p","",Number(item.row_count||0)+" spreadsheet rows · Submitted "+dateText(item.submitted_at)));
-  if(item.decided_at)main.append(make("p","", "Decision recorded "+dateText(item.decided_at)));
-  if(item.decision_reason)main.append(make("p","", "Reason: "+item.decision_reason));
+  if(item.decided_at)main.append(make("p","","Decision recorded "+dateText(item.decided_at)));
+  if(item.decision_reason)main.append(make("p","","Reason: "+item.decision_reason));
   main.append(make("span","control-pill",String(item.status||"unknown").replaceAll("_"," ")));
   card.append(main);
   if(item.status==="pending"){
    const actions=make("div","control-item-actions");
-   const approve=make("button","control-button primary","Approve & register");approve.type="button";approve.dataset.batch=item.batch_id;approve.dataset.decision="approve";
-   const reject=make("button","control-button danger","Reject");reject.type="button";reject.dataset.batch=item.batch_id;reject.dataset.decision="reject";
-   actions.append(approve,reject);card.append(actions);
+   const review=make("button","control-button","Review spreadsheet");review.type="button";review.dataset.batch=item.batch_id;review.dataset.review="true";
+   const approve=make("button","control-button primary","Approve & register");approve.type="button";approve.dataset.batch=item.batch_id;approve.dataset.decision="approve";approve.disabled=true;
+   const reject=make("button","control-button danger","Reject");reject.type="button";reject.dataset.batch=item.batch_id;reject.dataset.decision="reject";reject.disabled=true;
+   actions.append(review,approve,reject);card.append(actions);
   }
   host.append(card);
  });
@@ -64,10 +88,27 @@ async function load(){
 }
 async function refresh(){
  const {data,error}=await supabase.rpc("list_bulk_employee_import_approvals",{p_business_id:businessId});if(error)throw error;
- rows=Array.isArray(data)?data:[];render();
+ reviewedBatchIds.clear();rows=Array.isArray(data)?data:[];render();
+}
+async function preview(batch,button){
+ const card=button.closest(".approval-item");
+ const existing=card.querySelector(".approval-preview");
+ if(existing){existing.hidden=!existing.hidden;button.textContent=existing.hidden?"Show preview":"Hide preview";return;}
+ button.disabled=true;button.textContent="Loading preview…";
+ try{
+  const {data,error}=await supabase.rpc("get_bulk_employee_import_approval_preview",{p_business_id:businessId,p_batch_id:batch});
+  if(error)throw error;
+  const box=previewTable(data||{});
+  const actions=card.querySelector(".control-item-actions");card.insertBefore(box,actions);
+  reviewedBatchIds.add(batch);
+  card.querySelector('[data-decision="approve"]').disabled=false;
+  card.querySelector('[data-decision="reject"]').disabled=false;
+  button.disabled=false;button.textContent="Hide preview";
+ }catch(e){note(e.message||"The spreadsheet preview could not be loaded.",true);button.disabled=false;button.textContent="Review spreadsheet";}
 }
 async function decide(batch,decision,button){
- if(decision==="approve"&&!window.confirm("Approve this spreadsheet and register its valid employee rows?"))return;
+ if(!reviewedBatchIds.has(batch)){note("Review the spreadsheet before approving or rejecting it.",true);return;}
+ if(decision==="approve"&&!window.confirm("Approve this reviewed spreadsheet and register its valid employee rows?"))return;
  let reason="";
  if(decision==="reject"){
   reason=window.prompt("Enter a reason for rejecting this import (at least 8 characters):");
@@ -84,6 +125,8 @@ async function decide(batch,decision,button){
 }
 $("refreshApprovals").addEventListener("click",()=>refresh().catch(e=>note(e.message,true)));
 $("approvalList").addEventListener("click",e=>{
+ const reviewButton=e.target.closest("button[data-batch][data-review]");
+ if(reviewButton){preview(reviewButton.dataset.batch,reviewButton);return;}
  const button=e.target.closest("button[data-batch][data-decision]");if(!button)return;
  decide(button.dataset.batch,button.dataset.decision,button);
 });
