@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090F18">
+  <title>Choose your plan | YEMZY PAY</title>
+  <link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/subscription.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/auth.js" defer></script><script src="./js/subscription.js" defer></script>
+</head>
+<body>
+  <main class="sub-shell">
+    <header class="sub-top"><a class="brand" href="dashboard.html"><img src="./assets/yemzy-logo-dark.svg" alt=""><span>YEMZY <b>PAY</b></span></a><button id="closeSubscription" class="close-btn" type="button">× <span>Close</span></button></header>
+    <section class="intro"><span class="eyebrow">PLANS THAT GROW WITH YOUR BUSINESS</span><h1>Choose how you <em>work smarter.</em></h1><p>Clear pricing. Powerful payroll tools. One place to manage your workforce.</p></section>
+    <div class="billing-wrap"><div class="billing-switch" role="group" aria-label="Billing period">
+      <button data-period="daily">Daily</button><button data-period="weekly">Weekly</button><button data-period="monthly" class="active">Monthly</button><button data-period="yearly">Annually <small>Save 2 months</small></button>
+    </div><p id="billingHint">Flexible monthly billing. Cancel before your next renewal.</p></div>
+    <section id="planGrid" class="plan-grid" aria-live="polite"><div class="loading">Loading your plans securely…</div></section>
+    <section class="compare"><div><span class="eyebrow">MAKE THE RIGHT CHOICE</span><h2>Built for every stage of business.</h2><p>Every plan is backed by the same secure YEMZY PAY foundation. Your selected plan determines your business access and allowances.</p></div><div class="compare-points"><p>✓ Your employee and payroll records stay yours.</p><p>✓ Change plans as your business grows.</p><p>✓ Plan restrictions are enforced by our backend.</p><p>✓ No paid features unlock until payment is verified.</p></div></section>
+    <footer>YEMZY PAY · Payroll. Simplified. <span>Prices in Nigerian naira (₦).</span></footer>
+    <div id="subNotice" class="notice" role="status" hidden></div>
+  </main>
+</body>
+</html>
