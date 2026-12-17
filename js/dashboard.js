@@ -396,17 +396,14 @@
 
   function updateStatistics(employees, summary) {
     const selectedBusiness = businesses.find((business) => business.business_id === selectedBusinessId);
-    const monthlyEmployees = employees.filter(employee => employee.status === "active" && employee.pay_frequency === "monthly");
-    const monthlySalaryKobo = monthlyEmployees.reduce((total, employee) => {
-      try { return total + BigInt(String(employee.salary_kobo).trim()); } catch { return total; }
-    }, 0n);
     const available = summary && typeof summary === "object";
+    const monthlySalaryKobo = available ? String(summary.monthly_salary_kobo || 0) : null;
     const totalEmployees = available ? Number(summary.total_count || 0) : null;
     const activeEmployees = available ? Number(summary.active_count || 0) : null;
     const inactiveEmployees = available ? Number(summary.inactive_count || 0) + Number(summary.archived_count || 0) : null;
     const values = [
       available ? totalEmployees.toLocaleString("en-NG") : "—",
-      selectedBusiness?.member_role === "owner" ? formatNairaFromKobo(monthlySalaryKobo) : "Private",
+      selectedBusiness?.member_role === "owner" ? (available ? formatNairaFromKobo(monthlySalaryKobo) : "—") : "Private",
       available ? activeEmployees.toLocaleString("en-NG") : "—",
       available ? inactiveEmployees.toLocaleString("en-NG") : "—"
     ];
