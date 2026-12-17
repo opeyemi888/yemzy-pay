@@ -163,6 +163,11 @@
     }
     .search-input::placeholder { color:#94A3B8; }
     .filters { display:flex;align-items:center;gap:7px;flex-wrap:wrap; }
+    .advanced-filters { display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:11px; }
+    .advanced-filters[hidden] { display:none; }
+    .advanced-filters select { width:100%;min-height:39px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--text);font-size:11px;outline:none; }
+    .advanced-filters select:focus { border-color:var(--emerald);box-shadow:0 0 0 3px rgba(15,157,117,.09); }
+    .advanced-filter-note { grid-column:1/-1;color:var(--muted);font-size:10px; }
     .filter-button {
       min-height:35px;padding:0 13px;border:1px solid var(--border);
       border-radius:7px;background:var(--white);color:var(--muted);
@@ -525,6 +530,28 @@
               <button class="filter-button" type="button" data-filter="archived" aria-pressed="false" disabled hidden>Archived</button>
             </div>
           </div>
+          <div class="advanced-filters" id="advancedEmployeeFilters" hidden aria-label="Advanced employee filters">
+            <select id="payFrequencyFilter" aria-label="Filter by payment schedule">
+              <option value="">All payment schedules</option>
+              <option value="daily">Daily paid</option>
+              <option value="weekly">Weekly paid</option>
+              <option value="monthly">Monthly paid</option>
+              <option value="quarterly">Quarterly paid</option>
+              <option value="custom">Custom schedule</option>
+            </select>
+            <select id="departmentFilter" aria-label="Filter by department"><option value="">All departments</option></select>
+            <select id="employmentTypeFilter" aria-label="Filter by employment type"><option value="">All employment types</option></select>
+            <select id="jobTitleFilter" aria-label="Filter by job title"><option value="">All job titles</option></select>
+            <select id="employeeSort" aria-label="Sort employees">
+              <option value="newest">Newest registrations</option>
+              <option value="oldest">Oldest registrations</option>
+              <option value="name_asc">Name: A to Z</option>
+              <option value="name_desc">Name: Z to A</option>
+              <option value="salary_desc">Highest salary</option>
+              <option value="salary_asc">Lowest salary</option>
+            </select>
+            <p class="advanced-filter-note">Combine filters to narrow your employee list. Options are based on your registered employee records.</p>
+          </div>
         </div>
         <div class="employee-list" id="employeeList" aria-live="polite">
           <div class="loading-state">Loading your employee directory...</div>
@@ -592,7 +619,13 @@
       const directoryPagination = document.getElementById("directoryPagination");
       const directoryPaginationButton = document.getElementById("directoryPaginationButton");
       const toast = document.getElementById("toast");
-      const filterButtons = document.querySelectorAll(".filter-button");
+      const filterButtons = document.querySelectorAll(".filters [data-filter]");
+      const advancedEmployeeFilters = document.getElementById("advancedEmployeeFilters");
+      const payFrequencyFilter = document.getElementById("payFrequencyFilter");
+      const departmentFilter = document.getElementById("departmentFilter");
+      const employmentTypeFilter = document.getElementById("employmentTypeFilter");
+      const jobTitleFilter = document.getElementById("jobTitleFilter");
+      const employeeSort = document.getElementById("employeeSort");
       const archivedFilterButton = document.querySelector('[data-filter="archived"]');
       const archiveDialog = document.getElementById("archiveDialog");
       const archiveForm = document.getElementById("archiveForm");
@@ -606,6 +639,8 @@
       let employeeSummary = null;
       let employeeSummaryRequestId = 0;
       let currentFilter = "all";
+      let currentSort = "newest";
+      let advancedFiltersEnabled = false;
       let visibleEmployeeCount = 5;
       let showingArchived = false;
       let pendingArchiveEmployee = null;
@@ -715,25 +750,39 @@
         updateStatistics();
         const searchTerm = employeeSearch.value.trim().toLowerCase();
         const sourceEmployees = showingArchived ? archivedEmployees : employees;
-        const filteredEmployees = sourceEmployees
-          .map((employee, originalIndex) => ({ employee, originalIndex }))
-          .sort((a, b) => {
-            const aTime = Date.parse(a.employee.created_at || "");
-            const bTime = Date.parse(b.employee.created_at || "");
-            const aValid = Number.isFinite(aTime);
-            const bValid = Number.isFinite(bTime);
-            if (aValid && bValid && aTime !== bTime) return bTime - aTime;
-            if (aValid !== bValid) return aValid ? -1 : 1;
-            const aId = String(a.employee.id || "");
-            const bId = String(b.employee.id || "");
-            return aId && bId ? aId.localeCompare(bId) : a.originalIndex - b.originalIndex;
-          })
-          .map(item => item.employee)
-          .filter(employee => {
-            const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
-            const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
-            return matchesFilter && searchableText.includes(searchTerm);
-          });
+        const selectedFrequency = advancedFiltersEnabled ? payFrequencyFilter.value : "";
+        const selectedDepartment = advancedFiltersEnabled ? departmentFilter.value.toLowerCase() : "";
+        const selectedEmploymentType = advancedFiltersEnabled ? employmentTypeFilter.value.toLowerCase() : "";
+        const selectedJobTitle = advancedFiltersEnabled ? jobTitleFilter.value.toLowerCase() : "";
+        const filteredEmployees = sourceEmployees.filter(employee => {
+          const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
+          const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
+          const matchesFrequency = !selectedFrequency || String(employee.pay_frequency || "").toLowerCase() === selectedFrequency;
+          const matchesDepartment = !selectedDepartment || String(employee.department || "").trim().toLowerCase() === selectedDepartment;
+          const matchesEmploymentType = !selectedEmploymentType || String(employee.employment_type || "").trim().toLowerCase() === selectedEmploymentType;
+          const matchesJobTitle = !selectedJobTitle || String(employee.job_title || "").trim().toLowerCase() === selectedJobTitle;
+          return matchesFilter && matchesFrequency && matchesDepartment && matchesEmploymentType && matchesJobTitle && searchableText.includes(searchTerm);
+        });
+        filteredEmployees.sort((a, b) => {
+          const aTime = Date.parse(a.created_at || ""), bTime = Date.parse(b.created_at || "");
+          const aValid = Number.isFinite(aTime), bValid = Number.isFinite(bTime);
+          const aId = String(a.id || ""), bId = String(b.id || "");
+          const stableTie = aId && bId ? aId.localeCompare(bId) : 0;
+          const aName = String(a.full_name || "").toLocaleLowerCase();
+          const bName = String(b.full_name || "").toLocaleLowerCase();
+          if (currentSort === "name_asc") return aName.localeCompare(bName) || stableTie;
+          if (currentSort === "name_desc") return bName.localeCompare(aName) || stableTie;
+          if (currentSort === "salary_desc" || currentSort === "salary_asc") {
+            const aSalary = a.salary_kobo == null ? null : Number(a.salary_kobo);
+            const bSalary = b.salary_kobo == null ? null : Number(b.salary_kobo);
+            const aHasSalary = Number.isFinite(aSalary), bHasSalary = Number.isFinite(bSalary);
+            if (aHasSalary !== bHasSalary) return aHasSalary ? -1 : 1;
+            if (aHasSalary && bHasSalary && aSalary !== bSalary) return currentSort === "salary_desc" ? bSalary - aSalary : aSalary - bSalary;
+          }
+          if (aValid && bValid && aTime !== bTime) return currentSort === "oldest" ? aTime - bTime : bTime - aTime;
+          if (aValid !== bValid) return aValid ? -1 : 1;
+          return stableTie;
+        });
 
         if (filteredEmployees.length === 0) {
           directoryCount.textContent = `0 ${showingArchived ? "archived " : ""}employees`;
@@ -785,12 +834,39 @@
         bulkToolsMessage.textContent=text||"";
         bulkToolsMessage.classList.toggle("error",!!isError);
       }
+      function populateDynamicFilter(select, values, placeholder) {
+        if (!select) return;
+        const previous = select.value;
+        const uniqueValues = [...new Set(values.map(value => String(value || "").trim()).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b));
+        select.replaceChildren(new Option(placeholder, ""));
+        uniqueValues.forEach(value => select.add(new Option(value, value.toLowerCase())));
+        if (uniqueValues.some(value => value.toLowerCase() === previous)) select.value = previous;
+      }
+      function refreshAdvancedFilterOptions() {
+        const records = showingArchived ? archivedEmployees : employees;
+        populateDynamicFilter(departmentFilter, records.map(employee => employee.department), "All departments");
+        populateDynamicFilter(employmentTypeFilter, records.map(employee => employee.employment_type), "All employment types");
+        populateDynamicFilter(jobTitleFilter, records.map(employee => employee.job_title), "All job titles");
+      }
       async function refreshBulkToolsAccess(){
-        if(!bulkTools||selectedBusiness?.member_role!=="owner"){if(bulkTools)bulkTools.hidden=true;return;}
+        if(!selectedBusiness){if(bulkTools)bulkTools.hidden=true;advancedFiltersEnabled=false;advancedEmployeeFilters.hidden=true;return;}
         const {data,error}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedBusiness.business_id});
-        const enabled=!error&&data?.features?.["employees.bulk_import_export"]?.enabled===true;
-        bulkTools.hidden=!enabled;
-        if(error)console.warn("Bulk employee tools entitlement could not be checked:",error);
+        // This existing entitlement is assigned only to Professional and Business plans.
+        // Reuse the server-resolved plan entitlement rather than trusting local plan labels.
+        advancedFiltersEnabled=!error&&data?.features?.["employees.bulk_import_export"]?.enabled===true;
+        advancedEmployeeFilters.hidden=!advancedFiltersEnabled;
+        if(!advancedFiltersEnabled){
+          payFrequencyFilter.value="";
+          departmentFilter.value="";
+          employmentTypeFilter.value="";
+          jobTitleFilter.value="";
+          employeeSort.value="newest";
+          currentSort="newest";
+        }
+        const bulkEnabled=selectedBusiness.member_role==="owner"&&advancedFiltersEnabled;
+        if(bulkTools)bulkTools.hidden=!bulkEnabled;
+        if(error)console.warn("Employee plan entitlements could not be checked:",error);
       }
       function csvEscape(value){
         const text=value===null||value===undefined?"":String(value);
@@ -872,6 +948,7 @@
           return;
         }
         archivedEmployees = Array.isArray(data) ? data : [];
+        refreshAdvancedFilterOptions();
         enableDirectoryControls(true);
         renderEmployees();
       }
@@ -930,6 +1007,7 @@
         if (requestId !== loadRequest) return;
         if (error) { console.error("Employee directory error:", error); setError("We couldn't load employees. Please try again."); return; }
         employees = Array.isArray(data) ? data : [];
+        refreshAdvancedFilterOptions();
         updateStatistics();
         enableDirectoryControls(true);
         renderEmployees();
@@ -1036,6 +1114,17 @@
         }
       }
       employeeSearch.addEventListener("input", () => {
+        visibleEmployeeCount = 5;
+        renderEmployees();
+      });
+      [payFrequencyFilter, departmentFilter, employmentTypeFilter, jobTitleFilter].forEach(select => {
+        select.addEventListener("change", () => {
+          visibleEmployeeCount = 5;
+          renderEmployees();
+        });
+      });
+      employeeSort.addEventListener("change", () => {
+        currentSort = advancedFiltersEnabled ? employeeSort.value : "newest";
         visibleEmployeeCount = 5;
         renderEmployees();
       });
