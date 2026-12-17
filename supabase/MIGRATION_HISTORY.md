@@ -528,6 +528,8 @@ The Development Supabase project received the following applied migrations for t
 - `20261217212119_include_payroll_change_details_in_business_audit_feed`
 - `20261217212244_align_custom_hour_interval_constraint`
 - `20261217212348_include_actor_names_in_business_audit_feed`
+- `20261217212423_require_salary_view_for_spreadsheet_operations`
+- `20261217212436_require_salary_view_for_bulk_registration_rpc`
 
 ### Behaviour and security now applied
 
@@ -543,7 +545,7 @@ The Development Supabase project received the following applied migrations for t
 
 ### Migration source reconciliation warning
 
-The live Development database currently reports 137 applied migration ledger rows, while the Development repository contains 122 SQL migration files. The current version comparison identifies 22 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
+The live Development database currently reports 139 applied migration ledger rows, while the Development repository contains 124 SQL migration files. The current version comparison identifies 22 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
 
 
 ### Follow-up integrity and spreadsheet supply-chain hardening
@@ -556,3 +558,5 @@ The live Development database currently reports 137 applied migration ledger row
 - The employee custom-pay interval check now accepts hours, matching the existing numeric limits and frontend validation for custom schedules.
 
 - The Business audit feed now resolves the responsible user's profile name/email so the audit timeline identifies who performed each recorded action.
+
+- Spreadsheet save, resume, submission, approval and final registration RPCs require salary-view permission in addition to their relevant employee/salary-management permissions. This prevents a manager with limited salary visibility from bypassing the UI and reading or registering protected salary/bank data.
