@@ -583,6 +583,88 @@
     }
   }
 
+  function renderTierDashboard(plan, selectedBusiness, employees, summary) {
+    const root = document.getElementById("dashboard-content");
+    if (!root) return;
+    let workspace = document.getElementById("tierWorkspace");
+    if (plan !== "professional" && plan !== "business") {
+      workspace?.remove();
+      root.classList.remove("tier-dashboard-active");
+      ["#businessOverviewCard", ".stats-grid", ".main-grid"].forEach(selector => {
+        const node = root.querySelector(selector);
+        if (node) node.hidden = false;
+      });
+      return;
+    }
+    if (!workspace) {
+      workspace = document.createElement("section");
+      workspace.id = "tierWorkspace";
+      workspace.className = "tier-workspace";
+      workspace.setAttribute("aria-label", plan === "business" ? "Business executive dashboard" : "Professional workforce dashboard");
+      root.appendChild(workspace);
+    }
+    root.classList.add("tier-dashboard-active");
+    ["#businessOverviewCard", ".stats-grid", ".main-grid"].forEach(selector => {
+      const node = root.querySelector(selector);
+      if (node) node.hidden = true;
+    });
+
+    const isBusiness = plan === "business";
+    const total = summary && Number.isFinite(Number(summary.total_count)) ? Number(summary.total_count) : null;
+    const active = summary && Number.isFinite(Number(summary.active_count)) ? Number(summary.active_count) : null;
+    const inactive = summary && Number.isFinite(Number(summary.inactive_count)) ? Number(summary.inactive_count) + Number(summary.archived_count || 0) : null;
+    const salary = summary && summary.monthly_salary_kobo !== undefined ? formatNairaFromKobo(summary.monthly_salary_kobo) : "—";
+    const ratio = total && active !== null ? Math.max(0, Math.min(100, Math.round(active / total * 100))) : 0;
+    const verification = selectedBusiness?.verification_status === "verified" ? "Verified" : (selectedBusiness?.verification_status || "Unverified").replaceAll("_", " ");
+    workspace.innerHTML = isBusiness ? `
+      <header class="tier-head"><div><div class="tier-kicker">YEMZY PAY · BUSINESS EXECUTIVE</div><h1>Executive workspace</h1><p>Oversight of your selected business, workforce and payroll commitments — using authorised business records.</p></div><span class="tier-date">BUSINESS PLAN</span></header>
+      <section class="tier-executive"><div class="tier-kicker">EXECUTIVE OVERVIEW</div><h2></h2><p>One considered view of your workforce, payroll commitments and business controls.</p><div class="tier-executive-meta"><span>Business verification</span><span class="tier-status-pill" id="tierVerification"></span></div></section>
+      <div class="tier-kpis"><article class="tier-kpi"><div class="tier-kpi-label">Workforce</div><div class="tier-kpi-value" id="tierTotal">—</div><div class="tier-kpi-note">Employee records in this business</div></article><article class="tier-kpi"><div class="tier-kpi-label">Active employees</div><div class="tier-kpi-value" id="tierActive">—</div><div class="tier-kpi-note">Currently active workforce</div></article><article class="tier-kpi"><div class="tier-kpi-label">Monthly salary commitment</div><div class="tier-kpi-value" id="tierSalary">—</div><div class="tier-kpi-note">Based on current salary records, not payments made</div></article></div>
+      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce composition</h2><span>Current records</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>People in your business</h2><a href="employees.html" class="see-all">Open directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Business controls</h2><span>Current status</span></div><div class="tier-control"><strong>Verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll preparation</strong><span>Subject to access checks</span></div><div class="tier-control"><strong>Payroll approval &amp; release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" href="payroll.html">Payroll workspace</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="settings.html">Administration</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>` : `
+      <header class="tier-head"><div><div class="tier-kicker">YEMZY PAY · PROFESSIONAL</div><h1>Workforce performance</h1><p>A focused view of employee strength and monthly salary commitments, designed to support day-to-day management.</p></div><span class="tier-date">PROFESSIONAL</span></header>
+      <div class="tier-kpis"><article class="tier-kpi"><div class="tier-kpi-label">Total employees</div><div class="tier-kpi-value" id="tierTotal">—</div><div class="tier-kpi-note">Employee records in this business</div></article><article class="tier-kpi"><div class="tier-kpi-label">Active workforce</div><div class="tier-kpi-value" id="tierActive">—</div><div class="tier-kpi-note">Currently active employees</div></article><article class="tier-kpi"><div class="tier-kpi-label">Monthly salary commitment</div><div class="tier-kpi-value" id="tierSalary">—</div><div class="tier-kpi-note">Current salary records, not payments made</div></article></div>
+      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce distribution</h2><span>Live employee summary</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>Recent team members</h2><a href="employees.html" class="see-all">View directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Payroll &amp; reporting</h2><span>Workspace</span></div><div class="tier-control"><strong>Monthly salary commitment</strong><span id="tierSalaryAside"></span></div><div class="tier-control"><strong>Business verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" href="payroll.html">Open payroll</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="employees.html">Employees</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>`;
+    const set = (id, value) => { const node = workspace.querySelector("#" + id); if (node) node.textContent = value; };
+    set("tierTotal", total === null ? "—" : total.toLocaleString("en-NG"));
+    set("tierActive", active === null ? "—" : active.toLocaleString("en-NG"));
+    set("tierSalary", salary);
+    set("tierSalaryAside", salary);
+    set("tierRatio", total && active !== null ? ratio + "%" : "—");
+    set("tierActiveLegend", active === null ? "—" : active.toLocaleString("en-NG"));
+    set("tierInactiveLegend", inactive === null ? "—" : inactive.toLocaleString("en-NG"));
+    set("tierVerification", verification.toUpperCase());
+    set("tierVerificationText", verification);
+    set("tierReleaseText", selectedBusiness?.verification_status === "verified" ? "Verification complete" : "Locked pending verification");
+    const title = workspace.querySelector(".tier-executive h2");
+    if (title) title.textContent = selectedBusiness?.business_name || "Your business";
+    const activeBar = workspace.querySelector("#tierActiveBar");
+    const inactiveBar = workspace.querySelector("#tierInactiveBar");
+    if (activeBar) activeBar.style.width = ratio + "%";
+    if (inactiveBar) inactiveBar.style.width = total && inactive !== null ? Math.max(0, Math.min(100, 100 - ratio)) + "%" : "0%";
+    const people = workspace.querySelector("#tierPeople");
+    if (people) {
+      people.replaceChildren();
+      const visible = employees.slice(0, 5);
+      if (!visible.length) {
+        const empty = document.createElement("p");
+        empty.className = "tier-empty";
+        empty.textContent = "No employee records are available yet. Add employees to see workforce information here.";
+        people.appendChild(empty);
+      } else {
+        visible.forEach(employee => {
+          const row = document.createElement("div"); row.className = "tier-person";
+          const avatar = document.createElement("span"); avatar.className = "tier-person-avatar"; avatar.textContent = getInitials(employee.full_name);
+          const copy = document.createElement("span"); copy.className = "tier-person-copy";
+          const name = document.createElement("strong"); name.textContent = employee.full_name;
+          const detail = document.createElement("small"); detail.textContent = employee.job_title || employee.department || employee.employment_type || "Employee";
+          copy.append(name, detail);
+          const status = document.createElement("span"); status.className = "tier-person-status"; status.textContent = employee.status === "active" ? "ACTIVE" : "INACTIVE";
+          row.append(avatar, copy, status); people.appendChild(row);
+        });
+      }
+    }
+  }
+
   async function loadBusinessDashboard(businessId) {
     if (!businessId) {
       return;
@@ -619,6 +701,12 @@
       const summary=summaryResult.error?null:summaryResult.data;
       if(summaryResult.error)console.error("YEMZY PAY: Employee summary unavailable.",summaryResult.error);
       updateStatistics(employees,summary);
+      const activePlan = String(entitlementResult.data?.plan_code || "free").toLowerCase();
+      if (["free","starter","professional","business"].includes(activePlan)) {
+        document.documentElement.dataset.plan = activePlan;
+        document.documentElement.dataset.planSource = "server";
+      }
+      renderTierDashboard(activePlan, selectedBusiness, employees, summary);
       const overviewConfig=entitlementResult.data?.features?.["payroll.bulk_workspace"]?.config||{};
       if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!!entitlementResult.error||!overviewConfig.business_overview||overviewConfig.business_overview==="none";
       if(entitlementResult.error)console.error("YEMZY PAY: Business Overview entitlement unavailable.",entitlementResult.error);
