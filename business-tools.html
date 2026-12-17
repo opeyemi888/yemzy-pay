@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142B4A">
+  <title>Business Tools | YEMZY PAY</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="./assets/appearance.css">
+  <link rel="stylesheet" href="./assets/plan-themes.css">
+  <link rel="stylesheet" href="./assets/plan-experience.css">
+  <link rel="stylesheet" href="./assets/responsive-foundation.css">
+  <script src="./js/appearance.js" defer></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#F4F7FA;color:#263445;font-family:Inter,system-ui,sans-serif}
+    .page{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:22px 0 110px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
+    .brand{display:flex;align-items:center;gap:10px;color:#142B4A;text-decoration:none}.brand img{width:46px;height:44px;object-fit:contain}.brand strong{display:block;font-size:17px}.brand small{display:block;color:#64748B;font-size:10px;margin-top:3px}
+    .back{padding:10px 13px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:#142B4A;text-decoration:none;font-size:12px;font-weight:750}
+    .hero{padding:27px 29px;border-radius:19px;background:#142B4A;color:#fff;margin-bottom:20px}.eyebrow{font-size:9px;font-weight:850;letter-spacing:.16em;color:#8DE0C1}.hero h1{margin:10px 0 7px;font-size:clamp(23px,4vw,31px)}.hero p{margin:0;max-width:620px;color:#D4E0EC;font-size:13px;line-height:1.65}
+    .status{padding:13px 15px;border:1px solid #DCE6EF;border-radius:12px;background:#fff;color:#64748B;font-size:12px;margin-bottom:16px}.status strong{display:block;color:#142B4A;margin-bottom:3px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.tool{display:flex;align-items:flex-start;gap:14px;min-height:126px;padding:18px;border:1px solid #E2E8F0;border-radius:15px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 4px 14px rgba(20,43,74,.035);transition:transform .16s,border-color .16s}.tool:hover{transform:translateY(-2px);border-color:#9BD9C4}.tool[hidden]{display:none}.tool-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#EAF8F2;color:#087B5A;font-size:18px;font-weight:850}.tool-copy{min-width:0}.tool-copy strong{display:block;color:#142B4A;font-size:13px;margin:2px 0 6px}.tool-copy span{display:block;color:#64748B;font-size:11px;line-height:1.55}.tool-copy small{display:block;margin-top:9px;color:#0F8064;font-size:9px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+    .empty{display:none;padding:18px;border:1px dashed #CBD5E1;border-radius:12px;color:#64748B;font-size:12px}.empty.show{display:block}
+    @media(max-width:620px){.page{width:calc(100% - 22px);padding-top:14px}.top{margin-bottom:17px}.brand img{width:40px;height:39px}.brand strong{font-size:15px}.hero{padding:22px 19px;border-radius:16px}.grid{grid-template-columns:1fr;gap:10px}.tool{min-height:104px;padding:15px}}
+    html[data-theme="dark"] body{background:#0B1422;color:#E5EDF6}html[data-theme="dark"] .brand,html[data-theme="dark"] .brand strong,html[data-theme="dark"] .tool-copy strong{color:#E5EDF6}html[data-theme="dark"] .brand small,html[data-theme="dark"] .tool-copy span{color:#A8B6C8}html[data-theme="dark"] .back,html[data-theme="dark"] .tool,html[data-theme="dark"] .status{background:#142238;border-color:#293B52;color:#E5EDF6}html[data-theme="dark"] .status strong{color:#E5EDF6}html[data-theme="dark"] .tool-icon{background:#123B32;color:#9CE8C9}
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <a class="brand" href="dashboard.html"><img data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" src="./assets/yemzy-logo.svg" alt=""><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a>
+    <a class="back" href="settings.html">← Settings</a>
+  </header>
+  <section class="hero"><span class="eyebrow">BUSINESS WORKSPACE</span><h1>Business Tools</h1><p>Your specialist workspaces, organised in one place. Open only the tools your current business plan and role allow.</p></section>
+  <div class="status" id="toolsStatus" role="status"><strong>Checking your access</strong>Loading the tools available to your selected business…</div>
+  <section class="grid" id="toolsGrid" aria-label="Available business tools">
+    <a class="tool" data-tool="bulk" data-feature="employees.bulk_import_export" href="bulk-registration-workspace.html"><span class="tool-icon">▦</span><span class="tool-copy"><strong>Bulk Registration</strong><span>Prepare, validate, save and register employees using spreadsheets.</span><small>Employee operations</small></span></a>
+    <a class="tool" data-tool="approvals" data-feature="employees.bulk_approval_workflow" href="bulk-registration-workspace.html#approvals"><span class="tool-icon">✓</span><span class="tool-copy"><strong>Import Approvals</strong><span>Review submitted employee spreadsheets before any records are created.</span><small>Business/Enterprise</small></span></a>
+    <a class="tool" data-tool="errors" data-feature="employees.bulk_error_reports" href="bulk-registration-workspace.html#errors"><span class="tool-icon">≡</span><span class="tool-copy"><strong>Import Error Reports</strong><span>Reopen and download saved validation reports for previous imports.</span><small>Business/Enterprise</small></span></a>
+    <a class="tool" data-tool="analytics" data-feature="reports.executive_intelligence" href="workforce-analytics.html"><span class="tool-icon">↗</span><span class="tool-copy"><strong>Workforce Analytics</strong><span>Explore headcount, employee trends, departments, branches and pay frequency.</span><small>Reports &amp; insights</small></span></a>
+    <a class="tool" data-tool="audit" data-feature="security.audit_trails" href="activity-log.html"><span class="tool-icon">◷</span><span class="tool-copy"><strong>Activity &amp; Audit History</strong><span>Review a chronological record of important business and employee changes.</span><small>Business security</small></span></a>
+    <a class="tool" data-tool="team" href="settings.html#team-section"><span class="tool-icon">♧</span><span class="tool-copy"><strong>Team &amp; Permissions</strong><span>Manage team members, invitations, roles and access scopes.</span><small>Team administration</small></span></a>
+    <a class="tool" data-tool="support" data-feature="enterprise.account_support" href="support.html"><span class="tool-icon">?</span><span class="tool-copy"><strong>Dedicated Account Support</strong><span>Access onboarding, training, migration and account support requests.</span><small>Business/Enterprise</small></span></a>
+  </section>
+  <div class="empty" id="toolsEmpty">No specialist tools are currently available for this business and your assigned role.</div>
+</main>
+<script src="./js/auth.js"></script>
+<script src="./js/business-tools.js"></script>
+<script src="./js/plan-appearance.js" defer></script>
+</body>
+</html>
