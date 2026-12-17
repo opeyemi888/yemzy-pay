@@ -276,6 +276,16 @@
       justify-content:center;gap:4px;font-size:10px;font-weight:500;
     }
     .bottom-link.active { color:var(--emerald);font-weight:600; }
+    .nav-item {
+      min-width:0;min-height:59px;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:4px;color:#53647D;
+      font-size:10px;font-weight:600;text-decoration:none;position:relative;
+    }
+    .nav-item svg { width:22px;height:22px;flex-shrink:0; }
+    .nav-item.active { color:var(--emerald); }
+    .nav-item.active::after { content:"";position:absolute;bottom:-7px;width:65%;height:3px;border-radius:5px;background:var(--emerald); }
+    @media (max-width:767px) { .main-content { padding-bottom:110px; } }
+
     .toast {
       position:fixed;left:50%;bottom:85px;
       transform:translate(-50%,15px);opacity:0;visibility:hidden;
@@ -500,18 +510,18 @@
       </section>
     </main>
     </div>
-      <nav class="bottom-nav" aria-label="Mobile navigation">
-    <button class="bottom-link" type="button" onclick="goToDashboard()">
-      <svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span>
-    </button>
-    <button class="bottom-link active" type="button" aria-current="page">
-      <svg class="icon"><use href="#i-users"/></svg><span>Employees</span>
-    </button>
-    <button class="bottom-link" type="button" onclick="showComingSoon('Payroll')">
-      <svg class="icon"><use href="#i-wallet"/></svg><span>Payroll</span>
-    </button>
-    <a class="bottom-link" href="settings.html">
-      <svg class="icon"><use href="#i-settings"/></svg><span>Settings</span>
+      <nav class="bottom-nav" aria-label="Main navigation">
+    <a class="nav-item" href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span>
+    </a>
+    <a class="nav-item active" href="employees.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Employees</span>
+    </a>
+    <a class="nav-item" href="payroll.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2"/></svg><span>Payroll</span>
+    </a>
+    <a class="nav-item" href="settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg><span>Settings</span>
     </a>
   </nav>
   <dialog class="archive-dialog" id="archiveDialog" aria-labelledby="archiveDialogTitle">
