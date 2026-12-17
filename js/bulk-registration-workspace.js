@@ -352,6 +352,7 @@
   $("planName").textContent=plan==="business"?"Business/Enterprise":"Professional";
   $("capacity").textContent=capacity+" rows per spreadsheet";
   if(plan==="business"){
+   if(features["enterprise.account_management"]?.enabled)$("enterpriseSupportPanel").hidden=false;
    if(features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"))$("approvalPanel").hidden=false;
    if(features["reports.executive_intelligence"]?.enabled&&features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view"))$("analyticsPanel").hidden=false;
    if(features["employees.bulk_error_reports"]?.enabled)$("errorReportsPanel").hidden=false;
