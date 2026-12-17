@@ -66,3 +66,19 @@ html[data-plan="professional"] .welcome-card,html[data-plan="business"] .welcome
 html[data-plan="starter"] .welcome-card{background:linear-gradient(118deg,#145A49,#168B70)}
 html[data-plan="free"] .welcome-card{background:#142B4A}
 @media(prefers-reduced-motion:reduce){html[data-plan] *,html[data-plan] *::before,html[data-plan] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Bridge the plan palette into existing shared page tokens. */
+html[data-plan]{--background:var(--yp-page);--bg:var(--yp-page);--light:var(--yp-surface-alt);--white:var(--yp-surface);--text:var(--yp-ink);--muted:var(--yp-muted);--border:var(--yp-line);--navy:var(--yp-heading);--deep:var(--yp-heading);--green:var(--yp-accent);--soft-green:var(--yp-accent-soft);--shadow:var(--yp-shadow);--settings-bg:var(--yp-page);--settings-surface:var(--yp-surface);--settings-text:var(--yp-ink);--settings-muted:var(--yp-muted);--settings-border:var(--yp-line);--settings-navy:var(--yp-heading);--settings-green:var(--yp-accent);--settings-shadow:var(--yp-shadow);--pay-navy:var(--yp-heading);--pay-emerald:var(--yp-accent);--pay-emerald-dark:var(--yp-accent-strong);--pay-bg:var(--yp-page);--pay-white:var(--yp-surface);--pay-text:var(--yp-ink);--pay-muted:var(--yp-muted);--pay-border:var(--yp-line);color-scheme:light}
+html[data-plan][data-theme="dark"]{color-scheme:dark}
+html[data-plan][data-theme="dark"] body{background:var(--yp-page)!important;color:var(--yp-ink)!important}
+html[data-plan][data-theme="dark"] body :is(main,section,article,.card,.panel,.stat-card,.employee-card,.settings-section,.settings-feature,.payroll-card,.report-card,.team-panel,.content-card){background-color:var(--yp-surface);border-color:var(--yp-line);color:var(--yp-ink)}
+html[data-plan][data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6,strong,b,label,.brand-name,.brand,.brand span,.metric-label,.metric-value,.stat-value,.stat-label,.section-title,.employee-name,.drawer-item,.business-name,.tx-title,.panel h2,.setup-card h2){color:var(--yp-heading)!important}
+html[data-plan][data-theme="dark"] body :is(p,small,.muted,.helper-text,.description){color:var(--yp-muted)!important}
+html[data-plan] :is(.sidebar,.topbar,.mobile-header,.bottom-nav){border-color:var(--yp-line)}
+html[data-plan] :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary){background:var(--yp-accent);border-color:var(--yp-accent);color:#fff}
+html[data-plan] :is(.nav-link.active,.side-link.active,.bottom-nav a.active){color:var(--yp-accent);border-color:var(--yp-accent)}
+html[data-plan] :is(input,select,textarea){background:var(--yp-surface);color:var(--yp-ink);border-color:var(--yp-line)}
+html[data-plan] :is(.stat-card,.employee-card,.settings-section,.settings-feature,.payroll-card,.report-card,.team-panel,.content-card){border-radius:15px}
+html[data-plan] :is(button,a,.card,.stat-card,.employee-card){transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease}
+html[data-plan] button:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){html[data-plan] *,html[data-plan] *::before,html[data-plan] *::after{transition:none!important;animation:none!important}}
