@@ -742,16 +742,16 @@
         try{
           const {data,error}=await supabase.rpc("list_employees_owner_with_schedule",{p_business_id:selectedBusiness.business_id});
           if(error)throw error;
-          const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_kobo","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
-          const rows=[headers,...(Array.isArray(data)?data:[]).map(x=>[x.id,x.full_name,x.email,x.phone,x.job_title,x.department,x.employment_type,x.salary_kobo,x.pay_frequency,x.custom_interval_value,x.custom_interval_unit,x.start_date,x.status])];
+          const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_naira","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
+          const rows=[headers,...(Array.isArray(data)?data:[]).map(x=>[x.id,x.full_name,x.email,x.phone,x.job_title,x.department,x.employment_type,x.salary_kobo==null?"":(Number(x.salary_kobo)/100).toFixed(2),x.pay_frequency,x.custom_interval_value,x.custom_interval_unit,x.start_date,x.status])];
           downloadCsv("yemzy-pay-employees-"+new Date().toISOString().slice(0,10)+".csv",rows);
-          setBulkToolsMessage("Employee CSV exported. Existing employee IDs update salary_kobo; blank IDs create new employee records.");
+          setBulkToolsMessage("Employee CSV exported. Existing employee IDs update salary_naira; blank IDs create new employee records.");
         }catch(error){setBulkToolsMessage(error.message||"Could not export employee records.",true);}
       }
       function downloadEmployeeTemplate(){
         const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_kobo","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
-        downloadCsv("yemzy-pay-employee-import-template.csv",[headers,["","Example Employee","","","","","full-time","0","monthly","","","2026-12-17","active"]]);
-        setBulkToolsMessage("Template downloaded. Leave employee_id blank for new employees. For existing IDs, salary_kobo is the field this bulk tool updates.");
+        downloadCsv("yemzy-pay-employee-import-template.csv",[headers,["","Example Employee","","","","","full-time","0.00","monthly","","","2026-12-17","active"]]);
+        setBulkToolsMessage("Template downloaded. Leave employee_id blank for new employees. For existing IDs, salary_naira is the field this bulk tool updates.");
       }
       function parseCsv(text){
         const rows=[];let row=[],field="",quoted=false;
@@ -774,12 +774,13 @@
           if(rows.length<2)throw new Error("The CSV must contain a header and at least one employee row.");
           const headers=rows[0].map(x=>String(x||"").trim().toLowerCase());
           const get=(row,key)=>{const index=headers.indexOf(key);return index<0?"":String(row[index]??"").trim();};
-          if(!headers.includes("employee_id")||!headers.includes("full_name")||!headers.includes("salary_kobo"))throw new Error("Required CSV columns: employee_id, full_name and salary_kobo.");
+          if(!headers.includes("employee_id")||!headers.includes("full_name")||!headers.includes("salary_naira"))throw new Error("Required CSV columns: employee_id, full_name and salary_naira.");
           const payload=rows.slice(1).filter(row=>row.some(cell=>String(cell||"").trim()!=="")).map(row=>{
-            const employeeId=get(row,"employee_id")||null,fullName=get(row,"full_name"),salaryText=get(row,"salary_kobo");
-            const salary=salaryText===""?null:Number(salaryText);
-            if(salary!==null&&(!Number.isSafeInteger(salary)||salary<0))throw new Error("Salary must be a whole non-negative kobo amount.");
-            if(employeeId&&salary===null)throw new Error("Every existing employee row must include salary_kobo.");
+            const employeeId=get(row,"employee_id")||null,fullName=get(row,"full_name"),salaryText=get(row,"salary_naira");
+            const salaryNaira=salaryText===""?null:Number(salaryText);
+            const salary=salaryNaira===null?null:Math.round(salaryNaira*100);
+            if(salaryNaira!==null&&(!Number.isFinite(salaryNaira)||salaryNaira<0||!Number.isSafeInteger(salary)))throw new Error("Salary must be a non-negative naira amount with up to two decimal places.");
+            if(employeeId&&salary===null)throw new Error("Every existing employee row must include salary_naira.");
             if(!employeeId&&!fullName)throw new Error("Every new employee row must include full_name.");
             return {employee_id:employeeId,full_name:fullName,email:get(row,"email")||null,phone:get(row,"phone")||null,job_title:get(row,"job_title")||null,department:get(row,"department")||null,employment_type:get(row,"employment_type")||"full-time",salary_kobo:salary,pay_frequency:get(row,"pay_frequency")||"monthly",custom_interval_value:get(row,"custom_interval_value")?Number(get(row,"custom_interval_value")):null,custom_interval_unit:get(row,"custom_interval_unit")||null,start_date:get(row,"start_date")||null};
           });
