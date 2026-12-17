@@ -3,10 +3,10 @@
 const KEY="yemzy_pay_selected_business_id";
 const FOUNDER_USER_ID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
 const plans=[
- {code:"free",name:"FREE",desc:"The essentials to organise a growing team.",features:["Up to 10 employees","Individual payroll drafts","1-month payroll history","Employee and salary management","Standard dashboard","Owner-only access"]},
- {code:"starter",name:"STARTER",desc:"More structure for small and growing businesses.",features:["Up to 30 employees","Combined payroll drafts","6-month payroll history","Basic business overview","Basic financial reports","Up to 3 team seats"]},
- {code:"professional",name:"PROFESSIONAL",desc:"Advanced control for established teams.",featured:true,features:["Up to 200 employees","Advanced payroll preparation and approvals","24-month payroll history","Salary history and employee tools","Detailed reports and exports","Custom team roles · 8 seats","High-priority support"]},
- {code:"business",name:"BUSINESS / ENTERPRISE",desc:"Organisation-wide capabilities for complex operations.",features:["Unlimited employee allowance","Multi-branch and department controls","Advanced payroll and approval workflows","Executive business intelligence","Workforce and institutional tools","Dedicated enterprise services","Business-level security controls"]}
+ {code:"free",name:"FREE",desc:"The essentials to organise a growing team.",features:["Up to 10 employees","Individual payroll drafts","1-month payroll history","Employee and salary management","Standard dashboard","1 owner seat · no team invitations"]},
+ {code:"starter",name:"STARTER",desc:"More structure for small and growing businesses.",features:["Up to 30 employees","Combined payroll drafts","6-month payroll history","Basic business overview","Basic financial reports","3 team seats · owner included","Standard team roles"]},
+ {code:"professional",name:"PROFESSIONAL",desc:"Advanced control for established teams.",featured:true,features:["Up to 200 employees","Advanced payroll preparation and approvals","24-month payroll history","Salary history and employee tools","Detailed reports and exports","8 team seats · owner included","Standard team roles","High-priority support"]},
+ {code:"business",name:"BUSINESS / ENTERPRISE",desc:"Organisation-wide capabilities for complex operations.",features:["Up to 5,000 employees","25 team seats included · owner included","Additional team seats available on request","Advanced custom roles and granular permissions","Multi-branch and department controls","Advanced payroll and import approval workflows","Executive business intelligence and workforce analytics","Dedicated enterprise services","Business-level security and audit controls"]}
 ];
 const fmt=n=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n);
 let client=null,businessId=null,currentPlan="free",catalog=[],period="monthly",isAdmin=false;
