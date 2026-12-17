@@ -13,7 +13,8 @@
   <script src="./js/auth.js"></script>
   <script src="./js/appearance.js" defer></script>
   <title>Payroll Details | YEMZY PAY</title>
-<style>.employee-picker-list{display:grid;gap:8px;margin:14px 0}.employee-picker-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border,#e2e8f0);border-radius:10px}.employee-picker-row input{width:18px;height:18px;accent-color:#0f9d75}.employee-picker-row span{flex:1;min-width:0}.employee-picker-row strong,.employee-picker-row small{display:block}.employee-picker-row small{font-size:11px;color:var(--muted,#64748b);margin-top:3px}.employee-picker-empty{font-size:12px;color:var(--muted,#64748b);padding:12px}.detail-employee-picker-panel .primary-button{margin-top:8px}.detail-employee-picker-panel .primary-button:disabled{opacity:.55} .detail-period-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;margin:14px 0;padding:12px;border:1px solid var(--border,#e2e8f0);border-radius:10px}.detail-period-editor label{display:grid;gap:6px;font-size:11px;color:var(--muted,#64748b)}.detail-period-editor input{width:100%;min-height:40px;padding:8px;border:1px solid var(--border,#e2e8f0);border-radius:8px;background:var(--surface,#fff);color:var(--text,#142b4a)}.detail-period-editor button{grid-column:1/-1}@media(max-width:520px){.detail-period-editor{grid-template-columns:1fr}}</style></head>
+<style>.employee-picker-list{display:grid;gap:8px;margin:14px 0}.employee-picker-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border,#e2e8f0);border-radius:10px}.employee-picker-row input{width:18px;height:18px;accent-color:#0f9d75}.employee-picker-row span{flex:1;min-width:0}.employee-picker-row strong,.employee-picker-row small{display:block}.employee-picker-row small{font-size:11px;color:var(--muted,#64748b);margin-top:3px}.employee-picker-empty{font-size:12px;color:var(--muted,#64748b);padding:12px}.detail-employee-picker-panel .primary-button{margin-top:8px}.detail-employee-picker-panel .primary-button:disabled{opacity:.55} .detail-period-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;margin:14px 0;padding:12px;border:1px solid var(--border,#e2e8f0);border-radius:10px}.detail-period-editor label{display:grid;gap:6px;font-size:11px;color:var(--muted,#64748b)}.detail-period-editor input{width:100%;min-height:40px;padding:8px;border:1px solid var(--border,#e2e8f0);border-radius:8px;background:var(--surface,#fff);color:var(--text,#142b4a)}.detail-period-editor button{grid-column:1/-1}@media(max-width:520px){.detail-period-editor{grid-template-columns:1fr}}</style>  <link rel="stylesheet" href="./assets/plan-themes.css">
+</head>
 <body>
   <div class="payroll-app">
     <aside class="sidebar" aria-label="Main navigation">
@@ -70,5 +71,6 @@
   <div class="mobile-overlay" id="mobileOverlay" hidden></div>
   <nav class="mobile-bottom-nav" aria-label="Main navigation"><a href="dashboard.html"><span>⌂</span>Home</a><a href="employees.html"><span>♙</span>Employees</a><a href="payroll.html" class="active"><span>▣</span>Payroll</a><a href="settings.html"><span>⚙</span>Settings</a></nav>
   <script src="./js/payroll-detail.js" defer></script>
+  <script src="./js/plan-appearance.js" defer></script>
 </body>
 </html>
