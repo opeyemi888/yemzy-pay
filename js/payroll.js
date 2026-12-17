@@ -87,16 +87,17 @@
 
       isSandboxPreview = false;
       if (business.verification_status !== "verified") {
-        // Only the Development backend may mark an unverified draft as sandbox.
-        // If the preview RPC is unavailable, ordinary draft preparation remains allowed.
-        try {
-          const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
-            p_business_id: business.business_id
-          });
-          if (!previewError && previewAllowed === true) isSandboxPreview = true;
-        } catch (previewError) {
-          console.warn("YEMZY PAY: Sandbox preview check unavailable; continuing with ordinary draft access.", previewError);
+        // Unverified Payroll access is allowed only when the Development backend
+        // explicitly confirms the authenticated developer-owner sandbox.
+        const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
+          p_business_id: business.business_id
+        });
+        if (previewError) throw previewError;
+        if (previewAllowed !== true) {
+          window.location.replace("dashboard.html#payroll-locked");
+          return false;
         }
+        isSandboxPreview = true;
       }
       return true;
     } catch (error) {
@@ -197,9 +198,7 @@
     } else if (banner && business?.verification_status !== "verified") {
       banner.textContent = "Business verification is pending. You can prepare and revise payroll drafts; submission for approval, approval, release and payment recording remain locked until verification succeeds.";
     } else if (banner) {
-      banner.textContent = "Your business is verified. Payroll approval and release remain subject to your permissions and plan limits.";
-    } else if (banner) {
-      banner.textContent = "Your business is verified. Payroll actions are still subject to business permissions and server-side checks.";
+      banner.textContent = "Your business is verified. Payroll actions remain subject to business permissions and server-side checks.";
     }
   }
 
