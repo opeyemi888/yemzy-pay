@@ -323,6 +323,7 @@ input::placeholder {
   <style>#skipSetupButton[hidden]{display:none!important}</style>\n  <link rel="stylesheet" href="./assets/appearance.css">
   <script src="./js/appearance.js" defer></script>
   <script src="./js/premium.js" defer></script>
+  <link rel="stylesheet" href="./assets/plan-themes.css">
 </head>
 
 <body>
@@ -473,5 +474,6 @@ input::placeholder {
 <script src="js/setup.js"></script>
 
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(e){console.warn('YEMZY PAY offline support unavailable',e);}); }); }</script>
+  <script src="./js/plan-appearance.js" defer></script>
 </body>
 </html>
