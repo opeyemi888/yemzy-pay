@@ -389,6 +389,7 @@
  $("refreshAnalytics").addEventListener("click",()=>loadAnalytics());
  $("applyAnalytics").addEventListener("click",()=>loadAnalytics());
  $("exportAnalytics").addEventListener("click",()=>{try{exportAnalytics()}catch(e){message(e.message,true)}});
+ $("printAnalytics").addEventListener("click",()=>window.print());
  $("refreshErrorReports").addEventListener("click",()=>loadErrorReports());
  $("createRole").addEventListener("click",()=>createAdvancedRole().catch(e=>$("teamStatus").textContent=e.message));
  $("assignRole").addEventListener("click",()=>assignAdvancedRole().catch(e=>$("teamStatus").textContent=e.message));
