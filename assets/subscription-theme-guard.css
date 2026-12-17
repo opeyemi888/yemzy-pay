@@ -1,0 +1,89 @@
+/* Keep the subscription centre's approved universal dark design intact while
+   still loading the shared account appearance and plan systems site-wide. */
+html[data-theme] body.subscription-page,
+html[data-plan] body.subscription-page {
+  background:#050806!important;
+  color:#F3F7F4!important;
+  color-scheme:dark;
+  font-family:Manrope,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+html[data-theme] body.subscription-page .brand,
+html[data-plan] body.subscription-page .brand {color:#F3F7F4!important}
+html[data-theme] body.subscription-page .brand b,
+html[data-plan] body.subscription-page .brand b {color:#A1F26B!important}
+html[data-theme] body.subscription-page .eyebrow,
+html[data-plan] body.subscription-page .eyebrow {color:#A1F26B!important}
+html[data-theme] body.subscription-page .intro h1,
+html[data-plan] body.subscription-page .intro h1,
+html[data-theme] body.subscription-page .compare h2,
+html[data-plan] body.subscription-page .compare h2,
+html[data-theme] body.subscription-page .plan-card h2,
+html[data-plan] body.subscription-page .plan-card h2 {color:#F3F7F1!important}
+html[data-theme] body.subscription-page .intro h1 em,
+html[data-plan] body.subscription-page .intro h1 em {color:#A1F26B!important}
+html[data-theme] body.subscription-page .intro p,
+html[data-plan] body.subscription-page .intro p,
+html[data-theme] body.subscription-page .compare p,
+html[data-plan] body.subscription-page .compare p {color:#A5AEA6!important}
+html[data-theme] body.subscription-page .plan-desc,
+html[data-plan] body.subscription-page .plan-desc {color:#A7B1A5!important}
+html[data-theme] body.subscription-page .plan-card h3,
+html[data-plan] body.subscription-page .plan-card h3 {color:#A7B49F!important}
+html[data-theme] body.subscription-page .feature-list li,
+html[data-plan] body.subscription-page .feature-list li {color:#D4DDD1!important}
+html[data-theme] body.subscription-page .feature-list li:before,
+html[data-plan] body.subscription-page .feature-list li:before {color:#A1F26B!important}
+html[data-theme] body.subscription-page .price small,
+html[data-plan] body.subscription-page .price small {color:#929E91!important}
+html[data-theme] body.subscription-page .annual-note,
+html[data-plan] body.subscription-page .annual-note,
+html[data-theme] body.subscription-page .plan-tag,
+html[data-plan] body.subscription-page .plan-tag {color:#A1F26B!important}
+html[data-theme] body.subscription-page .billing-wrap>p,
+html[data-plan] body.subscription-page .billing-wrap>p {color:#818D82!important}
+html[data-theme] body.subscription-page .billing-switch button,
+html[data-plan] body.subscription-page .billing-switch button {color:#B7C0B7!important}
+html[data-theme] body.subscription-page .billing-switch button.active,
+html[data-plan] body.subscription-page .billing-switch button.active {
+  background:#A1F26B!important;color:#13200D!important;
+}
+html[data-theme] body.subscription-page .billing-switch small,
+html[data-plan] body.subscription-page .billing-switch small {color:inherit!important}
+html[data-theme] body.subscription-page .plan-card,
+html[data-plan] body.subscription-page .plan-card {
+  background:#101610!important;border-color:#242C23!important;color:#F3F7F1!important;
+}
+html[data-theme] body.subscription-page .plan-card.featured,
+html[data-plan] body.subscription-page .plan-card.featured {border-color:#8BCB58!important}
+html[data-theme] body.subscription-page .plan-action,
+html[data-plan] body.subscription-page .plan-action {
+  background:#242924!important;border:1px solid #394239!important;color:#F3F7F1!important;
+}
+html[data-theme] body.subscription-page .featured .plan-action,
+html[data-plan] body.subscription-page .featured .plan-action {
+  background:#A1F26B!important;color:#14200E!important;border-color:transparent!important;
+}
+html[data-theme] body.subscription-page .plan-action:disabled,
+html[data-plan] body.subscription-page .plan-action:disabled {
+  background:#202720!important;color:#A1AAA1!important;border-color:#303A30!important;
+}
+html[data-theme] body.subscription-page .close-btn,
+html[data-plan] body.subscription-page .close-btn {
+  background:#242824!important;border-color:#343B35!important;color:#F3F7F1!important;
+}
+html[data-theme] body.subscription-page .sub-shell footer,
+html[data-plan] body.subscription-page .sub-shell footer {
+  background:transparent!important;border-color:#202820!important;color:#7E897E!important;
+}
+html[data-theme] body.subscription-page .notice,
+html[data-plan] body.subscription-page .notice {
+  background:#172018!important;border-color:#43543C!important;color:#F0F6EC!important;
+}
+html[data-theme] body.subscription-page .notice.error,
+html[data-plan] body.subscription-page .notice.error {
+  background:#321c28!important;border-color:#8e4148!important;color:#F0F6EC!important;
+}
+html[data-theme] body.subscription-page .notice.success,
+html[data-plan] body.subscription-page .notice.success {
+  background:#103528!important;border-color:#197a5e!important;color:#F0F6EC!important;
+}
