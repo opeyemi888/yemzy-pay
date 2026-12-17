@@ -22,6 +22,7 @@
 .schedule-empty a{color:#0f9d75;font-weight:700}.schedule-error{color:#b42318;font-size:12px;min-height:20px;margin-top:12px}
 @media(max-width:600px){.schedule-group{padding:14px}.schedule-employee{align-items:flex-start}.schedule-group-foot{align-items:flex-start;flex-direction:column}.schedule-group-foot button,.schedule-group-foot a{width:100%}}
 </style>
+  <link rel="stylesheet" href="./assets/plan-themes.css">
 </head>
 <body><div class="payroll-app">
 <aside class="sidebar" aria-label="Main navigation"><a class="sidebar-brand" href="dashboard.html"><span class="brand-mark"><img src="./assets/yemzy-logo-dark.svg" alt="YEMZY"></span><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a>
@@ -33,4 +34,5 @@
 <div id="previewBanner" class="create-preview-banner" hidden><strong>Business verification pending</strong><span>You can prepare and revise drafts. Approval, release and payment recording remain locked until verification succeeds.</span></div>
 <div id="scheduleGroups" class="schedule-groups"><div class="schedule-empty"><h2>Loading employee schedules…</h2><p>Checking which employees are due for payroll.</p></div></div><p id="scheduleError" class="schedule-error" role="alert"></p></div></main></div>
 <div class="mobile-overlay" id="mobileOverlay" hidden></div><nav class="mobile-bottom-nav" aria-label="Main navigation"><a href="dashboard.html"><span>⌂</span>Home</a><a href="employees.html"><span>♙</span>Employees</a><a href="payroll.html" class="active"><span>▣</span>Payroll</a><a href="settings.html"><span>⚙</span>Settings</a></nav>
-<script src="./js/create-payroll.js" defer></script></body></html>
+<script src="./js/create-payroll.js" defer></script>  <script src="./js/plan-appearance.js" defer></script>
+</body></html>
