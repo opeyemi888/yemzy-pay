@@ -248,3 +248,8 @@ html[data-plan][data-theme="light"] body :is(input,textarea,.search-input)::plac
 html[data-plan][data-theme="light"] body :is(.welcome-card,.overview-card,.settings-hero,.hero) :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,a,li) {
  color:#FFFFFF!important;
 }
+
+/* AA-friendly secondary text on light surfaces (minimum 4.5:1 target). */
+html[data-plan="starter"][data-theme="light"] { --yp-muted:#587568; }
+html[data-plan="professional"][data-theme="light"] { --yp-muted:#566F88; }
+html[data-plan="business"][data-theme="light"] { --yp-muted:#5E6D80; }
