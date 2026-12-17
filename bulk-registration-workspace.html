@@ -35,7 +35,7 @@ tbody tr:focus-within td{background:var(--yp-accent-soft,#F0FAF5)}
 .metric{border:1px solid var(--yp-line,#E2E8F0);border-radius:9px;padding:12px}.metric strong{display:block;font-size:20px;color:var(--yp-heading,#142B4A);margin-top:5px}
 #notice{padding:10px;border-radius:8px;background:var(--yp-accent-soft,#E6F6EF);margin:10px 0;white-space:pre-wrap}#notice.bad{background:#FFF1F0;color:#9F2525}
 .advanced{border-left:3px solid var(--yp-accent,#0F9D75)}
-@media(max-width:700px){header{padding:10px}main{padding:10px 8px 40px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-shell{max-height:62vh}}
+@media(max-width:700px){header{padding:10px}main{padding:10px 8px 40px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-shell{max-height:62vh}}\n@media print{body *{visibility:hidden!important}#analyticsPanel,#analyticsPanel *{visibility:visible!important}#analyticsPanel{position:absolute;left:0;top:0;width:100%;border:0}#analyticsPanel button,#analyticsPanel input{display:none!important}}
 </style></head>
 <body>
 <header><div class="head"><div><div class="brand">YEMZY PAY · Spreadsheet Workspace</div><div class="muted" id="businessLabel">Loading business…</div></div><a class="btn" href="./bulk-registration.html">← Bulk Registration</a></div></header>
@@ -64,7 +64,7 @@ tbody tr:focus-within td{background:var(--yp-accent-soft,#F0FAF5)}
 <div class="muted">Submitted employee imports wait here for the business owner’s decision. Approving an import registers its completed rows.</div><div class="approval-list" id="approvals"></div>
 </section>
 <section class="panel advanced" id="analyticsPanel" hidden>
-<div class="section-title"><h2>Business/Enterprise · Workforce analytics</h2><div style="display:flex;gap:7px;flex-wrap:wrap"><button id="refreshAnalytics">Refresh</button><button id="exportAnalytics">Export Excel</button></div></div>
+<div class="section-title"><h2>Business/Enterprise · Workforce analytics</h2><div style="display:flex;gap:7px;flex-wrap:wrap"><button id="refreshAnalytics">Refresh</button><button id="exportAnalytics">Export Excel</button><button id="printAnalytics">Print / Save PDF</button></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><label class="muted">From <input id="analyticsStart" type="date"></label><label class="muted">To <input id="analyticsEnd" type="date"></label><button id="applyAnalytics">Apply date range</button></div>
 <div class="metrics" id="metrics"></div><div id="monthly" class="muted" style="margin-top:10px"></div><div id="workforceDetails" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px"></div>
 </section>
