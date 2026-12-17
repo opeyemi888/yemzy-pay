@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142B4A"><title>Plan Design Preview | YEMZY PAY</title>
+<link rel="stylesheet" href="./assets/plan-themes.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/auth.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--yp-page);color:var(--yp-ink);padding:22px}
+.preview-wrap{max-width:1040px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.08em;color:var(--yp-heading)}.brand span{color:var(--yp-accent)}
+select,.mode button{border:1px solid var(--yp-line);background:var(--yp-surface);color:var(--yp-ink);border-radius:10px;padding:11px 14px;font:inherit}
+.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.intro{padding:48px 0 24px}.eyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;color:var(--yp-accent)}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:10px 0;color:var(--yp-heading)}.intro p{color:var(--yp-muted);max-width:620px;line-height:1.7}
+.hero{padding:26px;border-radius:20px;background:var(--yp-heading);color:white;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden}.hero h2{margin:0 0 8px;color:white}.hero p{margin:0;color:#D9E5EF}.hero-mark{width:110px;height:90px;border:1px solid #ffffff35;border-radius:18px;display:grid;place-items:center;font-size:38px;color:#A1F26B}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.card{background:var(--yp-surface);border:1px solid var(--yp-line);border-radius:16px;padding:20px;box-shadow:var(--yp-shadow)}.card strong{display:block;color:var(--yp-heading);font-size:13px}.value{font-size:28px;font-weight:850;letter-spacing:-.04em;color:var(--yp-heading);margin:12px 0 4px}.muted{color:var(--yp-muted);font-size:12px}.action{display:inline-flex;margin-top:15px;padding:10px 14px;border-radius:9px;background:var(--yp-accent);color:white;font-weight:750;font-size:12px}
+.note{padding:14px 16px;border:1px solid var(--yp-line);border-radius:12px;background:var(--yp-surface-alt);color:var(--yp-muted);font-size:12px;line-height:1.7}
+@media(max-width:650px){body{padding:16px}.grid{grid-template-columns:1fr}.hero{padding:20px}.hero-mark{width:70px;height:70px}}
+</style>
+</head>
+<body>
+<main class="preview-wrap" id="preview" hidden>
+<header class="top"><a class="brand" href="dashboard.html">YEMZY <span>PAY</span> · DESIGN STUDIO</a><div class="controls"><label for="planSelect">Preview plan</label><select id="planSelect"><option value="free">Free</option><option value="starter">Starter</option><option value="professional">Professional</option><option value="business">Enterprise</option></select><div class="mode"><button id="lightMode" type="button">Light</button><button id="darkMode" type="button">Dark</button></div></div></header>
+<section class="intro"><span class="eyebrow">PLAN IDENTITY PREVIEW</span><h1 id="previewTitle">Free, made simple.</h1><p id="previewDescription">A calm, clean workspace for businesses getting started. This is a visual preview only; it does not change your subscription or unlock features.</p></section>
+<section class="hero"><div><h2 id="heroTitle">A clear view of your business.</h2><p>Everything important, organised in one dependable workspace.</p></div><div class="hero-mark" aria-hidden="true">Y</div></section>
+<section class="grid"><article class="card"><strong>TEAM MEMBERS</strong><div class="value">—</div><div class="muted">Real data appears in your workspace.</div></article><article class="card"><strong>MONTHLY PAYROLL</strong><div class="value">₦—</div><div class="muted">No sample balances or invented figures.</div></article><article class="card"><strong>WORKSPACE STATUS</strong><div class="value" style="font-size:20px">Protected</div><div class="muted">Access follows your active subscription.</div></article></section>
+<div class="note">Preview only. Selecting a plan here changes the appearance of this page, not your actual plan, payment status, payroll access or business entitlements.</div>
+</main>
+<script>
+(async function(){
+ const founder="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
+ const root=document.documentElement,main=document.getElementById("preview");
+ try{
+  if(!window.YemzyAuth)throw new Error();
+  const session=await window.YemzyAuth.requireAuth();
+  if(!session||session.user.id!==founder)throw new Error();
+  main.hidden=false;
+ }catch(_){document.body.innerHTML='<main style="max-width:520px;margin:15vh auto;padding:28px;background:#fff;border-radius:16px;color:#263445"><h1>Access restricted</h1><p>This design preview is available only to the founder testing account.</p><a href="dashboard.html">Return to YEMZY PAY</a></main>';return;}
+ const titles={free:["Free, made simple.","A calm, clean workspace for businesses getting started."],starter:["A more capable workspace.","A refined mint-and-emerald experience for growing teams."],professional:["Control with confidence.","A premium navy workspace for established, expanding businesses."],business:["Command your organisation.","An executive workspace with a deeper, more considered identity."]};
+ const select=document.getElementById("planSelect");
+ function update(){const p=select.value;root.dataset.plan=p;document.getElementById("previewTitle").textContent=titles[p][0];document.getElementById("previewDescription").textContent=titles[p][1];document.getElementById("heroTitle").textContent=p==="business"?"Your organisation, in command.":p==="professional"?"A sharper view of your business.":p==="starter"?"Room to grow with clarity.":"A clear view of your business.";}
+ select.addEventListener("change",update);document.getElementById("lightMode").addEventListener("click",()=>root.dataset.theme="light");document.getElementById("darkMode").addEventListener("click",()=>root.dataset.theme="dark");root.dataset.theme="light";update();
+})();
+</script>
+</body></html>
