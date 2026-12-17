@@ -27,6 +27,8 @@
  function el(tag,attrs={},text=""){const node=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));node.textContent=text;return node}
  function defaults(data={}){return {...data,employment_type:data.employment_type||"full-time",pay_frequency:data.pay_frequency||"monthly",custom_interval_unit:data.custom_interval_unit||"days",payday_day_of_month:data.payday_day_of_month??"1",payday_month_end:String(data.payday_month_end===true||data.payday_month_end==="true"),working_days:Array.isArray(data.working_days)?data.working_days.join(","):(data.working_days||"1,2,3,4,5"),payday_time:data.payday_time||"09:00",payday_timezone:data.payday_timezone||"Africa/Lagos"}}
  function columnLetter(index){let n=index+1,out="";while(n){const r=(n-1)%26;out=String.fromCharCode(65+r)+out;n=Math.floor((n-1)/26)}return out}
+ function rawSalary(value){return String(value??"").replace(/,/g,"").trim()}
+ function formatSalary(value){const raw=rawSalary(value);if(!raw)return "";const parts=raw.split(".");const whole=parts.shift();if(whole!==""&&!/^\\d+$/.test(whole))return raw;const grouped=whole===""?"0":Number(whole).toLocaleString("en-NG",{maximumFractionDigits:0});return grouped+(parts.length?"."+parts.join("").slice(0,2):"")}
  function makeRows(count){return Array.from({length:count},()=>defaults({}))}
  function renderHeaders(){
   const row=$("headers");row.replaceChildren();row.appendChild(el("th",{class:"corner"},""));
@@ -44,7 +46,7 @@
     if(selectedRange&&r>=Math.min(selectedRange.r1,selectedRange.r2)&&r<=Math.max(selectedRange.r1,selectedRange.r2)&&i>=Math.min(selectedRange.c1,selectedRange.c2)&&i<=Math.max(selectedRange.c1,selectedRange.c2))td.classList.add("range-selected");
     if(selectedCell.row===r&&selectedCell.col===i)td.classList.add("selected");let input;
     if(c[2]==="select"){input=el("select",{"data-field":c[0],"data-row-index":String(r),"data-col-index":String(i)});c[3].forEach(v=>input.appendChild(el("option",{value:v},v)));input.value=String(sheetRows[r][c[0]]??"");}
-    else{input=el("input",{type:c[2],"data-field":c[0],"data-row-index":String(r),"data-col-index":String(i),autocomplete:"off",spellcheck:"false"});if(c[0]==="salary_naira")input.step="0.01";if(["salary_naira","custom_interval_value","payday_weekday","payday_day_of_month"].includes(c[0]))input.min="0";input.value=sheetRows[r][c[0]]??"";}
+    else{input=el("input",{type:c[0]==="salary_naira"?"text":c[2],"data-field":c[0],"data-row-index":String(r),"data-col-index":String(i),autocomplete:"off",spellcheck:"false"});if(c[0]==="salary_naira")input.inputMode="decimal";if(["salary_naira","custom_interval_value","payday_weekday","payday_day_of_month"].includes(c[0]))input.min="0";input.value=c[0]==="salary_naira"?formatSalary(sheetRows[r][c[0]]):(sheetRows[r][c[0]]??"");}
     input.disabled=gridLocked;td.appendChild(input);tr.appendChild(td);});frag.appendChild(tr);
   }
   if(last<capacity){const tr=el("tr",{class:"spacer"}),td=el("td",{colspan:String(colspan)});td.style.height=((capacity-last)*ROW_HEIGHT)+"px";tr.appendChild(td);frag.appendChild(tr)}
@@ -52,13 +54,13 @@
   grid.replaceChildren(frag);if(active){const restored=grid.querySelector('[data-row-index="'+active.row+'"][data-col-index="'+active.col+'"]');if(restored){restoringFocus=true;restored.focus({preventScroll:true});if(typeof restored.setSelectionRange==="function"&&active.start!==null)restored.setSelectionRange(active.start,active.end);restoringFocus=false}}updateCount();
  }
  function refreshSelection(){
-  $("nameBox").value=columnLetter(selectedCell.col)+(selectedCell.row+1);$("formulaInput").value=sheetRows[selectedCell.row]?.[columns[selectedCell.col][0]]??"";
+  $("nameBox").value=columnLetter(selectedCell.col)+(selectedCell.row+1);const activeKey=columns[selectedCell.col][0],activeValue=sheetRows[selectedCell.row]?.[activeKey]??"";$("formulaInput").value=activeKey==="salary_naira"?formatSalary(activeValue):activeValue;
   grid.querySelectorAll("td.selected,td.range-selected").forEach(td=>td.classList.remove("selected","range-selected"));
   if(selectedRange){const rlo=Math.min(selectedRange.r1,selectedRange.r2),rhi=Math.max(selectedRange.r1,selectedRange.r2),clo=Math.min(selectedRange.c1,selectedRange.c2),chi=Math.max(selectedRange.c1,selectedRange.c2);grid.querySelectorAll("tr[data-row]").forEach(tr=>{const r=Number(tr.dataset.row);if(r<rlo||r>rhi)return;tr.querySelectorAll("td[data-cell]").forEach(td=>{const c=Number(td.dataset.cell.split(":")[1]);if(c>=clo&&c<=chi)td.classList.add("range-selected")})})}
   const cell=grid.querySelector('td[data-cell="'+selectedCell.row+":"+selectedCell.col+'"]');if(cell){cell.classList.remove("range-selected");cell.classList.add("selected")}
  }
  function updateCount(){const filled=sheetRows.filter(hasContent).length;$("rowCount").textContent=filled+" completed rows"}
- function addRow(data={}){const index=sheetRows.findIndex(r=>!hasContent(r));if(index<0){message("All worksheet rows are occupied.",true);return}sheetRows[index]={...defaults({}),...data};renderWindow(true)}
+ function addRow(data={}){const index=sheetRows.findIndex(r=>!hasContent(r));if(index<0){message("All worksheet rows are occupied.",true);return}sheetRows[index]={...defaults({}),...data};if(sheetRows[index].salary_naira!==undefined)sheetRows[index].salary_naira=rawSalary(sheetRows[index].salary_naira);renderWindow(true)}
  function setGridLocked(locked){gridLocked=locked;grid.querySelectorAll("input,select").forEach(c=>c.disabled=locked);["sheetName","saveDraft","register","importExcel","fileInput","formulaInput"].forEach(id=>$(id).disabled=locked);$("newSheet").disabled=false;$("exportExcel").disabled=false}
  function collectRaw(){return sheetRows.map(r=>({...r}))}
  function hasContent(r){return meaningfulKeys.some(k=>String(r[k]??"").trim()!=="")}
@@ -122,12 +124,13 @@
  async function saveDraft(){
   const rows=collectPayload();if(rows.length>capacity)throw Error("This spreadsheet exceeds your plan capacity.");
   if(!currentBatch)currentBatch=uuid();
-  const title=$("sheetName").value.trim()||"Employee spreadsheet";
-  message("Encrypting and saving spreadsheet…");
-  const {error}=await supabase.rpc("save_bulk_employee_import_draft_named",{p_business_id:business.business_id,p_batch_id:currentBatch,p_rows:rows,p_title:title});
+  const title=$("sheetName").value.trim();
+  message("Saving spreadsheet securely…");
+  const {data,error}=await supabase.rpc("save_bulk_employee_import_draft_named",{p_business_id:business.business_id,p_batch_id:currentBatch,p_rows:rows,p_title:title||null});
   if(error)throw error;
+  $("sheetName").value=data?.title||title||"Spreadsheet";
   $("sheetHint").textContent="Saved · "+new Date().toLocaleString();
-  message("Saved securely. You can reopen this spreadsheet later.");notice("");await loadHistory();
+  message("Saved — not registered. You can reopen and continue editing this spreadsheet.");notice("");await loadHistory();
  }
  async function register(){
   const rows=employeeRows();
@@ -158,16 +161,17 @@
   const box=$("history");box.replaceChildren();
   const {data,error}=await supabase.rpc("list_bulk_employee_import_workbooks",{p_business_id:business.business_id});
   if(error){box.textContent="Saved spreadsheet history is unavailable: "+error.message;return}
-  (data||[]).forEach(b=>{
-   const item=el("div",{class:"history-item"}),info=el("div");
-   info.appendChild(el("strong",{},b.title||"Employee spreadsheet"));
-   const statusText=b.status==="draft"?"Saved draft":b.status==="pending_approval"?"Pending approval":b.status==="rejected"?"Rejected · revise and resubmit":"Completed import";
-   info.appendChild(el("div",{class:"muted"},statusText+" · "+b.row_count+" rows · "+new Date(b.created_at).toLocaleString()));
-   const actions=el("div"),open=el("button",{"data-open":b.batch_id},b.status==="rejected"?"Revise":"Open");
-   if(b.status==="pending_approval"||b.status==="completed")open.disabled=true;
-   actions.appendChild(open);item.append(info,actions);box.appendChild(item);
+  (data||[]).forEach((b,index)=>{
+   const item=el("div",{class:"history-item"}),info=el("div",{class:"history-info"});
+   info.appendChild(el("strong",{},b.title||("Spreadsheet "+(index+1))));
+   const statusText=b.status==="draft"?"Saved · ready to continue":b.status==="pending_approval"?"Pending approval":b.status==="rejected"?"Rejected · ready to revise":"Registered";
+   info.appendChild(el("div",{class:"muted"},statusText+" · Updated "+new Date(b.created_at).toLocaleString()));
+   const actions=el("div",{class:"history-actions"});
+   if(b.status==="draft"||b.status==="rejected")actions.appendChild(el("button",{ "data-open":b.batch_id,class:"primary"},"Open spreadsheet"));
+   else actions.appendChild(el("span",{class:"history-status"},b.status==="pending_approval"?"Awaiting approval":"Registered"));
+   item.append(info,actions);box.appendChild(item);
   });
-  if(!box.children.length)box.textContent="No saved spreadsheets yet.";
+  if(!box.children.length)box.textContent="No saved spreadsheets yet. Create a sheet and press Save to keep it here.";
  }
  async function openDraft(id){
   message("Opening encrypted spreadsheet…");
@@ -178,8 +182,8 @@
    bank_name:r.bank_details?.bank_name||"",bank_account_name:r.bank_details?.account_name||"",bank_account_number:r.bank_details?.account_number||""
   }};});
   gridShell.scrollTop=0;renderWindow(true);
-  $("sheetName").value="Saved employee spreadsheet";$("sheetHint").textContent="Reopened saved draft";
-  message("Draft reopened. Edit any cells and save again.");
+  $("sheetName").value=data.title||"Spreadsheet";$("sheetHint").textContent="Saved workbook · ready to edit";
+  message("Opened "+$("sheetName").value+". Continue editing and press Save when ready.");
  }
  async function loadApprovals(){
   if(plan!=="business"||!features["employees.bulk_approval_workflow"]?.enabled||!permissionKeys.has("employees.bulk_import.approve"))return;
@@ -353,7 +357,7 @@
   const text=event.clipboardData.getData("text/plain");if(!text.includes("\t")&&!text.includes("\n"))return;event.preventDefault();
   const startRow=Number(target.dataset.rowIndex),startCol=Number(target.dataset.colIndex);
   const matrix=text.replace(/\r/g,"").split("\n").filter((v,i,a)=>v.length||i<a.length-1).map(v=>v.split("\t"));
-  matrix.forEach((line,ri)=>line.forEach((value,ci)=>{const r=startRow+ri,c=startCol+ci;if(r<capacity&&c<columns.length)sheetRows[r][columns[c][0]]=value.trim()}));
+  matrix.forEach((line,ri)=>line.forEach((value,ci)=>{const r=startRow+ri,c=startCol+ci;if(r<capacity&&c<columns.length){const key=columns[c][0];sheetRows[r][key]=key==="salary_naira"?rawSalary(value):value.trim()}}));
   selectedCell={row:startRow,col:startCol};selectedRange={r1:startRow,c1:startCol,r2:Math.min(capacity-1,startRow+matrix.length-1),c2:Math.min(columns.length-1,startCol+Math.max(...matrix.map(x=>x.length))-1)};
   renderWindow(true);refreshSelection();message("Pasted "+matrix.length+" row(s). Review the data before registering.");
  }
@@ -388,17 +392,18 @@
   $("newSheet").disabled=false;
  }
  renderHeaders();
- $("newSheet").addEventListener("click",()=>{currentBatch=null;setGridLocked(false);sheetRows=makeRows(capacity);selectedCell={row:0,col:0};selectionAnchor={row:0,col:0};selectedRange=null;gridShell.scrollTop=0;renderWindow(true);$("sheetName").value="Employee spreadsheet";$("sheetHint").textContent="New unsaved workbook";notice("");message("New worksheet ready.")});
+ $("newSheet").addEventListener("click",()=>{currentBatch=null;setGridLocked(false);sheetRows=makeRows(capacity);selectedCell={row:0,col:0};selectionAnchor={row:0,col:0};selectedRange=null;gridShell.scrollTop=0;renderWindow(true);$("sheetName").value="";$("sheetName").placeholder="Name this spreadsheet (optional)";$("sheetHint").textContent="New unsaved workbook";notice("");message("New worksheet ready. Save it to keep it in your saved spreadsheets.")});
  $("openWorkbook").addEventListener("click",()=>{loadHistory();if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","")});
  $("closeWorkbook").addEventListener("click",()=>$("workbookDialog").close());
  $("workbookDialog").addEventListener("click",e=>{if(e.target===$("workbookDialog"))$("workbookDialog").close()});
  $("saveDraft").addEventListener("click",()=>saveDraft().catch(e=>message(e.message,true)));
  $("register").addEventListener("click",()=>register().catch(e=>message(e.message,true)));
  $("refreshHistory").addEventListener("click",()=>loadHistory());
- $("history").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openDraft(b.dataset.open).catch(x=>message(x.message,true))});
+ $("history").addEventListener("click",async e=>{const b=e.target.closest("[data-open]");if(!b)return;b.disabled=true;try{await openDraft(b.dataset.open);$("workbookDialog").close()}catch(x){message(x.message,true)}finally{b.disabled=false}});
  gridShell.addEventListener("scroll",()=>renderWindow(),{passive:true});
- $("grid").addEventListener("input",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);sheetRows[r][columns[c][0]]=input.value;selectedCell={row:r,col:c};$("nameBox").value=columnLetter(c)+(r+1);$("formulaInput").value=input.value;updateCount()});
- $("grid").addEventListener("change",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);sheetRows[r][columns[c][0]]=input.value;updateCount()});
+ $("grid").addEventListener("input",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex),key=columns[c][0],value=key==="salary_naira"?rawSalary(input.value):input.value;sheetRows[r][key]=value;selectedCell={row:r,col:c};$("nameBox").value=columnLetter(c)+(r+1);$("formulaInput").value=key==="salary_naira"?formatSalary(value):value;updateCount()});
+ $("grid").addEventListener("focusout",e=>{const input=e.target.closest("[data-field=\"salary_naira\"]");if(input)input.value=formatSalary(sheetRows[Number(input.dataset.rowIndex)].salary_naira)});
+ $("grid").addEventListener("change",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex),key=columns[c][0];sheetRows[r][key]=key==="salary_naira"?rawSalary(input.value):input.value;if(key==="salary_naira")input.value=formatSalary(sheetRows[r][key]);updateCount()});
  $("grid").addEventListener("focusin",e=>{const input=e.target.closest("[data-field]");if(!input||restoringFocus)return;selectedCell={row:Number(input.dataset.rowIndex),col:Number(input.dataset.colIndex)};selectedRange=null;refreshSelection()});
  $("grid").addEventListener("click",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);if(e.shiftKey)selectedRange={r1:selectionAnchor.row,c1:selectionAnchor.col,r2:r,c2:c};else{selectionAnchor={row:r,col:c};selectedCell={row:r,col:c};selectedRange=null}refreshSelection()});
  $("grid").addEventListener("paste",pasteGrid);
@@ -407,7 +412,8 @@
  $("fillDown").addEventListener("click",()=>{if(!selectedRange||selectedRange.r1===selectedRange.r2){message("Select a multi-row range first, then use Fill down.");return}const r1=Math.min(selectedRange.r1,selectedRange.r2),r2=Math.max(selectedRange.r1,selectedRange.r2),c1=Math.min(selectedRange.c1,selectedRange.c2),c2=Math.max(selectedRange.c1,selectedRange.c2);for(let c=c1;c<=c2;c++){const value=sheetRows[r1][columns[c][0]];for(let r=r1+1;r<=r2;r++)sheetRows[r][columns[c][0]]=value}renderWindow(true);refreshSelection();updateCount()});
  $("grid").addEventListener("keydown",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);let nr=r,nc=c;if(e.key==="Enter")nr=Math.min(capacity-1,r+1);else if(e.key==="Tab"){nc=c+1;if(nc>=columns.length){nc=0;nr=Math.min(capacity-1,r+1)}}else if(e.key==="ArrowDown"&&e.target.selectionStart===e.target.selectionEnd)nr=Math.min(capacity-1,r+1);else if(e.key==="ArrowUp"&&e.target.selectionStart===e.target.selectionEnd)nr=Math.max(0,r-1);else if(e.key==="ArrowRight"&&e.target.selectionStart===e.target.selectionEnd&&e.target.selectionEnd===e.target.value.length)nc=Math.min(columns.length-1,c+1);else if(e.key==="ArrowLeft"&&e.target.selectionStart===0&&e.target.selectionEnd===0)nc=Math.max(0,c-1);else return;e.preventDefault();focusCell(nr,nc)});
  function focusCell(r,c){const top=42+r*ROW_HEIGHT,bottom=top+ROW_HEIGHT;if(top<gridShell.scrollTop)gridShell.scrollTop=top;else if(bottom>gridShell.scrollTop+gridShell.clientHeight)gridShell.scrollTop=bottom-gridShell.clientHeight;renderWindow(true);selectedCell={row:r,col:c};selectionAnchor={row:r,col:c};selectedRange=null;refreshSelection();const target=grid.querySelector('[data-row-index="'+r+'"][data-col-index="'+c+'"]');if(target)target.focus()}
- $("formulaInput").addEventListener("input",()=>{const key=columns[selectedCell.col][0];sheetRows[selectedCell.row][key]=$("formulaInput").value;const input=grid.querySelector('[data-row-index="'+selectedCell.row+'"][data-col-index="'+selectedCell.col+'"]');if(input)input.value=$("formulaInput").value;updateCount()});
+ $("formulaInput").addEventListener("input",()=>{const key=columns[selectedCell.col][0],value=$("formulaInput").value;sheetRows[selectedCell.row][key]=key==="salary_naira"?rawSalary(value):value;const input=grid.querySelector('[data-row-index="'+selectedCell.row+'"][data-col-index="'+selectedCell.col+'"]');if(input)input.value=key==="salary_naira"?formatSalary(value):value;updateCount()});
+ $("formulaInput").addEventListener("focusout",()=>{if(columns[selectedCell.col][0]==="salary_naira")$("formulaInput").value=formatSalary(sheetRows[selectedCell.row].salary_naira)});
  $("importExcel").addEventListener("click",()=>$("fileInput").click());
  $("fileInput").addEventListener("change",e=>{if(e.target.files?.[0])importExcel(e.target.files[0]);e.target.value=""});
  $("exportExcel").addEventListener("click",()=>{try{exportExcel()}catch(e){message(e.message,true)}});
