@@ -19,6 +19,12 @@ function detailLine(row){
   return "Employee salary or pay schedule history updated.";
  }
  if(row.event_source==="bulk_employee_import")return "Bulk spreadsheet activity recorded.";
+ if(d.before||d.after){
+  const before=d.before||{},after=d.after||{};
+  const labels={full_name:"employee name",email:"email",phone:"phone number",job_title:"job title",department_id:"department",status:"status",salary_kobo:"salary",pay_frequency:"pay frequency",name:"business name",address:"business address",city:"city",state:"state",industry:"industry",company_size:"company size",verification_status:"verification status",plan_code:"subscription plan"};
+  const changed=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key])).map(key=>labels[key]||key.replaceAll("_"," "));
+  if(changed.length)return "Updated: "+changed.join(", ");
+ }
  if(row.reason)return row.reason;
  return row.entity_type?String(row.entity_type).replaceAll("_"," "):"Business record updated.";
 }
