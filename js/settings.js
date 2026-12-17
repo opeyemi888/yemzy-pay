@@ -93,6 +93,44 @@
     }
   }
 
+
+  async function loadSubscriptionSettings() {
+    const targets = {
+      name: document.getElementById("subscriptionPlanName"),
+      status: document.getElementById("subscriptionPlanStatus"),
+      employees: document.getElementById("subscriptionEmployeeLimit"),
+      seats: document.getElementById("subscriptionSeatLimit"),
+      history: document.getElementById("subscriptionHistoryLimit"),
+      drafts: document.getElementById("subscriptionDraftMode"),
+      message: document.getElementById("subscriptionPlanMessage"),
+      state: document.getElementById("subscriptionPlanState")
+    };
+    if (!targets.name || !activeBusinessId || !supabase) return;
+    try {
+      const { data, error } = await supabase.rpc("get_business_entitlements", { p_business_id: activeBusinessId });
+      if (error) throw error;
+      if (!data || !data.plan_code || !data.features) throw new Error("The current subscription details are incomplete.");
+      const features = data.features;
+      const employeeLimit = features["workforce.employee_limit"]?.limit;
+      const seatLimit = features["team.user_seats"]?.limit;
+      const payrollConfig = features["payroll.bulk_workspace"]?.config || {};
+      const formatLimit = value => value === null || value === undefined ? "Unlimited" : String(value);
+      targets.name.value = data.plan_name || data.plan_code;
+      targets.status.value = data.subscription_status || "Unavailable";
+      targets.employees.value = formatLimit(employeeLimit);
+      targets.seats.value = formatLimit(seatLimit);
+      targets.history.value = payrollConfig.payroll_history_months == null ? "Not configured" : payrollConfig.payroll_history_months + " month(s)";
+      targets.drafts.value = payrollConfig.draft_mode === "per_employee" ? "Separate draft per employee" : payrollConfig.draft_mode === "combined" ? "One combined draft" : "Not configured";
+      setState(targets.state, data.plan_name || data.plan_code);
+      showMessage(targets.message, "Subscription loaded", "This is the plan currently assigned to your selected business.", "success");
+    } catch (error) {
+      console.error("YEMZY PAY subscription settings load failed:", error);
+      setState(targets.state, "Unavailable", true);
+      showMessage(targets.message, "Subscription unavailable", error && error.message ? error.message : "We couldn't load this business's subscription. Refresh and try again.", "error");
+      [targets.name,targets.status,targets.employees,targets.seats,targets.history,targets.drafts].forEach(input => { if(input) input.value = "Unavailable"; });
+    }
+  }
+
   async function loadBusinessSettings() {
     const auth = window.YemzyAuth;
     if (!auth || typeof auth.requireAuth !== "function" || typeof auth.getSupabaseClient !== "function") {
@@ -110,6 +148,7 @@
 
     activeBusinessId = selected.business_id;
     isOwner = selected.member_role === "owner";
+    await loadSubscriptionSettings();
     const businessSection = document.getElementById("business-section");
     if (businessSection) businessSection.hidden = !isOwner;
     if (!isOwner) return;
