@@ -1131,14 +1131,21 @@
       directoryPaginationButton.addEventListener("click", () => {
         const searchTerm = employeeSearch.value.trim().toLowerCase();
         const sourceEmployees = showingArchived ? archivedEmployees : employees;
+        const selectedFrequency = advancedFiltersEnabled ? payFrequencyFilter.value : "";
+        const selectedDepartment = advancedFiltersEnabled ? departmentFilter.value.toLowerCase() : "";
+        const selectedEmploymentType = advancedFiltersEnabled ? employmentTypeFilter.value.toLowerCase() : "";
+        const selectedJobTitle = advancedFiltersEnabled ? jobTitleFilter.value.toLowerCase() : "";
         const filteredCount = sourceEmployees.filter(employee => {
           const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
           const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
-          return matchesFilter && searchableText.includes(searchTerm);
+          return matchesFilter
+            && (!selectedFrequency || String(employee.pay_frequency || "").toLowerCase() === selectedFrequency)
+            && (!selectedDepartment || String(employee.department || "").trim().toLowerCase() === selectedDepartment)
+            && (!selectedEmploymentType || String(employee.employment_type || "").trim().toLowerCase() === selectedEmploymentType)
+            && (!selectedJobTitle || String(employee.job_title || "").trim().toLowerCase() === selectedJobTitle)
+            && searchableText.includes(searchTerm);
         }).length;
-        visibleEmployeeCount = visibleEmployeeCount < filteredCount
-          ? filteredCount
-          : 5;
+        visibleEmployeeCount = visibleEmployeeCount < filteredCount ? filteredCount : 5;
         renderEmployees();
       });
       exportEmployeesButton?.addEventListener("click",exportEmployeesCsv);
