@@ -1,0 +1,61 @@
+/* Distinct data-led dashboard layouts for Professional and Business plans. */
+html[data-plan="professional"] .tier-workspace,html[data-plan="business"] .tier-workspace{display:block}
+.tier-workspace{display:none;margin:0 0 28px;color:var(--yp-ink);font-family:Manrope,Inter,system-ui,sans-serif}
+.tier-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:8px 0 22px}
+.tier-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--yp-accent);margin-bottom:8px}
+.tier-head h1{font-size:clamp(25px,4vw,36px);line-height:1.08;letter-spacing:-.045em;color:var(--yp-heading);margin:0}
+.tier-head p{font-size:13px;color:var(--yp-muted);margin-top:8px;line-height:1.55;max-width:650px}
+.tier-date{padding:9px 12px;border:1px solid var(--yp-line);border-radius:10px;background:var(--yp-surface);font-size:11px;font-weight:700;color:var(--yp-muted);white-space:nowrap}
+.tier-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.tier-kpi{min-width:0;padding:19px;border:1px solid var(--yp-line);border-radius:16px;background:var(--yp-surface);box-shadow:var(--yp-shadow)}
+.tier-kpi-label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--yp-muted)}
+.tier-kpi-value{font-size:clamp(22px,3vw,31px);font-weight:800;letter-spacing:-.04em;color:var(--yp-heading);margin-top:12px;overflow-wrap:anywhere}
+.tier-kpi-note{font-size:11px;line-height:1.45;color:var(--yp-muted);margin-top:7px}
+.tier-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:16px;align-items:start}
+.tier-panel{min-width:0;padding:20px;border:1px solid var(--yp-line);border-radius:17px;background:var(--yp-surface);box-shadow:var(--yp-shadow)}
+.tier-panel+.tier-panel{margin-top:15px}
+.tier-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.tier-panel-head h2{font-size:15px;letter-spacing:-.02em;color:var(--yp-heading);margin:0}
+.tier-panel-head span{font-size:10px;color:var(--yp-muted)}
+.tier-workforce-total{display:flex;align-items:baseline;gap:8px;margin-bottom:17px}
+.tier-workforce-total strong{font-size:28px;color:var(--yp-heading);letter-spacing:-.04em}
+.tier-workforce-total span{font-size:11px;color:var(--yp-muted)}
+.tier-bar-track{display:flex;height:13px;overflow:hidden;border-radius:99px;background:var(--yp-surface-alt);border:1px solid var(--yp-line)}
+.tier-bar-active{background:var(--yp-accent);height:100%;width:0;transition:width .3s}
+.tier-bar-inactive{background:#94A3B8;height:100%;width:0}
+.tier-legend{display:flex;flex-wrap:wrap;gap:17px;margin-top:14px}
+.tier-legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--yp-muted)}
+.tier-dot{width:8px;height:8px;border-radius:50%;background:var(--yp-accent)}
+.tier-dot.inactive{background:#94A3B8}
+.tier-people{display:grid;gap:0}
+.tier-person{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--yp-line)}
+.tier-person:first-child{border-top:0}
+.tier-person-avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;background:var(--yp-accent-soft);color:var(--yp-accent-strong);font-size:11px;font-weight:800}
+.tier-person-copy{min-width:0;flex:1}
+.tier-person-copy strong{display:block;font-size:12px;color:var(--yp-heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tier-person-copy small{display:block;font-size:10px;color:var(--yp-muted);margin-top:3px}
+.tier-person-status{font-size:9px;font-weight:800;padding:5px 8px;border-radius:99px;background:var(--yp-accent-soft);color:var(--yp-accent-strong)}
+.tier-empty{padding:18px 0;font-size:12px;color:var(--yp-muted);line-height:1.5}
+.tier-executive{border-radius:18px;padding:22px;background:linear-gradient(135deg,#071321,#142A43 72%,#6C542E);color:#F8F4E9;box-shadow:0 18px 38px rgba(4,12,23,.2);margin-bottom:16px}
+.tier-executive .tier-kicker{color:#D7B66F}
+.tier-executive h2{font-size:22px;line-height:1.2;letter-spacing:-.035em;color:#FBF7EC;margin:0}
+.tier-executive p{font-size:11px;line-height:1.5;color:#C5CED9;margin-top:8px}
+.tier-executive-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(215,182,111,.24)}
+.tier-executive-meta span{font-size:10px;color:#E5D7B9}
+.tier-status-pill{padding:6px 9px;border:1px solid rgba(215,182,111,.4);border-radius:99px;color:#E7CA88!important;font-weight:800}
+.tier-control-list{display:grid;gap:0}
+.tier-control{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--yp-line);font-size:11px}
+.tier-control:first-child{border-top:0}
+.tier-control strong{color:var(--yp-heading);font-size:11px}
+.tier-control span{color:var(--yp-muted);text-align:right}
+.tier-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+.tier-link{display:flex;align-items:center;justify-content:center;min-height:42px;padding:9px 10px;border:1px solid var(--yp-line);border-radius:10px;color:var(--yp-heading);font-size:11px;font-weight:800;text-align:center;background:var(--yp-surface-alt)}
+.tier-link.primary{background:var(--yp-accent);border-color:var(--yp-accent);color:#fff}
+html[data-plan="professional"][data-theme="dark"] .tier-panel,html[data-plan="professional"][data-theme="dark"] .tier-kpi{background:linear-gradient(145deg,#0C1E33,#102945)}
+html[data-plan="business"][data-theme="dark"] .tier-panel,html[data-plan="business"][data-theme="dark"] .tier-kpi{background:linear-gradient(145deg,#0D1725,#142235)}
+html[data-plan="business"] .tier-kicker{color:#A17C3D}
+html[data-plan="business"][data-theme="dark"] .tier-kicker{color:#D7B66F}
+html[data-plan="business"] .tier-dot{background:#B9944E}
+html[data-plan="business"] .tier-person-avatar{background:var(--yp-accent-soft);color:var(--yp-accent)}
+@media(max-width:760px){.tier-layout{grid-template-columns:1fr}.tier-head{align-items:flex-start;flex-direction:column;margin-bottom:16px}.tier-date{align-self:flex-start}.tier-kpis{gap:9px}.tier-kpi{padding:14px;border-radius:13px}.tier-kpi-value{font-size:22px}.tier-panel{padding:16px;border-radius:14px}}
+@media(max-width:430px){.tier-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tier-kpi:last-child{grid-column:1/-1}.tier-kpi-value{font-size:21px}.tier-head h1{font-size:27px}.tier-executive{padding:18px}}
