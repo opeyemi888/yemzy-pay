@@ -28,7 +28,7 @@
  function defaults(data={}){return {...data,employment_type:data.employment_type||"full-time",pay_frequency:data.pay_frequency||"monthly",custom_interval_unit:data.custom_interval_unit||"days",payday_day_of_month:data.payday_day_of_month??"1",payday_month_end:String(data.payday_month_end===true||data.payday_month_end==="true"),working_days:Array.isArray(data.working_days)?data.working_days.join(","):(data.working_days||"1,2,3,4,5"),payday_time:data.payday_time||"09:00",payday_timezone:data.payday_timezone||"Africa/Lagos"}}
  function columnLetter(index){let n=index+1,out="";while(n){const r=(n-1)%26;out=String.fromCharCode(65+r)+out;n=Math.floor((n-1)/26)}return out}
  function rawSalary(value){return String(value??"").replace(/,/g,"").trim()}
- function formatSalary(value){const raw=rawSalary(value);if(!raw)return "";const parts=raw.split(".");const whole=parts.shift();if(whole!==""&&!/^\\d+$/.test(whole))return raw;const grouped=whole===""?"0":Number(whole).toLocaleString("en-NG",{maximumFractionDigits:0});return grouped+(parts.length?"."+parts.join("").slice(0,2):"")}
+ function formatSalary(value){const raw=rawSalary(value);if(!raw)return "";const parts=raw.split(".");const whole=parts.shift();if(whole!==""&&!/^\d+$/.test(whole))return raw;const grouped=whole===""?"0":Number(whole).toLocaleString("en-NG",{maximumFractionDigits:0});return grouped+(parts.length?"."+parts.join("").slice(0,2):"")}
  function makeRows(count){return Array.from({length:count},()=>defaults({}))}
  function renderHeaders(){
   const row=$("headers");row.replaceChildren();row.appendChild(el("th",{class:"corner"},""));
