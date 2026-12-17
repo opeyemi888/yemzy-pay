@@ -18,7 +18,7 @@ form{display:grid;gap:12px}label{font-size:13px;font-weight:600;display:grid;gap
 <section class="panel hidden" id="supportFormPanel"><div><h2>Submit a support request</h2><p class="muted">Describe the issue or assistance you need. Your request will be recorded securely against this business.</p></div>
 <form id="supportForm"><label>Category<select id="supportCategory" required><option value="technical_support">Technical support</option><option value="billing">Billing</option><option value="account_management">Account management</option><option value="onboarding">Onboarding</option><option value="training">Training</option><option value="data_migration">Data migration</option><option value="other">Other</option></select></label>
 <label>Subject<input id="supportSubject" minlength="4" maxlength="150" required placeholder="Briefly describe the issue"></label>
-<label>Description<textarea id="supportDescription" minlength="10" maxlength="5000" required placeholder="Explain what happened and what assistance you need"></textarea></label>
+<label>Description<textarea id="supportRequestDescription" minlength="10" maxlength="5000" required placeholder="Explain what happened and what assistance you need"></textarea></label>
 <button id="submitSupport" type="submit">Submit support request</button></form></section>
 <section class="panel"><div><h2>Your support requests</h2><p class="muted">Requests and their latest status appear below.</p></div><div id="supportRequests"><p class="status">Loading requests…</p></div></section>
 <p id="supportMessage" class="status" role="status"></p>

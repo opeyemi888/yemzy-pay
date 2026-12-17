@@ -36,7 +36,7 @@ async function refresh(){
 async function submit(event){
  event.preventDefault();const button=$("submitSupport");button.disabled=true;message("Submitting your request…");
  try{
-  const {error}=await supabase.rpc("create_plan_support_request",{p_business_id:business.business_id,p_category:$("supportCategory").value,p_subject:$("supportSubject").value.trim(),p_description:$("supportDescription").value.trim()});
+  const {error}=await supabase.rpc("create_plan_support_request",{p_business_id:business.business_id,p_category:$("supportCategory").value,p_subject:$("supportSubject").value.trim(),p_description:$("supportRequestDescription").value.trim()});
   if(error)throw error;$("supportForm").reset();await refresh();message("Your support request has been submitted and recorded.");
  }catch(e){message(e.message||"Could not submit your support request.",true);}
  finally{button.disabled=false;}
