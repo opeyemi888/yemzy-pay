@@ -718,6 +718,7 @@
       showDrawerLink("drawerImportApprovals",!!features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve"));
       showDrawerLink("drawerBusinessOverview",hasOverview);
       showDrawerLink("drawerWorkforceAnalytics",!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view"));
+      showDrawerLink("drawerPayrollReports",selectedBusiness?.member_role==="owner"&&!!overviewConfig.financial_reports&&overviewConfig.financial_reports!=="none");
       const canViewTeam=selectedBusiness?.member_role==="owner"||permissionKeys.has("team.view")||permissionKeys.has("team.manage");
       showDrawerLink("drawerTeamManagement",canViewTeam);
       showDrawerLink("drawerActivityLog",selectedBusiness?.member_role==="owner"&&!!features["security.audit_trails"]?.enabled);
