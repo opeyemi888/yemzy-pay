@@ -215,15 +215,36 @@ html[data-plan][data-theme="dark"] body a:not(.btn-primary):not(.primary-button)
   color:var(--yp-accent)!important;
 }
 html[data-plan][data-theme="dark"] body :is(
-  .sidebar,.side-menu,.drawer,.drawer-panel
-) :is(a,button,span,strong,small) {
-  color:#E7EEF7;
-}
-html[data-plan][data-theme="dark"] body :is(
   .welcome-card,.overview-card,.settings-hero,.hero
 ) :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,a,li) {
   color:#FFFFFF!important;
 }
 html[data-plan] body :is(a,button,input,select,textarea):focus-visible {
   outline-color:var(--yp-accent)!important;
+}
+
+/* Light-mode specificity bridge: overrides older plan/page selectors without
+   changing the individual plan palettes or their coloured hero surfaces. */
+html[data-plan][data-theme="light"] body { color:var(--yp-ink)!important; }
+html[data-plan][data-theme="light"] body :is(
+ h1,h2,h3,h4,h5,h6,.page-title,.page-heading,.section-title,
+ .stat-value,.metric-value,.employee-name,.business-name,.tx-title,
+ .field-value,.directory-title,.panel-heading,.table-title
+) { color:var(--yp-heading)!important; }
+html[data-plan][data-theme="light"] body :is(
+ p,li,dt,dd,td,th,legend,summary,label,.field-label,.field-help,
+ .field-hint,.hint,.helper-text,.description,.subtitle,.sub,
+ .stat-label,.stat-description,.metric-label,.metric-note,.employee-role,
+ .employee-department,.employee-frequency,.employee-pay,.panel-subtitle,
+ .empty-state,.empty,.muted,.meta,.updated,.copyright,.form-hint,
+ .business-label,.directory-description
+) { color:var(--yp-muted)!important; }
+html[data-plan][data-theme="light"] body :is(input,select,textarea,option,.search-input) {
+ color:var(--yp-ink)!important;border-color:var(--yp-line)!important;
+}
+html[data-plan][data-theme="light"] body :is(input,textarea,.search-input)::placeholder {
+ color:var(--yp-muted)!important;opacity:1;
+}
+html[data-plan][data-theme="light"] body :is(.welcome-card,.overview-card,.settings-hero,.hero) :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,a,li) {
+ color:#FFFFFF!important;
 }
