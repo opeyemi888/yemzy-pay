@@ -36,6 +36,9 @@ begin
   if v_actor is null then
     raise exception 'Authentication required' using errcode = '28000';
   end if;
+  if p_business_id is null or p_batch_id is null or pg_catalog.jsonb_typeof(p_rows) <> 'array' then
+    raise exception 'A business, batch and spreadsheet rows are required' using errcode = '22023';
+  end if;
 
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(p_business_id::text || ':' || v_actor::text, 0)
