@@ -128,3 +128,102 @@ html[data-plan="business"] body .panel,html[data-plan="business"] body .metric{b
  html[data-plan="business"] body .welcome-card,html[data-plan="business"] body .overview-card{border-radius:17px!important}
 }
 @media(prefers-reduced-motion:reduce){html[data-plan="professional"] body *,html[data-plan="business"] body *{transition:none!important;animation:none!important}}
+
+
+/* GLOBAL TEXT CONTRAST GUARANTEE — all customer pages and all plan tiers.
+   Plan tokens remain the source of truth; this layer only maps readable text
+   colours and protects semantic surfaces from conflicting legacy rules. */
+html[data-plan] body {
+  color:var(--yp-ink,#263445)!important;
+}
+html[data-plan] body :is(
+  h1,h2,h3,h4,h5,h6,.page-title,.page-heading,.section-title,
+  .stat-value,.metric-value,.employee-name,.business-name,.tx-title,
+  .field-value,.directory-title,.panel-heading,.table-title
+) {
+  color:var(--yp-heading,#142B4A)!important;
+}
+html[data-plan] body :is(
+  p,li,dt,dd,td,th,legend,summary,label,
+  .field-label,.field-help,.field-hint,.hint,.helper-text,.description,
+  .subtitle,.sub,.stat-label,.stat-description,.metric-label,.metric-note,
+  .employee-role,.employee-department,.employee-frequency,.employee-pay,
+  .panel-subtitle,.empty-state,.empty,.muted,.meta,.updated,.copyright,
+  .form-hint,.business-label,.directory-description
+) {
+  color:var(--yp-muted,#64748B)!important;
+}
+html[data-plan] body :is(
+  input,select,textarea,option,.search-input,.field input,
+  .field select,.field textarea
+) {
+  color:var(--yp-ink,#263445)!important;
+  border-color:var(--yp-line,#E2E8F0)!important;
+}
+html[data-plan] body :is(input,textarea,.search-input)::placeholder {
+  color:var(--yp-muted,#64748B)!important;
+  opacity:1;
+}
+html[data-plan] body a:not(.btn-primary):not(.primary-button):not(.add-button):not(.action-button):not(.nav-link.active):not(.side-link.active) {
+  color:var(--yp-accent-strong,var(--yp-accent,#0F9D75));
+}
+html[data-plan] body :is(
+  .btn-primary,.primary-button,.add-button,.action-button,
+  .payroll-primary,.submit,.settings-primary-action
+) { color:#FFFFFF!important; }
+html[data-plan="business"] body :is(
+  .btn-primary,.primary-button,.add-button,.action-button,
+  .payroll-primary,.submit,.settings-primary-action
+) { color:#111D2C!important; }
+html[data-plan] body :is(
+  .welcome-card,.overview-card,.settings-hero,.hero
+) { color:#FFFFFF!important; }
+html[data-plan] body :is(
+  .welcome-card,.overview-card,.settings-hero,.hero
+) :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,a,li) {
+  color:#FFFFFF!important;
+}
+html[data-plan][data-theme="dark"] body {
+  color:var(--yp-ink)!important;
+}
+html[data-plan][data-theme="dark"] body :is(
+  h1,h2,h3,h4,h5,h6,.page-title,.page-heading,.section-title,
+  .stat-value,.metric-value,.employee-name,.business-name,.tx-title,
+  .field-value,.directory-title,.panel-heading,.table-title
+) { color:var(--yp-heading)!important; }
+html[data-plan][data-theme="dark"] body :is(
+  p,li,dt,dd,td,th,legend,summary,label,
+  .field-label,.field-help,.field-hint,.hint,.helper-text,.description,
+  .subtitle,.sub,.stat-label,.stat-description,.metric-label,.metric-note,
+  .employee-role,.employee-department,.employee-frequency,.employee-pay,
+  .panel-subtitle,.empty-state,.empty,.muted,.meta,.updated,.copyright,
+  .form-hint,.business-label,.directory-description
+) { color:var(--yp-muted)!important; }
+html[data-plan][data-theme="dark"] body :is(
+  input,select,textarea,option,.search-input,.field input,
+  .field select,.field textarea
+) {
+  background-color:var(--yp-surface)!important;
+  color:var(--yp-ink)!important;
+  border-color:var(--yp-line)!important;
+}
+html[data-plan][data-theme="dark"] body :is(input,textarea,.search-input)::placeholder {
+  color:var(--yp-muted)!important;
+  opacity:1;
+}
+html[data-plan][data-theme="dark"] body a:not(.btn-primary):not(.primary-button):not(.add-button):not(.action-button):not(.nav-link.active):not(.side-link.active) {
+  color:var(--yp-accent)!important;
+}
+html[data-plan][data-theme="dark"] body :is(
+  .sidebar,.side-menu,.drawer,.drawer-panel
+) :is(a,button,span,strong,small) {
+  color:#E7EEF7;
+}
+html[data-plan][data-theme="dark"] body :is(
+  .welcome-card,.overview-card,.settings-hero,.hero
+) :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,a,li) {
+  color:#FFFFFF!important;
+}
+html[data-plan] body :is(a,button,input,select,textarea):focus-visible {
+  outline-color:var(--yp-accent)!important;
+}
