@@ -198,11 +198,13 @@
     const canOpenPayroll = !!selected;
 
     if (elements.payrollNavLink) {
-      elements.payrollNavLink.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
-      elements.payrollNavLink.setAttribute("aria-disabled", String(!canOpenPayroll));
+      // Navigation always enters the Payroll page; its server-backed guard
+      // decides whether this business may access the workspace.
+      elements.payrollNavLink.href = "payroll.html";
+      elements.payrollNavLink.setAttribute("aria-disabled", "false");
     }
 
-    if ((developerPreview || isDeveloperAccount) && elements.verificationNotice) {
+    if (developerPreview && elements.verificationNotice) {
       const noticeText = elements.verificationNotice.querySelector("span");
       if (noticeText) {
         noticeText.textContent = "Development sandbox drafts are active. Approval, release and payment recording remain locked until business verification.";
