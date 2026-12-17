@@ -1,6 +1,7 @@
 (function(){
 "use strict";
 const KEY="yemzy_pay_selected_business_id";
+const FOUNDER_USER_ID="f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
 const plans=[
  {code:"free",name:"FREE",desc:"The essentials to organise a growing team.",features:["Up to 10 employees","Individual payroll drafts","1-month payroll history","Employee and salary management","Standard dashboard","Owner-only access"]},
  {code:"starter",name:"STARTER",desc:"More structure for small and growing businesses.",features:["Up to 30 employees","Combined payroll drafts","6-month payroll history","Basic business overview","Basic financial reports","Up to 3 team seats"]},
@@ -29,7 +30,7 @@ function render(){
   const fh=document.createElement("h3");fh.textContent="WHAT'S INCLUDED";card.append(fh);
   const ul=document.createElement("ul");ul.className="feature-list";plan.features.forEach(t=>{const li=document.createElement("li");li.textContent=t;ul.append(li)});card.append(ul);
   const btn=document.createElement("button");btn.className="plan-action";btn.type="button";
-  btn.textContent=plan.code===currentPlan?"Current plan":isAdmin?"Switch to "+plan.name:plan.code==="free"?"Choose Free":"Continue to checkout";
+  btn.textContent=plan.code===currentPlan?"Current plan":isAdmin?"Switch to "+plan.name:plan.code==="free"?"Choose Free":"Upgrade to unlock";
   btn.disabled=plan.code===currentPlan;btn.addEventListener("click",()=>choose(plan.code));card.append(btn);grid.append(card);
  });
 }
@@ -43,14 +44,14 @@ async function choose(code){
   currentPlan=code;message("Development plan changed. The backend will enforce "+code+" entitlements for this business.","success");render();return;
  }
  if(code==="free"){message("Your business is already on Free or the Free plan change must be processed through subscription management. Existing records are preserved.");return}
- message("Secure checkout is not active yet. Your selected plan and price are ready, but we must connect and verify a payment provider before collecting money. No charge has been made.","");
+ message("Upgrade to unlock this plan. Secure payments are coming soon.");
 }
 async function init(){
  try{
   if(!window.YemzyAuth)throw new Error("Secure sign-in is unavailable. Please sign in again.");
   await window.YemzyAuth.requireAuth();client=window.YemzyAuth.getSupabaseClient();
   const {data:userData,error:userError}=await client.auth.getUser();if(userError||!userData.user)throw new Error("Your session has expired.");
-  isAdmin=userData.user.app_metadata?.platform_admin===true;
+  isAdmin=userData.user.id===FOUNDER_USER_ID && userData.user.app_metadata?.platform_admin===true;
   const {data:businesses,error}=await client.rpc("get_my_businesses");if(error||!Array.isArray(businesses)||!businesses.length)throw new Error("No business workspace is available for this account.");
   const selected=currentBusiness(userData.user.id,businesses);businessId=selected.business_id;
   const {data:ent,error:entError}=await client.rpc("get_business_entitlements",{p_business_id:businessId});if(entError)throw entError;currentPlan=ent.plan_code||"free";
