@@ -27,10 +27,10 @@ async function init(){
   if(!db)throw new Error("Supabase client did not initialise.");
   const {data,error}=await db.auth.getSession();if(error)throw error;
   const user=data.session?.user;
-  if(!user||user.id!==ADMIN_UID||user.app_metadata?.platform_admin!==true){show("account","Access denied. Sign in to Development with the authorised founder account.","err");show("business","Business list unavailable until administrator access is verified.","err");return;}
+  if(!user||user.id!==ADMIN_UID||user.app_metadata?.platform_admin!==true){show("account","Access denied. Sign in to Development with the authorised founder account.","err");show("businesses","Business list unavailable until administrator access is verified.","err");return;}
   show("account","Verified Development administrator: "+user.email,"ok");
   try{await loadBusinesses();}
-  catch(e){show("business","Could not load businesses: "+(e.message||String(e)),"err");throw e;}
+  catch(e){show("businesses","Could not load businesses: "+(e.message||String(e)),"err");throw e;}
  }catch(e){show("account","Initialisation failed: "+(e.message||String(e)),"err");}
 }
 function withTimeout(promise,ms,label){
@@ -43,7 +43,7 @@ function withTimeout(promise,ms,label){
 async function loadBusinesses(){
  const choices=$("businessChoices");
  selectedBusinessId="";$("assign").disabled=true;choices.innerHTML="<p class=\"muted\">Loading business choices…</p>";
- show("business","Contacting the Development database…");
+ show("businesses","Contacting the Development database…");
  const response=await withTimeout(
   db.rpc("platform_admin_list_business_subscriptions"),
   15000,
@@ -56,7 +56,7 @@ async function loadBusinesses(){
  choices.innerHTML="";
  if(rows.length===0){
   choices.textContent="No Development businesses found.";
-  show("business","The administrator request succeeded, but no businesses were returned.","err");
+  show("businesses","The administrator request succeeded, but no businesses were returned.","err");
   return;
  }
  rows.forEach((item,index)=>{
@@ -70,12 +70,12 @@ async function loadBusinesses(){
    selectedBusinessId=String(item.business_id);
    choices.querySelectorAll(".business-choice").forEach(card=>{const active=card.dataset.businessId===selectedBusinessId;card.classList.toggle("selected",active);card.setAttribute("aria-pressed",active?"true":"false");});
    $("assign").disabled=false;
-   show("business","Selected: "+String(item.business_name)+". Choose a plan and assign when ready.","ok");
+   show("businesses","Selected: "+String(item.business_name)+". Choose a plan and assign when ready.","ok");
   });
   button.setAttribute("aria-pressed","false");choices.appendChild(button);
  });
  $("assign").disabled=true;
- show("business","Loaded "+rows.length+" Development business(es). Tap one business card to select it.","ok");
+ show("businesses","Loaded "+rows.length+" Development business(es). Tap one business card to select it.","ok");
 }
 $("assign").addEventListener("click",async()=>{
  const businessId=selectedBusinessId,planCode=$("plan").value,reason=$("reason").value.trim();
@@ -96,9 +96,9 @@ $("assign").addEventListener("click",async()=>{
 });
 (function loadLibrary(){
  const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
- const timer=setTimeout(()=>{show("account","Supabase client library is taking too long to load. Check the network/CDN connection.","err");show("business","Business list has not been requested yet.","err");},12000);
- s.onload=()=>{clearTimeout(timer);try{if(!window.supabase?.createClient)throw new Error("Supabase library loaded without createClient.");db=window.supabase.createClient(SUPABASE_URL,KEY);init();}catch(e){show("account","Supabase client initialisation failed: "+(e.message||String(e)),"err");show("business","Business list has not been requested.","err");}};
- s.onerror=()=>{clearTimeout(timer);show("account","Could not load Supabase JS from jsDelivr. Check the network/CDN connection.","err");show("business","Business list has not been requested.","err");};
+ const timer=setTimeout(()=>{show("account","Supabase client library is taking too long to load. Check the network/CDN connection.","err");show("businesses","Business list has not been requested yet.","err");},12000);
+ s.onload=()=>{clearTimeout(timer);try{if(!window.supabase?.createClient)throw new Error("Supabase library loaded without createClient.");db=window.supabase.createClient(SUPABASE_URL,KEY);init();}catch(e){show("account","Supabase client initialisation failed: "+(e.message||String(e)),"err");show("businesses","Business list has not been requested.","err");}};
+ s.onerror=()=>{clearTimeout(timer);show("account","Could not load Supabase JS from jsDelivr. Check the network/CDN connection.","err");show("businesses","Business list has not been requested.","err");};
  document.head.appendChild(s);
 })();
 </script></body></html>
