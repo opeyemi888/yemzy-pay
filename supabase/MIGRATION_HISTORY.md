@@ -527,6 +527,7 @@ The Development Supabase project received the following applied migrations for t
 - `20261217211908_lock_bulk_spreadsheets_while_pending_approval`
 - `20261217212119_include_payroll_change_details_in_business_audit_feed`
 - `20261217212244_align_custom_hour_interval_constraint`
+- `20261217212348_include_actor_names_in_business_audit_feed`
 
 ### Behaviour and security now applied
 
@@ -542,7 +543,7 @@ The Development Supabase project received the following applied migrations for t
 
 ### Migration source reconciliation warning
 
-The live Development database currently reports 136 applied migration ledger rows, while the Development repository contains 121 SQL migration files. The current version comparison identifies 22 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
+The live Development database currently reports 137 applied migration ledger rows, while the Development repository contains 122 SQL migration files. The current version comparison identifies 22 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
 
 
 ### Follow-up integrity and spreadsheet supply-chain hardening
@@ -553,3 +554,5 @@ The live Development database currently reports 136 applied migration ledger row
 - The spreadsheet library was upgraded to the official SheetJS Community Edition 0.20.3 standalone release after identifying that the previously used 0.18.5 package fell within the vendor's affected version ranges for published security advisories.
 
 - The employee custom-pay interval check now accepts hours, matching the existing numeric limits and frontend validation for custom schedules.
+
+- The Business audit feed now resolves the responsible user's profile name/email so the audit timeline identifies who performed each recorded action.
