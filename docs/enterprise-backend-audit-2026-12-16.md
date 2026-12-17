@@ -87,3 +87,55 @@ API keys default to 60 requests/minute and may be configured with permission sco
 ## Safety boundary
 
 No Production database, `main` branch, Production Pages root, or Production deployment was changed. All work described here is Development-only.
+
+---
+
+## Development update — 2026-12-17
+
+This section supersedes the subscription-plan readiness figures in the original 2026-12-16 audit.
+
+### Subscription enforcement and plan book
+
+- Active plans: Free, Starter, Professional, Business/Enterprise.
+- Active feature catalogue: 35 entries; active entitlement rows: 140.
+- Entitlement enforcement is now **enabled for all four plans in Development**. Each change has a founder-approved audit record dated 2026-12-17. This is not a Production release.
+- Employee caps: Free 10, Starter 30, Professional 200, Business/Enterprise no configured cap. Archived and inactive employee records count toward the cap.
+- Additional seats: Free 0, Starter 2, Professional 7, Business/Enterprise unlimited.
+- Payroll-run employee caps: 10, 30, 200, unlimited.
+- Payroll history: 1, 6, 24, 24 months.
+- Draft mode: Free per-employee; paid plans combined.
+- No YEMZY-imposed payroll monetary value ceiling.
+
+### Additional backend and functional frontend work completed
+
+- Employee salary history: private history table, initial snapshots for existing employees, salary/pay-frequency change trigger, permission-checked read RPC and owner-facing employee-profile panel.
+- Employee totals: total records include archived employees; active/inactive counts exclude archived; archived count is separate in the summary. Monthly payroll equivalent is calculated from active, non-archived employees across monthly, weekly, daily, quarterly and custom frequencies, and is only returned to users with salary-view permission.
+- Bulk employee CSV tools: Professional and Business/Enterprise owners can export employee records, import new employees and bulk-update existing employee salaries. Bulk editing of other existing profile fields is not yet implemented.
+- Payroll and financial reporting: PDF/Excel exports, custom-date financial report RPC for Professional and Business/Enterprise, financial trends, transaction detail and current employee salary roster. Starter receives basic financial reporting.
+- Priority support: Professional high-priority and Business/Enterprise dedicated-account support request flow, audit logging and request history. Enterprise workspace details are displayed where available; operational staff assignment/response workflow remains incomplete.
+- Notifications: real notification inbox and dashboard unread badge are connected to backend notification data.
+- Payroll draft fix: scheduled Free individual drafts now call the single-employee scheduled-draft RPC with the correct argument.
+- Development plan assignment tool: protected platform-admin assignment page and Settings subscription display have been browser-tested by the founder for all four plans.
+- Webhook delivery worker is scheduled and active every minute in Development.
+
+### Current implementation gaps — do not advertise as live yet
+
+| Promised capability | Current status |
+|---|---|
+| Premium vs standard dashboard styling | Functional plan tiers exist; visual design work remains. |
+| Bulk edit of every employee profile field | Partial: new employee import and existing salary bulk update are implemented; other profile fields remain individual edits. |
+| Professional integrations | External accounting, banking, HR and attendance providers are not connected. |
+| Business/Enterprise integrations | Provider connections remain disabled in entitlements pending implementation and credentials. |
+| Secure APIs and webhooks | Backend key management, read API and scheduled delivery worker exist; external end-to-end partner certification and operational monitoring remain. |
+| Payroll Guardian | Explainable rules-based backend exists; polished customer-facing workflow and full operational validation remain. |
+| Organisation Command Center | Backend RPC exists; full customer-facing frontend remains. |
+| Payroll Intelligence Assistant | Context provider exists; no live AI assistant runtime is connected. |
+| Dedicated account management | Request/workspace foundation and customer page exist; actual staff assignment and delivery process remain. |
+| Backups and disaster recovery | Not enabled in plan entitlements; automated backup/PITR configuration and restore drills are not in place. |
+| Statutory payroll rules | Tax, pension and other statutory calculations need jurisdiction-specific implementation and validation before launch. |
+
+### Release position
+
+Plan enforcement is active in Development, but full end-to-end negative testing of every feature gate and every plan boundary is still required. Do not interpret the founder's successful plan assignment/display tests as proof that every advanced feature is production-ready.
+
+No Production database, `main` branch, merge, or Production deployment was changed.

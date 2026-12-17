@@ -1,5 +1,40 @@
 # YEMZY PAY migration history reconciliation
 
+## Current Development snapshot — verified 2026-12-17 (authoritative)
+
+- Development project: `ufvgojmafmmwgfuohxph`.
+- Live Supabase migration ledger: **111 applied rows**, latest version `20261217141456`.
+- After the source-file reconciliation in this commit, Development will have **105 tracked migration SQL files**. Six historical applied migration bodies remain unavailable and are listed in `supabase/recovery/DEVELOPMENT_MIGRATION_RECONCILIATION.md`.
+- The ten 2026-12-17 migrations have been renamed so each source filename uses the exact applied ledger `version` prefix. The migration ledger's `name` field preserves the migration name supplied at apply time; it is not the filename version.
+- Active plan catalogue: **35 features**; active plan entitlement rows: **140** (35 × 4 plans).
+- Plan enforcement is **ON for Free, Starter, Professional and Business/Enterprise** in Development. The four changes were recorded in `private.business_platform_audit_log` on 2026-12-17 with the founder-approved reason “Founder approved Development plan enforcement after entitlement readiness checks”.
+- Current plan limits: Free 10 employees / 0 additional seats / 10 per payroll; Starter 30 / 2 / 30; Professional 200 / 7 / 200; Business/Enterprise no configured employee, seat or payroll-run cap. Archived and inactive employee records count toward the employee cap.
+- Payroll history windows: Free 1 month; Starter 6 months; Professional and Business/Enterprise 24 months.
+- Payroll draft modes: Free per-employee; all paid plans combined.
+- Payroll value ceilings: none imposed by YEMZY PAY on any plan.
+- The webhook delivery worker is scheduled and active in Development through `pg_cron` every minute.
+- Production project, `main`, Production subscription data and Production deployment remain untouched.
+
+The 2026-12-16 tables and counts below are historical snapshots and are superseded by this verified 2026-12-17 state.
+
+### Applied Development migrations on 2026-12-17
+
+| Ledger version | Migration |
+|---|---|
+| `20261217125417` | add_development_business_plan_assignment |
+| `20261217134918` | harden_development_plan_enforcement_and_employee_counts |
+| `20261217135025` | fix_employee_pay_schedule_notification_trigger |
+| `20261217140215` | add_employee_salary_history_and_plan_features |
+| `20261217140315` | add_employee_bulk_import_export |
+| `20261217140816` | add_custom_date_financial_reports |
+| `20261217141037` | use_subscription_cutoff_for_financial_report_history |
+| `20261217141154` | add_priority_support_requests |
+| `20261217141328` | fix_employee_summary_salary_totals |
+| `20261217141456` | scope_employee_salary_summary_visibility |
+
+---
+
+
 **Status: This began as a read-only historical reconciliation. Since then, the Payroll schema and security extensions have been applied only to the isolated Development project and their SQL has been tracked on `yemzy-development`. No Production database, Production branch, or Production deployment was changed by this work.**
 
 ## Live Supabase migration rows
@@ -53,7 +88,7 @@ Production currently reports 11 applied migration rows. No Production migration 
 | `20261216123332` | `require_verified_business_for_payroll_review` |
 | `20261216123448` | `align_payroll_review_message_with_owner_only_policy` |
 
-Development currently reports 45 applied migration rows after Business/Enterprise backend work and subsequent authorization hardening.
+Historical snapshot on 2026-12-16: Development reported 45 applied migration rows after Business/Enterprise backend work and subsequent authorization hardening. Superseded by the current snapshot above.
 ## Files currently tracked in Git
 
 ### `main`
@@ -66,7 +101,7 @@ The ten earlier production migration rows have no corresponding SQL files in the
 
 ### `yemzy-development`
 
-The repository tree contains 41 Development migration SQL files. Their filename versions match 41 of the 45 live Development migration rows; five applied Business/Enterprise migrations still lack their exact SQL files. The Development-only payroll preview migration is intentionally absent from Production and must never be copied into `main`.
+Historical snapshot on 2026-12-16: the repository tree contained 41 Development migration SQL files. This count is superseded by the 2026-12-17 reconciliation above. The Development-only payroll preview migration is intentionally absent from Production and must never be copied into `main`.
 
 The Production-only historical helper migration is kept out of the Development migration directory. Development already has the equivalent RLS-helper and private-audit protections through its own baseline and hardening migrations.
 

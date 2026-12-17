@@ -3,15 +3,15 @@
 **Environment:** Development only  
 **Supabase project:** `ufvgojmafmmwgfuohxph`  
 **Git branch:** `yemzy-development`  
-**Captured:** 2026-12-16  
-**Status:** Historical migration gap inventoried; no original SQL bodies fabricated.
+**Captured:** 2026-12-17  
+**Status:** Current ledger/source reconciliation completed; six historical source bodies remain unavailable.
 
-## Verified migration ledger
+## Verified current migration ledger
 
-- Supabase Development reports **96 applied migration rows**.
-- The `yemzy-development` repository contains **90 SQL files** in `supabase/migrations/`.
-- All 90 tracked migration filenames match an applied migration version.
-- Six applied rows have no matching tracked SQL source:
+- Supabase Development reports **111 applied migration rows**.
+- The `yemzy-development` repository contains **105 SQL files** in `supabase/migrations/` after this reconciliation.
+- All 105 tracked migration filenames use the exact applied ledger `version` prefix.
+- Six historical applied rows have no matching tracked SQL source:
 
 | Applied version | Applied migration name |
 |---|---|
@@ -22,32 +22,54 @@
 | 20261216151911 | seed_business_role_templates_and_permissions |
 | 20261216160331 | connect_real_business_payroll_employee_notifications |
 
-These are **missing historical source files**, not six unapplied migrations. The six entries are already recorded in the Development database migration ledger. Their original SQL cannot be reconstructed safely from migration names or later state, so no replacement files have been created under `supabase/migrations/`.
+These are **missing historical source files**, not unapplied migrations. Their original SQL bodies have not been reconstructed or fabricated.
 
-## Live Development schema inventory
+## Development migrations applied on 2026-12-17
 
-Read-only catalog inspection of the live Development database recorded:
+| Applied version | Migration name |
+|---|---|
+| 20261217125417 | add_development_business_plan_assignment |
+| 20261217134918 | harden_development_plan_enforcement_and_employee_counts |
+| 20261217135025 | fix_employee_pay_schedule_notification_trigger |
+| 20261217140215 | add_employee_salary_history_and_plan_features |
+| 20261217140315 | add_employee_bulk_import_export |
+| 20261217140816 | add_custom_date_financial_reports |
+| 20261217141037 | use_subscription_cutoff_for_financial_report_history |
+| 20261217141154 | add_priority_support_requests |
+| 20261217141328 | fix_employee_summary_salary_totals |
+| 20261217141456 | scope_employee_salary_summary_visibility |
 
-- Schemas inventoried: `public`, `private`.
-- 57 application base tables were listed across those schemas (see the live database catalog for exact current definitions).
-- 175 routines across those schemas, of which 172 are SECURITY DEFINER.
-- 26 non-internal triggers.
-- 265 indexes.
-- 11 RLS policies.
+The Supabase migration application tool records the actual application timestamp in `schema_migrations.version` and preserves the supplied migration name separately. The repository filenames have been reconciled to the actual ledger version prefixes so a future Supabase CLI run will not treat these applied migrations as new work.
 
-This is an inventory/checkpoint, **not a complete executable schema dump**. It intentionally contains no customer/business rows, secrets, tokens, encrypted payloads, or live credentials. The inventory is useful for review and recovery planning but must not be treated as a replayable baseline.
+## Current Development subscription state
+
+- Four active plans: Free, Starter, Professional, Business/Enterprise.
+- Active feature catalogue: 35 entries.
+- Active plan entitlement rows: 140.
+- Plan enforcement: **enabled for all four plans**, with founder approval recorded in the Development audit log on 2026-12-17.
+- Employee limits: Free 10, Starter 30, Professional 200, Business/Enterprise no configured cap. Archived and inactive records count toward the cap.
+- Additional team seats: Free 0, Starter 2, Professional 7, Business/Enterprise unlimited.
+- Payroll-run employee limits: 10, 30, 200, unlimited respectively.
+- Payroll history: 1, 6, 24, 24 months respectively.
+- Payroll draft modes: Free per-employee; all paid plans combined.
+- No YEMZY-imposed payroll monetary value ceiling on any plan.
+- Webhook delivery worker: active, scheduled every minute through `pg_cron`.
+
+## Historical source gaps
+
+The six original migration bodies listed above remain missing. Their SQL cannot be reconstructed safely from names or current database state. Do not create replacement files under those historical version prefixes.
 
 ## Safety decision
 
 1. Keep the current Development database intact.
-2. Do not reset, rebase, clone-and-replay, repair migration history, or promote this branch while the six original bodies remain unavailable.
-3. Do not create fake migration files with the six historical version prefixes.
+2. Do not reset, rebase, clone-and-replay, repair the migration ledger manually, or promote this branch while the six original bodies remain unavailable.
+3. Do not fabricate the six historical SQL files.
 4. Keep Production/main untouched.
-5. Before any future empty-database rebuild, obtain a genuine source backup for the six historical migrations or create and independently review a complete forward baseline generated from a trusted schema dump, including required extensions, types, tables, constraints, indexes, functions, triggers, RLS policies, grants, storage configuration, and non-sensitive seed data.
-6. Validate any future baseline against a clean isolated Development test database before using it for branch reset/rebuild or release preparation.
+5. Before any empty-database rebuild, obtain genuine source backups for the six missing migrations or create and independently review a complete forward baseline from a trusted schema dump, including extensions, types, tables, constraints, indexes, functions, triggers, RLS policies, grants, storage configuration and non-sensitive seed data.
+6. Validate any future baseline against a clean isolated Development database before release preparation.
 
-## What this reconciliation establishes
+## Live schema inventory limitation
 
-The live Development migration ledger and repository are now explicitly compared and the six-file discrepancy is precisely documented. The repository's 90 tracked migrations are not misnamed or pending according to the verified ledger. The Development environment remains usable in place.
+The prior 2026-12-16 inventory of schemas, routines, triggers, indexes and RLS policies is a historical read-only checkpoint, not a complete executable schema dump. It contains no customer/business rows, secrets, tokens, encrypted payloads or live credentials. Empty-database reproducibility is therefore **not certified**.
 
-**Important limitation:** The six historical migration bodies are still not recovered, and this document is not a substitute for them or a full schema baseline. Therefore, empty-database reproducibility is not yet certified. This is a safe reconciliation record, not a claim that the historical migration chain is fully self-contained.
+Production project `uvyqlzttkakqjxhilwfi`, branch `main`, Production subscription data and Production deployment remain untouched.
