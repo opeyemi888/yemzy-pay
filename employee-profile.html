@@ -71,8 +71,8 @@ ${canManage?`<details class="panel" id="salaryHistoryPanel"><summary>Salary Hist
 <div class="bank-field"><label for="accountName">Account name</label><input id="accountName" maxlength="120" autocomplete="off" placeholder="Account holder's name"></div>
 <div class="bank-field" style="grid-column:1/-1"><label for="accountNumber">Account number</label><div class="account-wrap"><input id="accountNumber" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10-digit account number"><button class="reveal" type="button" id="revealAccount" aria-label="Show account number" aria-pressed="false">Show account number</button></div></div>
 </div>
-<div class="notice" id="bankNotice">The secure bank-details service is temporarily unavailable for verification during Supabase maintenance. No bank information is being stored in this browser. Save and retrieval will be enabled after the existing protected RPC signatures and permissions are verified.</div>
-<button class="save" type="button" disabled>Save bank details</button>
+<div class="notice" id="bankNotice" role="status" aria-live="polite">Checking secure bank-details access…</div>
+<button class="save" type="button" id="bankSaveButton" disabled>Save bank details</button>
 </div></details>`:''}
 ${canManage?`<details class="panel" id="settingsPanel"><summary>Employee Settings</summary><div class="panel-body"><p class="settings-copy">Manage this employee's work status or archive their record. These actions are restricted to the business owner.</p><div class="settings-actions">
 ${archived?'<button class="restore-action" id="restoreEmployee" type="button">Restore employee</button>':(employee.status==="active"?'<button class="danger-action" id="deactivateEmployee" type="button">Deactivate employee</button>':'<button class="danger-action" id="activateEmployee" type="button">Activate employee</button>')+(archived?'':'<button class="danger-action" id="archiveEmployee" type="button">Archive employee</button>')}
@@ -87,6 +87,90 @@ if(deactivate)deactivate.onclick=()=>changeStatus("inactive");
 if(archive)archive.onclick=archiveEmployee;
 if(restore)restore.onclick=restoreEmployee;
 const reveal=document.getElementById("revealAccount");if(reveal)reveal.onclick=()=>{const input=document.getElementById("accountNumber");showAccount=!showAccount;input.type=showAccount?"text":"password";reveal.textContent=showAccount?"Hide account number":"Show account number";reveal.setAttribute("aria-label",showAccount?"Hide account number":"Show account number");reveal.setAttribute("aria-pressed",String(showAccount));};
+const bankSave=document.getElementById("bankSaveButton");
+if(bankSave)bankSave.onclick=saveBankDetails;
+const bankPanel=document.getElementById("bankPanel");
+if(bankPanel&&location.hash==="#bankPanel"){
+ bankPanel.open=true;
+ bankPanel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+}
+async function loadBankDetails(){
+ const bankName=document.getElementById("bankName"),accountName=document.getElementById("accountName");
+ const accountNumber=document.getElementById("accountNumber"),notice=document.getElementById("bankNotice");
+ const save=document.getElementById("bankSaveButton");
+ if(!bankName||!accountName||!accountNumber||!notice||!save||role!=="owner")return;
+ save.disabled=true;
+ try{
+  const {data,error}=await supabase.rpc("get_employee_bank_details",{p_business_id:business.business_id,p_employee_id:id});
+  if(error){
+   if(error.code==="P0002"||/bank details not found/i.test(error.message||"")){
+    notice.textContent="No bank details have been added yet. Enter the employee's bank details below.";
+    save.textContent="Save bank details";
+    save.disabled=!!(employee.archived_at||archivedView);
+    return;
+   }
+   throw error;
+  }
+  if(!data||typeof data!=="object")throw new Error("Bank details response was invalid.");
+  bankName.value=data.bank_name||"";
+  accountName.value=data.account_name||"";
+  accountNumber.value="";
+  accountNumber.placeholder=data.account_number_last4
+   ?"Enter the 10-digit account number ending "+data.account_number_last4
+   :"Enter 10-digit account number";
+  notice.textContent=data.account_number_last4
+   ?"Saved bank details are on file. Account ending "+data.account_number_last4+". Re-enter the full account number to update these details."
+   :"Saved bank details are on file. Re-enter the full account number to update them.";
+  save.textContent="Update bank details";
+  save.disabled=!!(employee.archived_at||archivedView);
+ }catch(error){
+  console.error("Secure bank-details retrieval failed:",error);
+  notice.textContent="Bank details could not be loaded securely. Please refresh and try again.";
+  save.disabled=true;
+ }
+}
+async function saveBankDetails(){
+ const bankName=document.getElementById("bankName"),accountName=document.getElementById("accountName");
+ const accountNumber=document.getElementById("accountNumber"),notice=document.getElementById("bankNotice");
+ const save=document.getElementById("bankSaveButton");
+ if(!bankName||!accountName||!accountNumber||!notice||!save||role!=="owner")return;
+ const bank=bankName.value.trim(),holder=accountName.value.trim(),number=accountNumber.value.replace(/\D/g,"");
+ if(!bank||!holder||!/^\d{10}$/.test(number)){
+  notice.textContent="Enter the bank name, account name and a valid 10-digit account number.";
+  if(!bank)bankName.focus();else if(!holder)accountName.focus();else accountNumber.focus();
+  return;
+ }
+ save.disabled=true;
+ const originalText=save.textContent;
+ save.textContent="Saving securely…";
+ try{
+  const {error}=await supabase.rpc("add_employee_bank_details",{
+   p_business_id:business.business_id,
+   p_employee_id:id,
+   p_bank_name:bank,
+   p_account_name:holder,
+   p_account_number:number
+  });
+  if(error)throw error;
+  accountNumber.value="";
+  showAccount=false;
+  accountNumber.type="password";
+  const reveal=document.getElementById("revealAccount");
+  if(reveal){reveal.textContent="Show account number";reveal.setAttribute("aria-label","Show account number");reveal.setAttribute("aria-pressed","false");}
+  accountNumber.placeholder="Saved — enter 10 digits to replace";
+  notice.textContent="Bank details saved securely. Account ending "+number.slice(-4)+".";
+  save.textContent="Update bank details";
+  notify("Employee bank details saved securely.");
+ }catch(error){
+  console.error("Secure bank-details save failed:",error);
+  notice.textContent=error.code==="42501"
+   ?"Only the business owner can save bank details for this employee."
+   :"Bank details could not be saved. Check the details and try again.";
+  save.textContent=originalText;
+ }finally{
+  save.disabled=!!(employee.archived_at||archivedView);
+ }
 }
 async function changeStatus(next){
 const action=next==="active"?"activate":"deactivate";
@@ -143,7 +227,7 @@ const {data,error}=await supabase.rpc(rpc,{p_business_id:business.business_id});
 employee=(Array.isArray(data)?data:[]).find(x=>x.id===id);
 if(!employee)throw new Error("This employee is not available in the selected business.");
 render();
- await loadSalaryHistory();
+ await Promise.all([loadSalaryHistory(),loadBankDetails()]);
 }catch(e){console.error("Employee profile load failed:",e);content.className="error";content.textContent=e.message||"We couldn't load this employee profile. Please try again.";}
 }
 document.getElementById("backButton").onclick=()=>location.href="employees.html";
