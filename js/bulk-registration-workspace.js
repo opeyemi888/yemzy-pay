@@ -1,0 +1,307 @@
+"use strict";
+(() => {
+ const auth=window.YemzyAuth, supabase=auth?.getSupabaseClient?.();
+ const $=id=>document.getElementById(id);
+ const businessKey="yemzy_pay_selected_business_id";
+ const columns=[
+  ["full_name","Full name","text"],["email","Email","email"],["phone","Phone","tel"],
+  ["job_title","Job title","text"],["department","Department","text"],
+  ["employment_type","Employment type","select",["full-time","part-time","contract"]],
+  ["salary_naira","Salary (₦)","number"],["pay_frequency","Pay frequency","select",["daily","weekly","monthly","quarterly","custom"]],
+  ["custom_interval_value","Custom interval","number"],["custom_interval_unit","Interval unit","select",["hours","days","weeks","months","years"]],
+  ["start_date","Start date","date"],["payday_weekday","Weekly payday (1–7)","number"],
+  ["payday_day_of_month","Monthly payday (1–31)","number"],["payday_month_end","Month end?","select",["false","true"]],
+  ["working_days","Working days (1–7)","text"],["payday_time","Payday time","time"],["payday_timezone","Timezone","text"],
+  ["bank_name","Bank name","text"],["bank_account_name","Account name","text"],["bank_account_number","Account number","text"]
+ ];
+ let business=null,plan="",capacity=0,features={},currentBatch=null,employeeLimit=null;
+ const grid=$("grid");
+ const meaningfulKeys=["full_name","email","phone","job_title","department","salary_naira","bank_name","bank_account_name","bank_account_number"];
+ function message(text,error=false){$("status").textContent=text||"";$("status").className="status "+(error?"error":"muted")}
+ function notice(text,error=false){const n=$("notice");n.hidden=!text;n.textContent=text||"";n.classList.toggle("bad",error)}
+ function uuid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2)}
+ function el(tag,attrs={},text=""){const node=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));node.textContent=text;return node}
+ function defaults(data={}){return {...data,employment_type:data.employment_type||"full-time",pay_frequency:data.pay_frequency||"monthly",custom_interval_unit:data.custom_interval_unit||"days",payday_day_of_month:data.payday_day_of_month??"1",payday_month_end:String(!!data.payday_month_end),working_days:Array.isArray(data.working_days)?data.working_days.join(","):(data.working_days||"1,2,3,4,5"),payday_time:data.payday_time||"09:00",payday_timezone:data.payday_timezone||"Africa/Lagos"}}
+ function renderHeaders(){
+  const row=$("headers");row.replaceChildren(el("th",{},"#"));
+  columns.forEach(c=>row.appendChild(el("th",{},c[1])));
+  row.appendChild(el("th",{},"Remove"));
+ }
+ function addRow(data={}){
+  if(grid.children.length>=capacity){message("You have reached the row capacity for this plan.",true);return}
+  const d=defaults(data),tr=el("tr",{"data-row":String(grid.children.length)});
+  tr.appendChild(el("td",{class:"row-number"},String(grid.children.length+1)));
+  columns.forEach(c=>{
+   const td=el("td");let input;
+   if(c[2]==="select"){
+    input=el("select",{"data-field":c[0]});
+    c[3].forEach(v=>input.appendChild(el("option",{value:v},v)));
+    input.value=String(d[c[0]]??(c[0]==="payday_month_end"?"false":""));
+   }else{
+    input=el("input",{type:c[2],"data-field":c[0],autocomplete:"off"});
+    if(c[0]==="salary_naira")input.step="0.01";
+    if(c[0]==="salary_naira"||c[0]==="custom_interval_value"||c[0]==="payday_weekday"||c[0]==="payday_day_of_month")input.min="0";
+    input.value=d[c[0]]??"";
+   }
+   td.appendChild(input);tr.appendChild(td);
+  });
+  const td=el("td");td.appendChild(el("button",{type:"button","data-remove":String(grid.children.length),class:"danger"},"×"));tr.appendChild(td);grid.appendChild(tr);updateCount();
+ }
+ function updateCount(){$("rowCount").textContent=grid.children.length+" / "+capacity}
+ function collectRaw(){
+  return [...grid.querySelectorAll("tr")].map(tr=>{
+   const r={};tr.querySelectorAll("[data-field]").forEach(input=>r[input.dataset.field]=input.value.trim());return r;
+  });
+ }
+ function hasContent(r){return meaningfulKeys.some(k=>String(r[k]??"").trim()!=="")}
+ function toPayload(r){
+  const salary=r.salary_naira===""?null:Math.round(Number(r.salary_naira)*100);
+  const working=(r.working_days||"1,2,3,4,5").split(",").map(x=>Number(x.trim())).filter(Number.isFinite);
+  return {
+   full_name:r.full_name||null,email:r.email||null,phone:r.phone||null,job_title:r.job_title||null,department:r.department||null,
+   employment_type:r.employment_type||"full-time",salary_kobo:salary,pay_frequency:r.pay_frequency||"monthly",
+   custom_interval_value:r.custom_interval_value===""?null:Number(r.custom_interval_value),
+   custom_interval_unit:r.custom_interval_unit||null,start_date:r.start_date||null,
+   payday_weekday:r.payday_weekday===""?null:Number(r.payday_weekday),
+   payday_day_of_month:r.payday_day_of_month===""?null:Number(r.payday_day_of_month),
+   payday_month_end:r.payday_month_end==="true",working_days:working,
+   payday_time:r.payday_time||"09:00",payday_timezone:r.payday_timezone||"Africa/Lagos",
+   bank_details:{bank_name:r.bank_name||null,account_name:r.bank_account_name||null,account_number:r.bank_account_number||null}
+  };
+ }
+ function collectPayload(){return collectRaw().map(toPayload)}
+ function employeeRows(){return collectRaw().filter(hasContent).map(toPayload)}
+ function validate(rows){
+  const errors=[],emails=new Set();
+  rows.forEach((r,i)=>{
+   const row=i+1;
+   const fail=(field,msg)=>errors.push({row,field,message:msg});
+   if(!r.full_name)fail("full_name","Full name is required.");
+   if(r.salary_kobo===null||!Number.isSafeInteger(r.salary_kobo)||r.salary_kobo<0)fail("salary_naira","Enter a valid non-negative salary.");
+   if(r.email){const e=r.email.toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))fail("email","Enter a valid email address.");if(emails.has(e))fail("email","This email appears more than once.");emails.add(e)}
+   if(!r.payday_time||!r.payday_timezone)fail("payday_time","Payday time and timezone are required.");
+   if(r.pay_frequency==="weekly"&&(!Number.isInteger(r.payday_weekday)||r.payday_weekday<1||r.payday_weekday>7))fail("payday_weekday","Choose a weekly payday from 1 to 7.");
+   if(["monthly","quarterly"].includes(r.pay_frequency)&&!r.payday_month_end&&(!Number.isInteger(r.payday_day_of_month)||r.payday_day_of_month<1||r.payday_day_of_month>31))fail("payday_day_of_month","Choose a payday from 1 to 31 or select month end.");
+   if(r.pay_frequency==="custom"&&(!Number.isInteger(r.custom_interval_value)||r.custom_interval_value<1||!r.custom_interval_unit))fail("custom_interval_value","Complete the custom interval.");
+   if(r.working_days.length<1||r.working_days.some(d=>!Number.isInteger(d)||d<1||d>7)||new Set(r.working_days).size!==r.working_days.length)fail("working_days","Working days must be unique numbers from 1 to 7.");
+   const b=r.bank_details,hasBank=!!(b.bank_name||b.account_name||b.account_number);
+   if(hasBank&&(!b.bank_name||!b.account_name||!/^\d{10}$/.test(b.account_number||"")))fail("bank_account_number","Complete all bank fields and enter a 10-digit account number.");
+  });
+  return errors;
+ }
+ function showErrors(errors){
+  const lines=errors.map(e=>"Row "+e.row+" · "+e.field+": "+e.message);
+  notice("Please fix these spreadsheet issues before registration:\n"+lines.join("\n"),true);
+  let download=$("downloadErrors");if(!download){download=el("button",{id:"downloadErrors",type:"button"},"Download error report");$("notice").after(download);download.addEventListener("click",()=>downloadCsv("yemzy-import-errors.csv",["row","field","message"],errors))}
+  download.hidden=false;
+ }
+ function downloadCsv(name,headers,rows){
+  const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=[headers.map(quote).join(","),...rows.map(r=>headers.map(h=>quote(r[h])).join(","))].join("\r\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a",{href:url,download:name});document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ }
+ async function persistErrors(errors){
+  if(plan!=="business"||!features["employees.bulk_error_reports"]?.enabled||!errors.length)return;
+  try{if(!currentBatch)currentBatch=uuid();await supabase.rpc("save_bulk_employee_import_error_report",{p_business_id:business.business_id,p_batch_id:currentBatch,p_errors:errors});}
+  catch(e){message("Errors shown, but the secure report could not be saved: "+e.message,true)}
+ }
+ async function saveDraft(){
+  const rows=collectPayload();if(rows.length>capacity)throw Error("This spreadsheet exceeds your plan capacity.");
+  if(!currentBatch)currentBatch=uuid();
+  const title=$("sheetName").value.trim()||"Employee spreadsheet";
+  message("Encrypting and saving spreadsheet…");
+  const {error}=await supabase.rpc("save_bulk_employee_import_draft_named",{p_business_id:business.business_id,p_batch_id:currentBatch,p_rows:rows,p_title:title});
+  if(error)throw error;
+  $("sheetHint").textContent="Saved · "+new Date().toLocaleString();
+  message("Saved securely. You can reopen this spreadsheet later.");notice("");await loadHistory();
+ }
+ async function register(){
+  const rows=employeeRows();
+  if(!rows.length)throw Error("Enter at least one employee before registration. You can still save this empty or incomplete spreadsheet as a draft.");
+  const errors=validate(rows);if(errors.length){showErrors(errors);await persistErrors(errors);throw Error(errors.length+" issue(s) need attention.");}
+  if(rows.length>capacity)throw Error("This spreadsheet exceeds your plan's row capacity.");
+  const remaining=await refreshRemaining();
+  if(remaining!==null&&rows.length>remaining)throw Error("You have only "+remaining+" employee registration slots remaining. Draft saving is still available.");
+  await saveDraft();
+  if(plan==="business"&&features["employees.bulk_approval_workflow"]?.enabled){
+   const {error}=await supabase.rpc("submit_bulk_employee_import_for_approval",{p_business_id:business.business_id,p_batch_id:currentBatch});if(error)throw error;
+   message("Import submitted for owner approval. No employees have been created yet.");notice("Pending owner approval. The import will register only after it is approved.");await loadApprovals();return;
+  }
+  if(!confirm("Register "+rows.length+" employees for "+business.business_name+"? This creates employee records."))return;
+  message("Registering employee records securely…");
+  const {data,error}=await supabase.rpc("bulk_register_employees",{p_business_id:business.business_id,p_batch_id:currentBatch,p_rows:rows});if(error)throw error;
+  message("Successfully registered "+Number(data?.created_count||0)+" employees.");
+  notice("Registration completed. "+Number(data?.created_count||0)+" employee records created.");
+  currentBatch=null;await refreshRemaining();await loadHistory();
+ }
+ async function refreshRemaining(){
+  const {data,error}=await supabase.rpc("get_employee_summary",{p_business_id:business.business_id});if(error)throw error;
+  const total=Number(data?.total_count||0),left=employeeLimit==null?null:Math.max(0,employeeLimit-total);
+  $("remaining").textContent=left===null?"Not limited":left;
+  return left;
+ }
+ async function loadHistory(){
+  const box=$("history");box.replaceChildren();
+  const {data,error}=await supabase.rpc("list_bulk_employee_import_workbooks",{p_business_id:business.business_id});
+  if(error){box.textContent="Saved spreadsheet history is unavailable: "+error.message;return}
+  (data||[]).forEach(b=>{
+   const item=el("div",{class:"history-item"}),info=el("div");
+   info.appendChild(el("strong",{},b.title||"Employee spreadsheet"));
+   info.appendChild(el("div",{class:"muted"},(b.status==="draft"?"Saved draft":"Completed import")+" · "+b.row_count+" rows · "+new Date(b.created_at).toLocaleString()));
+   const actions=el("div"),open=el("button",{"data-open":b.batch_id},"Open");
+   if(b.status!=="draft")open.disabled=true;
+   actions.appendChild(open);item.append(info,actions);box.appendChild(item);
+  });
+  if(!box.children.length)box.textContent="No saved spreadsheets yet.";
+ }
+ async function openDraft(id){
+  message("Opening encrypted spreadsheet…");
+  const {data,error}=await supabase.rpc("get_bulk_employee_import_draft",{p_business_id:business.business_id,p_batch_id:id});if(error)throw error;
+  currentBatch=id;grid.replaceChildren();
+  (data.rows||[]).forEach(r=>addRow({
+   ...r,salary_naira:r.salary_kobo==null?"":(Number(r.salary_kobo)/100).toFixed(2),
+   bank_name:r.bank_details?.bank_name||"",bank_account_name:r.bank_details?.account_name||"",bank_account_number:r.bank_details?.account_number||""
+  }));
+  if(!grid.children.length)addRow();
+  $("sheetName").value="Saved employee spreadsheet";$("sheetHint").textContent="Reopened saved draft";
+  message("Draft reopened. Edit any cells and save again.");
+ }
+ async function loadApprovals(){
+  if(plan!=="business"||!features["employees.bulk_approval_workflow"]?.enabled)return;
+  const box=$("approvals");box.replaceChildren();
+  const {data,error}=await supabase.rpc("list_bulk_employee_import_approvals",{p_business_id:business.business_id});
+  if(error){box.textContent=error.message;return}
+  const pending=(data||[]).filter(a=>a.status==="pending");
+  pending.forEach(a=>{
+   const item=el("div",{class:"queue-item"}),info=el("div");
+   info.appendChild(el("strong",{},"Import awaiting approval"));
+   info.appendChild(el("div",{class:"muted"},a.row_count+" spreadsheet rows · submitted "+new Date(a.submitted_at).toLocaleString()));
+   const actions=el("div"),approve=el("button",{class:"primary","data-approve":a.batch_id},"Approve & register"),reject=el("button",{class:"danger","data-reject":a.batch_id},"Reject");
+   actions.append(approve,reject);item.append(info,actions);box.appendChild(item);
+  });
+  if(!pending.length)box.textContent="No imports are waiting for approval.";
+ }
+ async function decide(batch,decision){
+  const prompt=decision==="approve"?"Approve this import and register its completed employee rows?":"Reason for rejecting this import (optional):";
+  const reason=prompt===undefined?"":(decision==="approve"?"":window.prompt(prompt)||"");
+  if(decision==="approve"&&!confirm(prompt))return;
+  message(decision==="approve"?"Approving and registering…":"Rejecting import…");
+  const {data,error}=await supabase.rpc("decide_bulk_employee_import_approval",{p_business_id:business.business_id,p_batch_id:batch,p_decision:decision,p_reason:reason});if(error)throw error;
+  message(decision==="approve"?"Approved. "+Number(data?.registration?.created_count||0)+" employees registered.":"Import rejected.");
+  await loadApprovals();await loadHistory();await refreshRemaining();await loadAudit();await loadAnalytics();
+ }
+ async function loadAudit(){
+  if(!features["employees.bulk_audit_history"]?.enabled)return;
+  const box=$("audit");box.replaceChildren();
+  const {data,error}=await supabase.rpc("get_bulk_employee_import_audit_history",{p_business_id:business.business_id,p_limit:100});
+  if(error){box.textContent=error.message;return}
+  (data||[]).forEach(a=>{
+   const item=el("div",{class:"audit-item"}),left=el("div");
+   left.appendChild(el("strong",{},a.action.replaceAll("_"," ")));
+   left.appendChild(el("div",{class:"muted"},a.row_count+" rows · "+new Date(a.created_at).toLocaleString()));
+   item.append(left,el("span",{class:"muted"},a.batch_id?String(a.batch_id).slice(0,8):"—"));box.appendChild(item);
+  });
+  if(!box.children.length)box.textContent="No import audit events yet.";
+ }
+ async function loadAnalytics(){
+  if(!features["reports.executive_intelligence"]?.enabled)return;
+  const {data,error}=await supabase.rpc("get_bulk_employee_import_analytics",{p_business_id:business.business_id});
+  if(error){$("metrics").textContent=error.message;return}
+  const entries=[["Total spreadsheets",data.total_batches||0],["Completed imports",data.completed_batches||0],["Saved drafts",data.draft_batches||0],["Employees registered",data.employees_registered||0]];
+  $("metrics").replaceChildren(...entries.map(([label,value])=>{const m=el("div",{class:"metric"});m.append(el("span",{class:"muted"},label),el("strong",{},String(value)));return m}));
+  const months=data.monthly||[];$("monthly").textContent=months.length?"Monthly registrations (last 12 months): "+months.map(m=>m.month+": "+m.employees).join(" · "):"No completed import activity recorded yet.";
+ }
+ function importExcel(file){
+  if(!window.XLSX)throw Error("Excel import library could not load.");
+  const reader=new FileReader();
+  reader.onload=e=>{
+   try{
+    const wb=XLSX.read(e.target.result,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+    if(!matrix.length)throw Error("The selected spreadsheet is empty.");
+    const header=matrix[0].map(v=>String(v).trim().toLowerCase()),fieldNames=columns.map(c=>c[0]);
+    const hasHeader=header.some(h=>fieldNames.includes(h));
+    const keys=hasHeader?header:fieldNames;
+    const body=hasHeader?matrix.slice(1):matrix;
+    const converted=body.filter(r=>r.some(v=>String(v).trim()!=="")).map(r=>{
+     const o={};keys.forEach((key,i)=>{if(fieldNames.includes(key))o[key]=String(r[i]??"")});
+     return o;
+    });
+    if(converted.length+grid.children.length>capacity)throw Error("This import would exceed your plan's "+capacity+"-row capacity.");
+    converted.forEach(r=>addRow(r));message("Imported "+converted.length+" rows. Review and save your spreadsheet.");
+   }catch(err){message(err.message,true)}
+  };
+  reader.readAsArrayBuffer(file);
+ }
+ function exportExcel(){
+  if(!window.XLSX)throw Error("Excel export library could not load.");
+  const data=collectRaw().filter(hasContent);
+  const rows=[columns.map(c=>c[0]),...data.map(r=>columns.map(c=>r[c[0]]??""))];
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,"Employees");
+  XLSX.writeFile(wb,($("sheetName").value.trim()||"yemzy-employees")+".xlsx");
+ }
+ function pasteGrid(event){
+  const target=event.target.closest("[data-field]");if(!target||!event.clipboardData)return;
+  const text=event.clipboardData.getData("text/plain");if(!text.includes("\t")&&!text.includes("\n"))return;
+  event.preventDefault();
+  const tr=target.closest("tr"),startRow=[...grid.children].indexOf(tr),startCol=columns.findIndex(c=>c[0]===target.dataset.field);
+  const matrix=text.replace(/\r/g,"").split("\n").filter((v,i,a)=>v.length||i<a.length-1).map(v=>v.split("\t"));
+  matrix.forEach((line,ri)=>{
+   while(grid.children.length<=startRow+ri&&grid.children.length<capacity)addRow();
+   line.forEach((value,ci)=>{
+    const col=columns[startCol+ci];if(!col)return;
+    const input=grid.children[startRow+ri]?.querySelector('[data-field="'+col[0]+'"]');if(input)input.value=value.trim();
+   });
+  });
+  message("Pasted "+matrix.length+" row(s). Review the data before registering.");
+ }
+ async function init(){
+  if(!supabase)throw Error("Application could not initialize.");
+  await auth.requireAuth();
+  const {data:bs,error:be}=await supabase.rpc("get_my_businesses");if(be)throw be;
+  const selected=localStorage.getItem(businessKey);
+  business=(bs||[]).find(b=>b.business_id===selected)||(bs||[])[0];if(!business)throw Error("No authorised business was found.");
+  $("businessLabel").textContent=business.business_name;
+  if(business.member_role!=="owner")throw Error("Only the business owner can manage bulk employee registration.");
+  const {data:e,error}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(error)throw error;
+  plan=e?.plan_code||"";features=e?.features||{};
+  if(!features["employees.bulk_import_export"]?.enabled||!["professional","business"].includes(plan))throw Error("Bulk registration is available on Professional and Business/Enterprise plans.");
+  capacity=plan==="business"?1000:200;
+  employeeLimit=features["workforce.employee_limit"]?.limit??null;
+  $("planName").textContent=plan==="business"?"Business/Enterprise":"Professional";
+  $("capacity").textContent=capacity+" rows per spreadsheet";
+  if(plan==="business"){
+   if(features["employees.bulk_approval_workflow"]?.enabled)$("approvalPanel").hidden=false;
+   if(features["reports.executive_intelligence"]?.enabled)$("analyticsPanel").hidden=false;
+   if(features["employees.bulk_audit_history"]?.enabled)$("auditPanel").hidden=false;
+   if(features["team.advanced_permissions"]?.enabled) $("sheetHint").textContent="Business/Enterprise advanced permissions enabled";
+  }
+  await refreshRemaining();renderHeaders();
+  if(new URLSearchParams(location.search).get("new")==="1"){for(let i=0;i<20;i++)addRow();}
+  else{for(let i=0;i<10;i++)addRow();}
+  await Promise.all([loadHistory(),loadApprovals(),loadAudit(),loadAnalytics()]);
+  $("newSheet").disabled=false;
+ }
+ renderHeaders();
+ $("newSheet").addEventListener("click",()=>{currentBatch=null;grid.replaceChildren();for(let i=0;i<10;i++)addRow();$("sheetName").value="Employee spreadsheet";$("sheetHint").textContent="New unsaved spreadsheet";notice("");message("New spreadsheet ready.")});
+ $("addRow").addEventListener("click",()=>addRow());
+ $("addTen").addEventListener("click",()=>{for(let i=0;i<10&&grid.children.length<capacity;i++)addRow()});
+ $("removeLast").addEventListener("click",()=>{if(grid.lastElementChild){grid.lastElementChild.remove();[...grid.children].forEach((tr,i)=>tr.firstElementChild.textContent=String(i+1));updateCount()}});
+ $("saveDraft").addEventListener("click",()=>saveDraft().catch(e=>message(e.message,true)));
+ $("register").addEventListener("click",()=>register().catch(e=>message(e.message,true)));
+ $("refreshHistory").addEventListener("click",()=>loadHistory());
+ $("history").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openDraft(b.dataset.open).catch(x=>message(x.message,true))});
+ $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;b.closest("tr").remove();[...grid.children].forEach((tr,i)=>{tr.firstElementChild.textContent=String(i+1)});updateCount()});
+ $("grid").addEventListener("paste",pasteGrid);
+ $("importExcel").addEventListener("click",()=>$("fileInput").click());
+ $("fileInput").addEventListener("change",e=>{if(e.target.files?.[0])importExcel(e.target.files[0]);e.target.value=""});
+ $("exportExcel").addEventListener("click",()=>{try{exportExcel()}catch(e){message(e.message,true)}});
+ $("refreshApprovals").addEventListener("click",()=>loadApprovals());
+ $("approvals").addEventListener("click",e=>{
+  const approve=e.target.closest("[data-approve]"),reject=e.target.closest("[data-reject]");
+  if(approve)decide(approve.dataset.approve,"approve").catch(x=>message(x.message,true));
+  if(reject)decide(reject.dataset.reject,"reject").catch(x=>message(x.message,true));
+ });
+ $("refreshAudit").addEventListener("click",()=>loadAudit());
+ $("refreshAnalytics").addEventListener("click",()=>loadAnalytics());
+ init().catch(e=>{notice(e.message,true);message("Spreadsheet workspace could not be opened.",true);document.querySelectorAll("button").forEach(b=>b.disabled=true)});
+})();
