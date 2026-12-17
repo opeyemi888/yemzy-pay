@@ -23,7 +23,7 @@ async function init(){
   const canApproveImports=owner||["employees.bulk_import.approve","employees.manage","salary.manage","salary.view"].every(x=>permissions.has(x));
   const rules={
    bulk:!!features["employees.bulk_import_export"]?.enabled&&canUseBulk,
-   approvals:!!features["employees.bulk_approval_workflow"]?.enabled&&["employees.bulk_import.approve","employees.manage","salary.manage","salary.view"].every(x=>permissions.has(x)),
+   approvals:!!features["employees.bulk_approval_workflow"]?.enabled&&canApproveImports,
    errors:!!features["employees.bulk_error_reports"]?.enabled&&canManageEmployees,
    overview:!!config.business_overview&&config.business_overview!=="none"&&(owner||permissions.has("employees.view")),
    payrollReports:owner&&!!config.financial_reports&&config.financial_reports!=="none",
