@@ -53,6 +53,7 @@
       verificationNotice: document.querySelector(".verification-notice"),
       employeeSection: document.querySelector("#employee-heading")?.closest("section"),
       employeeList: document.querySelector(".employee-list"),
+      businessOverviewCard: document.querySelector("#businessOverviewCard"),
       statValues: document.querySelectorAll(".stat-card .stat-value")
     };
   }
@@ -375,9 +376,12 @@
     const selectedBusiness = businesses.find(
       (business) => business.business_id === selectedBusinessId
     );
+    const frequency = employee.pay_frequency === "custom"
+      ? `every ${employee.custom_interval_value || 1} ${employee.custom_interval_unit || "interval"}`
+      : (employee.pay_frequency || "pay period").replaceAll("_", " ");
     salary.textContent =
       selectedBusiness?.member_role === "owner"
-        ? `${formatNairaFromKobo(employee.salary_kobo)} / month`
+        ? `${formatNairaFromKobo(employee.salary_kobo)} / ${frequency}`
         : "Salary private";
 
     const arrow = document.createElement("span");
@@ -389,45 +393,23 @@
     return card;
   }
 
-  function updateStatistics(employees) {
-    const totalEmployees = employees.length;
-    const activeEmployees = employees.filter(
-      (employee) => employee.status === "active"
-    );
-    const inactiveEmployees = employees.filter(
-      (employee) => employee.status === "inactive"
-    );
-    // Only active, non-archived employees count toward monthly payroll.
-    const monthlySalaryKobo = activeEmployees.reduce(
-      (total, employee) => {
-        try {
-          return total + BigInt(String(employee.salary_kobo).trim());
-        } catch {
-          return total;
-        }
-      },
-      0n
-    );
-    const selectedBusiness = businesses.find(
-      (business) => business.business_id === selectedBusinessId
-    );
-    const monthlySalaryValue =
-      selectedBusiness?.member_role === "owner"
-        ? formatNairaFromKobo(monthlySalaryKobo)
-        : "Private";
+  function updateStatistics(employees, summary) {
+    const selectedBusiness = businesses.find((business) => business.business_id === selectedBusinessId);
+    const monthlyEmployees = employees.filter(employee => employee.status === "active" && employee.pay_frequency === "monthly");
+    const monthlySalaryKobo = monthlyEmployees.reduce((total, employee) => {
+      try { return total + BigInt(String(employee.salary_kobo).trim()); } catch { return total; }
+    }, 0n);
+    const available = summary && typeof summary === "object";
+    const totalEmployees = available ? Number(summary.total_count || 0) : null;
+    const activeEmployees = available ? Number(summary.active_count || 0) : null;
+    const inactiveEmployees = available ? Number(summary.inactive_count || 0) + Number(summary.archived_count || 0) : null;
     const values = [
-      totalEmployees.toLocaleString("en-NG"),
-      monthlySalaryValue,
-      activeEmployees.length.toLocaleString("en-NG"),
-      inactiveEmployees.length.toLocaleString("en-NG")
+      available ? totalEmployees.toLocaleString("en-NG") : "—",
+      selectedBusiness?.member_role === "owner" ? formatNairaFromKobo(monthlySalaryKobo) : "Private",
+      available ? activeEmployees.toLocaleString("en-NG") : "—",
+      available ? inactiveEmployees.toLocaleString("en-NG") : "—"
     ];
-    if (elements.statValues) {
-      elements.statValues.forEach((element, index) => {
-        if (values[index] !== undefined) {
-          element.textContent = values[index];
-        }
-      });
-    }
+    if (elements.statValues) elements.statValues.forEach((element,index)=>{if(values[index]!==undefined)element.textContent=values[index];});
   }
 
   function renderEmployees(employees) {
@@ -617,35 +599,21 @@
       const employeeRpc = selectedBusiness?.member_role === "owner"
         ? "list_employees_owner"
         : "list_employees_safe";
-      const { data, error } = await supabase.rpc(employeeRpc, {
-        p_business_id: businessId
-      });
-      if (requestId !== dashboardRequestId) {
-        return;
-      }
-      if (error) {
-        throw new Error(
-          "We couldn't load employees for this business. Please try again."
-        );
-      }
-      if (!Array.isArray(data)) {
-        throw new Error(
-          "The employee information returned was invalid."
-        );
-      }
-      const employees = data.filter((employee) => {
-        return (
-          employee.business_id === businessId &&
-          typeof employee.full_name === "string" &&
-          employee.full_name.trim().length > 0 &&
-          (
-            employee.status === "active" ||
-            employee.status === "inactive"
-          ) &&
-          (selectedBusiness?.member_role !== "owner" || employee.pay_frequency === "monthly")
-        );
-      });
-      updateStatistics(employees);
+      const [employeeResult,summaryResult,entitlementResult]=await Promise.all([
+        supabase.rpc(employeeRpc,{p_business_id:businessId}),
+        supabase.rpc("get_employee_summary",{p_business_id:businessId}),
+        supabase.rpc("get_business_entitlements",{p_business_id:businessId})
+      ]);
+      if(requestId!==dashboardRequestId)return;
+      if(employeeResult.error)throw new Error("We couldn't load employees for this business. Please try again.");
+      if(!Array.isArray(employeeResult.data))throw new Error("The employee information returned was invalid.");
+      const employees=employeeResult.data.filter(employee=>employee.business_id===businessId&&typeof employee.full_name==="string"&&employee.full_name.trim().length>0&&(employee.status==="active"||employee.status==="inactive"));
+      const summary=summaryResult.error?null:summaryResult.data;
+      if(summaryResult.error)console.error("YEMZY PAY: Employee summary unavailable.",summaryResult.error);
+      updateStatistics(employees,summary);
+      const overviewConfig=entitlementResult.data?.features?.["payroll.bulk_workspace"]?.config||{};
+      if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!!entitlementResult.error||!overviewConfig.business_overview||overviewConfig.business_overview==="none";
+      if(entitlementResult.error)console.error("YEMZY PAY: Business Overview entitlement unavailable.",entitlementResult.error);
       renderEmployees(employees);
       clearMessage();
     } catch (error) {

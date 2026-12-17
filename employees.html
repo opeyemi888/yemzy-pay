@@ -552,7 +552,8 @@
       const supabase = auth && typeof auth.getSupabaseClient === "function" ? auth.getSupabaseClient() : null;
       let employees = [];
       let archivedEmployees = [];
-      let archivedCount = 0;
+      let employeeSummary = null;
+      let employeeSummaryRequestId = 0;
       let currentFilter = "all";
       let showingArchived = false;
       let pendingArchiveEmployee = null;
@@ -610,14 +611,12 @@
         return label + (employee.payday_time ? " · " + String(employee.payday_time).slice(0,5) : "");
       }
       function updateStatistics() {
-        // Always derive the summary from the same complete, non-archived
-        // employee array that feeds the directory (never from search results).
-        const total = employees.length + archivedCount;
-        const active = employees.filter(employee => String(employee.status || "").trim().toLowerCase() === "active").length;
-        const inactive = Math.max(0, total - active);
-        totalEmployees.textContent = String(total);
-        activeEmployees.textContent = String(active);
-        inactiveEmployees.textContent = String(inactive);
+        if (!employeeSummary) { totalEmployees.textContent="—"; activeEmployees.textContent="—"; inactiveEmployees.textContent="—"; return; }
+        const total=Number(employeeSummary.total_count||0),active=Number(employeeSummary.active_count||0);
+        const inactive=Number(employeeSummary.inactive_count||0)+Number(employeeSummary.archived_count||0);
+        totalEmployees.textContent=total.toLocaleString("en-NG");
+        activeEmployees.textContent=active.toLocaleString("en-NG");
+        inactiveEmployees.textContent=inactive.toLocaleString("en-NG");
       }
       function getInitials(name) {
         return String(name || "Employee").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("");
@@ -692,15 +691,13 @@
           button.setAttribute("aria-pressed", String(active));
         });
       }
-      async function refreshArchivedCount() {
-        if (selectedBusiness?.member_role !== "owner") { archivedCount = 0; updateStatistics(); return; }
-        const { data, error } = await supabase.rpc("list_archived_employees", { p_business_id: selectedBusiness.business_id });
-        if (error) {
-          console.warn("Archived employee count could not be refreshed:", error);
-          return;
-        }
-        archivedCount = Array.isArray(data) ? data.length : 0;
-        updateStatistics();
+      async function refreshEmployeeSummary() {
+        if(!selectedBusiness?.business_id){employeeSummary=null;updateStatistics();return;}
+        const requestId=++employeeSummaryRequestId;
+        const {data,error}=await supabase.rpc("get_employee_summary",{p_business_id:selectedBusiness.business_id});
+        if(requestId!==employeeSummaryRequestId)return;
+        if(error||!data||typeof data!=="object"){employeeSummary=null;updateStatistics();console.error("Employee summary could not be refreshed:",error||"Invalid summary");return;}
+        employeeSummary=data;updateStatistics();
       }
       async function loadArchivedEmployees() {
         if (selectedBusiness?.member_role !== "owner") return;
@@ -714,8 +711,6 @@
           return;
         }
         archivedEmployees = Array.isArray(data) ? data : [];
-        archivedCount = archivedEmployees.length;
-        updateStatistics();
         enableDirectoryControls(true);
         renderEmployees();
       }
@@ -754,7 +749,7 @@
         if (error) { console.error("Employee restore error:", error); showToast(error.message || "Could not restore employee."); return; }
         showToast("Employee restored as inactive. You can activate them when ready.");
         await loadEmployees(selectedBusiness.business_id);
-        await refreshArchivedCount();
+        
         currentFilter = "all";
         showingArchived = false;
         updateFilterButtons();
@@ -763,6 +758,8 @@
       async function loadEmployees(businessId) {
         const requestId = ++loadRequest;
         employees = [];
+        employeeSummary = null;
+        employeeSummaryRequestId++;
         updateStatistics();
         setLoading("Loading employees...");
         enableDirectoryControls(false);
@@ -774,6 +771,7 @@
         updateStatistics();
         enableDirectoryControls(true);
         renderEmployees();
+        await refreshEmployeeSummary();
       }
       const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
       let authorisedBusinesses = [];
@@ -806,6 +804,9 @@
         const storedBusinessId = localStorage.getItem(SELECTED_BUSINESS_KEY);
         selectedBusiness = authorisedBusinesses.find(business => business.business_id === storedBusinessId)
           || authorisedBusinesses[0];
+        employeeSummary = null;
+        employeeSummaryRequestId++;
+        updateStatistics();
 
         // Repair a missing or stale selection only after checking it against authorised businesses.
         localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusiness.business_id);
@@ -817,7 +818,7 @@
         currentFilter = "all";
         updateFilterButtons();
         await loadEmployees(selectedBusiness.business_id);
-        await refreshArchivedCount();
+        
       }
 
       async function syncWithDashboardSelection() {
@@ -829,6 +830,9 @@
           return;
         }
         selectedBusiness = nextBusiness;
+        employeeSummary = null;
+        employeeSummaryRequestId++;
+        updateStatistics();
         addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
         archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
         showingArchived = false;
@@ -838,7 +842,7 @@
         currentFilter = "all";
         updateFilterButtons();
         await loadEmployees(selectedBusiness.business_id);
-        await refreshArchivedCount();
+        
       }
       window.goToDashboard = function () { window.location.href = "dashboard.html"; };
       window.goToAddEmployee = function () {
@@ -923,7 +927,7 @@
           showToast("Employee archived successfully.");
           pendingArchiveEmployee = null;
           await loadEmployees(selectedBusiness.business_id);
-          await refreshArchivedCount();
+          
         } finally {
           confirmArchiveButton.disabled = false;
         }
