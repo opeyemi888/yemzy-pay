@@ -507,3 +507,36 @@ A separate recovery inventory has been committed at `supabase/recovery/DEVELOPME
 ## Development Pages deployment repair (2026-12-16)
 
 The Development branch Pages workflow now assigns a unique artifact name using the GitHub run ID and attempt number, and passes the same name to the deployment action. This prevents duplicate `github-pages` artifacts from colliding when a failed deployment is retried. The change is Development-only; the Production workflow on `main` was not modified.
+
+
+## Bulk employee spreadsheet workspace — Development-only backend completion (2026-12-17)
+
+The Development Supabase project received the following applied migrations for the spreadsheet workspace and its Business/Enterprise-only extensions:
+
+- `20261217210830_build_enterprise_bulk_spreadsheet_workspace`
+- `20261217210851_add_bulk_import_approval_and_audit_readers`
+- `20261217210901_add_named_bulk_employee_spreadsheets`
+- `20261217210914_ignore_blank_rows_during_bulk_approval`
+- `20261217211223_complete_enterprise_employee_audit_and_permissions`
+- `20261217211336_add_enterprise_workforce_analytics_and_error_reports`
+- `20261217211358_gate_advanced_employee_permissions_on_role_replacement`
+- `20261217211459_enforce_bulk_approval_role_entitlement_for_all_assignments`
+- `20261217211536_enforce_business_approval_entitlement_on_decision`
+- `20261217211659_require_business_wide_bulk_import_approver_roles`
+- `20261217211723_include_employee_change_details_in_business_audit_feed`
+
+### Behaviour and security now applied
+
+- Professional capacity is 200 rows per saved spreadsheet; Business/Enterprise capacity is 1,000 rows per saved spreadsheet.
+- Saving and reopening incomplete or blank drafts does not consume employee quota. Employee quota is enforced only during final registration.
+- Completely blank rows are ignored during registration. Partially completed employee rows must pass validation before registration.
+- Draft payloads, including optional bank details, continue to use the existing server-side encryption helper.
+- Business/Enterprise bulk imports use a separate approval entitlement and an approval queue. Approval can be delegated only through a Business-wide custom role carrying `employees.bulk_import.approve`; this permission is rejected on lower plans and narrower branch/department roles.
+- Business/Enterprise error reports, employee/business audit history, workforce analytics, advanced team permissions and dedicated account-support entry points are separately entitlement-gated.
+- Employee audit events now include profile edits, create/archive/restore events, salary history, lifecycle changes, bank-detail audit metadata and bulk-import events. Bank account audit output exposes only the last four digits, not the full account number.
+- Public RPC entry points revoke anonymous execution; authenticated calls validate user identity, business permissions and plan entitlements.
+- The new frontend is committed to `yemzy-development` only. Pages deployment run #745 succeeded for commit `0f1f43d84befbec6b6e17d94c400e30f13510674`. Production/main was not modified.
+
+### Migration source reconciliation warning
+
+The live Development database currently reports 133 applied migration ledger rows, while the Development repository contains 117 SQL migration files. The current version comparison identifies 23 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
