@@ -494,6 +494,7 @@
         if (code === "23505" || /already exists/i.test(msg)) return "An employee with this email already exists in this business. Please use a different email or leave email blank.";
         if (code === "42501" || /not authorised|not authorized/i.test(msg)) return "You are not authorised to add employees to this business.";
         if (code === "28000" || /authentication|log in|session/i.test(msg)) return "Please log in again to add an employee.";
+        if (code === "54000" && /exceeds the current subscription plan limit/i.test(msg)) return "Could not save this employee, upgrade your plan and try again.";
         if (code === "22023") return msg || "Please check the form and try again.";
         return "Could not save the employee. Please check the form and try again.";
       }
@@ -570,8 +571,11 @@
         }
       });
       addBankButton.addEventListener("click", () => {
-        if (createdEmployeeId) showToast("Bank details for this employee will be added in the separate bank-details step.");
-        else showToast("Bank details will be available in the separate bank details step.");
+        if (!createdEmployeeId) {
+          showToast("Save the employee first before adding bank details.");
+          return;
+        }
+        window.location.href = "employee-profile.html?id=" + encodeURIComponent(createdEmployeeId) + "#bankPanel";
       });
       laterButton.addEventListener("click", () => { window.location.href = "employees.html"; });
       updateFrequencyInterface();
