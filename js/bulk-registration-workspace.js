@@ -18,6 +18,7 @@
  const grid=$("grid"),gridShell=$("gridShell");
  let sheetRows=[],selectedCell={row:0,col:0},selectionAnchor={row:0,col:0},selectedRange=null,renderStart=-1,renderEnd=-1;
  const ROW_HEIGHT=34,OVERSCAN=8;
+ let gridLocked=false;
  const columnWidths=columns.map(()=>155);
  const meaningfulKeys=["full_name","email","phone","job_title","department","salary_naira","bank_name","bank_account_name","bank_account_number"];
  function message(text,error=false){$("status").textContent=text||"";$("status").className="status "+(error?"error":"muted")}
@@ -44,7 +45,7 @@
     if(selectedCell.row===r&&selectedCell.col===i)td.classList.add("selected");let input;
     if(c[2]==="select"){input=el("select",{"data-field":c[0],"data-row-index":String(r),"data-col-index":String(i)});c[3].forEach(v=>input.appendChild(el("option",{value:v},v)));input.value=String(sheetRows[r][c[0]]??"");}
     else{input=el("input",{type:c[2],"data-field":c[0],"data-row-index":String(r),"data-col-index":String(i),autocomplete:"off",spellcheck:"false"});if(c[0]==="salary_naira")input.step="0.01";if(["salary_naira","custom_interval_value","payday_weekday","payday_day_of_month"].includes(c[0]))input.min="0";input.value=sheetRows[r][c[0]]??"";}
-    td.appendChild(input);tr.appendChild(td);});frag.appendChild(tr);
+    input.disabled=gridLocked;td.appendChild(input);tr.appendChild(td);});frag.appendChild(tr);
   }
   if(last<capacity){const tr=el("tr",{class:"spacer"}),td=el("td",{colspan:String(colspan)});td.style.height=((capacity-last)*ROW_HEIGHT)+"px";tr.appendChild(td);frag.appendChild(tr)}
   grid.replaceChildren(frag);updateCount();
@@ -57,7 +58,7 @@
  }
  function updateCount(){const filled=sheetRows.filter(hasContent).length;$("rowCount").textContent=filled+" filled · "+capacity+" rows"}
  function addRow(data={}){const index=sheetRows.findIndex(r=>!hasContent(r));if(index<0){message("All worksheet rows are occupied.",true);return}sheetRows[index]={...defaults({}),...data};renderWindow(true)}
- function setGridLocked(locked){grid.querySelectorAll("input,select").forEach(c=>c.disabled=locked);["sheetName","saveDraft","register","importExcel","fileInput","formulaInput"].forEach(id=>$(id).disabled=locked);$("newSheet").disabled=false;$("exportExcel").disabled=false}
+ function setGridLocked(locked){gridLocked=locked;grid.querySelectorAll("input,select").forEach(c=>c.disabled=locked);["sheetName","saveDraft","register","importExcel","fileInput","formulaInput"].forEach(id=>$(id).disabled=locked);$("newSheet").disabled=false;$("exportExcel").disabled=false}
  function collectRaw(){return sheetRows.map(r=>({...r}))}
  function hasContent(r){return meaningfulKeys.some(k=>String(r[k]??"").trim()!=="")}
  function toPayload(r){
