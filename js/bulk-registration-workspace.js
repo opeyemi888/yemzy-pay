@@ -21,7 +21,7 @@
  function notice(text,error=false){const n=$("notice");n.hidden=!text;n.textContent=text||"";n.classList.toggle("bad",error)}
  function uuid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2)}
  function el(tag,attrs={},text=""){const node=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));node.textContent=text;return node}
- function defaults(data={}){return {...data,employment_type:data.employment_type||"full-time",pay_frequency:data.pay_frequency||"monthly",custom_interval_unit:data.custom_interval_unit||"days",payday_day_of_month:data.payday_day_of_month??"1",payday_month_end:String(!!data.payday_month_end),working_days:Array.isArray(data.working_days)?data.working_days.join(","):(data.working_days||"1,2,3,4,5"),payday_time:data.payday_time||"09:00",payday_timezone:data.payday_timezone||"Africa/Lagos"}}
+ function defaults(data={}){return {...data,employment_type:data.employment_type||"full-time",pay_frequency:data.pay_frequency||"monthly",custom_interval_unit:data.custom_interval_unit||"days",payday_day_of_month:data.payday_day_of_month??"1",payday_month_end:String(data.payday_month_end===true||data.payday_month_end==="true"),working_days:Array.isArray(data.working_days)?data.working_days.join(","):(data.working_days||"1,2,3,4,5"),payday_time:data.payday_time||"09:00",payday_timezone:data.payday_timezone||"Africa/Lagos"}}
  function renderHeaders(){
   const row=$("headers");row.replaceChildren(el("th",{},"#"));
   columns.forEach(c=>row.appendChild(el("th",{},c[1])));
@@ -87,7 +87,7 @@
    if(!r.payday_time||!r.payday_timezone)fail("payday_time","Payday time and timezone are required.");
    if(r.pay_frequency==="weekly"&&(!Number.isInteger(r.payday_weekday)||r.payday_weekday<1||r.payday_weekday>7))fail("payday_weekday","Choose a weekly payday from 1 to 7.");
    if(["monthly","quarterly"].includes(r.pay_frequency)&&!r.payday_month_end&&(!Number.isInteger(r.payday_day_of_month)||r.payday_day_of_month<1||r.payday_day_of_month>31))fail("payday_day_of_month","Choose a payday from 1 to 31 or select month end.");
-   if(r.pay_frequency==="custom"&&(!Number.isInteger(r.custom_interval_value)||r.custom_interval_value<1||!r.custom_interval_unit))fail("custom_interval_value","Complete the custom interval.");
+   if(r.pay_frequency==="custom"){const limits={hours:[24,17520],days:[1,730],weeks:[1,104],months:[1,24],years:[1,2]},range=limits[r.custom_interval_unit];if(!Number.isInteger(r.custom_interval_value)||!range||r.custom_interval_value<range[0]||r.custom_interval_value>range[1])fail("custom_interval_value","Enter a valid custom interval for the selected unit.");}
    const workInput=String(r.working_days_input||"").split(",").map(x=>x.trim());
    if(!workInput.length||workInput.some(x=>!/^\d+$/.test(x)||Number(x)<1||Number(x)>7)||new Set(workInput).size!==workInput.length)fail("working_days","Working days must be unique numbers from 1 to 7.");
    const b=r.bank_details,hasBank=!!(b.bank_name||b.account_name||b.account_number);
