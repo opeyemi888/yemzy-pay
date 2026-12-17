@@ -3,7 +3,7 @@
 html[data-plan="professional"],
 html[data-plan="business"] { min-height:100%; }
 
-html[data-plan="professional"] body,
+html[data-plan="professional"] body:not(.subscription-page),
 html[data-plan="business"] body:not(.subscription-page) {
   position:relative;
   isolation:isolate;
