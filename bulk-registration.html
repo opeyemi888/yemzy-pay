@@ -29,13 +29,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:9px;fle
 <div class="actions"><button class="primary" id="openWorkspace" disabled>Open spreadsheet workspace</button><button id="resumeWorkspace" disabled>Open saved spreadsheets</button></div>
 <p class="muted" id="message" aria-live="polite">Checking your plan and business access…</p>
 </section>
-<section class="panel">
-<h2 style="margin:0;color:var(--yp-heading,#142B4A)">Spreadsheet capacity</h2>
-<div class="plans">
-<div class="plan"><h3>Professional</h3><strong>200 rows</strong><p class="muted">Per spreadsheet</p><ul><li>Multiple saved spreadsheets</li><li>Save incomplete drafts and resume</li><li>Excel import and export</li><li>Standard row validation</li></ul></div>
-<div class="plan"><h3>Business/Enterprise</h3><strong>1,000 rows</strong><p class="muted">Per spreadsheet</p><ul><li>Everything in Professional</li><li>Employee import approval workflow</li><li>Detailed downloadable error reports</li><li>Bulk import audit history</li><li>Advanced workforce analytics and management</li><li>Granular team permissions and priority account support</li></ul></div>
-</div>
-</section>
+
 </main>
 <script>
 (async()=>{
@@ -53,7 +47,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:9px;fle
   const {data:e,error}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(error)throw error;
   const plan=e?.plan_code,allowed=e?.features?.["employees.bulk_import_export"]?.enabled===true;
   if(!allowed||!["professional","business"].includes(plan))throw Error("This workspace is available on Professional and Business/Enterprise plans.");
-  $("message").textContent=(plan==="business"?"Business/Enterprise · 1,000 rows per spreadsheet":"Professional · 200 rows per spreadsheet");
+  $("message").textContent="Your spreadsheet workspace is ready.";
   $("openWorkspace").disabled=false;$("resumeWorkspace").disabled=false;
   $("openWorkspace").onclick=()=>location.href="./bulk-registration-workspace.html?new=1";
   $("resumeWorkspace").onclick=()=>location.href="./bulk-registration-workspace.html";
