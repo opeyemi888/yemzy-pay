@@ -27,7 +27,7 @@ async function init(){
    errors:!!features["employees.bulk_error_reports"]?.enabled&&canManageEmployees,
    overview:!!config.business_overview&&config.business_overview!=="none"&&(owner||permissions.has("employees.view")),
    payrollReports:owner&&!!config.financial_reports&&config.financial_reports!=="none",
-   analytics:!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&(owner||permissions.has("reports.view")),
+   analytics:!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissions.has("reports.view"),
    audit:!!features["security.audit_trails"]?.enabled&&owner,
    team:owner||permissions.has("team.view")||permissions.has("team.manage"),
    support:e?.plan_code==="business"&&!!features["enterprise.account_management"]?.enabled
