@@ -183,6 +183,9 @@
       box-shadow:0 3px 12px rgba(0,0,0,.22) !important;
     }
 
+  .notification-drawer-link{text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:space-between}
+  .drawer-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#0F9D75;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .drawer-count[hidden]{display:none}
   </style>
 
   <link rel="stylesheet" href="./assets/appearance.css">
@@ -284,7 +287,7 @@
     <section class="drawer-section" aria-labelledby="account-menu-heading">
       <h2 id="account-menu-heading">ACCOUNT &amp; SUPPORT</h2>
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span>My Account / Profile</span><span class="coming-soon-label">Coming soon</span></button>
-      <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Notifications</span><span class="coming-soon-label">Coming soon</span></button>
+      <a class="drawer-item notification-drawer-link" href="notifications.html"><span>Notifications</span><span class="drawer-count" id="notificationCountBadge" hidden></span></a>
       
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span>Help &amp; Support</span><span class="coming-soon-label">Coming soon</span></button>
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span>About YEMZY PAY</span><span class="coming-soon-label">Coming soon</span></button>

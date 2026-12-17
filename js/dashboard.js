@@ -54,6 +54,7 @@
       employeeSection: document.querySelector("#employee-heading")?.closest("section"),
       employeeList: document.querySelector(".employee-list"),
       businessOverviewCard: document.querySelector("#businessOverviewCard"),
+      notificationCountBadge: document.querySelector("#notificationCountBadge"),
       statValues: document.querySelectorAll(".stat-card .stat-value")
     };
   }
@@ -599,10 +600,11 @@
       const employeeRpc = selectedBusiness?.member_role === "owner"
         ? "list_employees_owner"
         : "list_employees_safe";
-      const [employeeResult,summaryResult,entitlementResult]=await Promise.all([
+      const [employeeResult,summaryResult,entitlementResult,notificationResult]=await Promise.all([
         supabase.rpc(employeeRpc,{p_business_id:businessId}),
         supabase.rpc("get_employee_summary",{p_business_id:businessId}),
-        supabase.rpc("get_business_entitlements",{p_business_id:businessId})
+        supabase.rpc("get_business_entitlements",{p_business_id:businessId}),
+        supabase.rpc("get_my_unread_notification_count",{p_business_id:businessId})
       ]);
       if(requestId!==dashboardRequestId)return;
       if(employeeResult.error)throw new Error("We couldn't load employees for this business. Please try again.");
@@ -614,6 +616,12 @@
       const overviewConfig=entitlementResult.data?.features?.["payroll.bulk_workspace"]?.config||{};
       if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!!entitlementResult.error||!overviewConfig.business_overview||overviewConfig.business_overview==="none";
       if(entitlementResult.error)console.error("YEMZY PAY: Business Overview entitlement unavailable.",entitlementResult.error);
+      if(elements.notificationCountBadge){
+        const unreadCount=Number(notificationResult.data||0);
+        elements.notificationCountBadge.hidden=!!notificationResult.error||!Number.isFinite(unreadCount)||unreadCount<1;
+        elements.notificationCountBadge.textContent=unreadCount>99?"99+":String(unreadCount);
+      }
+      if(notificationResult.error)console.error("YEMZY PAY: Notification count unavailable.",notificationResult.error);
       renderEmployees(employees);
       clearMessage();
     } catch (error) {
