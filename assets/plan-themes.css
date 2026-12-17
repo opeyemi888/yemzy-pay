@@ -61,9 +61,9 @@ html[data-plan] :is(.btn-primary,.primary-button,.add-button,.action-button){bac
 html[data-plan] :is(input,select,textarea){border-color:var(--yp-line);background:var(--yp-surface);color:var(--yp-ink)}
 html[data-plan] :is(input,select,textarea):focus{border-color:var(--yp-accent);box-shadow:0 0 0 3px var(--yp-focus)}
 html[data-plan="professional"] .welcome-card,html[data-plan="business"] .welcome-card{
- background:linear-gradient(118deg,#10243D,#1B3A5C);border:1px solid rgba(111,157,198,.24)
+ background:#142B4A;border:1px solid rgba(111,157,198,.24)
 }
-html[data-plan="starter"] .welcome-card{background:linear-gradient(118deg,#145A49,#168B70)}
+html[data-plan="starter"] .welcome-card{background:#145A49}
 html[data-plan="free"] .welcome-card{background:#142B4A}
 @media(prefers-reduced-motion:reduce){html[data-plan] *,html[data-plan] *::before,html[data-plan] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
@@ -85,13 +85,13 @@ html[data-plan] button:active{transform:scale(.985)}
 
 /* Signature surfaces across Dashboard, Payroll, Employees and Settings. */
 html[data-plan="free"] :is(.overview-card,.settings-hero){background:#142B4A;color:#fff;border:1px solid #203D60}
-html[data-plan="starter"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#145A49,#168B70);color:#fff;border:1px solid #2D9F7E}
-html[data-plan="professional"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#10243D,#1B3A5C 72%,#214A65);color:#fff;border:1px solid #35516F;box-shadow:0 16px 36px rgba(20,43,74,.18)}
-html[data-plan="business"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#09192D,#142B4A 68%,#1C4054);color:#fff;border:1px solid #304A65;box-shadow:0 18px 42px rgba(9,25,45,.2)}
-html[data-plan="free"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#172B45,#203C5B)}
-html[data-plan="starter"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#123B30,#1B5A46)}
-html[data-plan="professional"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#071426,#102B48 75%,#17415A)}
-html[data-plan="business"][data-theme="dark"] :is(.overview-card,.settings-hero){background:linear-gradient(125deg,#050D19,#0C1C30 72%,#15374A)}
+html[data-plan="starter"] :is(.overview-card,.settings-hero){background:#145A49;color:#fff;border:1px solid #2D9F7E}
+html[data-plan="professional"] :is(.overview-card,.settings-hero){background:#142B4A;color:#fff;border:1px solid #35516F;box-shadow:none}
+html[data-plan="business"] :is(.overview-card,.settings-hero){background:#0B1B30;color:#fff;border:1px solid #304A65;box-shadow:none}
+html[data-plan="free"][data-theme="dark"] :is(.overview-card,.settings-hero){background:#172B45}
+html[data-plan="starter"][data-theme="dark"] :is(.overview-card,.settings-hero){background:#123B30}
+html[data-plan="professional"][data-theme="dark"] :is(.overview-card,.settings-hero){background:#10243D}
+html[data-plan="business"][data-theme="dark"] :is(.overview-card,.settings-hero){background:#09192D}
 html[data-plan] :is(.overview-card,.settings-hero) :is(h1,h2,h3,p,span,strong,small){color:#fff}
 html[data-plan] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.tools-panel,.directory-section,.settings-section,.team-panel,.setup-card){background:var(--yp-surface);border-color:var(--yp-line);color:var(--yp-ink);box-shadow:var(--yp-shadow)}
 html[data-plan] :is(.stat-icon,.overview-card-icon,.section-icon,.hero-settings-icon){background:var(--yp-accent-soft);color:var(--yp-accent)}
