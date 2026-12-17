@@ -18,7 +18,7 @@
  const grid=$("grid"),gridShell=$("gridShell");
  let sheetRows=[],selectedCell={row:0,col:0},selectionAnchor={row:0,col:0},selectedRange=null,renderStart=-1,renderEnd=-1;
  const ROW_HEIGHT=34,OVERSCAN=20;
- let gridLocked=false;
+ let gridLocked=false,restoringFocus=false;
  const columnWidths=columns.map(()=>155);
  const meaningfulKeys=["full_name","email","phone","job_title","department","salary_naira","bank_name","bank_account_name","bank_account_number"];
  function message(text,error=false){$("status").textContent=text||"";$("status").className="status "+(error?"error":"muted")}
@@ -49,7 +49,7 @@
   }
   if(last<capacity){const tr=el("tr",{class:"spacer"}),td=el("td",{colspan:String(colspan)});td.style.height=((capacity-last)*ROW_HEIGHT)+"px";tr.appendChild(td);frag.appendChild(tr)}
   const active=grid.contains(document.activeElement)?{row:document.activeElement.dataset.rowIndex,col:document.activeElement.dataset.colIndex,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null;
-  grid.replaceChildren(frag);if(active){const restored=grid.querySelector('[data-row-index="'+active.row+'"][data-col-index="'+active.col+'"]');if(restored){restored.focus({preventScroll:true});if(typeof restored.setSelectionRange==="function"&&active.start!==null)restored.setSelectionRange(active.start,active.end)}}updateCount();
+  grid.replaceChildren(frag);if(active){const restored=grid.querySelector('[data-row-index="'+active.row+'"][data-col-index="'+active.col+'"]');if(restored){restoringFocus=true;restored.focus({preventScroll:true});if(typeof restored.setSelectionRange==="function"&&active.start!==null)restored.setSelectionRange(active.start,active.end);restoringFocus=false}}updateCount();
  }
  function refreshSelection(){
   $("nameBox").value=columnLetter(selectedCell.col)+(selectedCell.row+1);$("formulaInput").value=sheetRows[selectedCell.row]?.[columns[selectedCell.col][0]]??"";
@@ -399,7 +399,7 @@
  gridShell.addEventListener("scroll",()=>renderWindow(),{passive:true});
  $("grid").addEventListener("input",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);sheetRows[r][columns[c][0]]=input.value;selectedCell={row:r,col:c};$("nameBox").value=columnLetter(c)+(r+1);$("formulaInput").value=input.value;updateCount()});
  $("grid").addEventListener("change",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);sheetRows[r][columns[c][0]]=input.value;updateCount()});
- $("grid").addEventListener("focusin",e=>{const input=e.target.closest("[data-field]");if(!input)return;selectedCell={row:Number(input.dataset.rowIndex),col:Number(input.dataset.colIndex)};selectedRange=null;refreshSelection()});
+ $("grid").addEventListener("focusin",e=>{const input=e.target.closest("[data-field]");if(!input||restoringFocus)return;selectedCell={row:Number(input.dataset.rowIndex),col:Number(input.dataset.colIndex)};selectedRange=null;refreshSelection()});
  $("grid").addEventListener("click",e=>{const input=e.target.closest("[data-field]");if(!input)return;const r=Number(input.dataset.rowIndex),c=Number(input.dataset.colIndex);if(e.shiftKey)selectedRange={r1:selectionAnchor.row,c1:selectionAnchor.col,r2:r,c2:c};else{selectionAnchor={row:r,col:c};selectedCell={row:r,col:c};selectedRange=null}refreshSelection()});
  $("grid").addEventListener("paste",pasteGrid);
  $("grid").addEventListener("copy",e=>{if(!selectedRange)return;const r1=Math.min(selectedRange.r1,selectedRange.r2),r2=Math.max(selectedRange.r1,selectedRange.r2),c1=Math.min(selectedRange.c1,selectedRange.c2),c2=Math.max(selectedRange.c1,selectedRange.c2);const tsv=sheetRows.slice(r1,r2+1).map(row=>columns.slice(c1,c2+1).map(c=>String(row[c[0]]??"").replace(/\t|\r?\n/g," ")).join("\t")).join("\n");e.clipboardData.setData("text/plain",tsv);e.preventDefault()});
