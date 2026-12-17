@@ -69,6 +69,26 @@ tbody tr:focus-within td{background:var(--yp-accent-soft,#F0FAF5)}
 <section class="panel advanced" id="auditPanel" hidden>
 <div class="section-title"><h2>Business/Enterprise · Employee & business audit history</h2><button id="refreshAudit">Refresh audit</button></div><div class="audit-list" id="audit"></div>
 </section>
+<section class="panel advanced" id="teamPanel" hidden>
+<div class="section-title"><h2>Business/Enterprise · Advanced team permissions</h2><span class="muted">Create HR and manager roles with controlled access</span></div>
+<div class="muted" style="margin:8px 0 12px">Choose exactly which employee, salary, payroll and approval permissions each custom role receives. A role can be scoped to the whole business, one branch or one department.</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+<label>Role name<input id="roleName" maxlength="80" placeholder="e.g. HR Manager" style="display:block;width:100%;height:38px;margin-top:5px;padding:0 9px;border:1px solid var(--yp-line);border-radius:8px;background:var(--yp-surface);color:var(--yp-ink)"></label>
+<label>Role scope<select id="roleScope" style="display:block;width:100%;height:38px;margin-top:5px;padding:0 9px;border:1px solid var(--yp-line);border-radius:8px;background:var(--yp-surface);color:var(--yp-ink)"><option value="business">Business-wide</option><option value="branch">Branch-specific</option><option value="department">Department-specific</option></select></label>
+</div>
+<label style="display:block;margin-top:10px">Description<input id="roleDescription" maxlength="240" placeholder="What this role is responsible for" style="display:block;width:100%;height:38px;margin-top:5px;padding:0 9px;border:1px solid var(--yp-line);border-radius:8px;background:var(--yp-surface);color:var(--yp-ink)"></label>
+<div id="permissionChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:14px 0"></div>
+<button id="createRole" class="primary">Create custom role</button>
+<hr style="border:0;border-top:1px solid var(--yp-line);margin:18px 0">
+<strong>Assign a role to a team member</strong>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
+<label>Team member<select id="teamMember" style="display:block;width:100%;height:38px;margin-top:5px;padding:0 8px;border:1px solid var(--yp-line);border-radius:8px;background:var(--yp-surface);color:var(--yp-ink)"></select></label>
+<label>Custom role<select id="teamRole" style="display:block;width:100%;height:38px;margin-top:5px;padding:0 8px;border:1px solid var(--yp-line);border-radius:8px;background:var(--yp-surface);color:var(--yp-ink)"></select></label>
+<label id="branchScopeWrap" hidden>Branch<select id="branchScope" style="display:block;width:100%;height:38px;margin-top:5px;padding:0 8px;border:1px solid var(--yp-line);border-radius:8px;background:var(--yp-surface);color:var(--yp-ink)"></select></label>
+<label id="departmentScopeWrap" hidden>Department<select id="departmentScope" style="display:block;width:100%;height:38px;margin-top:5px;padding:0 8px;border:1px solid var(--yp-line);border-radius:8px;background:var(--yp-surface);color:var(--yp-ink)"></select></label>
+</div>
+<div style="margin-top:12px"><button id="assignRole" class="primary">Replace member role</button><span id="teamStatus" class="muted" style="margin-left:10px"></span></div>
+</section>
 </main>
 <script src="./js/bulk-registration-workspace.js"></script>
 </body></html>
