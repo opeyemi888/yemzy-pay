@@ -49,3 +49,16 @@ html[data-theme="dark"] body .team-form input,html[data-theme="dark"] body .team
 html[data-theme="dark"] body .team-secondary{background:#1B2D45;border-color:#344961;color:#E5EDF6}
 html[data-theme="dark"] body .team-invite-link strong{color:#9CE8C9}
 html[data-theme="dark"] body .team-invite-link p,html[data-theme="dark"] body .team-invite-link small{color:#C4D4CB}
+
+
+/* Team seat allowance */
+.team-seat-card{margin:0 0 16px;padding:18px 19px;border:1px solid var(--yp-line,#E2E8F0);border-radius:15px;background:var(--yp-surface,#fff);box-shadow:0 4px 16px rgba(20,43,74,.045)}
+.team-seat-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.team-seat-kicker{display:block;margin-bottom:7px;color:var(--yp-muted,#64748B);font-size:9px;font-weight:900;letter-spacing:.13em}
+.team-seat-top strong{display:block;color:var(--yp-heading,#142B4A);font-size:21px;font-weight:850;letter-spacing:-.025em}
+.team-seat-availability{flex:0 0 auto;padding:7px 10px;border:1px solid var(--yp-line,#E2E8F0);border-radius:999px;background:var(--yp-surface-alt,#F4F7FA);color:var(--yp-accent-strong,#0F8064);font-size:10px;font-weight:800}
+.team-seat-track{height:8px;overflow:hidden;border-radius:99px;background:var(--yp-surface-alt,#F4F7FA)}
+.team-seat-track span{display:block;width:0;height:100%;border-radius:99px;background:var(--yp-accent,#0F9D75);transition:width .2s ease}
+.team-seat-card p{margin:10px 0 0;color:var(--yp-muted,#64748B);font-size:11px;line-height:1.5}
+html[data-theme="dark"] .team-seat-card{background:var(--yp-surface,#101E30);border-color:var(--yp-line,#26384D)}
+@media(max-width:540px){.team-seat-card{padding:15px}.team-seat-top strong{font-size:18px}}
