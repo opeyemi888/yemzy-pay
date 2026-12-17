@@ -18,8 +18,8 @@ async function init(){
   const features=e?.features||{},permissions=new Set((p||[]).map(x=>x.permission_key)),owner=business.member_role==="owner";
   const rules={
    bulk:!!features["employees.bulk_import_export"]?.enabled,
-   approvals:!!features["employees.bulk_approval_workflow"]?.enabled&&(owner||permissions.has("employees.bulk_import.approve")),
-   errors:!!features["employees.bulk_error_reports"]?.enabled,
+   approvals:!!features["employees.bulk_approval_workflow"]?.enabled&&(owner||["employees.bulk_import.approve","employees.manage","salary.manage","salary.view"].every(x=>permissions.has(x))),
+   errors:!!features["employees.bulk_error_reports"]?.enabled&&(owner||permissions.has("employees.manage")),
    analytics:!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&(owner||permissions.has("reports.view")),
    audit:!!features["security.audit_trails"]?.enabled&&owner,
    team:owner||permissions.has("team.view")||permissions.has("team.manage"),
