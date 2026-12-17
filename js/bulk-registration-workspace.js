@@ -165,7 +165,7 @@
    const item=el("div",{class:"history-item"}),info=el("div",{class:"history-info"});
    info.appendChild(el("strong",{},b.title||("Spreadsheet "+(index+1))));
    const statusText=b.status==="draft"?"Saved · ready to continue":b.status==="pending_approval"?"Pending approval":b.status==="rejected"?"Rejected · ready to revise":"Registered";
-   info.appendChild(el("div",{class:"muted"},statusText+" · Updated "+new Date(b.created_at).toLocaleString()));
+   info.appendChild(el("div",{class:"muted"},statusText+" · Created "+new Date(b.created_at).toLocaleString()));
    const actions=el("div",{class:"history-actions"});
    if(b.status==="draft"||b.status==="rejected")actions.appendChild(el("button",{ "data-open":b.batch_id,class:"primary"},"Open spreadsheet"));
    else actions.appendChild(el("span",{class:"history-status"},b.status==="pending_approval"?"Awaiting approval":"Registered"));
@@ -393,7 +393,7 @@
  }
  renderHeaders();
  $("newSheet").addEventListener("click",()=>{currentBatch=null;setGridLocked(false);sheetRows=makeRows(capacity);selectedCell={row:0,col:0};selectionAnchor={row:0,col:0};selectedRange=null;gridShell.scrollTop=0;renderWindow(true);$("sheetName").value="";$("sheetName").placeholder="Name this spreadsheet (optional)";$("sheetHint").textContent="New unsaved workbook";notice("");message("New worksheet ready. Save it to keep it in your saved spreadsheets.")});
- $("openWorkbook").addEventListener("click",()=>{loadHistory();if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","")});
+ $("openWorkbook").addEventListener("click",async()=>{try{await loadHistory();if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","")}catch(e){message(e.message,true)}});
  $("closeWorkbook").addEventListener("click",()=>$("workbookDialog").close());
  $("workbookDialog").addEventListener("click",e=>{if(e.target===$("workbookDialog"))$("workbookDialog").close()});
  $("saveDraft").addEventListener("click",()=>saveDraft().catch(e=>message(e.message,true)));
