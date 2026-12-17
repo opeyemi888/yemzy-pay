@@ -205,6 +205,15 @@
   if(decision==="approve"&&currentBatch===batch)currentBatch=null;
   await loadApprovals();await loadHistory();await refreshRemaining();await loadAudit();await loadAnalytics();
  }
+ function auditSummary(a){
+  const d=a.details||{};
+  if(d.old_salary_kobo!==undefined||d.new_salary_kobo!==undefined){const fmt=v=>"₦"+(Number(v||0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});return "Salary: "+fmt(d.old_salary_kobo)+" → "+fmt(d.new_salary_kobo);}
+  if(d.account_number_last4)return "Bank account ending "+d.account_number_last4;
+  if(d.before||d.after){const before=d.before||{},after=d.after||{};const changed=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>JSON.stringify(before[k])!==JSON.stringify(after[k]));return changed.length?"Changed fields: "+changed.join(", "):"Record created or updated";}
+  if(d.created_count!==undefined)return "Employees registered: "+d.created_count;
+  if(d.reason)return "Reason: "+d.reason;
+  const keys=Object.keys(d);return keys.length?"Details: "+keys.join(", "):"";
+ }
  async function loadAudit(){
   if(!features["security.audit_trails"]?.enabled||!isOwner)return;
   const box=$("audit");box.replaceChildren();
@@ -214,6 +223,7 @@
    const item=el("div",{class:"audit-item"}),left=el("div");
    left.appendChild(el("strong",{},String(a.action||"activity").replaceAll("_"," ")));
    left.appendChild(el("div",{class:"muted"},String(a.event_source||"event")+" · "+new Date(a.created_at).toLocaleString()));
+   const detail=auditSummary(a);if(detail)left.appendChild(el("div",{class:"muted"},detail));
    item.append(left,el("span",{class:"muted"},a.entity_id?String(a.entity_id).slice(0,8):"—"));box.appendChild(item);
   });
   if(!box.children.length)box.textContent="No employee or business audit events yet.";
