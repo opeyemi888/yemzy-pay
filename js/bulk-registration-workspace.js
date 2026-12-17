@@ -288,9 +288,18 @@
   teamOptions=options;
   const choices=$("permissionChoices");choices.replaceChildren();
   const allowed=(options.permissions||[]).filter(p=>["employees","workforce","salary","payroll","team","reports","settings"].includes(String(p.category||"").toLowerCase())||p.permission_key==="employees.bulk_import.approve");
-  allowed.forEach(p=>{
-   const label=el("label",{style:"display:flex;gap:7px;align-items:flex-start;padding:8px;border:1px solid var(--yp-line);border-radius:8px"});
-   const check=el("input",{type:"checkbox",value:p.permission_key,"data-permission":p.permission_key});label.append(check,el("span",{},p.permission_key+" · "+p.description));choices.appendChild(label);
+  const categoryNames={employees:"Employee operations",workforce:"Workforce management",salary:"Salary & bank details",payroll:"Payroll operations",team:"Team administration",reports:"Reports & analytics",settings:"Business settings"};
+  const grouped=new Map();
+  allowed.forEach(p=>{const key=String(p.category||"").toLowerCase();const title=categoryNames[key]||"Other permissions";if(!grouped.has(title))grouped.set(title,[]);grouped.get(title).push(p)});
+  [...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([title,items])=>{
+   const group=el("section",{class:"permission-group",style:"display:grid;gap:7px;align-content:start"});
+   group.appendChild(el("strong",{style:"font-size:11px;color:var(--yp-accent-strong)"},title));
+   items.sort((a,b)=>String(a.description||a.permission_key).localeCompare(String(b.description||b.permission_key))).forEach(p=>{
+    const label=el("label",{style:"display:flex;gap:8px;align-items:flex-start;padding:9px;border:1px solid var(--yp-line);border-radius:8px;font-size:12px;line-height:1.45"});
+    const check=el("input",{type:"checkbox",value:p.permission_key,"data-permission":p.permission_key});
+    label.append(check,el("span",{},p.description||"Additional permission"));group.appendChild(label);
+   });
+   choices.appendChild(group);
   });
   const roleSelect=$("teamRole");roleSelect.replaceChildren();
   (options.roles||[]).forEach(r=>roleSelect.appendChild(el("option",{value:r.id},r.name+" ("+r.scope+")")));
@@ -380,10 +389,27 @@
   employeeLimit=features["workforce.employee_limit"]?.limit??null;
   $("planName").textContent=plan==="business"?"Business/Enterprise":"Professional";
   $("capacity").textContent="";
-  if(plan==="business"&&features["employees.bulk_error_reports"]?.enabled)$("errorReportsPanel").hidden=false;
+  const canApprove=plan==="business"&&!!features["employees.bulk_approval_workflow"]?.enabled&&permissionKeys.has("employees.bulk_import.approve");
+  const canAnalytics=!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissionKeys.has("reports.view");
+  const canErrors=plan==="business"&&!!features["employees.bulk_error_reports"]?.enabled;
+  const canAudit=!!features["security.audit_trails"]?.enabled&&isOwner;
+  const canSupport=plan==="business";
+  const canManageRoles=plan==="business"&&!!features["team.custom_roles"]?.enabled&&(isOwner||permissionKeys.has("roles.manage"));
+  $("approvalPanel").hidden=!canApprove;$("analyticsPanel").hidden=!canAnalytics;$("errorReportsPanel").hidden=!canErrors;
+  $("auditPanel").hidden=!canAudit;$("enterpriseSupportPanel").hidden=!canSupport;$("teamPanel").hidden=!canManageRoles;
   await refreshRemaining();renderHeaders();sheetRows=makeRows(capacity);renderWindow(true);
   await Promise.all([loadHistory(),loadErrorReports()]);
+  if(canApprove)await loadApprovals();if(canAnalytics)await loadAnalytics();if(canAudit)await loadAudit();if(canManageRoles)await loadTeamPermissions();
   $("newSheet").disabled=false;
+  const route=String(location.hash||"").slice(1),routePanels={approvals:"approvalPanel",analytics:"analyticsPanel",errors:"errorReportsPanel",audit:"auditPanel",team:"teamPanel",support:"enterpriseSupportPanel"};
+  const targetId=routePanels[route],target=targetId?$(targetId):null;
+  if(target&&!target.hidden){
+   $("history").closest(".panel").hidden=true;
+   [$("approvalPanel"),$("analyticsPanel"),$("errorReportsPanel"),$("auditPanel"),$("enterpriseSupportPanel"),$("teamPanel")].forEach(panel=>{if(panel!==target)panel.hidden=true});
+   target.hidden=false;document.body.classList.add("picker-open");
+   if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
+   target.scrollIntoView({block:"start"});return;
+  }
   document.body.classList.add("picker-open");
   if(typeof $("workbookDialog").showModal==="function")$("workbookDialog").showModal();else $("workbookDialog").setAttribute("open","");
  }
