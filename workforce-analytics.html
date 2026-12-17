@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#142B4A"><title>Workforce Analytics | YEMZY PAY</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="./assets/appearance.css"><link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/plan-experience.css"><link rel="stylesheet" href="./assets/responsive-foundation.css"><link rel="stylesheet" href="./assets/admin-workspaces.css">
+  <script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script>
+</head>
+<body>
+<main class="control-page">
+ <header class="control-header"><a class="control-brand" href="dashboard.html"><img data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" src="./assets/yemzy-logo.svg" alt=""><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a><a class="control-back" href="dashboard.html">← Dashboard</a></header>
+ <section class="control-hero"><span class="control-eyebrow">REPORTS & INSIGHTS</span><h1>Workforce analytics</h1><p>Understand your workforce composition, employee registrations, departments, branches and pay schedules using your business records.</p></section>
+ <div class="control-status" id="analyticsStatus" role="status"><strong>Checking your access</strong>Securely loading your business permissions.</div>
+ <section class="control-content" id="analyticsContent" hidden>
+  <div class="control-toolbar"><div><h2 id="analyticsBusinessName">Workforce report</h2><p>Choose a date range to refresh the report.</p></div><div class="control-item-actions"><button class="control-button" id="exportAnalytics" type="button">Export Excel</button><button class="control-button" id="printAnalytics" type="button">Print / Save PDF</button></div></div>
+  <div class="control-filters">
+   <label class="control-field">From<input id="analyticsStart" type="date"></label>
+   <label class="control-field">To<input id="analyticsEnd" type="date"></label>
+   <button class="control-button primary" id="applyAnalytics" type="button">Apply range</button>
+  </div>
+  <div class="control-summary">
+   <article class="control-metric"><span>Total employees</span><strong id="metricTotal">—</strong></article>
+   <article class="control-metric"><span>Active</span><strong id="metricActive">—</strong></article>
+   <article class="control-metric"><span>Inactive</span><strong id="metricInactive">—</strong></article>
+   <article class="control-metric"><span>Archived</span><strong id="metricArchived">—</strong></article>
+   <article class="control-metric"><span>Registrations in range</span><strong id="metricRegistrations">—</strong></article>
+   <article class="control-metric"><span>Monthly base salary</span><strong id="metricSalary">—</strong></article>
+  </div>
+  <section class="control-panel"><h2>Registrations by month</h2><p>Employee records created within the selected period.</p><div id="monthlyBars" class="control-chart-list"></div></section>
+  <div class="control-summary" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+   <section class="control-panel"><h2>Departments</h2><p>Current non-archived workforce by department.</p><div id="departmentBars" class="control-chart-list"></div></section>
+   <section class="control-panel"><h2>Branches</h2><p>Current non-archived workforce by branch.</p><div id="branchBars" class="control-chart-list"></div></section>
+  </div>
+  <section class="control-panel"><h2>Pay frequency</h2><p>Current non-archived workforce grouped by pay frequency.</p><div id="frequencyBars" class="control-chart-list"></div></section>
+ </section>
+</main>
+<script src="./js/auth.js"></script><script src="./js/workforce-analytics.js"></script>
+</body></html>
