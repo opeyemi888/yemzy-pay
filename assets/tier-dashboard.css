@@ -89,3 +89,19 @@ html[data-plan="professional"][data-theme="dark"] .tier-workspace .tier-link.pri
   -webkit-text-fill-color: #FFFFFF !important;
   opacity: 1 !important;
 }
+
+/* Professional dashboard: make Open payroll visually match the other workspace links. */
+html[data-plan="professional"] .tier-workspace .tier-link.primary,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:link,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:visited,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:hover,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:focus,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:focus-visible,
+html[data-plan="professional"] .tier-workspace .tier-link.primary:active {
+  background: var(--yp-surface-alt) !important;
+  border-color: var(--yp-line) !important;
+  color: var(--yp-accent-strong, var(--yp-accent)) !important;
+  -webkit-text-fill-color: var(--yp-accent-strong, var(--yp-accent)) !important;
+  opacity: 1 !important;
+  text-decoration: none !important;
+}
