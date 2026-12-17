@@ -170,12 +170,12 @@
  async function openDraft(id){
   message("Opening encrypted spreadsheet…");
   const {data,error}=await supabase.rpc("get_bulk_employee_import_draft",{p_business_id:business.business_id,p_batch_id:id});if(error)throw error;
-  currentBatch=id;setGridLocked(false);grid.replaceChildren();
-  (data.rows||[]).forEach(r=>addRow({
+  currentBatch=id;setGridLocked(false);sheetRows=makeRows(capacity);
+  (data.rows||[]).forEach((r,index)=>{sheetRows[index]={...defaults({}),...{
    ...r,salary_naira:r.salary_kobo==null?"":(Number(r.salary_kobo)/100).toFixed(2),
    bank_name:r.bank_details?.bank_name||"",bank_account_name:r.bank_details?.account_name||"",bank_account_number:r.bank_details?.account_number||""
-  }));
-  if(!grid.children.length)addRow();
+  }};});
+  renderWindow(true);
   $("sheetName").value="Saved employee spreadsheet";$("sheetHint").textContent="Reopened saved draft";
   message("Draft reopened. Edit any cells and save again.");
  }
@@ -333,7 +333,7 @@
      const o={};keys.forEach((key,i)=>{if(fieldNames.includes(key))o[key]=String(r[i]??"")});
      return o;
     });
-    if(converted.length+grid.children.length>capacity)throw Error("This import would exceed your plan's "+capacity+"-row capacity.");
+    const available=sheetRows.filter(r=>!hasContent(r)).length;if(converted.length>available)throw Error("The selected workbook contains more completed rows than this worksheet can hold.");
     converted.forEach(r=>addRow(r));message("Imported "+converted.length+" rows. Review and save your spreadsheet.");
    }catch(err){message(err.message,true)}
   };
