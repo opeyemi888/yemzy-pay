@@ -131,7 +131,7 @@
   await saveDraft();
   if(plan==="business"&&features["employees.bulk_approval_workflow"]?.enabled){
    const {error}=await supabase.rpc("submit_bulk_employee_import_for_approval",{p_business_id:business.business_id,p_batch_id:currentBatch});if(error)throw error;
-   message("Import submitted for owner approval. No employees have been created yet.");notice("Pending owner approval. The import will register only after it is approved.");await loadApprovals();return;
+   message("Import submitted for approval. No employees have been created yet.");notice("Pending approval. The import will register only after an authorised approver approves it.");await loadApprovals();await loadHistory();return;
   }
   if(!confirm("Register "+rows.length+" employees for "+business.business_name+"? This creates employee records."))return;
   message("Registering employee records securely…");
@@ -153,9 +153,10 @@
   (data||[]).forEach(b=>{
    const item=el("div",{class:"history-item"}),info=el("div");
    info.appendChild(el("strong",{},b.title||"Employee spreadsheet"));
-   info.appendChild(el("div",{class:"muted"},(b.status==="draft"?"Saved draft":"Completed import")+" · "+b.row_count+" rows · "+new Date(b.created_at).toLocaleString()));
-   const actions=el("div"),open=el("button",{"data-open":b.batch_id},"Open");
-   if(b.status!=="draft")open.disabled=true;
+   const statusText=b.status==="draft"?"Saved draft":b.status==="pending_approval"?"Pending approval":b.status==="rejected"?"Rejected · revise and resubmit":"Completed import";
+   info.appendChild(el("div",{class:"muted"},statusText+" · "+b.row_count+" rows · "+new Date(b.created_at).toLocaleString()));
+   const actions=el("div"),open=el("button",{"data-open":b.batch_id},b.status==="rejected"?"Revise":"Open");
+   if(b.status==="pending_approval"||b.status==="completed")open.disabled=true;
    actions.appendChild(open);item.append(info,actions);box.appendChild(item);
   });
   if(!box.children.length)box.textContent="No saved spreadsheets yet.";
@@ -194,6 +195,7 @@
   message(decision==="approve"?"Approving and registering…":"Rejecting import…");
   const {data,error}=await supabase.rpc("decide_bulk_employee_import_approval",{p_business_id:business.business_id,p_batch_id:batch,p_decision:decision,p_reason:reason});if(error)throw error;
   message(decision==="approve"?"Approved. "+Number(data?.registration?.created_count||0)+" employees registered.":"Import rejected.");
+  if(decision==="approve"&&currentBatch===batch)currentBatch=null;
   await loadApprovals();await loadHistory();await refreshRemaining();await loadAudit();await loadAnalytics();
  }
  async function loadAudit(){
