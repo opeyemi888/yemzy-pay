@@ -13,7 +13,11 @@ function title(action){
 function detailLine(row){
  const d=row.details||{};
  if(row.event_source==="bank_details"&&d.account_number_last4)return "Bank account details changed · ending "+d.account_number_last4;
- if(row.event_source==="employee_salary")return "Employee salary or pay schedule history updated.";
+ if(row.event_source==="employee_salary"){
+  const fmt=value=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value||0)/100);
+  if(d.old_salary_kobo!==undefined||d.new_salary_kobo!==undefined)return "Salary changed: "+fmt(d.old_salary_kobo)+" → "+fmt(d.new_salary_kobo);
+  return "Employee salary or pay schedule history updated.";
+ }
  if(row.event_source==="bulk_employee_import")return "Bulk spreadsheet activity recorded.";
  if(row.reason)return row.reason;
  return row.entity_type?String(row.entity_type).replaceAll("_"," "):"Business record updated.";
