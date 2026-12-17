@@ -8,7 +8,8 @@
   const state = {
     supabase: null, businessId: null, userId: null, isOwner: false,
     canManage: false, canManageRoles: false, roles: [], branches: [],
-    departments: [], permissions: [], selectedInvite: null
+    departments: [], permissions: [], selectedInvite: null,
+    seatLimit: null, usedSeats: 0, canCreateCustomRoles: false
   };
 
   function message(text, type) {
@@ -255,16 +256,43 @@
     });
   }
 
+  function renderSeatSummary(summary) {
+    const card = el("teamSeatCard");
+    if (!card || !summary) return;
+    const used = Number(summary.used_seats || 0);
+    const limit = summary.seat_limit == null ? null : Number(summary.seat_limit);
+    const available = summary.available_seats == null ? null : Number(summary.available_seats);
+    state.usedSeats = used;
+    state.seatLimit = limit;
+    setText("teamSeatCount", limit === null ? used + " seats in use" : used + " of " + limit + " seats used");
+    setText("teamSeatAvailability", limit === null ? "No fixed seat cap" : available + " available");
+    const progress = el("teamSeatProgress");
+    if (progress) {
+      progress.style.width = limit === null ? "0%" : Math.min(100, limit > 0 ? used / limit * 100 : 100) + "%";
+      progress.setAttribute("aria-valuenow", String(limit === null ? 0 : Math.min(100, limit > 0 ? used / limit * 100 : 100)));
+    }
+    const full = limit !== null && used >= limit;
+    setText("teamSeatNote", full
+      ? "All team seats are currently in use. Remove a member or review your plan before inviting someone else."
+      : "The business owner counts as one seat. Pending invitations reserve seats; employee records do not use team seats.");
+    const inviteButton = el("teamInviteSubmit");
+    if (inviteButton) inviteButton.disabled = full;
+    card.hidden = false;
+  }
+
   async function refresh() {
     message("Refreshing team information…");
-    const [teamResult, inviteResult] = await Promise.all([
+    const [teamResult, inviteResult, seatResult] = await Promise.all([
       state.supabase.rpc("get_business_team", { p_business_id: state.businessId }),
-      state.supabase.rpc("get_business_invitations", { p_business_id: state.businessId })
+      state.supabase.rpc("get_business_invitations", { p_business_id: state.businessId }),
+      state.supabase.rpc("get_business_team_seat_usage", { p_business_id: state.businessId })
     ]);
     if (teamResult.error) throw teamResult.error;
     if (inviteResult.error) throw inviteResult.error;
+    if (seatResult.error) throw seatResult.error;
     renderMembers(teamResult.data || []);
     renderInvitations(inviteResult.data || []);
+    renderSeatSummary(seatResult.data || {});
     message("Team information is up to date.", "success");
   }
 
@@ -295,6 +323,9 @@
   async function createInvitation(event) {
     event.preventDefault();
     if (!state.canManage) return;
+    if (state.seatLimit !== null && state.usedSeats >= state.seatLimit) {
+      return message("All team seats are in use. Remove a member or review your plan before inviting someone else.", "error");
+    }
     const email = el("teamInviteEmail").value.trim().toLowerCase();
     const role = state.roles.find(item => item.id === el("teamInviteRole").value);
     if (!role) return message("Choose a valid role for this invitation.", "error");
@@ -392,6 +423,11 @@
       state.businessId = selected.business_id;
       state.isOwner = selected.member_role === "owner";
 
+      const { data: entitlementData, error: entitlementError } = await state.supabase.rpc("get_business_entitlements", { p_business_id: state.businessId });
+      if (entitlementError) throw entitlementError;
+      if (!entitlementData || !entitlementData.features) throw new Error("We couldn't confirm this business's team plan allowances.");
+      state.canCreateCustomRoles = !!entitlementData.features["team.custom_roles"]?.enabled;
+
       const { data: permissions, error: permissionsError } = await state.supabase.rpc("get_my_business_permissions", { p_business_id: state.businessId });
       if (permissionsError && !state.isOwner) throw permissionsError;
       const keys = new Set((permissions || []).map(item => item.permission_key));
@@ -405,22 +441,22 @@
 
       const { data: options, error: optionsError } = await state.supabase.rpc("get_business_team_options", { p_business_id: state.businessId });
       if (optionsError) throw optionsError;
-      state.roles = options.roles || [];
+      state.roles = (options.roles || []).filter(role => state.canCreateCustomRoles || role.is_protected);
       state.branches = options.branches || [];
       state.departments = options.departments || [];
-      state.permissions = options.permissions || [];
+      state.permissions = state.canCreateCustomRoles ? (options.permissions || []) : [];
       renderRoles();
       renderScopes();
       renderPermissions();
       el("teamMembersPanel").hidden = false;
       el("teamInvitationsPanel").hidden = !state.canManage;
       el("teamInvitePanel").hidden = !state.canManage;
-      el("teamRolesPanel").hidden = !state.canManageRoles;
+      el("teamRolesPanel").hidden = !state.canManageRoles || !state.canCreateCustomRoles;
       el("teamInviteRole").addEventListener("change", updateInviteScope);
       el("teamInviteForm").addEventListener("submit", createInvitation);
       el("teamCopyInvite").addEventListener("click", copyInvitation);
       el("teamRefresh").addEventListener("click", () => refresh().catch(error => message(error.message, "error")));
-      if (state.canManageRoles) el("teamRoleForm").addEventListener("submit", createRole);
+      if (state.canManageRoles && state.canCreateCustomRoles) el("teamRoleForm").addEventListener("submit", createRole);
       setText("teamAccessState", state.canManage ? "Manage access" : "View access");
       await refresh();
     } catch (error) {
