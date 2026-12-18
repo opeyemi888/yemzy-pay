@@ -56,7 +56,7 @@ html[data-theme="dark"] body .team-invite-link p,html[data-theme="dark"] body .t
 .team-seat-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
 .team-seat-kicker{display:block;margin-bottom:7px;color:var(--yp-muted,#64748B);font-size:9px;font-weight:900;letter-spacing:.13em}
 .team-seat-top strong{display:block;color:var(--yp-heading,#142B4A);font-size:21px;font-weight:850;letter-spacing:-.025em}
-.team-seat-availability{flex:0 0 auto;padding:7px 10px;border:1px solid var(--yp-line,#E2E8F0);border-radius:999px;background:var(--yp-surface-alt,#F4F7FA);color:var(--yp-accent-strong,#0F8064);font-size:10px;font-weight:800}
+.team-seat-availability{flex:0 0 auto;padding:7px 10px;border:1px solid var(--yp-line,#E2E8F0);border-radius:999px;background:var(--yp-surface-alt,#F4F7FA);color:var(--yp-text-accent,var(--yp-accent-strong,#0F8064));font-size:10px;font-weight:800}
 .team-seat-track{height:8px;overflow:hidden;border-radius:99px;background:var(--yp-surface-alt,#F4F7FA)}
 .team-seat-track span{display:block;width:0;height:100%;border-radius:99px;background:var(--yp-accent,#0F9D75);transition:width .2s ease}
 .team-seat-card p{margin:10px 0 0;color:var(--yp-muted,#64748B);font-size:11px;line-height:1.5}
@@ -66,5 +66,5 @@ html[data-theme="dark"] .team-seat-card{background:var(--yp-surface,#101E30);bor
 .team-plan-note{margin:0 0 14px;padding:14px 16px;border:1px solid var(--yp-line,#E2E8F0);border-radius:12px;background:var(--yp-surface-alt,#F4F7FA)}
 .team-plan-note strong{display:block;color:var(--yp-heading,#142B4A);font-size:12px;font-weight:850}
 .team-plan-note p{margin:6px 0 8px;color:var(--yp-muted,#64748B);font-size:11px;line-height:1.55}
-.team-plan-note a{color:var(--yp-accent-strong,#0F8064);font-size:10px;font-weight:850;text-decoration:none}
+.team-plan-note a{color:var(--yp-text-accent,var(--yp-accent-strong,#0F8064));font-size:10px;font-weight:850;text-decoration:none}
 html[data-theme="dark"] .team-plan-note{background:var(--yp-surface,#101E30);border-color:var(--yp-line,#26384D)}
