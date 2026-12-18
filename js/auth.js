@@ -296,6 +296,7 @@
     isReauthRequired,
     clearReauthLock,
     saveReturnPath,
+    markInternalNavigation,
     isValidEmail,
     isDeveloperEmail,
     isStrongPassword,
