@@ -48,6 +48,9 @@ html[data-theme="dark"] body .verification-notice { background:#3B2029 !importan
 html[data-theme="dark"] body .bottom-nav { background:#111F32 !important; border-color:#293B52 !important; }
 html[data-theme="dark"] body .bottom-nav .nav-item { color:#A8B6C8 !important; }
 html[data-theme="dark"] body .bottom-nav .nav-item.active { color:#63D6AA !important; }
+html[data-theme="dark"] body .mobile-bottom-nav { background:#111F32 !important; border-color:#293B52 !important; }
+html[data-theme="dark"] body .mobile-bottom-nav .nav-item { color:#A8B6C8 !important; }
+html[data-theme="dark"] body .mobile-bottom-nav .nav-item.active { color:#63D6AA !important; -webkit-text-fill-color:#63D6AA !important; }
 html[data-theme="dark"] body .appearance-choice { background:#142238; color:#E5EDF6; border-color:#344961; }
 html[data-theme="dark"] body .appearance-choice[aria-pressed="true"] { border-color:#0F9D75; background:#123B32; }
 .appearance-section { padding:12px 0 4px; border-top:1px solid var(--border,#E2E8F0); }
