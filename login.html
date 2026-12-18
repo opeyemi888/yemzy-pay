@@ -246,6 +246,7 @@ async function routeAuthenticatedUser() {
   const returnTarget = getSafeAppReturnTarget();
   if (returnTarget) {
     try { sessionStorage.removeItem("yemzy_pay_auth_return_path"); } catch (_) {}
+    if (typeof auth.markInternalNavigation === "function") auth.markInternalNavigation(returnTarget);
     window.location.replace(returnTarget);
     return;
   }
@@ -268,7 +269,9 @@ async function routeAuthenticatedUser() {
   const userId = session?.user?.id;
   const onboardingPending = session?.user?.user_metadata?.business_setup_status === "pending";
   const skippedOnThisDevice = userId && localStorage.getItem("yemzy_pay_business_setup_skipped:" + userId) === "1";
-  window.location.replace(onboardingPending && !skippedOnThisDevice ? "setup.html" : "dashboard.html");
+  const nextPage = onboardingPending && !skippedOnThisDevice ? "setup.html" : "dashboard.html";
+  if (typeof auth.markInternalNavigation === "function") auth.markInternalNavigation(nextPage);
+  window.location.replace(nextPage);
 }
 
 // ----------------------------------------
