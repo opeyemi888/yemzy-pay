@@ -158,7 +158,6 @@
       const raw = sessionStorage.getItem(INTERNAL_NAVIGATION_KEY);
       if (!raw) return false;
       const intent = JSON.parse(raw);
-      sessionStorage.removeItem(INTERNAL_NAVIGATION_KEY);
       const age = Date.now() - Number(intent && intent.at);
       return !!(intent && typeof intent.target === "string" &&
         age >= 0 && age <= INTERNAL_NAVIGATION_MAX_AGE_MS &&
@@ -204,8 +203,15 @@
     });
 
     // Chrome's Page Lifecycle API can signal a freeze before suspension.
+    document.addEventListener("pagehide", function () {
+      if (!isImmediateInternalNavigation() && !isPublicAuthPage()) {
+        saveReturnPath(currentAppReturnPath());
+        setReauthRequired(true);
+      }
+    });
+
     document.addEventListener("freeze", function () {
-      if (!isPublicAuthPage()) {
+      if (!isImmediateInternalNavigation() && !isPublicAuthPage()) {
         saveReturnPath(currentAppReturnPath());
         setReauthRequired(true);
       }
