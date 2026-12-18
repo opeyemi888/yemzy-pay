@@ -259,7 +259,7 @@ html[data-plan="business"][data-theme="light"] { --yp-muted:#5E6D80; }
 /* Accessible plan accents: keep small labels and links readable on light and dark surfaces. */
 html[data-plan][data-theme="light"] body:not(.subscription-page) :is(
   .eyebrow,.see-all,.text-link,.history-open,.payroll-run-view,
-  .setup-link,.finance-link b,.schedule-empty a
+  .setup-link,.finance-link b,.schedule-empty a,#backToDashboard
 ) {
   color:var(--yp-text-accent,var(--yp-accent-strong))!important;
   -webkit-text-fill-color:var(--yp-text-accent,var(--yp-accent-strong))!important;
