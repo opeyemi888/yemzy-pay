@@ -94,7 +94,7 @@ html[data-plan="professional"][data-theme="dark"] :is(.overview-card,.settings-h
 html[data-plan="business"][data-theme="dark"] :is(.overview-card,.settings-hero){background:#09192D}
 html[data-plan] :is(.overview-card,.settings-hero) :is(h1,h2,h3,p,span,strong,small){color:#fff}
 html[data-plan] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.tools-panel,.directory-section,.settings-section,.team-panel,.setup-card){background:var(--yp-surface);border-color:var(--yp-line);color:var(--yp-ink);box-shadow:var(--yp-shadow)}
-html[data-plan] :is(.stat-icon,.overview-card-icon,.section-icon,.hero-settings-icon){background:var(--yp-accent-soft);color:var(--yp-accent)}
+html[data-plan] :is(.stat-icon,.overview-card-icon,.section-icon,.hero-settings-icon){background:var(--yp-accent-soft);color:var(--yp-text-accent,var(--yp-accent))}
 html[data-plan] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3){color:var(--yp-heading)}
 html[data-plan] .employee-card:hover,html[data-plan] .stat-card:hover,html[data-plan] .metric-card:hover{transform:translateY(-2px);box-shadow:var(--yp-shadow)}
 html[data-plan] body:not(.subscription-page) .drawer-item:hover,html[data-plan] body:not(.subscription-page) .nav-item:hover,html[data-plan] body:not(.subscription-page) .nav-link:hover{background:var(--yp-accent-soft);color:var(--yp-text-accent,var(--yp-accent-strong))}
