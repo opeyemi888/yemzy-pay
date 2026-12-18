@@ -105,15 +105,15 @@ html[data-plan="business"] body :focus-visible{outline-color:#D7B66F}
 html[data-plan="professional"] body .settings-feature[open]>summary:after{background:#DDF2FC!important;border-color:#A8D8F0!important;color:#0B659B!important}
 html[data-plan="business"] body .settings-feature[open]>summary:after{background:#F3EBD9!important;border-color:#D9C18F!important;color:#77591F!important}
 html[data-plan="professional"][data-theme="dark"] body .settings-feature[open]>summary:after{background:#153C59!important;border-color:#285879!important;color:#72D5F6!important}
-html[data-plan="professional"][data-theme="dark"] body .status.active,html[data-plan="professional"][data-theme="dark"] body .status{background:#153C59!important;color:#72D5F6!important}
-html[data-plan="business"][data-theme="dark"] body .status.active,html[data-plan="business"][data-theme="dark"] body .status{background:#382F20!important;color:#D7B66F!important}
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) .status.active,html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) .status{background:#153C59!important;color:#72D5F6!important}
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) .status.active,html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) .status{background:#382F20!important;color:#D7B66F!important}
 html[data-plan="business"][data-theme="dark"] body .settings-feature[open]>summary:after{background:#382F20!important;border-color:#655638!important;color:#D7B66F!important}
 html[data-plan="professional"] body .security-icon{background:#168FC8!important}
 html[data-plan="business"] body .security-icon{background:#B9944E!important}
 html[data-plan="professional"] body .settings-hero .hero-decoration span{border-color:rgba(85,199,244,.25)!important}
 html[data-plan="business"] body .settings-hero .hero-decoration span{border-color:rgba(215,182,111,.24)!important}
-html[data-plan="professional"] body .page-intro .eyebrow,html[data-plan="professional"] body .intro .eyebrow{color:var(--yp-text-accent)!important;-webkit-text-fill-color:var(--yp-text-accent)!important}
-html[data-plan="business"] body .page-intro .eyebrow,html[data-plan="business"] body .intro .eyebrow{color:var(--yp-text-accent)!important;-webkit-text-fill-color:var(--yp-text-accent)!important}
+html[data-plan="professional"] body:not(.subscription-page) .page-intro .eyebrow,html[data-plan="professional"] body:not(.subscription-page) .intro .eyebrow{color:var(--yp-text-accent)!important;-webkit-text-fill-color:var(--yp-text-accent)!important}
+html[data-plan="business"] body:not(.subscription-page) .page-intro .eyebrow,html[data-plan="business"] body:not(.subscription-page) .intro .eyebrow{color:var(--yp-text-accent)!important;-webkit-text-fill-color:var(--yp-text-accent)!important}
 html[data-plan="professional"] body .metric-value{color:var(--yp-heading)!important}
 html[data-plan="business"] body .metric-value{color:var(--yp-heading)!important}
 html[data-plan="professional"] body .panel,html[data-plan="professional"] body .metric{border-radius:18px!important}
