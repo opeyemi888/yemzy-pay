@@ -175,7 +175,7 @@ html[data-plan="business"] body:not(.subscription-page) :is(.nav-item,.side-link
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(.nav-item.active,.side-link.active,.bottom-link.active),
 html[data-plan="business"] body:not(.subscription-page) :is(.nav-item.active,.side-link.active,.bottom-link.active) {
-  color: var(--yp-accent-strong) !important;
+  color: var(--yp-text-accent,var(--yp-accent-strong)) !important;
   -webkit-text-fill-color: var(--yp-text-accent,var(--yp-accent-strong)) !important;
   font-weight: 850;
 }
