@@ -167,6 +167,7 @@
   }
 
   let payrollAccessCheckId = 0;
+  let payrollAccessGranted = false;
 
   async function updatePayrollAccess() {
     const checkId = ++payrollAccessCheckId;
@@ -198,17 +199,19 @@
     // Only verified businesses (or the explicitly authorised Development
     // sandbox owner) may enter Payroll. Everyone else stays on the dashboard.
     const canOpenPayroll = !!selected && (verified || developerPreview);
+    payrollAccessGranted = canOpenPayroll;
 
     if (elements.payrollNavLink) {
       elements.payrollNavLink.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
       elements.payrollNavLink.setAttribute("aria-disabled", canOpenPayroll ? "false" : "true");
     }
 
-    const drawerPayroll = document.querySelector("#drawerPayroll");
-    if (drawerPayroll) {
-      drawerPayroll.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
-      drawerPayroll.setAttribute("aria-disabled", canOpenPayroll ? "false" : "true");
-    }
+    // Apply the same gate to every Payroll entry point, including plan-specific
+    // dashboard cards rendered dynamically after the initial page load.
+    document.querySelectorAll('a[href="payroll.html"], a[data-payroll-link]').forEach((link) => {
+      link.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
+      link.setAttribute("aria-disabled", canOpenPayroll ? "false" : "true");
+    });
 
     if (developerPreview && elements.verificationNotice) {
       const noticeText = elements.verificationNotice.querySelector("span");
@@ -624,10 +627,10 @@
       <header class="tier-head"><div><div class="tier-kicker">YEMZY PAY · BUSINESS EXECUTIVE</div><h1>Executive workspace</h1><p>Oversight of your selected business, workforce and payroll commitments — using authorised business records.</p></div><span class="tier-date">BUSINESS PLAN</span></header>
       <section class="tier-executive"><div class="tier-kicker">EXECUTIVE OVERVIEW</div><h2></h2><p>One considered view of your workforce, payroll commitments and business controls.</p><div class="tier-executive-meta"><span>Business verification</span><span class="tier-status-pill" id="tierVerification"></span></div></section>
       <div class="tier-kpis"><article class="tier-kpi"><div class="tier-kpi-label">Workforce</div><div class="tier-kpi-value" id="tierTotal">—</div><div class="tier-kpi-note">Employee records in this business</div></article><article class="tier-kpi"><div class="tier-kpi-label">Active employees</div><div class="tier-kpi-value" id="tierActive">—</div><div class="tier-kpi-note">Currently active workforce</div></article><article class="tier-kpi"><div class="tier-kpi-label">Monthly salary commitment</div><div class="tier-kpi-value" id="tierSalary">—</div><div class="tier-kpi-note">Based on current salary records, not payments made</div></article></div>
-      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce composition</h2><span>Current records</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>People in your business</h2><a href="employees.html" class="see-all">Open directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Business controls</h2><span>Current status</span></div><div class="tier-control"><strong>Verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll preparation</strong><span>Subject to access checks</span></div><div class="tier-control"><strong>Payroll approval &amp; release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" href="payroll.html">Payroll workspace</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="settings.html">Administration</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>` : `
+      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce composition</h2><span>Current records</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>People in your business</h2><a href="employees.html" class="see-all">Open directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Business controls</h2><span>Current status</span></div><div class="tier-control"><strong>Verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll preparation</strong><span>Subject to access checks</span></div><div class="tier-control"><strong>Payroll approval &amp; release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" data-payroll-link href="#payroll-locked">Payroll workspace</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="settings.html">Administration</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>` : `
       <header class="tier-head"><div><div class="tier-kicker">YEMZY PAY · PROFESSIONAL</div><h1>Workforce performance</h1><p>A focused view of employee strength and monthly salary commitments, designed to support day-to-day management.</p></div><span class="tier-date">PROFESSIONAL</span></header>
       <div class="tier-kpis"><article class="tier-kpi"><div class="tier-kpi-label">Total employees</div><div class="tier-kpi-value" id="tierTotal">—</div><div class="tier-kpi-note">Employee records in this business</div></article><article class="tier-kpi"><div class="tier-kpi-label">Active workforce</div><div class="tier-kpi-value" id="tierActive">—</div><div class="tier-kpi-note">Currently active employees</div></article><article class="tier-kpi"><div class="tier-kpi-label">Monthly salary commitment</div><div class="tier-kpi-value" id="tierSalary">—</div><div class="tier-kpi-note">Current salary records, not payments made</div></article></div>
-      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce distribution</h2><span>Live employee summary</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>Recent team members</h2><a href="employees.html" class="see-all">View directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Payroll &amp; reporting</h2><span>Workspace</span></div><div class="tier-control"><strong>Monthly salary commitment</strong><span id="tierSalaryAside"></span></div><div class="tier-control"><strong>Business verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" href="payroll.html">Open payroll</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="employees.html">Employees</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>`;
+      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce distribution</h2><span>Live employee summary</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>Recent team members</h2><a href="employees.html" class="see-all">View directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Payroll &amp; reporting</h2><span>Workspace</span></div><div class="tier-control"><strong>Monthly salary commitment</strong><span id="tierSalaryAside"></span></div><div class="tier-control"><strong>Business verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" data-payroll-link href="#payroll-locked">Open payroll</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="employees.html">Employees</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>`;
     const set = (id, value) => { const node = workspace.querySelector("#" + id); if (node) node.textContent = value; };
     set("tierTotal", total === null ? "—" : total.toLocaleString("en-NG"));
     set("tierActive", active === null ? "—" : active.toLocaleString("en-NG"));
@@ -836,6 +839,16 @@
   }
 
   function bindDashboardInteractions() {
+    // Fail closed: never let a locked Payroll link navigate to payroll.html,
+    // even while access checks are still running or a card was just rendered.
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href="payroll.html"], a[data-payroll-link]');
+      if (!link || payrollAccessGranted) return;
+      event.preventDefault();
+      event.stopPropagation();
+      window.location.hash = "payroll-locked";
+    }, true);
+
     elements.menuToggle?.addEventListener("click", () => {
       if (elements.sideMenu && !elements.sideMenu.hidden) closeDrawer();
       else openDrawer();
