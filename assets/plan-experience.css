@@ -272,6 +272,14 @@ html[data-plan][data-theme="dark"] body:not(.subscription-page) :is(
   -webkit-text-fill-color:var(--yp-accent)!important;
 }
 
+/* Hero copy stays light on the deliberately dark, plan-coloured hero surfaces. */
+html[data-plan] body:not(.subscription-page) :is(.welcome-card,.overview-card,.settings-hero,.hero) :is(
+  .eyebrow,.see-all,.text-link,.history-open,.payroll-run-view,
+  .setup-link,.finance-link b,.schedule-empty a
+) {
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+}
 /* Bottom navigation uses a contrast-safe accent on light surfaces. */
 html[data-plan][data-theme="light"] body:not(.subscription-page) :is(.bottom-nav,.mobile-bottom-nav,.bottom-navigation) .nav-item.active,
 html[data-plan][data-theme="light"] body:not(.subscription-page) :is(.bottom-nav,.mobile-bottom-nav,.bottom-navigation) .bottom-link.active {
