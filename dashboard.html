@@ -99,6 +99,35 @@
     .coming-soon-card h2 { color: var(--navy); font-size: 20px; margin-bottom: 8px; }
     .coming-soon-card p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 17px; }
     .close-message { display: inline-block; padding: 10px 22px; border-radius: 22px; background: var(--green); color: white; font-size: 13px; font-weight: 700; }
+    /* Keep the payroll-unavailable action clearly visible in both themes. */
+    html[data-theme="light"] body #payrollLockAction,
+    html[data-theme="dark"] body #payrollLockAction {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 22px !important;
+      border: 1px solid #0F9D75 !important;
+      border-radius: 22px !important;
+      background: #0F9D75 !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      font-weight: 800 !important;
+      text-decoration: none !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    html[data-theme="light"] body #payrollLockAction:hover,
+    html[data-theme="dark"] body #payrollLockAction:hover,
+    html[data-theme="light"] body #payrollLockAction:focus-visible,
+    html[data-theme="dark"] body #payrollLockAction:focus-visible {
+      background: #0B805F !important;
+      border-color: #0B805F !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      outline: 3px solid rgba(15,157,117,.25);
+      outline-offset: 3px;
+    }
 
     .menu-toggle { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 11px; background: transparent; color: var(--navy); cursor: pointer; }
     .menu-toggle:hover { background: var(--light); }
