@@ -100,6 +100,20 @@
     window.location.replace(loginUrl.toString());
   }
 
+  // Visitors without an account/session should be returned to the public
+  // landing page, not forced into the login form just for browsing.
+  // Protected app data remains behind the session check and Supabase RLS.
+  function redirectToPublicLanding() {
+    if (redirectInProgress) return;
+    redirectInProgress = true;
+    const current = new URL(window.location.href);
+    const path = current.pathname + current.search + current.hash;
+    saveReturnPath(path);
+    const landingUrl = new URL("./index.html", current);
+    landingUrl.searchParams.set("signin", "available");
+    window.location.replace(landingUrl.toString());
+  }
+
   async function signOutLocalSession() {
     try {
       await getSupabaseClient().auth.signOut({ scope: "local" });
@@ -117,13 +131,13 @@
     try {
       const session = await getSession();
       if (!session) {
-        redirectToLoginPreservingReturn();
+        redirectToPublicLanding();
         return null;
       }
       return session;
     } catch (error) {
       console.error("Session check failed:", error);
-      redirectToLoginPreservingReturn();
+      redirectToPublicLanding();
       return null;
     }
   }
