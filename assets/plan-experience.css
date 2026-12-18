@@ -253,3 +253,57 @@ html[data-plan][data-theme="light"] body :is(.welcome-card,.overview-card,.setti
 html[data-plan="starter"][data-theme="light"] { --yp-muted:#587568; }
 html[data-plan="professional"][data-theme="light"] { --yp-muted:#566F88; }
 html[data-plan="business"][data-theme="light"] { --yp-muted:#5E6D80; }
+
+/* Accessible plan accents: keep small labels and links readable on light and dark surfaces. */
+html[data-plan][data-theme="light"] body :is(
+  .eyebrow,.see-all,.text-link,.history-open,.payroll-run-view,
+  .setup-link,.finance-link b,.schedule-empty a
+) {
+  color:var(--yp-accent-strong)!important;
+  -webkit-text-fill-color:var(--yp-accent-strong)!important;
+}
+html[data-plan][data-theme="dark"] body :is(
+  .eyebrow,.see-all,.text-link,.history-open,.payroll-run-view,
+  .setup-link,.finance-link b,.schedule-empty a
+) {
+  color:var(--yp-accent)!important;
+  -webkit-text-fill-color:var(--yp-accent)!important;
+}
+
+/* Bottom navigation uses a contrast-safe accent on light surfaces. */
+html[data-plan][data-theme="light"] body :is(.bottom-nav,.mobile-bottom-nav,.bottom-navigation) .nav-item.active,
+html[data-plan][data-theme="light"] body :is(.bottom-nav,.mobile-bottom-nav,.bottom-navigation) .bottom-link.active {
+  color:var(--yp-accent-strong)!important;
+  -webkit-text-fill-color:var(--yp-accent-strong)!important;
+}
+
+/* Sidebar items sit on dark surfaces; retain light labels in light appearance. */
+html[data-plan][data-theme="light"] body .sidebar .side-link.active {
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+}
+html[data-plan][data-theme="light"] body:has(.directory-section) .sidebar .side-link.active {
+  background:#0B805F!important;
+}
+html[data-plan="free"] body .side-menu .drawer-item.active,
+html[data-plan="starter"] body .side-menu .drawer-item.active {
+  background:#0B805F!important;
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+}
+
+/* Free and Starter payroll sidebars use a darkened green active surface with white text. */
+html[data-plan="free"] body .sidebar .nav-link.active,
+html[data-plan="starter"] body .sidebar .nav-link.active {
+  background:linear-gradient(110deg,#0B805F,#0C916D)!important;
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+}
+
+/* Small plan labels need the stronger text shade, not the decorative accent shade. */
+html[data-plan="professional"][data-theme="light"] body .tier-head .tier-kicker {
+  color:#0B659B!important;
+}
+html[data-plan="business"][data-theme="light"] body .tier-head .tier-kicker {
+  color:#77591F!important;
+}
