@@ -100,8 +100,8 @@ html[data-plan="professional"] .tier-workspace .tier-link.primary:focus-visible,
 html[data-plan="professional"] .tier-workspace .tier-link.primary:active {
   background: var(--yp-surface-alt) !important;
   border-color: var(--yp-line) !important;
-  color: var(--yp-accent-strong, var(--yp-accent)) !important;
-  -webkit-text-fill-color: var(--yp-accent-strong, var(--yp-accent)) !important;
+  color: var(--yp-text-accent, var(--yp-accent-strong, var(--yp-accent))) !important;
+  -webkit-text-fill-color: var(--yp-text-accent, var(--yp-accent-strong, var(--yp-accent))) !important;
   opacity: 1 !important;
   text-decoration: none !important;
 }
