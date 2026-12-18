@@ -124,6 +124,23 @@
 
   async function requireAuth() {
     if (isReauthRequired()) {
+      // A stale lock must not force a first-time visitor to the login page.
+      // Check the underlying Supabase session before deciding whether this is
+      // a returning user who was deliberately locked out.
+      try {
+        const { data, error } = await getSupabaseClient().auth.getSession();
+        if (error) throw error;
+        if (!data.session) {
+          setReauthRequired(false);
+          redirectToPublicLanding();
+          return null;
+        }
+      } catch (error) {
+        console.warn("Unable to inspect the session lock:", error);
+        setReauthRequired(false);
+        redirectToPublicLanding();
+        return null;
+      }
       await signOutLocalSession();
       redirectToLoginPreservingReturn();
       return null;
