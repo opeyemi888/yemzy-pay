@@ -203,13 +203,6 @@
     });
 
     // Chrome's Page Lifecycle API can signal a freeze before suspension.
-    document.addEventListener("pagehide", function () {
-      if (!isImmediateInternalNavigation() && !isPublicAuthPage()) {
-        saveReturnPath(currentAppReturnPath());
-        setReauthRequired(true);
-      }
-    });
-
     document.addEventListener("freeze", function () {
       if (!isImmediateInternalNavigation() && !isPublicAuthPage()) {
         saveReturnPath(currentAppReturnPath());
