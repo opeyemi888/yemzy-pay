@@ -218,19 +218,16 @@
     }
 
     if (!canOpenPayroll) {
-      const noBusiness = !selected;
       if (elements.payrollLockTitle) {
-        elements.payrollLockTitle.textContent = noBusiness ? "Register your business first" : "Payroll is not available";
+        elements.payrollLockTitle.textContent = "Payroll is not available";
       }
       if (elements.payrollLockMessage) {
-        elements.payrollLockMessage.textContent = noBusiness
-          ? "Complete your business registration, then submit it for verification. Payroll will unlock after approval."
-          : "Complete business verification in Settings to unlock Payroll. You can return to your dashboard while verification is pending.";
+        elements.payrollLockMessage.textContent = "Business verification is not available yet. Please check back later.";
       }
       if (elements.payrollLockAction) {
-        elements.payrollLockAction.href = noBusiness ? "setup.html" : "#dashboard";
-        elements.payrollLockAction.textContent = noBusiness ? "Business Registration" : "Payroll is not available";
-        elements.payrollLockAction.setAttribute("aria-label", noBusiness ? "Open business registration" : "Payroll is not available. Return to dashboard.");
+        elements.payrollLockAction.href = "#dashboard";
+        elements.payrollLockAction.textContent = "Cancel";
+        elements.payrollLockAction.setAttribute("aria-label", "Cancel and return to dashboard.");
       }
     }
   }
