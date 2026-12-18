@@ -195,13 +195,19 @@
     // Ignore stale checks if the user switched businesses while the RPC was running.
     if (checkId !== payrollAccessCheckId) return;
 
-    const canOpenPayroll = !!selected;
+    // Only verified businesses (or the explicitly authorised Development
+    // sandbox owner) may enter Payroll. Everyone else stays on the dashboard.
+    const canOpenPayroll = !!selected && (verified || developerPreview);
 
     if (elements.payrollNavLink) {
-      // Navigation always enters the Payroll page; its server-backed guard
-      // decides whether this business may access the workspace.
-      elements.payrollNavLink.href = "payroll.html";
-      elements.payrollNavLink.setAttribute("aria-disabled", "false");
+      elements.payrollNavLink.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
+      elements.payrollNavLink.setAttribute("aria-disabled", canOpenPayroll ? "false" : "true");
+    }
+
+    const drawerPayroll = document.querySelector("#drawerPayroll");
+    if (drawerPayroll) {
+      drawerPayroll.href = canOpenPayroll ? "payroll.html" : "#payroll-locked";
+      drawerPayroll.setAttribute("aria-disabled", canOpenPayroll ? "false" : "true");
     }
 
     if (developerPreview && elements.verificationNotice) {
@@ -214,16 +220,17 @@
     if (!canOpenPayroll) {
       const noBusiness = !selected;
       if (elements.payrollLockTitle) {
-        elements.payrollLockTitle.textContent = noBusiness ? "Register your business first" : "Payroll is locked";
+        elements.payrollLockTitle.textContent = noBusiness ? "Register your business first" : "Payroll is not available";
       }
       if (elements.payrollLockMessage) {
         elements.payrollLockMessage.textContent = noBusiness
           ? "Complete your business registration, then submit it for verification. Payroll will unlock after approval."
-          : "Register your business before preparing payroll drafts.";
+          : "Complete business verification in Settings to unlock Payroll. You can return to your dashboard while verification is pending.";
       }
       if (elements.payrollLockAction) {
         elements.payrollLockAction.href = noBusiness ? "setup.html" : "#dashboard";
-        elements.payrollLockAction.textContent = noBusiness ? "Business Registration" : "Back to Dashboard";
+        elements.payrollLockAction.textContent = noBusiness ? "Business Registration" : "Payroll is not available";
+        elements.payrollLockAction.setAttribute("aria-label", noBusiness ? "Open business registration" : "Payroll is not available. Return to dashboard.");
       }
     }
   }
