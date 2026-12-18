@@ -140,11 +140,11 @@ html[data-plan] body :is(.btn-primary,.primary-button,.add-button,.action-button
 html[data-plan="business"] body :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary){color:#111D2C!important}
 html[data-plan] body :is(.welcome-card,.overview-card,.settings-hero){background:var(--yp-hero)!important;color:#fff!important;border:1px solid var(--yp-line)}
 html[data-plan="free"]{--yp-hero:#142B4A}
-html[data-plan="starter"]{--yp-hero:linear-gradient(120deg,#087B61,#13A982 58%,#69D6AE)}
-html[data-plan="professional"]{--yp-hero:linear-gradient(120deg,#082344,#104B78 58%,#168FCE)}
-html[data-plan="business"]{--yp-hero:linear-gradient(120deg,#061326,#142B45 58%,#9A7A40)}
+html[data-plan="starter"]{--yp-hero:linear-gradient(120deg,#075B49,#087B61 58%,#0B805F)}
+html[data-plan="professional"]{--yp-hero:linear-gradient(120deg,#082344,#104B78 58%,#0B659B)}
+html[data-plan="business"]{--yp-hero:linear-gradient(120deg,#061326,#142B45 58%,#77591F)}
 html[data-plan="free"][data-theme="dark"]{--yp-hero:#172B45}
-html[data-plan="starter"][data-theme="dark"]{--yp-hero:linear-gradient(120deg,#08251D,#10513C 58%,#188B67)}
+html[data-plan="starter"][data-theme="dark"]{--yp-hero:linear-gradient(120deg,#08251D,#10513C 58%,#0B805F)}
 html[data-plan="professional"][data-theme="dark"]{--yp-hero:linear-gradient(120deg,#041326,#0A3156 58%,#12679B)}
 html[data-plan="business"][data-theme="dark"]{--yp-hero:linear-gradient(120deg,#020A15,#10233B 58%,#6C5733)}
 html[data-plan] body :is(.welcome-card,.overview-card,.settings-hero) :is(h1,h2,h3,p,span,strong,small){color:#fff!important}
