@@ -167,11 +167,11 @@ html[data-plan] body :is(input,textarea,.search-input)::placeholder {
 html[data-plan] body:not(.subscription-page) a:not([class]):not([style]):not(header a):not(.topbar a):not(.top a):not(.verification-banner a) {
   color:var(--yp-text-accent,var(--yp-accent-strong,var(--yp-accent,#0F9D75)));
 }
-html[data-plan] body :is(
+html[data-plan] body:not(.subscription-page) :is(
   .btn-primary,.primary-button,.add-button,.action-button,
   .payroll-primary,.submit,.settings-primary-action,.btn-save,.success-bank,.team-primary,.save,.close-message,.appearance-continue
 ) { color:#FFFFFF!important; }
-html[data-plan="business"] body :is(
+html[data-plan="business"] body:not(.subscription-page) :is(
   .btn-primary,.primary-button,.add-button,.action-button,
   .payroll-primary,.submit,.settings-primary-action,.btn-save,.success-bank,.team-primary,.save,.close-message,.appearance-continue
 ) { color:#111D2C!important; }
@@ -295,7 +295,7 @@ html[data-plan="starter"] body:not(.subscription-page) .side-menu .drawer-item.a
 /* Free and Starter payroll sidebars use a darkened green active surface with white text. */
 html[data-plan="free"] body:not(.subscription-page) .sidebar .nav-link.active,
 html[data-plan="starter"] body:not(.subscription-page) .sidebar .nav-link.active {
-  background:linear-gradient(110deg,#0B805F,#0C916D)!important;
+  background:#0B805F!important;
   color:#FFFFFF!important;
   -webkit-text-fill-color:#FFFFFF!important;
 }
