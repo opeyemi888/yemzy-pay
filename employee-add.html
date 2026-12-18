@@ -516,7 +516,7 @@
       }));
       customIntervalUnit.addEventListener("change", () => { clearError(customIntervalValue, "customIntervalError"); updateCustomIntervalLimits(); });
       customIntervalValue.addEventListener("input", () => clearError(customIntervalValue, "customIntervalError"));
-      cancelButton.addEventListener("click", () => { window.location.href = "employees.html"; });
+      cancelButton.addEventListener("click", () => { auth.markInternalNavigation("employees.html"); window.location.href = "employees.html"; });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (isSubmitting || lockedUncertain) { if (lockedUncertain) showToast("Please check the Employees page before trying again. Do not submit again."); return; }
@@ -576,9 +576,10 @@
           showToast("Save the employee first before adding bank details.");
           return;
         }
+        auth.markInternalNavigation("employee-profile.html");
         window.location.href = "employee-profile.html?id=" + encodeURIComponent(createdEmployeeId) + "#bankPanel";
       });
-      laterButton.addEventListener("click", () => { window.location.href = "employees.html"; });
+      laterButton.addEventListener("click", () => { auth.markInternalNavigation("employees.html"); window.location.href = "employees.html"; });
       updateFrequencyInterface();
       initAuthAndBusinesses();
     })();
