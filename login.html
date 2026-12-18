@@ -204,21 +204,30 @@ document.getElementById("togglePass").addEventListener("click", function () {
 // 3. ROUTE AUTHENTICATED USER
 // ----------------------------------------
 
-function getSafeInvitationReturnTarget() {
-  const raw = new URLSearchParams(window.location.search).get("returnTo");
+function getSafeAppReturnTarget() {
+  const queryTarget = new URLSearchParams(window.location.search).get("returnTo");
+  let raw = queryTarget;
+  if (!raw) {
+    try { raw = sessionStorage.getItem("yemzy_pay_auth_return_path"); } catch (_) {}
+  }
   if (!raw) return null;
+
   try {
     const target = new URL(raw, window.location.origin);
     const appBasePath = new URL("./", window.location.href).pathname;
-    const token = target.searchParams.get("token");
+    const blocked = /\/(?:login|register|forgot-password|reset-password)\.html$/i;
     if (
       target.origin !== window.location.origin ||
       !target.pathname.startsWith(appBasePath) ||
-      !/\/team-invitation\.html$/i.test(target.pathname) ||
-      !token ||
-      !/^[a-f0-9]{64}$/i.test(token)
+      blocked.test(target.pathname)
     ) return null;
-    return target.pathname + target.search;
+
+    if (/\/team-invitation\.html$/i.test(target.pathname)) {
+      const token = target.searchParams.get("token");
+      if (!token || !/^[a-f0-9]{64}$/i.test(token)) return null;
+    }
+
+    return target.pathname + target.search + target.hash;
   } catch (_) {
     return null;
   }
@@ -232,10 +241,11 @@ async function routeAuthenticatedUser() {
     } catch (_) {}
   }
 
-  // Return invited users to the exact invitation after authentication.
-  const invitationTarget = getSafeInvitationReturnTarget();
-  if (invitationTarget) {
-    window.location.replace(invitationTarget);
+  // Restore the protected page the user was trying to open before re-authentication.
+  const returnTarget = getSafeAppReturnTarget();
+  if (returnTarget) {
+    try { sessionStorage.removeItem("yemzy_pay_auth_return_path"); } catch (_) {}
+    window.location.replace(returnTarget);
     return;
   }
 
@@ -345,6 +355,9 @@ loginForm.addEventListener("submit", async function (event) {
 
       return;
     }
+
+    // A successful password login is the only way to clear the re-authentication lock.
+    if (typeof auth.clearReauthLock === "function") auth.clearReauthLock();
 
     auth.showMsg(
       messageElement,
