@@ -65,7 +65,7 @@ html[data-theme="dark"] body .appearance-choice[aria-pressed="true"] { border-co
 .appearance-modal-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .appearance-modal .appearance-choice { min-height:110px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:8px; padding:16px; font-size:14px; }
 .appearance-modal .appearance-choice span { font-size:12px; font-weight:400; color:#64748B; }
-.appearance-continue { width:100%; min-height:46px; margin-top:18px; border:0; border-radius:10px; background:#0F9D75; color:#fff; font-weight:800; cursor:pointer; }
+.appearance-continue { width:100%; min-height:46px; margin-top:18px; border:0; border-radius:10px; background:#0B805F; color:#fff; font-weight:800; cursor:pointer; }
 .appearance-continue:disabled { opacity:.45; cursor:not-allowed; }
 html[data-theme="dark"] .appearance-modal { background:#142238; color:#E5EDF6; }
 html[data-theme="dark"] .appearance-modal h1 { color:#E5EDF6; }
@@ -278,7 +278,7 @@ button,a{transition:color .18s ease,background-color .18s ease,border-color .18s
 :where(.stat-card,.metric,.panel,.employee-card,.form-card,.auth-card,.setup-card,.feature-card,.preview-card,.directory-section,.profile-section,.section-card,.content-card,.transaction,.table-wrap){border-radius:var(--yp-radius);border-color:var(--yp-border);box-shadow:var(--yp-shadow)}
 :where(.stat-card,.metric,.employee-card,.feature-card,.preview-card){transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
 @media(hover:hover) and (pointer:fine){:where(.stat-card,.metric,.employee-card,.feature-card,.preview-card):hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(20,43,74,.09);border-color:#C5D8D7}}
-:where(.btn-primary,.submit,.add-button,.btn-save,.appearance-continue){background-image:linear-gradient(115deg,#0F9D75,#0C8767);box-shadow:0 5px 14px rgba(15,157,117,.16)}
+:where(.btn-primary,.submit,.add-button,.btn-save,.appearance-continue,.success-bank){background-image:linear-gradient(115deg,#0B805F,#0C7F5E);box-shadow:0 5px 14px rgba(15,157,117,.16)}
 :where(.btn-primary,.submit,.add-button,.btn-save,.appearance-continue):active{transform:translateY(1px) scale(.99);box-shadow:0 2px 7px rgba(15,157,117,.12)}
 :where(input,select,textarea){border-radius:10px}
 :where(.site-header,.mobile-header,.desktop-topbar,.topbar,.top){backdrop-filter:saturate(140%) blur(12px)}
