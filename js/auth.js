@@ -23,8 +23,6 @@
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
   const REAUTH_LOCK_KEY = "yemzy_pay_reauth_required";
   const RETURN_PATH_KEY = "yemzy_pay_auth_return_path";
-  const INTERNAL_NAVIGATION_KEY = "yemzy_pay_internal_navigation";
-  const INTERNAL_NAVIGATION_MAX_AGE_MS = 1800;
 
   let supabaseClient = null;
   let backgroundLockTimer = null;
@@ -42,12 +40,10 @@
     return supabaseClient;
   }
 
+  // Background re-authentication has been retired. A valid Supabase session
+  // remains active while the user navigates normally inside YEMZY PAY.
   function isReauthRequired() {
-    try {
-      return localStorage.getItem(REAUTH_LOCK_KEY) === "1";
-    } catch (_) {
-      return false;
-    }
+    return false;
   }
 
   function setReauthRequired(value) {
@@ -63,7 +59,6 @@
   }
 
   async function getSession() {
-    if (isReauthRequired()) return null;
     const { data, error } = await getSupabaseClient().auth.getSession();
     if (error) throw error;
     return data.session || null;
@@ -123,28 +118,6 @@
   }
 
   async function requireAuth() {
-    if (isReauthRequired()) {
-      // A stale lock must not force a first-time visitor to the login page.
-      // Check the underlying Supabase session before deciding whether this is
-      // a returning user who was deliberately locked out.
-      try {
-        const { data, error } = await getSupabaseClient().auth.getSession();
-        if (error) throw error;
-        if (!data.session) {
-          setReauthRequired(false);
-          redirectToPublicLanding();
-          return null;
-        }
-      } catch (error) {
-        console.warn("Unable to inspect the session lock:", error);
-        setReauthRequired(false);
-        redirectToPublicLanding();
-        return null;
-      }
-      await signOutLocalSession();
-      redirectToLoginPreservingReturn();
-      return null;
-    }
     try {
       const session = await getSession();
       if (!session) {
@@ -172,75 +145,14 @@
     return /\/(?:index|maintenance|login|register|forgot-password|reset-password)\.html$/i.test(path);
   }
 
-  function markInternalNavigation(targetUrl) {
-    try {
-      const target = new URL(targetUrl, window.location.href);
-      const base = appBasePath();
-      if (target.origin !== window.location.origin || !target.pathname.startsWith(base)) return;
-      sessionStorage.setItem(INTERNAL_NAVIGATION_KEY, JSON.stringify({
-        target: target.pathname,
-        at: Date.now()
-      }));
-    } catch (_) {}
+  // Kept as a compatibility shim for existing page scripts. Navigation no
+  // longer needs to be marked because it cannot trigger a re-authentication.
+  function markInternalNavigation() {
+    clearReauthLock();
   }
 
-  function isImmediateInternalNavigation() {
-    try {
-      const raw = sessionStorage.getItem(INTERNAL_NAVIGATION_KEY);
-      if (!raw) return false;
-      const intent = JSON.parse(raw);
-      const age = Date.now() - Number(intent && intent.at);
-      return !!(intent && typeof intent.target === "string" &&
-        age >= 0 && age <= INTERNAL_NAVIGATION_MAX_AGE_MS &&
-        intent.target !== window.location.pathname);
-    } catch (_) {
-      try { sessionStorage.removeItem(INTERNAL_NAVIGATION_KEY); } catch (_) {}
-      return false;
-    }
-  }
-
-  function installBackgroundLock() {
-    // Distinguish ordinary same-app navigation from leaving the app.
-    document.addEventListener("click", function (event) {
-      const link = event.target && event.target.closest
-        ? event.target.closest("a[href]") : null;
-      if (!link || event.defaultPrevented || event.button !== 0 ||
-          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-          link.target === "_blank" || link.hasAttribute("download")) return;
-      markInternalNavigation(link.href);
-    }, true);
-
-    document.addEventListener("submit", function (event) {
-      if (event.target && event.target.action) markInternalNavigation(event.target.action);
-    }, true);
-
-    try { sessionStorage.removeItem(INTERNAL_NAVIGATION_KEY); } catch (_) {}
-
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "hidden") {
-        if (isImmediateInternalNavigation()) return;
-        if (!isPublicAuthPage()) {
-          // Save synchronously; mobile browsers may freeze the page immediately.
-          saveReturnPath(currentAppReturnPath());
-          setReauthRequired(true);
-        }
-        return;
-      }
-
-      if (document.visibilityState === "visible" &&
-          isReauthRequired() && !isPublicAuthPage()) {
-        requireAuth();
-      }
-    });
-
-    // Chrome's Page Lifecycle API can signal a freeze before suspension.
-    document.addEventListener("freeze", function () {
-      if (!isImmediateInternalNavigation() && !isPublicAuthPage()) {
-        saveReturnPath(currentAppReturnPath());
-        setReauthRequired(true);
-      }
-    });
-  }
+  // No visibilitychange/freeze lock: page navigation and app backgrounding
+  // must not invalidate an otherwise valid signed-in session.
 
   function enforceProtectedPage() {
     if (isPublicAuthPage()) return;
@@ -286,7 +198,7 @@
     element.setAttribute("role", "alert");
   }
 
-  installBackgroundLock();
+  // Authentication is enforced by real Supabase session checks on protected pages.
 
   window.YemzyAuth = Object.freeze({
     getSupabaseClient,
