@@ -97,7 +97,7 @@ html[data-plan] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.too
 html[data-plan] :is(.stat-icon,.overview-card-icon,.section-icon,.hero-settings-icon){background:var(--yp-accent-soft);color:var(--yp-accent)}
 html[data-plan] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3){color:var(--yp-heading)}
 html[data-plan] .employee-card:hover,html[data-plan] .stat-card:hover,html[data-plan] .metric-card:hover{transform:translateY(-2px);box-shadow:var(--yp-shadow)}
-html[data-plan] .drawer-item:hover,html[data-plan] .nav-item:hover,html[data-plan] .nav-link:hover{background:var(--yp-accent-soft);color:var(--yp-text-accent,var(--yp-accent-strong))}
+html[data-plan] body:not(.subscription-page) .drawer-item:hover,html[data-plan] body:not(.subscription-page) .nav-item:hover,html[data-plan] body:not(.subscription-page) .nav-link:hover{background:var(--yp-accent-soft);color:var(--yp-text-accent,var(--yp-accent-strong))}
 html[data-plan][data-theme="dark"] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.tools-panel,.directory-section,.settings-section,.team-panel,.setup-card,.employee-card,.stat-card){background:var(--yp-surface)!important;border-color:var(--yp-line)!important;color:var(--yp-ink)!important}
 html[data-plan][data-theme="dark"] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3,.employee-name){color:var(--yp-heading)!important}
 
@@ -114,7 +114,7 @@ html[data-plan="professional"][data-theme="dark"]{--yp-page:#061426;--yp-surface
 html[data-plan="business"]{--yp-accent:#C5A66A;--yp-accent-strong:#A7833F;--yp-text-accent:#77591F;--yp-button-accent-strong:#A7833F;--yp-button-accent:#C5A66A;--yp-button-text:#101B2B;--yp-page:#E9EDF3;--yp-surface:#FFFFFF;--yp-surface-alt:#DCE3EC;--yp-heading:#0B1D34;--yp-ink:#25364B;--yp-muted:#617187;--yp-line:#C4CFDC;--yp-accent-soft:#F3EBD9}
 html[data-plan="business"][data-theme="dark"]{--yp-page:#030A14;--yp-surface:#0A1727;--yp-surface-alt:#112238;--yp-heading:#F8F5EE;--yp-ink:#E5E9EF;--yp-muted:#A7B4C5;--yp-line:#293D54;--yp-accent:#D7BA7C;--yp-accent-strong:#B08D4C;--yp-text-accent:#D7BA7C;--yp-button-accent-strong:#B08D4C;--yp-button-accent:#D7BA7C;--yp-button-text:#101B2B;--yp-accent-soft:#382F20}
 /* Contrast-safe primary action colours for each plan and appearance. */
-html[data-plan] body :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary,.submit,.settings-primary-action,.control-button.primary,.tier-link.primary,.btn-save,.success-bank,.team-primary,.save,.close-message,.appearance-continue) {
+html[data-plan] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary,.submit,.settings-primary-action,.control-button.primary,.tier-link.primary,.btn-save,.success-bank,.team-primary,.save,.close-message,.appearance-continue) {
  background:linear-gradient(110deg,var(--yp-button-accent-strong,var(--yp-accent-strong)),var(--yp-button-accent,var(--yp-accent)))!important;
  border-color:var(--yp-button-accent-strong,var(--yp-accent-strong))!important;
  color:var(--yp-button-text,#FFFFFF)!important;
