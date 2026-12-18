@@ -1,4 +1,3 @@
-
 /*
  * YEMZY PAY — Central Authentication Module
  * File: js/auth.js
@@ -6,218 +5,235 @@
  * Uses Supabase Auth and the public publishable key.
  * Never place a Supabase service-role or secret key here.
  *
- * IMPORTANT:
  * Frontend redirects are for user experience only.
- * They are NOT authorization or security boundaries.
- * Supabase Row Level Security (RLS) must enforce
- * access to protected data.
+ * Supabase Row Level Security (RLS) remains the data-security boundary.
  */
-
 (function () {
   "use strict";
 
-  // ----------------------------------------
-  // 1. SUPABASE CONFIGURATION
-  // ----------------------------------------
+  const SUPABASE_URL = "https://ufvgojmafmmwgfuohxph.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
 
-  const SUPABASE_URL =
-    "https://ufvgojmafmmwgfuohxph.supabase.co";
-
-  const SUPABASE_PUBLISHABLE_KEY =
-    "sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy";
-
-  // Development-only allowlist for the founder and the second controlled test account.
-  // This grants developer-mode UI access only; database permissions still apply.
+  // Development-only allowlist for founder preview UI.
   const DEVELOPER_EMAILS = new Set([
     "opeyemirufai884@gmail.com",
     "rufaimuhammed234@gmail.com"
   ]);
 
-  // Keep in sync with js/setup.js and js/dashboard.js.
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
+  const REAUTH_LOCK_KEY = "yemzy_pay_reauth_required";
+  const RETURN_PATH_KEY = "yemzy_pay_auth_return_path";
+  const BACKGROUND_LOCK_DELAY_MS = 1000;
 
   let supabaseClient = null;
-
-  // ----------------------------------------
-  // 2. CENTRAL SUPABASE CLIENT
-  // ----------------------------------------
+  let backgroundLockTimer = null;
+  let redirectInProgress = false;
 
   function getSupabaseClient() {
-    if (supabaseClient) {
-      return supabaseClient;
+    if (supabaseClient) return supabaseClient;
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      throw new Error("Supabase library is not loaded. Load Supabase JS v2 before auth.js.");
     }
-
-    if (
-      !window.supabase ||
-      typeof window.supabase.createClient !== "function"
-    ) {
-      throw new Error(
-        "Supabase library is not loaded. Load Supabase JS v2 before auth.js."
-      );
-    }
-
     supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_PUBLISHABLE_KEY
     );
-
     return supabaseClient;
   }
 
-  // ----------------------------------------
-  // 3. SESSION MANAGEMENT
-  // ----------------------------------------
+  function isReauthRequired() {
+    try {
+      return localStorage.getItem(REAUTH_LOCK_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setReauthRequired(value) {
+    try {
+      if (value) localStorage.setItem(REAUTH_LOCK_KEY, "1");
+      else localStorage.removeItem(REAUTH_LOCK_KEY);
+    } catch (_) {}
+  }
+
+  function clearReauthLock() {
+    setReauthRequired(false);
+    try { sessionStorage.removeItem(RETURN_PATH_KEY); } catch (_) {}
+  }
 
   async function getSession() {
-    const client = getSupabaseClient();
-
-    const { data, error } = await client.auth.getSession();
-
-    if (error) {
-      throw error;
-    }
-
+    if (isReauthRequired()) return null;
+    const { data, error } = await getSupabaseClient().auth.getSession();
+    if (error) throw error;
     return data.session || null;
   }
 
-  // ----------------------------------------
-  // 4. PROTECTED PAGE CHECK
-  // ----------------------------------------
+  function appBasePath() {
+    return new URL("./", window.location.href).pathname;
+  }
 
-  function redirectToLoginPreservingInvitation() {
+  function currentAppReturnPath() {
+    return window.location.pathname + window.location.search + window.location.hash;
+  }
+
+  function saveReturnPath(path) {
+    try {
+      const target = new URL(path, window.location.origin);
+      const base = appBasePath();
+      if (target.origin !== window.location.origin || !target.pathname.startsWith(base)) return;
+      sessionStorage.setItem(RETURN_PATH_KEY, target.pathname + target.search + target.hash);
+    } catch (_) {}
+  }
+
+  function redirectToLoginPreservingReturn() {
+    if (redirectInProgress) return;
+    redirectInProgress = true;
     const current = new URL(window.location.href);
-    const isInvitationPage = /\/team-invitation\.html$/i.test(current.pathname);
+    const path = current.pathname + current.search + current.hash;
     const loginUrl = new URL("./login.html", current);
-    if (isInvitationPage) {
-      loginUrl.searchParams.set("returnTo", current.pathname + current.search);
+    const isLogin = /\/login\.html$/i.test(current.pathname);
+    if (!isLogin) {
+      saveReturnPath(path);
+      loginUrl.searchParams.set("returnTo", path);
     }
     window.location.replace(loginUrl.toString());
   }
 
+  async function signOutLocalSession() {
+    try {
+      await getSupabaseClient().auth.signOut({ scope: "local" });
+    } catch (error) {
+      console.warn("Local session could not be cleared immediately:", error);
+    }
+  }
+
   async function requireAuth() {
+    if (isReauthRequired()) {
+      await signOutLocalSession();
+      redirectToLoginPreservingReturn();
+      return null;
+    }
     try {
       const session = await getSession();
-
       if (!session) {
-        redirectToLoginPreservingInvitation();
+        redirectToLoginPreservingReturn();
         return null;
       }
-
       return session;
     } catch (error) {
       console.error("Session check failed:", error);
-
-      window.location.replace("login.html");
+      redirectToLoginPreservingReturn();
       return null;
     }
   }
 
-  // ----------------------------------------
-  // 5. LOGOUT
-  // ----------------------------------------
-
   async function logout() {
-    const client = getSupabaseClient();
-
-    const { error } = await client.auth.signOut();
-
-    if (error) {
-      throw error;
-    }
-
-    // Keep the last selected business so this user returns to the same workspace after login.
-    window.location.replace("login.html");
+    const { error } = await getSupabaseClient().auth.signOut();
+    if (error) throw error;
+    setReauthRequired(false);
+    try { sessionStorage.removeItem(RETURN_PATH_KEY); } catch (_) {}
+    window.location.replace("./login.html");
   }
 
-  // ----------------------------------------
-  // 6. INPUT VALIDATION
-  // ----------------------------------------
+  function isPublicAuthPage() {
+    const path = window.location.pathname;
+    return /\/(?:index|maintenance|login|register|forgot-password|reset-password)\.html$/i.test(path);
+  }
+
+  function installBackgroundLock() {
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") {
+        if (backgroundLockTimer) clearTimeout(backgroundLockTimer);
+        backgroundLockTimer = setTimeout(async function () {
+          backgroundLockTimer = null;
+          if (document.visibilityState !== "hidden") return;
+          try {
+            const { data, error } = await getSupabaseClient().auth.getSession();
+            if (!error && data.session) {
+              saveReturnPath(currentAppReturnPath());
+              setReauthRequired(true);
+            }
+          } catch (error) {
+            console.warn("Background session check could not complete:", error);
+          }
+        }, BACKGROUND_LOCK_DELAY_MS);
+        return;
+      }
+
+      if (backgroundLockTimer) {
+        clearTimeout(backgroundLockTimer);
+        backgroundLockTimer = null;
+      }
+
+      if (document.visibilityState === "visible" && isReauthRequired() && !isPublicAuthPage()) {
+        requireAuth();
+      }
+    });
+
+    // Normal same-tab navigation unloads the page before the background timer
+    // can lock the session. This prevents ordinary in-app links from locking it.
+    window.addEventListener("pagehide", function () {
+      if (backgroundLockTimer) {
+        clearTimeout(backgroundLockTimer);
+        backgroundLockTimer = null;
+      }
+    });
+  }
+
+  function enforceProtectedPage() {
+    if (isPublicAuthPage()) return;
+    // Every page that loads this central module gets the same session gate,
+    // including pages whose feature script has no separate guard.
+    requireAuth();
+  }
 
   function isDeveloperEmail(email) {
-    return typeof email === "string" &&
-      DEVELOPER_EMAILS.has(email.trim().toLowerCase());
+    return typeof email === "string" && DEVELOPER_EMAILS.has(email.trim().toLowerCase());
   }
 
   function isValidEmail(email) {
-    if (typeof email !== "string") {
-      return false;
-    }
-
-    const normalizedEmail = email.trim();
-
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-      normalizedEmail
-    );
+    return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
   function isStrongPassword(password) {
-    if (typeof password !== "string") {
-      return false;
-    }
-
-    // Minimum 8 characters, at least one letter
-    // and at least one number.
-    return (
-      password.length >= 8 &&
-      /[A-Za-z]/.test(password) &&
-      /[0-9]/.test(password)
-    );
+    return typeof password === "string" &&
+      password.length >= 8 && /[A-Za-z]/.test(password) && /[0-9]/.test(password);
   }
 
-  // ----------------------------------------
-  // 7. AUTH ERROR MESSAGES
-  // ----------------------------------------
-
   function getAuthErrorMessage(error) {
-    if (!error) {
-      return "Something went wrong. Please try again.";
-    }
-
-    const errorCode = String(error.code || "").toLowerCase();
-    const errorMessage = String(error.message || "").toLowerCase();
-
-    // Email sending rate limit.
-    if (
-      errorCode === "over_email_send_rate_limit" ||
-      errorMessage.includes("email rate limit exceeded") ||
-      errorMessage.includes("over_email_send_rate_limit")
-    ) {
+    if (!error) return "Something went wrong. Please try again.";
+    const code = String(error.code || "").toLowerCase();
+    const message = String(error.message || "").toLowerCase();
+    if (code === "over_email_send_rate_limit" ||
+        message.includes("email rate limit exceeded") ||
+        message.includes("over_email_send_rate_limit")) {
       return "Too many emails sent. Please wait and check your spam folder.";
     }
-
-    // Never reveal whether an account exists.
-    if (
-      errorCode === "invalid_credentials" ||
-      errorMessage.includes("invalid login credentials") ||
-      errorMessage.includes("invalid credentials")
-    ) {
+    if (code === "invalid_credentials" ||
+        message.includes("invalid login credentials") ||
+        message.includes("invalid credentials")) {
       return "Invalid email or password. Please try again.";
     }
-
     return "Something went wrong. Please try again.";
   }
 
-  // ----------------------------------------
-  // 8. SHARED MESSAGE HELPER
-  // ----------------------------------------
-
   function showMsg(element, message, type) {
     if (!element) return;
-
     element.textContent = message || "";
     element.className = "msg msg-" + (type || "error");
     element.setAttribute("role", "alert");
   }
 
-  // ----------------------------------------
-  // 9. PUBLIC YEMZY AUTH API
-  // ----------------------------------------
+  installBackgroundLock();
 
   window.YemzyAuth = Object.freeze({
     getSupabaseClient,
     getSession,
     requireAuth,
     logout,
+    isReauthRequired,
+    clearReauthLock,
+    saveReturnPath,
     isValidEmail,
     isDeveloperEmail,
     isStrongPassword,
@@ -225,4 +241,5 @@
     showMsg
   });
 
+  enforceProtectedPage();
 })();
