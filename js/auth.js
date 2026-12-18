@@ -23,7 +23,8 @@
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
   const REAUTH_LOCK_KEY = "yemzy_pay_reauth_required";
   const RETURN_PATH_KEY = "yemzy_pay_auth_return_path";
-  const BACKGROUND_LOCK_DELAY_MS = 1000;
+  const INTERNAL_NAVIGATION_KEY = "yemzy_pay_internal_navigation";
+  const INTERNAL_NAVIGATION_MAX_AGE_MS = 1800;
 
   let supabaseClient = null;
   let backgroundLockTimer = null;
@@ -140,42 +141,73 @@
     return /\/(?:index|maintenance|login|register|forgot-password|reset-password)\.html$/i.test(path);
   }
 
+  function markInternalNavigation(targetUrl) {
+    try {
+      const target = new URL(targetUrl, window.location.href);
+      const base = appBasePath();
+      if (target.origin !== window.location.origin || !target.pathname.startsWith(base)) return;
+      sessionStorage.setItem(INTERNAL_NAVIGATION_KEY, JSON.stringify({
+        target: target.pathname,
+        at: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function isImmediateInternalNavigation() {
+    try {
+      const raw = sessionStorage.getItem(INTERNAL_NAVIGATION_KEY);
+      if (!raw) return false;
+      const intent = JSON.parse(raw);
+      sessionStorage.removeItem(INTERNAL_NAVIGATION_KEY);
+      const age = Date.now() - Number(intent && intent.at);
+      return !!(intent && typeof intent.target === "string" &&
+        age >= 0 && age <= INTERNAL_NAVIGATION_MAX_AGE_MS &&
+        intent.target !== window.location.pathname);
+    } catch (_) {
+      try { sessionStorage.removeItem(INTERNAL_NAVIGATION_KEY); } catch (_) {}
+      return false;
+    }
+  }
+
   function installBackgroundLock() {
+    // Distinguish ordinary same-app navigation from leaving the app.
+    document.addEventListener("click", function (event) {
+      const link = event.target && event.target.closest
+        ? event.target.closest("a[href]") : null;
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          link.target === "_blank" || link.hasAttribute("download")) return;
+      markInternalNavigation(link.href);
+    }, true);
+
+    document.addEventListener("submit", function (event) {
+      if (event.target && event.target.action) markInternalNavigation(event.target.action);
+    }, true);
+
+    try { sessionStorage.removeItem(INTERNAL_NAVIGATION_KEY); } catch (_) {}
+
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") {
-        if (backgroundLockTimer) clearTimeout(backgroundLockTimer);
-        backgroundLockTimer = setTimeout(async function () {
-          backgroundLockTimer = null;
-          if (document.visibilityState !== "hidden") return;
-          try {
-            const { data, error } = await getSupabaseClient().auth.getSession();
-            if (!error && data.session) {
-              saveReturnPath(currentAppReturnPath());
-              setReauthRequired(true);
-            }
-          } catch (error) {
-            console.warn("Background session check could not complete:", error);
-          }
-        }, BACKGROUND_LOCK_DELAY_MS);
+        if (isImmediateInternalNavigation()) return;
+        if (!isPublicAuthPage()) {
+          // Save synchronously; mobile browsers may freeze the page immediately.
+          saveReturnPath(currentAppReturnPath());
+          setReauthRequired(true);
+        }
         return;
       }
 
-      if (backgroundLockTimer) {
-        clearTimeout(backgroundLockTimer);
-        backgroundLockTimer = null;
-      }
-
-      if (document.visibilityState === "visible" && isReauthRequired() && !isPublicAuthPage()) {
+      if (document.visibilityState === "visible" &&
+          isReauthRequired() && !isPublicAuthPage()) {
         requireAuth();
       }
     });
 
-    // Normal same-tab navigation unloads the page before the background timer
-    // can lock the session. This prevents ordinary in-app links from locking it.
-    window.addEventListener("pagehide", function () {
-      if (backgroundLockTimer) {
-        clearTimeout(backgroundLockTimer);
-        backgroundLockTimer = null;
+    // Chrome's Page Lifecycle API can signal a freeze before suspension.
+    document.addEventListener("freeze", function () {
+      if (!isPublicAuthPage()) {
+        saveReturnPath(currentAppReturnPath());
+        setReauthRequired(true);
       }
     });
   }
