@@ -1086,9 +1086,10 @@
         await loadEmployees(selectedBusiness.business_id);
         
       }
-      window.goToDashboard = function () { window.location.href = "dashboard.html"; };
+      window.goToDashboard = function () { auth.markInternalNavigation("dashboard.html"); window.location.href = "dashboard.html"; };
       window.goToAddEmployee = function () {
         if (!selectedBusiness || selectedBusiness.member_role !== "owner") { showToast("Only business owners can add employees."); return; }
+        auth.markInternalNavigation("employee-add.html");
         window.location.href = "employee-add.html";
       };
       window.showComingSoon = function (section) { showToast(`${section} is coming soon.`); };
