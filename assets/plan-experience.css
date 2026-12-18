@@ -266,7 +266,7 @@ html[data-plan][data-theme="light"] body:not(.subscription-page) :is(
 }
 html[data-plan][data-theme="dark"] body:not(.subscription-page) :is(
   .eyebrow,.see-all,.text-link,.history-open,.payroll-run-view,
-  .setup-link,.finance-link b,.schedule-empty a
+  .setup-link,.finance-link b,.schedule-empty a,#backToDashboard
 ) {
   color:var(--yp-accent)!important;
   -webkit-text-fill-color:var(--yp-accent)!important;
