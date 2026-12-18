@@ -103,17 +103,6 @@
         return null;
       }
 
-      if (!isDeveloperEmail(session.user?.email)) {
-        try {
-          await getSupabaseClient().auth.signOut({ scope: "local" });
-        } catch (signOutError) {
-          console.warn("Could not clear the local restricted session:", signOutError);
-        }
-
-        window.location.replace("maintenance.html");
-        return null;
-      }
-
       return session;
     } catch (error) {
       console.error("Session check failed:", error);
