@@ -92,6 +92,8 @@
   }
 
   function goToDashboard() {
+    if (typeof auth.markInternalNavigation === "function") auth.markInternalNavigation("dashboard.html");
+    if (typeof auth.markInternalNavigation === "function") auth.markInternalNavigation("dashboard.html");
     window.location.replace("dashboard.html");
   }
 
