@@ -1,6 +1,6 @@
 /* YEMZY PAY plan identities — visual layer only. Entitlements remain backend-controlled. */
 :root{
- --yp-accent:#0F9D75;--yp-accent-strong:#0C7F5E;--yp-accent-soft:#E5F6EF;
+ --yp-accent:#0F9D75;--yp-accent-strong:#0C7F5E;--yp-text-accent:#0C7F5E;--yp-button-accent-strong:#0C7F5E;--yp-button-accent:#0C7F5E;--yp-button-text:#FFFFFF;--yp-accent-soft:#E5F6EF;
  --yp-page:#F4F7FA;--yp-surface:#FFFFFF;--yp-surface-alt:#F8FAFC;
  --yp-ink:#263445;--yp-heading:#142B4A;--yp-muted:#64748B;--yp-line:#E2E8F0;
  --yp-focus:rgba(15,157,117,.18);--yp-shadow:0 10px 28px rgba(20,43,74,.07);
@@ -97,7 +97,7 @@ html[data-plan] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.too
 html[data-plan] :is(.stat-icon,.overview-card-icon,.section-icon,.hero-settings-icon){background:var(--yp-accent-soft);color:var(--yp-accent)}
 html[data-plan] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3){color:var(--yp-heading)}
 html[data-plan] .employee-card:hover,html[data-plan] .stat-card:hover,html[data-plan] .metric-card:hover{transform:translateY(-2px);box-shadow:var(--yp-shadow)}
-html[data-plan] .drawer-item:hover,html[data-plan] .nav-item:hover,html[data-plan] .nav-link:hover{background:var(--yp-accent-soft);color:var(--yp-accent-strong)}
+html[data-plan] .drawer-item:hover,html[data-plan] .nav-item:hover,html[data-plan] .nav-link:hover{background:var(--yp-accent-soft);color:var(--yp-text-accent,var(--yp-accent-strong))}
 html[data-plan][data-theme="dark"] :is(.metric-card,.trend-panel,.status-panel,.activity-panel,.tools-panel,.directory-section,.settings-section,.team-panel,.setup-card,.employee-card,.stat-card){background:var(--yp-surface)!important;border-color:var(--yp-line)!important;color:var(--yp-ink)!important}
 html[data-plan][data-theme="dark"] :is(.stat-value,.metric-value,.section-title,.settings-section h2,.settings-section h3,.employee-name){color:var(--yp-heading)!important}
 
@@ -106,13 +106,20 @@ html[data-plan] body{font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI
 
 /* DISTINCT PLAN ART DIRECTION — rich layered colour, consistent across every app surface. */
 html[data-plan="free"]{--yp-accent:#0F9D75;--yp-page:#F5F7FA;--yp-surface:#FFFFFF;--yp-surface-alt:#EEF2F6;--yp-heading:#172B45;--yp-ink:#29384A;--yp-muted:#667589;--yp-line:#DDE4EC;--yp-accent-soft:#E5F6EF}
-html[data-plan="free"][data-theme="dark"]{--yp-page:#080D14;--yp-surface:#111923;--yp-surface-alt:#182330;--yp-heading:#F3F6FA;--yp-ink:#E0E7EF;--yp-muted:#9AA9BA;--yp-line:#293747;--yp-accent:#38B58D;--yp-accent-strong:#38B58D;--yp-accent-soft:#16382E}
-html[data-plan="starter"]{--yp-accent:#13A982;--yp-accent-strong:#087B61;--yp-page:#EAF8F2;--yp-surface:#FFFFFF;--yp-surface-alt:#DFF3E9;--yp-heading:#105541;--yp-ink:#23483C;--yp-muted:#58796D;--yp-line:#BFE4D3;--yp-accent-soft:#CFF0E1}
-html[data-plan="starter"][data-theme="dark"]{--yp-page:#071C17;--yp-surface:#102B23;--yp-surface-alt:#17392E;--yp-heading:#E9FFF5;--yp-ink:#D6F1E5;--yp-muted:#9CC4B2;--yp-line:#285443;--yp-accent:#62E0B5;--yp-accent-strong:#62E0B5;--yp-accent-soft:#1B4D3C}
-html[data-plan="professional"]{--yp-accent:#168FCE;--yp-accent-strong:#0B659B;--yp-page:#EAF1FA;--yp-surface:#FFFFFF;--yp-surface-alt:#DCE8F6;--yp-heading:#102D50;--yp-ink:#263F5B;--yp-muted:#607995;--yp-line:#C4D5E9;--yp-accent-soft:#D7E9F8}
-html[data-plan="professional"][data-theme="dark"]{--yp-page:#061426;--yp-surface:#0D223B;--yp-surface-alt:#143252;--yp-heading:#F1F7FF;--yp-ink:#DCE9F7;--yp-muted:#9FB6CF;--yp-line:#274565;--yp-accent:#55BDF0;--yp-accent-strong:#55BDF0;--yp-accent-soft:#153B59}
-html[data-plan="business"]{--yp-accent:#C5A66A;--yp-accent-strong:#77591F;--yp-page:#E9EDF3;--yp-surface:#FFFFFF;--yp-surface-alt:#DCE3EC;--yp-heading:#0B1D34;--yp-ink:#25364B;--yp-muted:#617187;--yp-line:#C4CFDC;--yp-accent-soft:#F3EBD9}
-html[data-plan="business"][data-theme="dark"]{--yp-page:#030A14;--yp-surface:#0A1727;--yp-surface-alt:#112238;--yp-heading:#F8F5EE;--yp-ink:#E5E9EF;--yp-muted:#A7B4C5;--yp-line:#293D54;--yp-accent:#D7BA7C;--yp-accent-strong:#D7BA7C;--yp-accent-soft:#382F20}
+html[data-plan="free"][data-theme="dark"]{--yp-page:#080D14;--yp-surface:#111923;--yp-surface-alt:#182330;--yp-heading:#F3F6FA;--yp-ink:#E0E7EF;--yp-muted:#9AA9BA;--yp-line:#293747;--yp-accent:#38B58D;--yp-accent-strong:#0C7F5E;--yp-text-accent:#38B58D;--yp-button-accent-strong:#0C7F5E;--yp-button-accent:#0C7F5E;--yp-button-text:#FFFFFF;--yp-accent-soft:#16382E}
+html[data-plan="starter"]{--yp-accent:#13A982;--yp-accent-strong:#087B61;--yp-text-accent:#087B61;--yp-button-accent-strong:#087B61;--yp-button-accent:#087B61;--yp-button-text:#FFFFFF;--yp-page:#EAF8F2;--yp-surface:#FFFFFF;--yp-surface-alt:#DFF3E9;--yp-heading:#105541;--yp-ink:#23483C;--yp-muted:#58796D;--yp-line:#BFE4D3;--yp-accent-soft:#CFF0E1}
+html[data-plan="starter"][data-theme="dark"]{--yp-page:#071C17;--yp-surface:#102B23;--yp-surface-alt:#17392E;--yp-heading:#E9FFF5;--yp-ink:#D6F1E5;--yp-muted:#9CC4B2;--yp-line:#285443;--yp-accent:#62E0B5;--yp-accent-strong:#087B61;--yp-text-accent:#62E0B5;--yp-button-accent-strong:#087B61;--yp-button-accent:#087B61;--yp-button-text:#FFFFFF;--yp-accent-soft:#1B4D3C}
+html[data-plan="professional"]{--yp-accent:#168FCE;--yp-accent-strong:#0B659B;--yp-text-accent:#0B659B;--yp-button-accent-strong:#0B659B;--yp-button-accent:#0B659B;--yp-button-text:#FFFFFF;--yp-page:#EAF1FA;--yp-surface:#FFFFFF;--yp-surface-alt:#DCE8F6;--yp-heading:#102D50;--yp-ink:#263F5B;--yp-muted:#607995;--yp-line:#C4D5E9;--yp-accent-soft:#D7E9F8}
+html[data-plan="professional"][data-theme="dark"]{--yp-page:#061426;--yp-surface:#0D223B;--yp-surface-alt:#143252;--yp-heading:#F1F7FF;--yp-ink:#DCE9F7;--yp-muted:#9FB6CF;--yp-line:#274565;--yp-accent:#55BDF0;--yp-accent-strong:#0B659B;--yp-text-accent:#55BDF0;--yp-button-accent-strong:#0B659B;--yp-button-accent:#0B659B;--yp-button-text:#FFFFFF;--yp-accent-soft:#153B59}
+html[data-plan="business"]{--yp-accent:#C5A66A;--yp-accent-strong:#A7833F;--yp-text-accent:#77591F;--yp-button-accent-strong:#A7833F;--yp-button-accent:#C5A66A;--yp-button-text:#101B2B;--yp-page:#E9EDF3;--yp-surface:#FFFFFF;--yp-surface-alt:#DCE3EC;--yp-heading:#0B1D34;--yp-ink:#25364B;--yp-muted:#617187;--yp-line:#C4CFDC;--yp-accent-soft:#F3EBD9}
+html[data-plan="business"][data-theme="dark"]{--yp-page:#030A14;--yp-surface:#0A1727;--yp-surface-alt:#112238;--yp-heading:#F8F5EE;--yp-ink:#E5E9EF;--yp-muted:#A7B4C5;--yp-line:#293D54;--yp-accent:#D7BA7C;--yp-accent-strong:#B08D4C;--yp-text-accent:#D7BA7C;--yp-button-accent-strong:#B08D4C;--yp-button-accent:#D7BA7C;--yp-button-text:#101B2B;--yp-accent-soft:#382F20}
+/* Contrast-safe primary action colours for each plan and appearance. */
+html[data-plan] body :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary,.submit,.settings-primary-action,.control-button.primary,.tier-link.primary) {
+ background:linear-gradient(110deg,var(--yp-button-accent-strong,var(--yp-accent-strong)),var(--yp-button-accent,var(--yp-accent)))!important;
+ border-color:var(--yp-button-accent-strong,var(--yp-accent-strong))!important;
+ color:var(--yp-button-text,#FFFFFF)!important;
+ -webkit-text-fill-color:var(--yp-button-text,#FFFFFF)!important;
+}
 /* Plan-specific page atmospheres. Decorative layers are CSS-only and never obscure content. */
 html[data-plan="free"] body{background:var(--yp-page)!important}
 html[data-plan="starter"] body{background:radial-gradient(ellipse at 8% 0%,rgba(31,190,137,.18),transparent 42%),linear-gradient(145deg,#EAF8F2 0%,#F7FCF9 52%,#E5F4ED 100%)!important}
