@@ -130,7 +130,7 @@ html[data-plan="business"] body:not(.subscription-page) .stat-icon {
   border: 1px solid color-mix(in srgb,var(--yp-accent) 22%,transparent);
   border-radius: 15px !important;
   background: linear-gradient(145deg,var(--yp-accent-soft),color-mix(in srgb,var(--yp-accent-soft) 72%,var(--yp-accent) 28%)) !important;
-  color: var(--yp-accent-strong) !important;
+  color: var(--yp-text-accent,var(--yp-accent-strong)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
 }
 html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) .stat-icon,
@@ -176,7 +176,7 @@ html[data-plan="business"] body:not(.subscription-page) :is(.nav-item,.side-link
 html[data-plan="professional"] body:not(.subscription-page) :is(.nav-item.active,.side-link.active,.bottom-link.active),
 html[data-plan="business"] body:not(.subscription-page) :is(.nav-item.active,.side-link.active,.bottom-link.active) {
   color: var(--yp-accent-strong) !important;
-  -webkit-text-fill-color: var(--yp-accent-strong) !important;
+  -webkit-text-fill-color: var(--yp-text-accent,var(--yp-accent-strong)) !important;
   font-weight: 850;
 }
 html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) :is(.nav-item.active,.side-link.active,.bottom-link.active),
@@ -193,13 +193,15 @@ html[data-plan="business"] body:not(.subscription-page) :is(button,.btn,.control
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.control-button.primary,.settings-primary-action),
 html[data-plan="business"] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.control-button.primary,.settings-primary-action) {
-  background: linear-gradient(112deg,var(--yp-accent-strong),var(--yp-accent)) !important;
+  background: linear-gradient(112deg,var(--yp-button-accent-strong,var(--yp-accent-strong)),var(--yp-button-accent,var(--yp-accent))) !important;
   border: 1px solid color-mix(in srgb,var(--yp-accent) 72%,white) !important;
-  color: #fff !important;
+  color: var(--yp-button-text,#fff) !important;
+  -webkit-text-fill-color: var(--yp-button-text,#fff) !important;
   box-shadow: 0 7px 18px color-mix(in srgb,var(--yp-accent) 22%,transparent), inset 0 1px 0 rgba(255,255,255,.2) !important;
 }
 html[data-plan="business"] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.control-button.primary,.settings-primary-action) {
   color: #101B2B !important;
+  -webkit-text-fill-color: #101B2B !important;
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(button,.btn,.control-button):not(:disabled):hover,
 html[data-plan="business"] body:not(.subscription-page) :is(button,.btn,.control-button):not(:disabled):hover {
@@ -272,11 +274,11 @@ html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) :is(.
   background:linear-gradient(160deg,#07111F,#14263A 62%,#263448) !important;
 }
 html[data-plan="professional"] body:not(.subscription-page) .drawer-item.active {
-  background:linear-gradient(110deg,#087DB8,#28A9E8) !important;
+  background:linear-gradient(110deg,#075B8A,#0A75A8) !important;
   color:#fff !important;
 }
 html[data-plan="business"] body:not(.subscription-page) .drawer-item.active {
-  background:linear-gradient(110deg,#8E6B2F,#D7B66F) !important;
+  background:linear-gradient(110deg,#A7833F,#D7B66F) !important;
   color:#101B2B !important;
   -webkit-text-fill-color:#101B2B !important;
 }
