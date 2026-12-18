@@ -57,9 +57,9 @@ html[data-plan="business"] body:not(.subscription-page) :is(.btn-primary,.primar
 html[data-plan="professional"] body :is(.eyebrow,.see-all,.nav-link.active,.nav-item.active,.side-link.active){color:var(--yp-accent)!important}
 html[data-plan="business"] body :is(.eyebrow,.see-all,.nav-link.active,.nav-item.active,.side-link.active){color:var(--yp-accent)!important}
 html[data-plan="professional"] body :is(.welcome-card,.overview-card,.settings-hero,.hero){background:linear-gradient(118deg,#061A31 0%,#0B3154 54%,#087DB8 115%)!important;border:1px solid rgba(85,199,244,.28)!important;box-shadow:0 18px 42px rgba(7,38,69,.2)!important;color:#F4FAFF!important}
-html[data-plan="professional"][data-theme="light"] body :is(.welcome-card,.overview-card,.settings-hero,.hero){background:linear-gradient(118deg,#12385B 0%,#17618F 62%,#28A9E8 130%)!important}
+html[data-plan="professional"][data-theme="light"] body :is(.welcome-card,.overview-card,.settings-hero,.hero){background:linear-gradient(118deg,#12385B 0%,#17618F 62%,#0A75A8 130%)!important}
 html[data-plan="business"] body :is(.welcome-card,.overview-card,.settings-hero,.hero){background:linear-gradient(118deg,#071321 0%,#12243A 62%,#725A31 125%)!important;border:1px solid rgba(215,182,111,.3)!important;box-shadow:0 18px 42px rgba(5,14,25,.2)!important;color:#FBF7EC!important}
-html[data-plan="business"][data-theme="light"] body :is(.welcome-card,.overview-card,.settings-hero,.hero){background:linear-gradient(118deg,#14243A 0%,#243B57 65%,#A9894D 130%)!important}
+html[data-plan="business"][data-theme="light"] body :is(.welcome-card,.overview-card,.settings-hero,.hero){background:linear-gradient(118deg,#14243A 0%,#243B57 65%,#8A692D 130%)!important}
 html[data-plan="professional"] body :is(.welcome-card,.overview-card,.settings-hero,.hero) :is(h1,h2,h3,p,span,strong,small){color:#F4FAFF!important}
 html[data-plan="business"] body :is(.welcome-card,.overview-card,.settings-hero,.hero) :is(h1,h2,h3,p,span,strong,small){color:#FBF7EC!important}
 html[data-plan="professional"] body :is(.stat-icon,.section-icon,.metric-icon,.overview-card-icon){background:var(--yp-accent-soft)!important;color:var(--yp-text-accent)!important;border-color:var(--yp-line)!important}
