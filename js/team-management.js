@@ -524,6 +524,74 @@
     }
   }
 
+
+  function suggestRolePermissions() {
+    const description = String(el("teamRoleDescription").value || "").toLowerCase();
+    if (!description.trim()) return message("Describe the responsibilities first, then request permission suggestions.", "error");
+    const rules = [
+      { terms: ["view employee","see employee","employee records","staff records","staff information"], keys: ["employees.view"] },
+      { terms: ["register employee","add employee","create employee","new staff","register staff"], keys: ["employees.manage"] },
+      { terms: ["edit employee","update employee","change employee","edit staff"], keys: ["employees.manage"] },
+      { terms: ["archive employee","archive staff"], keys: ["employees.manage"] },
+      { terms: ["restore employee","restore staff"], keys: ["employees.manage"] },
+      { terms: ["salary","compensation","pay rate"], keys: ["salary.view"] },
+      { terms: ["change salary","edit salary","manage salary"], keys: ["salary.manage"] },
+      { terms: ["view payroll","see payroll","payroll history"], keys: ["payroll.view"] },
+      { terms: ["prepare payroll","create payroll","edit payroll"], keys: ["payroll.prepare"] },
+      { terms: ["submit payroll"], keys: ["payroll.submit"] },
+      { terms: ["approve payroll","review payroll"], keys: ["payroll.approve"] },
+      { terms: ["record payment","record payroll payment"], keys: ["payroll.record_payment"] },
+      { terms: ["release payroll"], keys: ["payroll.release"] },
+      { terms: ["view reports","business reports","analytics"], keys: ["reports.view"] },
+      { terms: ["manage settings","business settings"], keys: ["settings.manage"] },
+      { terms: ["invite team","invite members","manage team"], keys: ["team.manage"] },
+      { terms: ["manage roles","create roles","assign roles"], keys: ["roles.manage"] },
+      { terms: ["manage departments"], keys: ["departments.manage"] },
+      { terms: ["view departments"], keys: ["departments.view"] },
+      { terms: ["manage branches"], keys: ["branches.manage"] },
+      { terms: ["view branches"], keys: ["branches.view"] },
+      { terms: ["view business","business overview"], keys: ["business.view"] },
+      { terms: ["edit business","manage business"], keys: ["business.manage"] },
+      { terms: ["view documents"], keys: ["documents.view"] },
+      { terms: ["manage documents"], keys: ["documents.manage"] }
+    ];
+    const available = new Map(state.permissions.map(item => [item.permission_key, item]));
+    const found = new Set();
+    rules.forEach(rule => {
+      if (rule.terms.some(term => description.includes(term))) {
+        rule.keys.forEach(key => { if (available.has(key)) found.add(key); });
+      }
+    });
+    const host = el("teamRoleSuggestions");
+    host.replaceChildren();
+    if (!found.size) {
+      host.textContent = "No matching supported permissions were found. Select permissions manually from the catalogue below.";
+      return;
+    }
+    const intro = document.createElement("p");
+    intro.textContent = "Suggested matches only. Nothing is selected until you add it:";
+    host.appendChild(intro);
+    found.forEach(key => {
+      const permission = available.get(key);
+      const row = document.createElement("div");
+      row.className = "team-role-suggestion";
+      const label = document.createElement("span");
+      label.textContent = permission.description || key;
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "team-secondary";
+      add.textContent = "Add permission";
+      add.addEventListener("click", () => {
+        const input = Array.from(document.querySelectorAll('input[name="teamPermission"]')).find(item => item.value === key);
+        if (input) input.checked = true;
+        add.textContent = "Added";
+        add.disabled = true;
+      });
+      row.append(label, add);
+      host.appendChild(row);
+    });
+  }
+
   async function createRole(event) {
     event.preventDefault();
     if (!state.canManageRoles) return;
@@ -596,8 +664,7 @@
       state.departments = options.departments || [];
       state.permissions = state.canManageRoles ? (options.permissions || []) : [];
       renderRoles();
-      renderScopes();
-      renderPermissions();
+            renderPermissions();
       el("teamMembersPanel").hidden = false;
       el("teamInvitationsPanel").hidden = !state.canManage;
       el("teamInvitePanel").hidden = !state.canManage;
@@ -610,6 +677,7 @@
       if (state.canManageRoles) {
         el("teamRoleForm").addEventListener("submit", createRole);
         el("teamRoleCancel").addEventListener("click", cancelRoleEdit);
+        el("teamRoleSuggest").addEventListener("click", suggestRolePermissions);
       }
       setText("teamAccessState", state.canManage ? "Manage access" : "View access");
       await refresh();
