@@ -54,6 +54,13 @@ async function loadFinancials(businessId){const request=++financialRequest;const
 document.querySelectorAll("[data-chart-days]").forEach(button=>button.addEventListener("click",()=>{const days=Number(button.dataset.chartDays);if(![7,30,90].includes(days)||!selectedBusinessId||days===selectedDays)return;selectedDays=days;document.querySelectorAll("[data-chart-days]").forEach(item=>item.setAttribute("aria-pressed",String(Number(item.dataset.chartDays)===selectedDays)));loadFinancials(selectedBusinessId);}));
 async function load(){state("Preparing your overview","Securely loading your business information.");updated.textContent="Updating overview…";try{const session=await auth.requireAuth();if(!session)return;const {data:businesses,error}=await supabase.rpc("get_my_businesses");if(error||!Array.isArray(businesses))throw new Error("We couldn't verify your business access. Please try again.");const authorised=businesses.filter(x=>typeof x.business_id==="string"&&typeof x.business_name==="string");if(!authorised.length){localStorage.removeItem(KEY);businessName.textContent="No business selected";state("No business found","Add a business to start viewing its workforce overview.",{add:true});return;}
 const stored=localStorage.getItem(KEY),selected=authorised.find(x=>x.business_id===stored)||authorised[0];localStorage.setItem(KEY,selected.business_id);businessName.textContent=selected.business_name;
+if(selected.member_role!=="owner"){
+const {data:permissionRows,error:permissionError}=await supabase.rpc("get_my_business_permissions",{p_business_id:selected.business_id});
+if(permissionError)throw new Error("We couldn't verify your Business Overview permissions.");
+const keys=new Set((permissionRows||[]).map(x=>x.permission_key));
+if(!keys.has("business.view")){state("Access restricted","Your assigned role does not include permission to view the business overview.");return;}
+if(!keys.has("employees.view")&&!keys.has("employees.manage")){state("Additional permission required","This overview includes workforce information. Ask the business owner to grant employee-view access before opening it.");return;}
+}
 const {data:entitlements,error:entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:selected.business_id});
 if(entitlementError||!entitlements?.features)throw new Error("We couldn't confirm which Business Overview features this subscription includes.");
 const overviewTier=entitlements.features["payroll.bulk_workspace"]?.config?.business_overview||"none";
