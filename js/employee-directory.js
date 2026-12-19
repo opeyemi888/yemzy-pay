@@ -313,8 +313,8 @@
       ["pointerup","pointerleave","pointercancel"].forEach(name=>row.addEventListener(name,()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;}));
       row.addEventListener("click",event=>{
         if(event.target.closest("input,a,button"))return;
+        if(held){event.preventDefault();held=false;return;}
         if(selectedIds.size){event.preventDefault();toggleSelected(row.dataset.employeeId,!selectedIds.has(row.dataset.employeeId));}
-        else if(held){event.preventDefault();held=false;}
         else window.location.href="employee-profile.html?id="+encodeURIComponent(row.dataset.employeeId);
       });
     });
