@@ -134,13 +134,14 @@
   }
 
   async function openMoveDialog() {
-    if (!active || !selectedIds.size) return;
+    if (!active || !selectedIds.size || !active.options.canManageEmployees) return;
     const {options,structure}=active;
     const dialog=el("dialog","directory-dialog");
     const form=el("form","directory-dialog-form");
     form.method="dialog";
-    form.append(el("h2","","Move employees"));
-    form.append(el("p","directory-dialog-hint",selectedIds.size+" employee(s) will be moved. Their existing employee records and payroll history will remain intact."));
+    form.append(el("h2","","Move selected employees"));
+    form.append(el("p","directory-dialog-hint",selectedIds.size+" selected employee(s). Their employee records and payroll history will remain intact."));
+    const fields=el("div","directory-move-fields");
     let branchSelect=null;
     if(options.branchEnabled){
       const branchLabel=el("label","","Destination branch");
@@ -149,30 +150,81 @@
       branchSelect.append(new Option("Unassigned branch",""));
       branchSelect.value="__keep__";
       (structure.branches||[]).filter(b=>b.status==="active"&&!b.archived_at).forEach(b=>branchSelect.add(new Option(b.name,b.id)));
-      branchLabel.append(branchSelect);form.append(branchLabel);
+      branchLabel.append(branchSelect);fields.append(branchLabel);
     }
     const keepDepartmentLabel=el("label","directory-keep-current");
     const keepDepartment=el("input","");
     keepDepartment.type="checkbox";keepDepartment.checked=true;
-    keepDepartmentLabel.append(keepDepartment,document.createTextNode(" Keep each employee’s current department"));
+    keepDepartmentLabel.append(keepDepartment,document.createTextNode(" Preserve each employee’s current department"));
+    fields.append(keepDepartmentLabel);
     const deptLabel=el("label","","Destination department");
     const deptInput=el("input","directory-dialog-control");
-    deptInput.type="text";deptInput.maxLength=120;deptInput.placeholder="Type an existing or new department";deptInput.disabled=true;
+    deptInput.type="text";deptInput.maxLength=120;
+    deptInput.placeholder="Choose an existing department or type a new name";
+    deptInput.disabled=true;
+    const datalist=el("datalist","");
+    datalist.id="directory-departments-"+Math.random().toString(36).slice(2);
+    deptInput.setAttribute("list",datalist.id);
+    deptLabel.append(deptInput);
+    fields.append(deptLabel,datalist);
+    const deptHelp=el("p","directory-dialog-hint","Leave the department name blank to move employees into Unassigned. Creating a new department, including a missing department folder at a destination branch, requires Manage departments permission.");
+    fields.append(deptHelp);
     const selectedEmployees=options.employees.filter(employee=>selectedIds.has(employee.id));
     const selectedDepartmentNames=[...new Set(selectedEmployees.map(employee=>normal(employee.department)))];
     if(selectedEmployees.length&&selectedDepartmentNames.length===1)deptInput.value=selectedEmployees[0].department||"";
     keepDepartment.addEventListener("change",()=>{deptInput.disabled=keepDepartment.checked;});
-    const datalist=el("datalist","");datalist.id="directory-departments-"+Math.random().toString(36).slice(2);
-    (structure.departments||[]).forEach(d=>datalist.append(new Option(d.name,d.name)));
-    deptInput.setAttribute("list",datalist.id);deptLabel.append(deptInput);form.append(keepDepartmentLabel,deptLabel,datalist);
+    function refreshDepartmentSuggestions(){
+      datalist.replaceChildren();
+      const destination=branchSelect?.value;
+      const suggestions=(structure.departments||[]).filter(dept=>{
+        if(destination==="__keep__"||!branchSelect)return true;
+        return (dept.branch_id||null)===(destination||null);
+      });
+      suggestions.forEach(dept=>datalist.append(new Option(dept.name,dept.name)));
+    }
+    branchSelect?.addEventListener("change",refreshDepartmentSuggestions);
+    refreshDepartmentSuggestions();
+    const review=el("div","directory-move-review");
+    review.hidden=true;
+    const reviewSummary=el("p","directory-dialog-hint","");
+    const reviewDetails=el("p","directory-dialog-hint","");
+    review.append(reviewSummary,reviewDetails);
     const error=el("p","directory-dialog-error","");
     const actions=el("div","directory-dialog-actions");
-    const cancel=el("button","directory-action-secondary","Cancel");cancel.type="button";cancel.addEventListener("click",()=>dialog.close());
-    const submit=el("button","directory-action-primary","Move employees");submit.type="submit";
-    actions.append(cancel,submit);form.append(error,actions);dialog.append(form);document.body.append(dialog);
+    const cancel=el("button","directory-action-secondary","Cancel");
+    cancel.type="button";cancel.addEventListener("click",()=>dialog.close());
+    const back=el("button","directory-action-secondary","Edit move");
+    back.type="button";back.hidden=true;
+    const submit=el("button","directory-action-primary","Review move");
+    submit.type="submit";
+    let reviewed=false;
+    back.addEventListener("click",()=>{
+      reviewed=false;fields.hidden=false;review.hidden=true;back.hidden=true;
+      submit.textContent="Review move";error.textContent="";
+    });
+    actions.append(cancel,back,submit);
+    form.append(fields,review,error,actions);
+    dialog.append(form);document.body.append(dialog);
     dialog.addEventListener("close",()=>dialog.remove());
     form.addEventListener("submit",async event=>{
-      event.preventDefault();submit.disabled=true;error.textContent="Moving employees…";
+      event.preventDefault();
+      if(!reviewed){
+        const departmentName=deptInput.value.trim();
+        if(!keepDepartment.checked&&departmentName.length>120){
+          error.textContent="Department names must be 120 characters or fewer.";return;
+        }
+        const destinationBranch=branchSelect
+          ? (branchSelect.value==="__keep__"?"each employee’s current branch":(branchSelect.selectedOptions[0]?.textContent||"Unassigned branch"))
+          : "the current branch";
+        reviewSummary.textContent=selectedIds.size+" employee(s) will move to "+destinationBranch+".";
+        reviewDetails.textContent=keepDepartment.checked
+          ? "Each employee will keep their current department. If a department folder is missing at the destination branch, YEMZY PAY will create it automatically when your role has the required permission."
+          : "All selected employees will be assigned to "+(departmentName||"Unassigned department")+". A new department folder will be created if needed and your role permits it.";
+        fields.hidden=true;review.hidden=false;back.hidden=false;
+        submit.textContent="Confirm move";reviewed=true;return;
+      }
+      submit.disabled=true;back.disabled=true;cancel.disabled=true;
+      error.textContent="Moving employees…";
       try{
         const {data,error:rpcError}=await options.supabase.rpc("move_employees_to_group",{
           p_business_id:options.business.business_id,
@@ -186,7 +238,10 @@
         selectedIds.clear();cachedBusinessId=null;cachedStructure=null;dialog.close();
         options.onToast?.((data?.moved_count||0)+" employees moved successfully.");
         await options.onRefresh?.();
-      }catch(e){error.textContent=e.message||"Could not move the selected employees.";submit.disabled=false;}
+      }catch(e){
+        error.textContent=e.message||"Could not move the selected employees.";
+        submit.disabled=false;back.disabled=false;cancel.disabled=false;
+      }
     });
     dialog.showModal();
   }
