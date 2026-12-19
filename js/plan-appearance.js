@@ -74,7 +74,19 @@
     delete document.documentElement.dataset.plan;
     delete document.documentElement.dataset.planSource;
 
-    if (authPage) return;
+    if (authPage) {
+      // Authentication screens use only the last server-confirmed plan for the
+      // most recently signed-in account; this is presentation, never access control.
+      try {
+        const lastUserId = localStorage.getItem(LAST_USER_KEY);
+        const cachedPlan = lastUserId && localStorage.getItem("yemzy_pay_last_plan:" + lastUserId);
+        if (cachedPlan) {
+          setPlan(cachedPlan);
+          loadPremiumStylesForActivePlan();
+        }
+      } catch (_) {}
+      return;
+    }
     if (!window.YemzyAuth || typeof window.YemzyAuth.getSession !== "function") return;
 
     try {
@@ -101,6 +113,9 @@
       if (entitlementError || !entitlements) return;
 
       setPlan(entitlements.plan_code);
+      try {
+        localStorage.setItem("yemzy_pay_last_plan:" + user.id, String(entitlements.plan_code).toLowerCase());
+      } catch (_) {}
       loadPremiumStylesForActivePlan();
       addMenuLinks();
 
