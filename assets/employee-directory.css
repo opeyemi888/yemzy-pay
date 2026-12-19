@@ -79,3 +79,7 @@ details[open]>.directory-branch-summary .directory-folder-chevron,details[open]>
 .department-page-mode .stats-grid,.department-page-mode .directory-top,.department-page-mode .page-heading{display:none}
 .department-page-mode .main-content{padding-top:20px}
 [data-theme="dark"] .directory-page-title{color:#E5EDF6}
+
+.directory-action-danger:disabled{opacity:.48;cursor:not-allowed}
+.directory-archived-note{font-size:11px;line-height:1.6;color:var(--muted)}
+[data-theme="dark"] .directory-action-danger{background:#3A2528;border-color:#75434A;color:#FFC4C4}
