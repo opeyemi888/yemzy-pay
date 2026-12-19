@@ -134,7 +134,9 @@
 
       localStorage.setItem(KEY + ":" + userData.user.id, data.business_id);
       localStorage.setItem(KEY, data.business_id);
-      show("Invitation accepted. You're now a member of " + invitation.business_name + ". Opening your workspace…", "success");
+      show(data.awaiting_role_assignment
+        ? "Invitation accepted. You're now a member of " + invitation.business_name + ". The business owner must assign your role before you can access business features. Opening your workspace…"
+        : "Invitation accepted. You're now a member of " + invitation.business_name + ". Opening your workspace…", "success");
       window.setTimeout(() => window.location.replace("./dashboard.html"), 900);
     } catch (error) {
       show(error.message || "We couldn't accept this invitation.", "error");
