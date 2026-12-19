@@ -59,7 +59,7 @@ async function init(){
    const restricted=document.createElement("div");restricted.className="loading";
    restricted.textContent="Subscription and billing controls are reserved for the business owner. This invitation gives you access to assigned work in the business workspace; it does not upgrade your personal account.";
    grid.append(restricted);
-   document.querySelectorAll("[data-period]").forEach(button=>button.hidden=true);
+   document.querySelectorAll("[data-period]").forEach(button=>{button.hidden=true;button.style.display="none";});
    const hint=document.getElementById("billingHint");if(hint)hint.hidden=true;
    return;
   }
