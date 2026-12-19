@@ -217,10 +217,13 @@
     if (!description.trim()) return message("Describe the responsibilities first, then request permission suggestions.", "error");
     const rules = [
       { terms: ["view employee","see employee","employee records","staff records","staff information"], keys: ["employees.view"] },
-      { terms: ["register employee","add employee","create employee","new staff","register staff"], keys: ["employees.manage"] },
-      { terms: ["edit employee","update employee","change employee","edit staff"], keys: ["employees.manage"] },
-      { terms: ["archive employee","archive staff"], keys: ["employees.manage"] },
-      { terms: ["restore employee","restore staff"], keys: ["employees.manage"] },
+      { terms: ["register employee","add employee","create employee","new staff","register staff"], keys: ["employees.create"] },
+      { terms: ["edit employee","update employee","change employee","edit staff"], keys: ["employees.edit"] },
+      { terms: ["archive employee","archive staff"], keys: ["employees.archive"] },
+      { terms: ["restore employee","restore staff"], keys: ["employees.restore"] },
+      { terms: ["move employee","transfer employee","move staff","transfer staff","change department","change branch"], keys: ["employees.move"] },
+      { terms: ["approve bulk import","approve employee import","approve staff import"], keys: ["employees.bulk_import.approve"] },
+      { terms: ["manage all employee actions","full employee management"], keys: ["employees.manage"] },
       { terms: ["salary","compensation","pay rate"], keys: ["salary.view"] },
       { terms: ["change salary","edit salary","manage salary"], keys: ["salary.manage"] },
       { terms: ["view payroll","see payroll","payroll history"], keys: ["payroll.view"] },
