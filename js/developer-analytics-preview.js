@@ -124,7 +124,7 @@
   }
   function install() {
     const auth = window.YemzyAuth;
-    if (!auth || typeof auth.getSupabaseClient !== "function" || auth.__ypFounderPreviewInstalled) return;
+    if (!auth || typeof auth.getSupabaseClient !== "function") return;
     const original = auth.getSupabaseClient.bind(auth);
     auth.getSupabaseClient = function () {
       const client = original();
@@ -144,7 +144,6 @@
       Object.defineProperty(client, "__ypFounderPreviewPatched", { value: true });
       return client;
     };
-    auth.__ypFounderPreviewInstalled = true;
     auth.getSupabaseClient().auth.getUser().then(({ data, error }) => {
       if (error || data?.user?.id !== FOUNDER_ID) return;
       const refreshNotice = () => addPreviewNotice(localStorage.getItem(PREF_KEY + FOUNDER_ID) !== "off", () => {
