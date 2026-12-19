@@ -68,7 +68,7 @@ function exportPdf(){
  doc.save("yemzy-pay-report-"+$("reportStart").value+"-to-"+$("reportEnd").value+".pdf");
 }
 async function init(){const auth=window.YemzyAuth,session=await auth.requireAuth();if(!session)return;supabase=auth.getSupabaseClient();const {data:bs,error}=await supabase.rpc("get_my_businesses");if(error||!Array.isArray(bs)||!bs.length)throw new Error("Business access could not be confirmed.");const scoped=KEY+":"+session.user.id,saved=localStorage.getItem(scoped)||localStorage.getItem(KEY);business=bs.find(b=>b.business_id===saved)||bs[0];localStorage.setItem(scoped,business.business_id);if(business.member_role!=="owner")throw new Error("Only the business owner can view payroll reports.");
-if(business.verification_status!=="verified"){const {data,e}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(e||data!==true)throw new Error("Payroll access is not available.");}
+if(business.verification_status!=="verified"){const {data,e}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(e||data!==true){location.replace("dashboard.html#payroll-locked");return;}}
 const {data:entitlements,error:planError}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});
 if(planError||!entitlements?.features)throw new Error("The subscription's reporting access could not be confirmed.");
 reportTier=entitlements.features["payroll.bulk_workspace"]?.config?.financial_reports||"none";
