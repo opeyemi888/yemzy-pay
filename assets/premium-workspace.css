@@ -280,3 +280,177 @@ html[data-plan="business"] body:not(.subscription-page) .payroll-app .page-conte
   html[data-plan="professional"] body:not(.subscription-page) *,
   html[data-plan="business"] body:not(.subscription-page) * { transition:none!important;animation:none!important;scroll-behavior:auto!important; }
 }
+
+
+/* Dedicated Business Tools, Approvals, Audit and Analytics workspaces. */
+html[data-plan="professional"] body:not(.subscription-page) .control-page,
+html[data-plan="business"] body:not(.subscription-page) .control-page {
+  width:min(100% - 40px,1480px);
+  max-width:1480px;
+  margin:0 auto;
+  padding:28px 0 64px;
+  color:var(--premium-ink);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-header,
+html[data-plan="business"] body:not(.subscription-page) .control-header {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 0 18px;margin-bottom:24px;border-bottom:1px solid var(--premium-line);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-brand,
+html[data-plan="business"] body:not(.subscription-page) .control-brand {
+  display:flex;align-items:center;gap:12px;color:var(--premium-heading);text-decoration:none;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-brand strong,
+html[data-plan="business"] body:not(.subscription-page) .control-brand strong {
+  display:block;color:var(--premium-heading);font-size:14px;letter-spacing:.04em;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-brand small,
+html[data-plan="business"] body:not(.subscription-page) .control-brand small {
+  display:block;color:var(--premium-muted);font-size:11px;margin-top:3px;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-brand img,
+html[data-plan="business"] body:not(.subscription-page) .control-brand img {
+  width:42px;height:42px;object-fit:contain;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-back,
+html[data-plan="business"] body:not(.subscription-page) .control-back {
+  display:inline-flex;align-items:center;justify-content:center;min-height:40px;
+  padding:0 14px;border:1px solid var(--premium-line);border-radius:10px;
+  background:var(--premium-surface);color:var(--premium-heading);font-size:12px;
+  font-weight:750;text-decoration:none;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-hero,
+html[data-plan="business"] body:not(.subscription-page) .control-hero {
+  padding:clamp(22px,3vw,34px);border-radius:20px;margin-bottom:18px;
+  color:#fff;box-shadow:0 18px 42px rgba(5,18,34,.16);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-hero {
+  background:linear-gradient(120deg,#102B49,#14547C 72%,#167FB5);
+  border:1px solid rgba(98,200,242,.3);
+}
+html[data-plan="business"] body:not(.subscription-page) .control-hero {
+  background:linear-gradient(120deg,#091827,#1A2D43 70%,#6E562D);
+  border:1px solid rgba(217,186,121,.32);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-hero :is(h1,p,.control-eyebrow),
+html[data-plan="business"] body:not(.subscription-page) .control-hero :is(h1,p,.control-eyebrow) { color:#fff!important; }
+html[data-plan="professional"] body:not(.subscription-page) .control-hero h1,
+html[data-plan="business"] body:not(.subscription-page) .control-hero h1 {
+  margin:8px 0;font-size:clamp(25px,3vw,34px);letter-spacing:-.035em;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-hero p,
+html[data-plan="business"] body:not(.subscription-page) .control-hero p {
+  max-width:760px;margin:0;opacity:.84;line-height:1.65;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-eyebrow,
+html[data-plan="business"] body:not(.subscription-page) .control-eyebrow {
+  font-size:10px;font-weight:850;letter-spacing:.16em;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-status,
+html[data-plan="business"] body:not(.subscription-page) .control-status {
+  padding:16px 18px;margin:16px 0;border:1px solid var(--premium-line);
+  border-radius:14px;background:var(--premium-surface);color:var(--premium-muted);
+  line-height:1.6;box-shadow:var(--premium-shadow);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-status strong,
+html[data-plan="business"] body:not(.subscription-page) .control-status strong {
+  display:block;color:var(--premium-heading);margin-bottom:3px;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-content,
+html[data-plan="business"] body:not(.subscription-page) .control-content { display:grid;gap:18px; }
+html[data-plan="professional"] body:not(.subscription-page) .control-summary,
+html[data-plan="business"] body:not(.subscription-page) .control-summary {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-metric,
+html[data-plan="business"] body:not(.subscription-page) .control-metric {
+  min-width:0;padding:18px;border:1px solid var(--premium-line);
+  border-radius:15px;background:var(--premium-surface);box-shadow:var(--premium-shadow);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-metric span,
+html[data-plan="business"] body:not(.subscription-page) .control-metric span {
+  display:block;color:var(--premium-muted);font-size:11px;font-weight:700;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-metric strong,
+html[data-plan="business"] body:not(.subscription-page) .control-metric strong {
+  display:block;color:var(--premium-heading);font-size:clamp(22px,2.5vw,30px);margin-top:9px;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-toolbar,
+html[data-plan="business"] body:not(.subscription-page) .control-toolbar {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:18px 0 12px;border-bottom:1px solid var(--premium-line);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-toolbar h2,
+html[data-plan="business"] body:not(.subscription-page) .control-toolbar h2 {
+  margin:0 0 5px;color:var(--premium-heading);font-size:17px;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-toolbar p,
+html[data-plan="business"] body:not(.subscription-page) .control-toolbar p {
+  margin:0;color:var(--premium-muted);font-size:12px;line-height:1.6;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-list,
+html[data-plan="business"] body:not(.subscription-page) .control-list {
+  display:grid;gap:12px;min-width:0;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-panel,
+html[data-plan="business"] body:not(.subscription-page) .control-panel {
+  min-width:0;padding:20px;border:1px solid var(--premium-line);
+  border-radius:16px;background:var(--premium-surface);box-shadow:var(--premium-shadow);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-panel h2,
+html[data-plan="business"] body:not(.subscription-page) .control-panel h2 {
+  margin:0 0 6px;color:var(--premium-heading);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-panel p,
+html[data-plan="business"] body:not(.subscription-page) .control-panel p {
+  margin:0 0 12px;color:var(--premium-muted);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-toolbar .control-button,
+html[data-plan="professional"] body:not(.subscription-page) .control-filters .control-button,
+html[data-plan="business"] body:not(.subscription-page) .control-toolbar .control-button,
+html[data-plan="business"] body:not(.subscription-page) .control-filters .control-button {
+  min-height:42px;padding:0 15px;border:1px solid var(--premium-accent-strong);
+  border-radius:10px;background:var(--premium-accent-strong);color:#fff;font-weight:750;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-filters,
+html[data-plan="business"] body:not(.subscription-page) .control-filters {
+  display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:15px;
+  border:1px solid var(--premium-line);border-radius:14px;background:var(--premium-surface-alt);
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-field,
+html[data-plan="business"] body:not(.subscription-page) .control-field {
+  display:grid;gap:6px;color:var(--premium-muted);font-size:11px;font-weight:750;
+}
+html[data-plan="professional"] body:not(.subscription-page) .control-field input,
+html[data-plan="business"] body:not(.subscription-page) .control-field input {
+  min-width:170px;padding:0 11px;border:1px solid var(--premium-line);border-radius:9px;
+  background:var(--premium-surface);color:var(--premium-ink);
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.toolbar,.list,.empty,.status),
+html[data-plan="business"] body:not(.subscription-page) :is(.toolbar,.list,.empty,.status) {
+  border-color:var(--premium-line);color:var(--premium-ink);
+}
+html[data-plan="professional"] body:not(.subscription-page) .toolbar,
+html[data-plan="business"] body:not(.subscription-page) .toolbar {
+  background:var(--premium-surface);border-bottom:1px solid var(--premium-line);
+}
+@media (min-width:900px) {
+  html[data-plan="professional"] body:not(.subscription-page) .control-summary,
+  html[data-plan="business"] body:not(.subscription-page) .control-summary {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  html[data-plan="professional"] body:not(.subscription-page) .control-page,
+  html[data-plan="business"] body:not(.subscription-page) .control-page { padding-top:38px; }
+}
+@media (max-width:600px) {
+  html[data-plan="professional"] body:not(.subscription-page) .control-page,
+  html[data-plan="business"] body:not(.subscription-page) .control-page {
+    width:calc(100% - 24px);padding-top:16px;
+  }
+  html[data-plan="professional"] body:not(.subscription-page) .control-header,
+  html[data-plan="business"] body:not(.subscription-page) .control-header { margin-bottom:16px; }
+  html[data-plan="professional"] body:not(.subscription-page) .control-hero,
+  html[data-plan="business"] body:not(.subscription-page) .control-hero { border-radius:15px; }
+  html[data-plan="professional"] body:not(.subscription-page) .control-panel,
+  html[data-plan="business"] body:not(.subscription-page) .control-panel { padding:15px; }
+}
