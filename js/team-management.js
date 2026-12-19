@@ -148,6 +148,7 @@
     const groups = new Map();
     const categoryLabels = {
       business: "Business overview & finances",
+      organisation: "Business structure",
       documents: "Documents & records",
       employees: "Employee management",
       integrations: "Integrations & API access",
