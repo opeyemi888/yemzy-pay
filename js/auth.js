@@ -59,9 +59,24 @@
   }
 
   async function getSession() {
-    const { data, error } = await getSupabaseClient().auth.getSession();
-    if (error) throw error;
-    return data.session || null;
+    const client = getSupabaseClient();
+    let lastError = null;
+
+    // A brief storage/lock hiccup must not be mistaken for a signed-out user.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        return data.session || null;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 0) {
+          await new Promise(resolve => setTimeout(resolve, 250));
+        }
+      }
+    }
+
+    throw lastError || new Error("Unable to read the current session.");
   }
 
   function appBasePath() {
@@ -126,8 +141,9 @@
       }
       return session;
     } catch (error) {
-      console.error("Session check failed:", error);
-      redirectToPublicLanding();
+      // A network/storage read failure is not proof that the user signed out.
+      // Keep the current page in place; feature RPCs remain protected by RLS.
+      console.error("Session check temporarily unavailable:", error);
       return null;
     }
   }
