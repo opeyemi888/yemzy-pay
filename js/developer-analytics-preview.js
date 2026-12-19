@@ -79,6 +79,7 @@
     amount_kobo: money(85000 + (i % 7) * 42000)
   }));
   function demoResponse(name) {
+    if (name === "is_dev_payroll_preview") return true;
     if (name === "get_enterprise_workforce_analytics") return workforceReport;
     if (name === "get_payroll_workspace") return {
       summary: payrollSummary, trend: payrollTrend,
