@@ -1,8 +1,8 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
-let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false;
-const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
+let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set();
+const can=key=>isOwner||permissionKeys.has(key);\nconst money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
 const parseKobo=v=>{const s=String(v).trim().replace(/,/g,"");if(!/^\d+(\.\d{1,2})?$/.test(s))throw new Error("Enter a valid amount.");const [a,b=""]=s.split(".");const n=BigInt(a)*100n+BigInt((b+"00").slice(0,2));if(n>9007199254740991n)throw new Error("Amount is too large.");return Number(n);};
 function error(m){$("detailError").textContent=m||"";}
@@ -29,7 +29,7 @@ async function load(){
 function renderEmployeePicker(scheduled,items,r){
  const panel=$("employeePickerPanel"),list=$("employeePicker"),save=$("saveEmployeeSelection");
  if(!panel||!list||!save)return;
- panel.hidden=r.status!=="draft"||r.pay_frequency==="mixed";
+ panel.hidden=r.status!=="draft"||r.pay_frequency==="mixed"||!can("payroll.prepare");
  list.replaceChildren();
  if(r.status!=="draft")return;
  const byId=new Map();
@@ -59,13 +59,30 @@ function renderEmployeePicker(scheduled,items,r){
 function renderActions(r){
  const box=$("runActions");box.replaceChildren();
  const desc=$("actionDescription");
- if(sandbox){desc.textContent="Sandbox mode supports draft editing and cancellation only.";if(["draft","rejected"].includes(r.status))box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}if(business.verification_status!=="verified"){desc.textContent=["draft","rejected"].includes(r.status)?"You can edit and revise this draft. Verify the business before submitting it for approval.":"Business verification is required before payroll approval, release or payment recording.";if(["draft","rejected"].includes(r.status))box.append(button("Cancel draft","danger-button",cancelDraft));return;}
- if(r.status==="draft"){if(hasApprovalWorkflows){desc.textContent="Review the salary snapshots, adjust amounts, then submit for the configured approval workflow.";box.append(button("Submit for approval","primary-button",submit));}else{desc.textContent="Review the salary snapshots, adjust amounts, then confirm this payroll for release. Business verification is required.";box.append(button("Confirm payroll for release","primary-button",confirmForRelease));}box.append(button("Cancel draft","danger-button",cancelDraft));}
- else if(r.status==="pending_approval"){if(!hasApprovalWorkflows){desc.textContent="This payroll has an approval state that is not available on the current plan. Contact support before proceeding.";}else{desc.textContent="Review this payroll before approving or rejecting it.";box.append(button("Approve payroll","primary-button",()=>review("approve")),button("Reject payroll","danger-button",()=>review("reject")));}}
- else if(r.status==="approved"){desc.textContent="Release this approved payroll for manual payment recording. YEMZY PAY does not transfer funds.";box.append(button("Release for payment","primary-button",release));}
- else if(["processing","partially_paid"].includes(r.status)){desc.textContent="Record confirmed payments against each employee. Only confirmed payments count as paid.";}
+ if(sandbox){desc.textContent="Development sandbox mode is read-only for team members. Owners may cancel sandbox drafts.";if(isOwner&&["draft","rejected"].includes(r.status))box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}
+ if(business.verification_status!=="verified"){desc.textContent=["draft","rejected"].includes(r.status)?"Business verification is required before payroll actions can proceed.":"Business verification is required before payroll approval, release or payment recording.";if(can("payroll.prepare")&&["draft","rejected"].includes(r.status))box.append(button("Cancel draft","danger-button",cancelDraft));return;}
+ if(r.status==="draft"){
+  if(hasApprovalWorkflows){
+   desc.textContent="Review the salary snapshots. Your available actions depend on your assigned payroll permissions.";
+   if(can("payroll.submit"))box.append(button("Submit for approval","primary-button",submit));
+  }else{
+   desc.textContent="This plan uses owner confirmation for direct release. Payroll preparation permission does not grant release authority.";
+   if(isOwner)box.append(button("Confirm payroll for release","primary-button",confirmForRelease));
+  }
+  if(can("payroll.prepare"))box.append(button("Cancel draft","danger-button",cancelDraft));
+  if(!box.children.length)desc.textContent="You have read-only access to this payroll. No action permission is assigned to your role.";
+ }
+ else if(r.status==="pending_approval"){
+  if(hasApprovalWorkflows&&can("payroll.approve")){desc.textContent="Review this payroll before approving or rejecting it.";box.append(button("Approve payroll","primary-button",()=>review("approve")),button("Reject payroll","danger-button",()=>review("reject")));}
+  else desc.textContent="You can view this payroll, but your role is not authorised to approve or reject it.";
+ }
+ else if(r.status==="approved"){
+  if(can("payroll.release")){desc.textContent="Release this approved payroll for manual payment recording. YEMZY PAY does not transfer funds.";box.append(button("Release for payment","primary-button",release));}
+  else desc.textContent="This payroll is approved. Your role does not include permission to release it.";
+ }
+ else if(["processing","partially_paid"].includes(r.status)){desc.textContent=can("payroll.record_payment")?"Record confirmed payments against each employee. Only confirmed payments count as paid.":"You can view payment progress, but your role does not include payment-recording permission.";}
  else if(r.status==="paid"){desc.textContent="All payroll items have been fully paid and recorded.";}
- else if(r.status==="rejected"){desc.textContent="This payroll was rejected. You may cancel it and prepare a revised draft.";}
+ else if(r.status==="rejected"){desc.textContent=can("payroll.prepare")?"This payroll was rejected. You may cancel it and prepare a revised draft.":"This payroll was rejected. Your role does not include permission to revise it.";}
  else {desc.textContent="No further actions are available for this payroll.";}
 }
 function renderItems(items,r){
@@ -82,7 +99,7 @@ function renderItems(items,r){
    const start=field("Employee pay period starts","date");start.input.value=item.pay_period_start||r.period_start;start.input.disabled=r.status!=="draft";
    const end=field("Employee pay period ends","date");end.input.value=item.pay_period_end||r.period_end;end.input.disabled=r.status!=="draft";
    period.append(start.wrap,end.wrap);
-   if(r.status==="draft")period.append(button("Save employee period","secondary-button",async()=>{
+   if(r.status==="draft"&&isOwner)period.append(button("Save employee period","secondary-button",async()=>{
     try{
      error("");
      if(!start.input.value||!end.input.value||end.input.value<start.input.value)throw new Error("Choose a valid employee pay period.");
@@ -100,7 +117,7 @@ function renderItems(items,r){
    inputs[label]=input;wrap.append(input);grid.append(wrap);
   });
   card.append(grid);
-  if(r.status==="draft"){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
+  if(r.status==="draft"&&can("payroll.edit_amounts")){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
    try{error("");const payload={p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
     p_base_salary_kobo:parseKobo(inputs["Base salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
     await rpc("update_payroll_draft_item_amounts",payload);await load();
@@ -109,7 +126,7 @@ function renderItems(items,r){
   const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+item.payment_status;card.append(paid);
   if(item.payments?.length){const hist=document.createElement("div");hist.className="payment-history";hist.textContent="Confirmed: "+item.payments.map(p=>dateLabel(p.payment_date)+" · "+money(p.amount_kobo)+" · "+p.payment_method+(p.payment_reference?" · Ref "+p.payment_reference:"")).join(" | ");card.append(hist);}
   if(item.payment_failures?.length){const hist=document.createElement("div");hist.className="payment-history payment-failure-history";hist.textContent="Failed attempts: "+item.payment_failures.map(p=>dateLabel(p.attempt_date)+" · "+money(p.attempted_amount_kobo)+" · "+p.payment_method+" · "+p.failure_reason).join(" | ");card.append(hist);}
-  if(["processing","partially_paid"].includes(r.status)&&!sandbox&&business.verification_status==="verified"&&item.amount_paid_kobo<item.net_pay_kobo){
+  if(["processing","partially_paid"].includes(r.status)&&!sandbox&&business.verification_status==="verified"&&can("payroll.record_payment")&&item.amount_paid_kobo<item.net_pay_kobo){
    const form=document.createElement("div");form.className="payment-entry";
    const amount=field("Amount (₦)","number");amount.input.min="0.01";amount.input.step="0.01";amount.input.max=((item.net_pay_kobo-item.amount_paid_kobo)/100).toFixed(2);
    const method=field("Payment method","select");["bank_transfer","cash","card","other"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.replaceAll("_"," ");method.input.append(o);});
@@ -156,7 +173,7 @@ async function init(){
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
  business=businesses.find(b=>b.business_id===saved)||businesses[0];if(scoped)localStorage.setItem(scoped,business.business_id);
  if(business.verification_status!=="verified"){const {data:preview,error:previewError}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(previewError||preview!==true){location.replace("dashboard.html#payroll-locked");return;}}
- if(business.member_role!=="owner"){const keys=new Set((await rpc("get_my_business_permissions",{p_business_id:business.business_id})).map(x=>x.permission_key));if(!keys.has("payroll.view"))throw new Error("Your role does not include permission to view payroll details.");}const {data:entitlements,error:entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(entitlementError||!entitlements?.features)throw new Error("Payroll plan permissions could not be loaded.");hasApprovalWorkflows=entitlements.features["payroll.approval_workflows"]?.enabled===true;
+ isOwner=business.member_role==="owner";if(!isOwner){const rows=await rpc("get_my_business_permissions",{p_business_id:business.business_id});permissionKeys=new Set((rows||[]).map(x=>x.permission_key));if(!permissionKeys.has("payroll.view"))throw new Error("Your role does not include permission to view payroll details.");}const {data:entitlements,error:entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(entitlementError||!entitlements?.features)throw new Error("Payroll plan permissions could not be loaded.");hasApprovalWorkflows=entitlements.features["payroll.approval_workflows"]?.enabled===true;
  
  runId=new URLSearchParams(location.search).get("run");if(!runId)throw new Error("No payroll record was selected.");
  await load();
