@@ -886,6 +886,10 @@
         directoryPlan=data?.plan_code||data?.plan?.code||"";
         departmentDirectoryEnabled=!error&&["professional","business"].includes(directoryPlan)&&features["business.departments"]?.enabled===true;
         branchDirectoryEnabled=departmentDirectoryEnabled&&directoryPlan==="business"&&features["business.branches"]?.enabled===true;
+        if(departmentDirectoryEnabled&&(selectedBusiness.member_role==="owner"||permissionKeys.has("departments.manage"))){
+          const {error:syncError}=await supabase.rpc("sync_employee_department_folders",{p_business_id:selectedBusiness.business_id});
+          if(syncError)console.warn("Existing employee departments could not be synchronised:",syncError);
+        }
         advancedFiltersEnabled=!error&&features["employees.bulk_import_export"]?.enabled===true;
         advancedEmployeeFilters.hidden=!advancedFiltersEnabled;
         if(!advancedFiltersEnabled){
