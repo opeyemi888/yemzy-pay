@@ -559,6 +559,20 @@
       });
       if (!error && entitlement?.plan_code) planCode = String(entitlement.plan_code).toLowerCase();
     } catch (_) {}
+    let personalPlanNote = "Your own YEMZY PAY account and subscription remain separate from this invitation.";
+    const ownedBusiness = businesses.find(item => item.member_role === "owner");
+    if (ownedBusiness) {
+      try {
+        const { data: personalEntitlement, error } = await supabase.rpc("get_business_entitlements", {
+          p_business_id: ownedBusiness.business_id
+        });
+        if (!error && personalEntitlement?.plan_code) {
+          const ownPlan = String(personalEntitlement.plan_code).toLowerCase();
+          const ownLabel = ownPlan === "business" ? "Business/Enterprise" : ownPlan.charAt(0).toUpperCase()+ownPlan.slice(1);
+          personalPlanNote = "Your own business plan: " + ownLabel + ". This invitation does not change it.";
+        }
+      } catch (_) {}
+    }
 
     root.replaceChildren();
     root.classList.remove("tier-dashboard-active");
@@ -594,7 +608,7 @@
       background:"rgba(255,255,255,.12)",fontSize:"11px",fontWeight:"700",color:"#FFFFFF"
     });
     const accountNote = document.createElement("p");
-    accountNote.textContent = "This is the business owner's workspace. Your own YEMZY PAY account and subscription remain separate.";
+    accountNote.textContent = "This is the business owner's workspace. " + personalPlanNote;
     Object.assign(accountNote.style, {fontSize:"11px",lineHeight:"1.5",color:"#D7E2EF",marginTop:"10px"});
     header.append(eyebrow,title,description,workspaceLabel,accountNote);
     shell.appendChild(header);
