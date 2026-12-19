@@ -334,7 +334,7 @@ html[data-theme="dark"] body .chart-empty-icon{
   background:linear-gradient(145deg,#164638,#1D3C5C)!important;color:#8BE4BE!important;
 }
 html[data-theme="dark"] body .empty-ring{
-  background:conic-gradient(#30445D 0deg,#30445D 360deg);color:#F1F5F9!important;
+  background:conic-gradient(#30445D 0deg,#30445D 360deg)!important;color:#F1F5F9!important;
 }
 html[data-theme="dark"] body .empty-ring:before{background:#142238!important}
 html[data-theme="dark"] body .empty-ring small{color:#A9B8CA!important}
