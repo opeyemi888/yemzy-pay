@@ -110,7 +110,7 @@
     controls.style.marginTop = "8px";
 
     const roleSelect = document.createElement("select");
-    roleSelect.setAttribute("aria-label", "New role for " + (member.email || "team member"));
+    roleSelect.setAttribute("aria-label", "New role for " + (member.display_name || "team member"));
     option(roleSelect, "", "Change role…");
     state.roles.forEach(role => option(roleSelect, role.id, role.name + " · " + role.scope));
 
@@ -179,33 +179,63 @@
 
   function renderMembers(rows) {
     const host = el("teamMembersList");
+    const owner = rows.find(member => member.legacy_role === "owner");
+    const ownerCard = el("teamOwnerCard");
+    if (ownerCard) {
+      ownerCard.replaceChildren();
+      const mark = document.createElement("span");
+      mark.className = "team-owner-mark";
+      mark.textContent = "OWNER";
+      const name = document.createElement("strong");
+      name.textContent = owner && owner.profile_name ? owner.profile_name : "Business owner";
+      const detail = document.createElement("small");
+      detail.textContent = "Business owner · Full administrative authority";
+      ownerCard.append(mark, name, detail);
+    }
     host.replaceChildren();
-    if (!rows.length) {
+    const members = rows.filter(member => member.legacy_role !== "owner");
+    if (!members.length) {
       const empty = document.createElement("div");
       empty.className = "team-list-empty";
-      empty.textContent = "No team members were returned for this business.";
+      empty.textContent = "No approved team members yet. Create your first invitation above to build your team.";
       host.appendChild(empty);
       return;
     }
-    rows.forEach(member => {
-      const row = document.createElement("div");
-      row.className = "team-row";
+    members.forEach(member => {
+      const row = document.createElement("article");
+      row.className = "team-row team-member-card";
       const main = document.createElement("div");
       main.className = "team-row-main";
-      const name = document.createElement("strong");
-      name.textContent = member.email || "Business member";
+      const title = document.createElement("strong");
+      title.className = "team-member-display-name";
+      title.textContent = member.display_name || "Team member";
       const detail = document.createElement("small");
-      detail.textContent = [member.role_name || member.legacy_role || "Member", member.scope || "Business access"].join(" · ");
-      main.append(name, detail);
+      const roles = Array.isArray(member.role_names) && member.role_names.length
+        ? member.role_names.join(" · ")
+        : "Access role not assigned";
+      detail.textContent = roles;
+      const joined = document.createElement("small");
+      joined.className = "team-member-meta";
+      joined.textContent = "Approved member · Joined " + new Date(member.joined_at).toLocaleDateString();
+      main.append(title, detail, joined);
       row.appendChild(main);
+
+      if (state.isOwner) {
+        const rename = document.createElement("button");
+        rename.type = "button";
+        rename.className = "team-secondary";
+        rename.textContent = "Edit display name";
+        rename.addEventListener("click", () => renameMember(member));
+        row.appendChild(rename);
+      }
       renderRoleAssignmentControls(row, member);
       if (state.canManage && member.legacy_role !== "owner") {
         const actions = document.createElement("div");
         actions.className = "team-row-actions";
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.className = "team-secondary";
-        remove.textContent = "Remove";
+        remove.className = "team-danger";
+        remove.textContent = "Remove access";
         remove.addEventListener("click", () => removeMember(member));
         actions.appendChild(remove);
         row.appendChild(actions);
@@ -214,8 +244,28 @@
     });
   }
 
+  async function renameMember(member) {
+    const nextName = window.prompt("Set the name or position shown in your team workspace:", member.display_name || "");
+    if (nextName === null) return;
+    if (nextName.trim().length < 2 || nextName.trim().length > 80) {
+      return message("Display names must contain 2 to 80 characters.", "error");
+    }
+    try {
+      const { error } = await state.supabase.rpc("update_business_member_display_name", {
+        p_business_id: state.businessId,
+        p_user_id: member.user_id,
+        p_display_name: nextName.trim()
+      });
+      if (error) throw error;
+      message("Team display name updated.", "success");
+      await refresh();
+    } catch (error) {
+      message(error.message || "We couldn't update this display name.", "error");
+    }
+  }
+
   async function removeMember(member) {
-    const reason = window.prompt("Why are you removing " + (member.email || "this member") + "? Enter at least 8 characters for the audit record.");
+    const reason = window.prompt("Why are you removing " + (member.display_name || "this member") + "? Enter at least 8 characters for the audit record.");
     if (reason === null) return;
     if (reason.trim().length < 8) return message("Please enter a reason of at least 8 characters.", "error");
     if (!window.confirm("Remove this person from this business? Their access to this business will end.")) return;
@@ -248,9 +298,9 @@
       const main = document.createElement("div");
       main.className = "team-row-main";
       const email = document.createElement("strong");
-      email.textContent = invite.email;
+      email.textContent = invite.display_name || "Team invitation";
       const detail = document.createElement("small");
-      detail.textContent = (invite.role_name || "Role") + " · Expires " + new Date(invite.expires_at).toLocaleString();
+      detail.textContent = "Invitation sent to " + invite.email + " · " + (invite.role_name || "Role") + " · Expires " + new Date(invite.expires_at).toLocaleString();
       const status = document.createElement("span");
       status.className = "team-status " + String(invite.status || "").toLowerCase();
       status.textContent = invite.status || "unknown";
@@ -298,7 +348,7 @@
   async function refresh() {
     message("Refreshing team information…");
     const [teamResult, inviteResult, seatResult] = await Promise.all([
-      state.supabase.rpc("get_business_team", { p_business_id: state.businessId }),
+      state.supabase.rpc("get_business_team_workspace", { p_business_id: state.businessId }),
       state.supabase.rpc("get_business_invitations", { p_business_id: state.businessId }),
       state.supabase.rpc("get_business_team_seat_usage", { p_business_id: state.businessId })
     ]);
@@ -342,6 +392,8 @@
       return message("All team seats are in use. Remove a member or review your plan before inviting someone else.", "error");
     }
     const email = el("teamInviteEmail").value.trim().toLowerCase();
+    const displayName = el("teamInviteDisplayName").value.trim();
+    if (displayName.length < 2 || displayName.length > 80) return message("Enter a team display name between 2 and 80 characters.", "error");
     const role = state.roles.find(item => item.id === el("teamInviteRole").value);
     if (!role) return message("Choose a valid role for this invitation.", "error");
     const branchId = role.scope === "branch" ? el("teamInviteBranch").value || null : null;
@@ -358,7 +410,8 @@
         p_email: email,
         p_role_id: role.id,
         p_branch_id: branchId,
-        p_department_id: departmentId
+        p_department_id: departmentId,
+        p_display_name: displayName
       });
       if (error) throw error;
       const url = new URL("./team-invitation.html", window.location.href);
@@ -367,6 +420,7 @@
       el("teamInviteExpiry").textContent = "Expires: " + new Date(data.expires_at).toLocaleString();
       el("teamInviteLink").hidden = false;
       el("teamInviteEmail").value = "";
+      el("teamInviteDisplayName").value = "";
       message("Invitation created. Copy the private link and share it with the invited email address.", "success");
       await refresh();
     } catch (error) {
@@ -459,15 +513,15 @@
       state.roles = (options.roles || []).filter(role => state.canCreateCustomRoles || role.is_protected);
       state.branches = options.branches || [];
       state.departments = options.departments || [];
-      state.permissions = state.canCreateCustomRoles ? (options.permissions || []) : [];
+      state.permissions = state.canManageRoles ? (options.permissions || []) : [];
       renderRoles();
       renderScopes();
       renderPermissions();
       el("teamMembersPanel").hidden = false;
       el("teamInvitationsPanel").hidden = !state.canManage;
       el("teamInvitePanel").hidden = !state.canManage;
-      el("teamRolesPanel").hidden = !state.canManageRoles || !state.canCreateCustomRoles;
-      el("teamCustomRolesNotice").hidden = state.canCreateCustomRoles;
+      el("teamRolesPanel").hidden = !state.canManageRoles;
+      el("teamCustomRolesNotice").hidden = false;
       el("teamInviteRole").addEventListener("change", updateInviteScope);
       el("teamInviteForm").addEventListener("submit", createInvitation);
       el("teamCopyInvite").addEventListener("click", copyInvitation);
