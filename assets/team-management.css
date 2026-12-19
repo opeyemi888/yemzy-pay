@@ -77,7 +77,7 @@ html[data-theme="dark"] .team-plan-note{background:var(--yp-surface,#101E30);bor
 .team-owner-card strong{color:#142B4A;font-size:16px;font-weight:850}
 .team-owner-card small{color:#64748B;font-size:11px;line-height:1.5}
 .team-org-connector{width:2px;height:24px;background:#CBD8E4}
-.team-member-grid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.team-member-grid{position:relative;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;padding-top:18px}.team-member-grid:before{content:"";position:absolute;top:0;left:16.66%;right:16.66%;border-top:2px solid #CBD8E4}.team-member-card{position:relative}.team-member-card:before{content:"";position:absolute;top:-19px;left:50%;height:18px;border-left:2px solid #CBD8E4}
 .team-member-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;border:1px solid var(--settings-border);border-radius:14px;background:var(--settings-surface);box-shadow:0 3px 12px rgba(20,43,74,.035)}
 .team-member-card .team-row-main{display:grid;gap:5px}
 .team-member-display-name{color:var(--yp-heading,#142B4A);font-size:14px;font-weight:850}
@@ -89,7 +89,7 @@ html[data-theme="dark"] .team-owner-card{background:linear-gradient(145deg,#142D
 html[data-theme="dark"] .team-owner-card strong{color:#E5EDF6}
 html[data-theme="dark"] .team-owner-mark{background:#0F9D75;color:#fff}
 html[data-theme="dark"] .team-danger{background:#351E26;border-color:#63343E;color:#FFC6CC}
-@media(max-width:680px){.team-member-grid{grid-template-columns:1fr}.team-owner-card{padding:17px 14px}}
+@media(max-width:900px){.team-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-member-grid:before{left:25%;right:25%}}@media(max-width:680px){.team-member-grid{grid-template-columns:1fr;gap:14px;padding-top:0}.team-member-grid:before{display:none}.team-member-card:before{display:none}.team-owner-card{padding:17px 14px}}
 
 .team-role-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
 .team-role-card{display:grid;gap:6px;padding:13px;border:1px solid var(--settings-border);border-radius:12px;background:var(--settings-surface)}
