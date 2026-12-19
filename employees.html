@@ -636,6 +636,7 @@
       let currentSort = "newest";
       let advancedFiltersEnabled = false;
       let departmentDirectoryEnabled = false;
+      let canManageEmployeeRecords = false;
       let branchDirectoryEnabled = false;
       let directoryPlan = "";
       let visibleEmployeeCount = 5;
@@ -868,11 +869,19 @@
           advancedFiltersEnabled=false;
           departmentDirectoryEnabled=false;
           branchDirectoryEnabled=false;
+          canManageEmployeeRecords=false;
           advancedEmployeeFilters.hidden=true;
           return;
         }
-        const {data,error}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedBusiness.business_id});
+        const [entitlementResult,permissionResult]=await Promise.all([
+          supabase.rpc("get_business_entitlements",{p_business_id:selectedBusiness.business_id}),
+          supabase.rpc("get_my_business_permissions",{p_business_id:selectedBusiness.business_id})
+        ]);
+        const data=entitlementResult.data,error=entitlementResult.error;
         const features=data?.features||{};
+        const permissionKeys=new Set((permissionResult.data||[]).map(item=>item.permission_key));
+        canManageEmployeeRecords=selectedBusiness.member_role==="owner"||
+          (permissionKeys.has("employees.manage")&&permissionKeys.has("salary.manage")&&permissionKeys.has("salary.view"));
         directoryPlan=data?.plan_code||data?.plan?.code||"";
         departmentDirectoryEnabled=!error&&["professional","business"].includes(directoryPlan)&&features["business.departments"]?.enabled===true;
         branchDirectoryEnabled=departmentDirectoryEnabled&&directoryPlan==="business"&&features["business.branches"]?.enabled===true;
@@ -886,9 +895,10 @@
           employeeSort.value="newest";
           currentSort="newest";
         }
-        const bulkEnabled=selectedBusiness.member_role==="owner"&&advancedFiltersEnabled;
+        const bulkEnabled=canManageEmployeeRecords&&advancedFiltersEnabled;
         if(bulkTools)bulkTools.hidden=!bulkEnabled;
         if(error)console.warn("Employee plan entitlements could not be checked:",error);
+        if(permissionResult.error)console.warn("Employee permissions could not be checked:",permissionResult.error);
       }
       function csvEscape(value){
         const text=value===null||value===undefined?"":String(value);
@@ -901,10 +911,11 @@
         link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
       }
       async function exportEmployeesCsv(){
-        if(selectedBusiness?.member_role!=="owner")return;
+        if(!canManageEmployeeRecords)return;
         setBulkToolsMessage("Preparing employee export…");
         try{
-          const {data,error}=await supabase.rpc("list_employees_owner_with_schedule",{p_business_id:selectedBusiness.business_id});
+          const exportRpc=departmentDirectoryEnabled?"list_employee_directory":(selectedBusiness.member_role==="owner"?"list_employees_owner_with_schedule":"list_employees_safe");
+          const {data,error}=await supabase.rpc(exportRpc,{p_business_id:selectedBusiness.business_id,p_include_archived:false});
           if(error)throw error;
           const headers=["employee_id","full_name","email","phone","job_title","department","employment_type","salary_naira","pay_frequency","custom_interval_value","custom_interval_unit","start_date","status"];
           const rows=[headers,...(Array.isArray(data)?data:[]).map(x=>[x.id,x.full_name,x.email,x.phone,x.job_title,x.department,x.employment_type,x.salary_kobo==null?"":(Number(x.salary_kobo)/100).toFixed(2),x.pay_frequency,x.custom_interval_value,x.custom_interval_unit,x.start_date,x.status])];
@@ -931,7 +942,7 @@
         return rows;
       }
       async function importEmployeesCsv(file){
-        if(!file||selectedBusiness?.member_role!=="owner")return;
+        if(!file||!canManageEmployeeRecords)return;
         setBulkToolsMessage("Reading employee CSV…");
         try{
           const rows=parseCsv((await file.text()).replace(/^\uFEFF/,""));
@@ -1076,7 +1087,7 @@
 
         // Repair a missing or stale selection only after checking it against authorised businesses.
         localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusiness.business_id);
-        addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
+        addEmployeeButton.hidden = !canManageEmployeeRecords;
         archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
         showingArchived = false;
         renderBusinessContext();
@@ -1084,6 +1095,7 @@
         currentFilter = "all";
         updateFilterButtons();
         await refreshBulkToolsAccess();
+        addEmployeeButton.hidden = !canManageEmployeeRecords;
         await loadEmployees(selectedBusiness.business_id);
       }
 
@@ -1100,7 +1112,7 @@
         employeeSummaryRequestId++;
         updateStatistics();
         await refreshBulkToolsAccess();
-        addEmployeeButton.hidden = selectedBusiness.member_role !== "owner";
+        addEmployeeButton.hidden = !canManageEmployeeRecords;
         archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
         showingArchived = false;
         archivedEmployees = [];
@@ -1113,7 +1125,7 @@
       }
       window.goToDashboard = function () { auth.markInternalNavigation("dashboard.html"); window.location.href = "dashboard.html"; };
       window.goToAddEmployee = function () {
-        if (!selectedBusiness || selectedBusiness.member_role !== "owner") { showToast("Only business owners can add employees."); return; }
+        if (!selectedBusiness || !canManageEmployeeRecords) { showToast("Your role does not include employee registration."); return; }
         auth.markInternalNavigation("employee-add.html");
         window.location.href = "employee-add.html";
       };
