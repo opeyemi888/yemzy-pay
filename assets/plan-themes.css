@@ -213,3 +213,11 @@ html[data-auth-page="true"][data-plan="free"][data-theme="dark"] {
   --yp-line:#E2E8F0;--yp-accent:#142B4A;--yp-accent-strong:#10243D;
   --yp-accent-soft:#F1F5F9;--yp-focus:rgba(20,43,74,.14);
 }
+
+
+/* Keep Starter authentication surfaces light, matching the brightness of the other plans. */
+html[data-auth-page="true"][data-plan="starter"]:not([data-theme="dark"]) body .auth-section {
+  background:
+    radial-gradient(ellipse at 85% 12%,rgba(19,169,130,.10),transparent 34%),
+    linear-gradient(145deg,#F1FAF6 0%,#F8FCFA 55%,#EAF8F2 100%)!important;
+}
