@@ -138,7 +138,7 @@
   }
 
   async function openMoveDialog() {
-    if (!active || !selectedIds.size || !active.options.canManageEmployees) return;
+    if (!active || !selectedIds.size || !active.options.canMoveEmployees) return;
     const {options,structure}=active;
     const dialog=el("dialog","directory-dialog");
     const form=el("form","directory-dialog-form");
@@ -426,7 +426,7 @@
     const keys=cachedPermissionKeys;
     options.canManageDepartments=options.business.member_role==="owner"||keys.has("departments.manage");
     options.canManageBranches=options.business.member_role==="owner"||keys.has("branches.manage");
-    options.canManageEmployees=options.business.member_role==="owner"||keys.has("employees.manage");
+    options.canMoveEmployees=options.business.member_role==="owner"||keys.has("employees.move")||keys.has("employees.manage");
     container.replaceChildren();
     const params = new URLSearchParams(window.location.search);
     const departmentId = params.get("departmentId");
@@ -446,7 +446,7 @@
       );
       header.append(back,title,el("p","directory-page-count",matching.length+" employees"));
       container.append(header);
-      if(options.canManageEmployees && !options.archived) container.append(makeBulkBar());
+      if(options.canMoveEmployees && !options.archived) container.append(makeBulkBar());
       if(!matching.length) container.append(el("div","directory-empty","No employees in this department yet."));
       matching.sort((a,b)=>String(a.full_name||"").localeCompare(String(b.full_name||"")));
       matching.forEach(employee=>container.append(employeeRow(employee,options.archived)));
@@ -462,7 +462,7 @@
     toolbar.append(intro);
     if(options.canManageDepartments || (options.branchEnabled&&options.canManageBranches)) toolbar.append(makeManageButton());
     container.append(toolbar);
-    if(options.canManageEmployees && !options.archived) container.append(makeBulkBar());
+    if(options.canMoveEmployees && !options.archived) container.append(makeBulkBar());
     if(options.branchEnabled){
       const branches=(active.structure.branches||[]).filter(b=>b.status==="active"&&!b.archived_at);
       const byBranch=new Map(branches.map(b=>[b.id,[]]));
@@ -477,7 +477,7 @@
       departmentGroups(options.employees,null,active.structure,options.archived).forEach(group=>container.append(renderDepartmentFolder(group,options.archived)));
     }
     if(!options.employees.length) container.append(el("div","directory-empty","No employees match this view yet."));
-    if(selectedIds.size && !options.canManageEmployees)selectedIds.clear();
+    if(selectedIds.size && !options.canMoveEmployees)selectedIds.clear();
     updateBulkBar();
     bindLongPress(container);
   }
