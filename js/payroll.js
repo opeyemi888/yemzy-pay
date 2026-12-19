@@ -85,6 +85,19 @@
       business = businesses.find(item => item.business_id === savedId) || businesses[0];
       if (scopedKey && business?.business_id) localStorage.setItem(scopedKey, business.business_id);
 
+      if (business.member_role !== "owner") {
+        const { data: permissionRows, error: permissionError } = await client.rpc(
+          "get_my_business_permissions", { p_business_id: business.business_id }
+        );
+        if (permissionError) throw permissionError;
+        const permissionKeys = new Set((permissionRows || []).map(item => item.permission_key));
+        if (!permissionKeys.has("payroll.view")) {
+          showNotice("You don't have permission to view this payroll workspace. Contact your business owner if you need access.");
+          window.location.replace("dashboard.html?access=restricted");
+          return false;
+        }
+      }
+
       isSandboxPreview = false;
       if (business.verification_status !== "verified") {
         // Unverified Payroll access is allowed only when the Development backend
