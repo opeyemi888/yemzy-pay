@@ -63,3 +63,5 @@ details[open]>.directory-branch-summary .directory-folder-chevron,details[open]>
 [data-theme="dark"] .directory-dialog-control{background:#102238;border-color:#40556C;color:#E5EDF6}
 [data-theme="dark"] .directory-manage-button,[data-theme="dark"] .directory-action-secondary{background:#1B3049;border-color:#40556C;color:#E5EDF6}
 [data-theme="dark"] .directory-bulk-bar{background:#14372F;border-color:#276D57}
+
+.directory-dialog-form .directory-keep-current{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500}.directory-dialog-form .directory-keep-current input{width:17px;height:17px;accent-color:var(--emerald)}
