@@ -21,7 +21,7 @@
       ["Invited by", data.inviter_name],
       ["Invited email", data.invited_email],
       ["Team position", data.display_name || "Team member"],
-      ["Access role", data.role_name + " · " + data.scope],
+      ["Access role", data.role_name ? data.role_name + " · " + (data.scope || "business") : "Role assigned by the business owner after acceptance"],
       ["Expires", new Date(data.expires_at).toLocaleString()]
     ];
     rows.forEach(([label, value]) => {
