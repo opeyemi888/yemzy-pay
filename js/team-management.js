@@ -36,10 +36,6 @@
   }
 
   function renderRoles() {
-    const select = el("teamInviteRole");
-    select.replaceChildren();
-    option(select, "", "Choose a role");
-    state.roles.forEach(role => option(select, role.id, role.name + " · " + role.scope));
     const library = el("teamRoleLibrary");
     if (library) {
       library.replaceChildren();
