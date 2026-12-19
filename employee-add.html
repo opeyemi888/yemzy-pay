@@ -171,6 +171,7 @@
         <h2 class="card-heading" id="employmentHeading">Employment Information</h2>
         <div class="field"><label for="jobTitle">Job Title</label><input type="text" id="jobTitle" name="job_title" placeholder="e.g. Sales Associate" maxlength="120"></div>
         <div class="field"><label for="department">Department</label><input type="text" id="department" name="department" placeholder="e.g. Sales" maxlength="120"></div>
+        <div class="field" id="branchField" hidden><label for="branchSelect">Branch</label><select id="branchSelect" name="branch_id"><option value="">Unassigned branch</option></select><p class="field-hint">Choose the employee’s primary branch. Branch assignment is available on Business/Enterprise.</p></div>
         <div class="field"><div class="employment-type-row"><label for="employmentType">Employment Type<span class="required">*</span></label><select id="employmentType" name="employment_type" required><option value="full-time" selected>Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option></select></div><p class="field-error" id="employmentTypeError"></p></div>
         <div class="field"><label for="startDate">Employment Start Date</label><input type="date" id="startDate" name="start_date"><p class="field-hint">Optional. Leave blank if the start date is not yet available.</p></div>
     </section>
@@ -289,6 +290,8 @@
       const phone = document.getElementById("phone");
       const jobTitle = document.getElementById("jobTitle");
       const department = document.getElementById("department");
+      const branchField = document.getElementById("branchField");
+      const branchSelect = document.getElementById("branchSelect");
       const employmentType = document.getElementById("employmentType");
       const startDate = document.getElementById("startDate");
       const payFrequency = document.getElementById("payFrequency");
@@ -329,7 +332,7 @@
       function getSupabase() { if (supabase) return supabase; if (window.YemzyAuth && typeof window.YemzyAuth.getSupabaseClient === "function") { supabase = window.YemzyAuth.getSupabaseClient(); return supabase; } return null; }
       function lockUncertain() {
         lockedUncertain = true; isSubmitting = true; saveButton.disabled = true; saveButton.textContent = "Check Employees Page";
-        [businessSelect, fullName, email, phone, jobTitle, department, employmentType, startDate, payFrequency, customIntervalValue, customIntervalUnit, salaryAmount, paydayWeekday, paydayDayOfMonth, paydayMonthEnd, paydayTime, ...workingDayInputs].forEach((el) => { if (el) el.disabled = true; });
+        [businessSelect, fullName, email, phone, jobTitle, department, branchSelect, employmentType, startDate, payFrequency, customIntervalValue, customIntervalUnit, salaryAmount, paydayWeekday, paydayDayOfMonth, paydayMonthEnd, paydayTime, ...workingDayInputs].forEach((el) => { if (el) el.disabled = true; });
         showToast("We could not confirm if the employee was saved. Please check the Employees page before trying again. Do not submit again.");
       }
       async function initAuthAndBusinesses() {
@@ -371,9 +374,28 @@
         businessSelect.disabled = true;
         const hint = document.getElementById("businessHint");
         if (hint) hint.textContent = "This follows the business selected on your Dashboard.";
-        if (selectedRole !== "owner") {
-          setError(businessSelect, "businessError", "You can only add employees to a business you own. Switch to an owned business from the Dashboard.");
+        let canRegister = selectedRole === "owner";
+        if (!canRegister) {
+          const {data: permissions, error: permissionError} = await supabase.rpc("get_my_business_permissions",{p_business_id:selectedId});
+          if (permissionError) throw permissionError;
+          const keys = new Set((permissions||[]).map(item=>item.permission_key));
+          canRegister = keys.has("employees.manage") && keys.has("salary.manage") && keys.has("salary.view");
+        }
+        if (!canRegister) {
+          setError(businessSelect, "businessError", "Your business owner must grant you employee registration and salary permissions before you can add employees.");
           return;
+        }
+        const {data: entitlements,error: entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedId});
+        if (entitlementError) throw entitlementError;
+        const planCode=entitlements?.plan_code||entitlements?.plan?.code||"";
+        const branchEnabled=planCode==="business"&&entitlements?.features?.["business.branches"]?.enabled===true;
+        branchField.hidden=!branchEnabled;
+        branchSelect.disabled=!branchEnabled;
+        branchSelect.replaceChildren(new Option("Unassigned branch",""));
+        if(branchEnabled){
+          const {data: structure,error: structureError}=await supabase.rpc("get_business_structure",{p_business_id:selectedId});
+          if(structureError)throw structureError;
+          (structure?.branches||[]).filter(branch=>branch.status==="active"&&!branch.archived_at).forEach(branch=>branchSelect.add(new Option(branch.name,branch.id)));
         }
         saveButton.disabled = false;
       }
@@ -535,13 +557,14 @@
         saveButton.textContent = "Saving...";
         let uncertain = false;
         try {
-          const { data, error } = await supabase.rpc("create_employee_with_schedule", {
+          const { data, error } = await supabase.rpc("create_employee_with_structure", {
             p_business_id: businessSelect.value,
             p_full_name: fullName.value.trim(),
             p_email: email.value.trim() ? email.value.trim() : null,
             p_phone: phone.value.trim() ? phone.value.trim() : null,
             p_job_title: jobTitle.value.trim() ? jobTitle.value.trim() : null,
-            p_department: department.value.trim() ? department.value.trim() : null,
+            p_department_name: department.value.trim() ? department.value.trim() : null,
+            p_branch_id: branchSelect.value || null,
             p_employment_type: employmentType.value,
             p_salary_kobo: Number(salaryKoboBig),
             p_pay_frequency: selectedFrequency,
