@@ -2,7 +2,8 @@
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
 let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set();
-const can=key=>isOwner||permissionKeys.has(key);\nconst money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
+const can=key=>isOwner||permissionKeys.has(key);
+const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
 const parseKobo=v=>{const s=String(v).trim().replace(/,/g,"");if(!/^\d+(\.\d{1,2})?$/.test(s))throw new Error("Enter a valid amount.");const [a,b=""]=s.split(".");const n=BigInt(a)*100n+BigInt((b+"00").slice(0,2));if(n>9007199254740991n)throw new Error("Amount is too large.");return Number(n);};
 function error(m){$("detailError").textContent=m||"";}
