@@ -137,3 +137,15 @@ html[data-theme="dark"] body .info-banner.message-success p{color:#C4D4CB!import
 .business-tool-links .settings-secondary-action:hover{border-color:var(--settings-green);color:var(--settings-green)}
 html[data-theme="dark"] body .business-tool-links .settings-secondary-action{background:#142238;border-color:#344961;color:#E5EDF6}
 @media(max-width:600px){.business-tool-links{display:grid;grid-template-columns:1fr}.business-tool-links a{width:100%}}
+
+/* Team workspace navigation entry */
+.settings-team-link{padding:0;overflow:hidden}
+.team-settings-entry{display:flex;align-items:center;gap:14px;padding:18px 20px;color:inherit;text-decoration:none;transition:background .15s ease}
+.team-settings-entry:hover{background:var(--settings-surface-alt,#F4F7FA)}
+.team-settings-entry .section-summary-copy{flex:1;min-width:0}
+.team-settings-entry .section-summary-copy strong{display:block;color:var(--settings-navy);font-size:13px;font-weight:850}
+.team-settings-entry .section-summary-copy small{display:block;margin-top:5px;color:var(--settings-muted);font-size:11px;line-height:1.5}
+.team-settings-entry .detail-state{white-space:nowrap}
+.team-workspace-page{padding:16px}
+.team-workspace-page .team-content{display:grid}
+@media(max-width:600px){.team-settings-entry{padding:15px}.team-settings-entry .detail-state{display:none}}
