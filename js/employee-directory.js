@@ -1,0 +1,342 @@
+"use strict";
+(() => {
+  const selectedIds = new Set();
+  let active = null;
+  let renderSequence = 0;
+  let cachedBusinessId = null;
+  let cachedStructure = null;
+  let cachedPermissionKeys = new Set();
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const normal = value => String(value || "").trim().toLocaleLowerCase();
+  const initials = name => String(name || "Employee").trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("");
+  const escapeId = value => String(value || "");
+
+  function employeeRow(employee, archived) {
+    const row = el("div","directory-employee-row");
+    row.dataset.employeeId = employee.id;
+    const check = el("input","directory-employee-check");
+    check.type = "checkbox";
+    check.checked = selectedIds.has(employee.id);
+    check.setAttribute("aria-label","Select "+(employee.full_name || "employee"));
+    check.addEventListener("change",()=>toggleSelected(employee.id,check.checked));
+    const avatar = el("span","directory-employee-avatar",initials(employee.full_name));
+    const main = el("span","directory-employee-main");
+    const name = el("strong","directory-employee-name",employee.full_name || "Unnamed employee");
+    const meta = el("span","directory-employee-meta",[employee.job_title || "No job title",employee.status === "active" ? "Active" : "Inactive"].join(" · "));
+    main.append(name,meta);
+    if (employee.salary_kobo !== null && employee.salary_kobo !== undefined) {
+      const salary = el("span","directory-employee-salary",new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(Number(employee.salary_kobo)/100));
+      main.append(salary);
+    }
+    const open = el("a","directory-employee-open","View");
+    open.href = "employee-profile.html?id="+encodeURIComponent(employee.id)+(archived ? "&archived=1" : "");
+    open.setAttribute("aria-label","Open "+(employee.full_name || "employee")+" profile");
+    row.append(check,avatar,main,open);
+    return row;
+  }
+
+  function toggleSelected(id, checked) {
+    if (checked) selectedIds.add(id); else selectedIds.delete(id);
+    if (active) {
+      active.container.classList.toggle("directory-selection-mode",selectedIds.size>0);
+      if(selectedIds.size) active.container.querySelectorAll("details").forEach(folder=>{folder.open=true;});
+      updateBulkBar();
+    }
+  }
+
+  function updateBulkBar() {
+    if (!active) return;
+    const count = active.container.querySelector("[data-selected-count]");
+    const bar = active.container.querySelector(".directory-bulk-bar");
+    if (count) count.textContent = selectedIds.size+" selected";
+    if (bar) bar.hidden = selectedIds.size===0;
+    active.container.classList.toggle("directory-selection-mode",selectedIds.size>0);
+  }
+
+  function departmentGroups(employees, branchId, structure, archived) {
+    const allDepartments = (structure.departments || []).filter(d => (d.branch_id || null) === (branchId || null) && d.status !== "inactive");
+    const groups = new Map();
+    allDepartments.forEach(d => groups.set(d.id,{id:d.id,name:d.name,employees:[]}));
+    const unassigned = {id:"__unassigned__",name:"Unassigned department",employees:[]};
+    employees.forEach(employee => {
+      let group = employee.department_id ? groups.get(employee.department_id) : null;
+      if (!group && employee.department) {
+        group = [...groups.values()].find(g=>normal(g.name)===normal(employee.department));
+        if (!group) {
+          const key = "name:"+normal(employee.department);
+          if (!groups.has(key)) groups.set(key,{id:key,name:employee.department,employees:[]});
+          group = groups.get(key);
+        }
+      }
+      if (group) group.employees.push(employee); else unassigned.employees.push(employee);
+    });
+    const ordered = [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name));
+    if (unassigned.employees.length || ordered.length===0) ordered.push(unassigned);
+    return ordered;
+  }
+
+  function renderDepartmentFolder(group, archived) {
+    const details = el("details","directory-folder");
+    const summary = el("summary","directory-folder-summary");
+    const icon = el("span","directory-folder-icon","▰");
+    const info = el("span","directory-folder-info");
+    info.append(el("strong","directory-folder-name",group.name),el("span","directory-folder-count",group.employees.length+" employees"));
+    const chevron = el("span","directory-folder-chevron","›");
+    summary.append(icon,info,chevron);
+    const body = el("div","directory-folder-employees");
+    if (!group.employees.length) body.append(el("p","directory-folder-empty","No employees in this department yet."));
+    group.employees.forEach(employee=>body.append(employeeRow(employee,archived)));
+    details.append(summary,body);
+    return details;
+  }
+
+  function renderBranchFolder(branch, employees, structure, archived) {
+    const details = el("details","directory-branch-folder");
+    const summary = el("summary","directory-branch-summary");
+    const icon = el("span","directory-branch-icon","▦");
+    const info = el("span","directory-folder-info");
+    info.append(el("strong","directory-folder-name",branch ? branch.name : "Unassigned branch"),
+      el("span","directory-folder-count",employees.length+" employees"));
+    summary.append(icon,info,el("span","directory-folder-chevron","›"));
+    const body = el("div","directory-branch-body");
+    const groups = departmentGroups(employees,branch ? branch.id : null,structure,archived);
+    groups.forEach(group=>body.append(renderDepartmentFolder(group,archived)));
+    details.append(summary,body);
+    return details;
+  }
+
+  function makeBulkBar() {
+    const bar = el("div","directory-bulk-bar");
+    bar.hidden = true;
+    const count = el("strong","directory-bulk-count","0 selected");
+    const move = el("button","directory-action-primary","Move selected");
+    move.type="button";
+    move.addEventListener("click",openMoveDialog);
+    const clear = el("button","directory-action-secondary","Clear");
+    clear.type="button";
+    clear.addEventListener("click",()=>{selectedIds.clear();render(active.options);});
+    bar.append(count,move,clear);
+    bar.querySelector("strong").dataset.selectedCount="";
+    return bar;
+  }
+
+  function makeManageButton() {
+    const button=el("button","directory-manage-button","Manage departments"+(active.options.canManageBranches?" & branches":""));
+    button.type="button";
+    button.addEventListener("click",openManageDialog);
+    return button;
+  }
+
+  async function openMoveDialog() {
+    if (!active || !selectedIds.size) return;
+    const {options,structure}=active;
+    const dialog=el("dialog","directory-dialog");
+    const form=el("form","directory-dialog-form");
+    form.method="dialog";
+    form.append(el("h2","","Move employees"));
+    form.append(el("p","directory-dialog-hint",selectedIds.size+" employee(s) will be moved. Their existing employee records and payroll history will remain intact."));
+    let branchSelect=null;
+    if(options.branchEnabled){
+      const branchLabel=el("label","","Destination branch");
+      branchSelect=el("select","directory-dialog-control");
+      branchSelect.append(new Option("Keep each employee’s current branch","__keep__"));
+      branchSelect.append(new Option("Unassigned branch",""));
+      branchSelect.value="__keep__";
+      (structure.branches||[]).filter(b=>b.status==="active"&&!b.archived_at).forEach(b=>branchSelect.add(new Option(b.name,b.id)));
+      branchLabel.append(branchSelect);form.append(branchLabel);
+    }
+    const deptLabel=el("label","","Destination department");
+    const deptInput=el("input","directory-dialog-control");
+    deptInput.type="text";deptInput.maxLength=120;deptInput.placeholder="Type an existing or new department";
+    const selectedEmployees=options.employees.filter(employee=>selectedIds.has(employee.id));
+    const selectedDepartmentNames=[...new Set(selectedEmployees.map(employee=>normal(employee.department)))];
+    if(selectedEmployees.length&&selectedDepartmentNames.length===1)deptInput.value=selectedEmployees[0].department||"";
+    const datalist=el("datalist","");datalist.id="directory-departments-"+Math.random().toString(36).slice(2);
+    (structure.departments||[]).forEach(d=>datalist.append(new Option(d.name,d.name)));
+    deptInput.setAttribute("list",datalist.id);deptLabel.append(deptInput);form.append(deptLabel,datalist);
+    const error=el("p","directory-dialog-error","");
+    const actions=el("div","directory-dialog-actions");
+    const cancel=el("button","directory-action-secondary","Cancel");cancel.type="button";cancel.addEventListener("click",()=>dialog.close());
+    const submit=el("button","directory-action-primary","Move employees");submit.type="submit";
+    actions.append(cancel,submit);form.append(error,actions);dialog.append(form);document.body.append(dialog);
+    dialog.addEventListener("close",()=>dialog.remove());
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();submit.disabled=true;error.textContent="Moving employees…";
+      try{
+        const {data,error:rpcError}=await options.supabase.rpc("move_employees_to_group",{
+          p_business_id:options.business.business_id,
+          p_employee_ids:[...selectedIds],
+          p_department_name:deptInput.value.trim()||null,
+          p_branch_id:branchSelect?.value==="__keep__"?null:(branchSelect?.value||null),
+          p_keep_current_branch:!branchSelect||branchSelect.value==="__keep__"
+        });
+        if(rpcError)throw rpcError;
+        selectedIds.clear();cachedBusinessId=null;cachedStructure=null;dialog.close();
+        options.onToast?.((data?.moved_count||0)+" employees moved successfully.");
+        await options.onRefresh?.();
+      }catch(e){error.textContent=e.message||"Could not move the selected employees.";submit.disabled=false;}
+    });
+    dialog.showModal();
+  }
+
+  async function openManageDialog() {
+    if (!active) return;
+    const {options}=active;
+    const dialog=el("dialog","directory-dialog directory-manage-dialog");
+    const form=el("div","directory-dialog-form");
+    form.append(el("h2","","Manage business structure"));
+    form.append(el("p","directory-dialog-hint","Create, rename or archive the departments and branches used by employee registration."));
+    const branchEnabled=options.branchEnabled;
+    if(branchEnabled && options.canManageBranches){
+      const branchSection=el("section","directory-manage-section");
+      branchSection.append(el("h3","","Branches"));
+      const branchInput=el("input","directory-dialog-control");branchInput.placeholder="New branch name";branchInput.maxLength=120;
+      const addBranch=el("button","directory-action-primary","Create branch");addBranch.type="button";
+      addBranch.addEventListener("click",async()=>{
+        if(!branchInput.value.trim())return;
+        addBranch.disabled=true;
+        try{const {error}=await options.supabase.rpc("create_business_branch",{p_business_id:options.business.business_id,p_name:branchInput.value.trim(),p_branch_code:null,p_email:null,p_phone:null,p_address:null,p_city:null,p_state:null});if(error)throw error;options.onToast?.("Branch created.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
+        catch(e){options.onToast?.(e.message||"Could not create branch.");addBranch.disabled=false;}
+      });
+      branchSection.append(branchInput,addBranch);
+      (active.structure.branches||[]).filter(b=>!b.archived_at).forEach(branch=>{
+        const row=el("div","directory-manage-row");
+        row.append(el("span","",branch.name));
+        const rename=el("button","directory-action-secondary","Rename");rename.type="button";
+        rename.addEventListener("click",async()=>{
+          const name=window.prompt("New branch name",branch.name);if(!name||!name.trim())return;
+          try{const {error}=await options.supabase.rpc("rename_business_branch",{p_business_id:options.business.business_id,p_branch_id:branch.id,p_name:name.trim(),p_branch_code:branch.branch_code||null,p_email:branch.email||null,p_phone:branch.phone||null,p_address:branch.address||null,p_city:branch.city||null,p_state:branch.state||null});if(error)throw error;options.onToast?.("Branch renamed.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
+          catch(e){options.onToast?.(e.message||"Could not rename branch.");}
+        });
+        const archive=el("button","directory-action-danger","Archive");archive.type="button";
+        archive.addEventListener("click",async()=>{
+          if(!window.confirm("Archive "+branch.name+"? Employees will move to Unassigned branch; their records will remain."))return;
+          try{const {error}=await options.supabase.rpc("archive_business_branch",{p_business_id:options.business.business_id,p_branch_id:branch.id});if(error)throw error;options.onToast?.("Branch archived.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
+          catch(e){options.onToast?.(e.message||"Could not archive branch.");}
+        });
+        row.append(rename,archive);branchSection.append(row);
+      });
+      form.append(branchSection);
+    }
+    if(options.canManageDepartments){
+      const departmentSection=el("section","directory-manage-section");
+      departmentSection.append(el("h3","","Departments"));
+      const deptInput=el("input","directory-dialog-control");deptInput.placeholder="New department name";deptInput.maxLength=120;
+      let branchSelect=null;
+      if(branchEnabled){
+        branchSelect=el("select","directory-dialog-control");
+        branchSelect.append(new Option("Choose branch (or leave unassigned)",""));
+        (active.structure.branches||[]).filter(b=>b.status==="active"&&!b.archived_at).forEach(b=>branchSelect.add(new Option(b.name,b.id)));
+      }
+      const addDept=el("button","directory-action-primary","Create department");addDept.type="button";
+      addDept.addEventListener("click",async()=>{
+        if(!deptInput.value.trim())return;addDept.disabled=true;
+        try{const {error}=await options.supabase.rpc("create_business_department",{p_business_id:options.business.business_id,p_name:deptInput.value.trim(),p_branch_id:branchSelect?.value||null,p_description:null});if(error)throw error;options.onToast?.("Department created.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
+        catch(e){options.onToast?.(e.message||"Could not create department.");addDept.disabled=false;}
+      });
+      departmentSection.append(deptInput);if(branchSelect)departmentSection.append(branchSelect);departmentSection.append(addDept);
+      (active.structure.departments||[]).filter(d=>d.status!=="inactive").forEach(dept=>{
+        const row=el("div","directory-manage-row");
+        row.append(el("span","",dept.name+(dept.branch_id?" · branch-specific":"")));
+        const rename=el("button","directory-action-secondary","Rename");rename.type="button";
+        rename.addEventListener("click",async()=>{
+          const name=window.prompt("New department name",dept.name);if(!name||!name.trim())return;
+          try{const {error}=await options.supabase.rpc("rename_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id,p_name:name.trim(),p_description:dept.description||null});if(error)throw error;options.onToast?.("Department renamed.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
+          catch(e){options.onToast?.(e.message||"Could not rename department.");}
+        });
+        const archive=el("button","directory-action-danger","Archive");archive.type="button";
+        archive.addEventListener("click",async()=>{
+          if(!window.confirm("Archive "+dept.name+"? Employees will remain in the business under Unassigned department."))return;
+          try{const {error}=await options.supabase.rpc("archive_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});if(error)throw error;options.onToast?.("Department archived.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
+          catch(e){options.onToast?.(e.message||"Could not archive department.");}
+        });
+        row.append(rename,archive);departmentSection.append(row);
+      });
+      form.append(departmentSection);
+    }
+    const close=el("button","directory-action-secondary","Close");close.type="button";close.addEventListener("click",()=>dialog.close());
+    form.append(close);dialog.append(form);document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove());dialog.showModal();
+  }
+
+  async function render(options) {
+    if(active && active.options.business?.business_id!==options.business?.business_id) {
+      selectedIds.clear();cachedBusinessId=null;cachedStructure=null;cachedPermissionKeys=new Set();
+    }
+    active={options,container:options.container,structure:{branches:[],departments:[]}};
+    const sequence=++renderSequence;
+    const container=options.container;
+    container.classList.add("directory-mode");
+    container.replaceChildren(el("div","directory-loading","Loading department folders…"));
+    if(cachedBusinessId!==options.business.business_id||!cachedStructure){
+      const {data,error}=await options.supabase.rpc("get_business_structure",{p_business_id:options.business.business_id});
+      if(sequence!==renderSequence)return;
+      if(error){container.replaceChildren(el("div","directory-error",error.message||"Could not load the business structure."));return;}
+      const perms=await options.supabase.rpc("get_my_business_permissions",{p_business_id:options.business.business_id});
+      if(sequence!==renderSequence)return;
+      cachedBusinessId=options.business.business_id;
+      cachedStructure=data||{branches:[],departments:[]};
+      cachedPermissionKeys=new Set((perms.data||[]).map(x=>x.permission_key));
+    }
+    active.structure=cachedStructure;
+    const keys=cachedPermissionKeys;
+    options.canManageDepartments=options.business.member_role==="owner"||keys.has("departments.manage");
+    options.canManageBranches=options.business.member_role==="owner"||keys.has("branches.manage");
+    options.canManageEmployees=options.business.member_role==="owner"||keys.has("employees.manage");
+    container.replaceChildren();
+    const toolbar=el("div","directory-toolbar");
+    const intro=el("div","directory-toolbar-intro");
+    intro.append(el("strong","",options.branchEnabled?"Branches and departments":"Departments"),
+      el("span","",options.archived?"Archived employee records":"Employees are automatically organised into folders."));
+    toolbar.append(intro);
+    if(options.canManageDepartments || (options.branchEnabled&&options.canManageBranches)) toolbar.append(makeManageButton());
+    container.append(toolbar);
+    if(options.canManageEmployees && !options.archived) container.append(makeBulkBar());
+    if(options.branchEnabled){
+      const branches=(active.structure.branches||[]).filter(b=>b.status==="active"&&!b.archived_at);
+      const byBranch=new Map(branches.map(b=>[b.id,[]]));
+      const unassigned=[];
+      options.employees.forEach(employee=>{
+        if(employee.primary_branch_id && byBranch.has(employee.primary_branch_id))byBranch.get(employee.primary_branch_id).push(employee);
+        else unassigned.push(employee);
+      });
+      branches.forEach(branch=>container.append(renderBranchFolder(branch,byBranch.get(branch.id)||[],active.structure,options.archived)));
+      if(unassigned.length || branches.length===0) container.append(renderBranchFolder(null,unassigned,active.structure,options.archived));
+    }else{
+      departmentGroups(options.employees,null,active.structure,options.archived).forEach(group=>container.append(renderDepartmentFolder(group,options.archived)));
+    }
+    if(!options.employees.length) container.append(el("div","directory-empty","No employees match this view yet."));
+    if(selectedIds.size && !options.canManageEmployees)selectedIds.clear();
+    updateBulkBar();
+    bindLongPress(container);
+  }
+
+  function bindLongPress(container) {
+    let holdTimer=null,held=false;
+    container.querySelectorAll(".directory-employee-row").forEach(row=>{
+      row.addEventListener("pointerdown",event=>{
+        if(event.target.closest("input,a,button"))return;
+        held=false;
+        holdTimer=setTimeout(()=>{
+          held=true;
+          const id=row.dataset.employeeId;
+          if(id)toggleSelected(id,!selectedIds.has(id));
+        },480);
+      });
+      ["pointerup","pointerleave","pointercancel"].forEach(name=>row.addEventListener(name,()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;}));
+      row.addEventListener("click",event=>{
+        if(event.target.closest("input,a,button"))return;
+        if(held){event.preventDefault();held=false;return;}
+        if(selectedIds.size){event.preventDefault();toggleSelected(row.dataset.employeeId,!selectedIds.has(row.dataset.employeeId));}
+        else window.location.href="employee-profile.html?id="+encodeURIComponent(row.dataset.employeeId);
+      });
+    });
+  }
+
+  window.YemzyEmployeeDirectory={render,clearSelection:()=>{selectedIds.clear();}};
+})();
