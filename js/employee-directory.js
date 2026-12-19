@@ -173,9 +173,6 @@
     fields.append(deptLabel,datalist);
     const deptHelp=el("p","directory-dialog-hint","Leave the department name blank to move employees into Unassigned. Creating a new department, including a missing department folder at a destination branch, requires Manage departments permission.");
     fields.append(deptHelp);
-    const selectedEmployees=options.employees.filter(employee=>selectedIds.has(employee.id));
-    const selectedDepartmentNames=[...new Set(selectedEmployees.map(employee=>normal(employee.department)))];
-    if(selectedEmployees.length&&selectedDepartmentNames.length===1)deptInput.value=selectedEmployees[0].department||"";
     keepDepartment.addEventListener("change",()=>{deptInput.disabled=keepDepartment.checked;});
     function refreshDepartmentSuggestions(){
       datalist.replaceChildren();
