@@ -624,7 +624,13 @@
       href:"payroll.html",
       icon:"₦"
     });
-    if (has("business.view")) tasks.push({
+    if (has("payroll.prepare")) tasks.push({
+      title:"Prepare payroll",
+      detail:"Create and revise payroll drafts. Approval and payment actions require separate permissions.",
+      href:"create-payroll.html",
+      icon:"＋"
+    });
+    if (has("business.view") && has("employees.view")) tasks.push({
       title:"Business overview",
       detail:"View the business information your role is allowed to access.",
       href:"business-overview.html",
