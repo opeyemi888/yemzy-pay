@@ -480,7 +480,7 @@
       const option = document.createElement("button");
       option.type = "button";
       option.className = "business-option";
-      option.textContent = business.business_name;
+      option.textContent = business.business_name + (business.member_role === "owner" ? " · My business" : " · Member workspace");
       const isCurrent = business.business_id === selectedBusinessId;
       option.setAttribute("aria-current", String(isCurrent));
       option.disabled = isCurrent;
