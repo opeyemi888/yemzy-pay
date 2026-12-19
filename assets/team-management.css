@@ -101,3 +101,16 @@ html[data-theme="dark"] .team-role-card{background:var(--yp-surface,#101E30)}
 html[data-theme="dark"] .team-role-card strong{color:#E5EDF6}
 html[data-theme="dark"] .team-role-scope{background:#153A32;color:#8CE0C1}
 @media(max-width:540px){.team-role-library{grid-template-columns:1fr}}
+
+.team-invite-note{grid-column:1/-1;margin:0;padding:11px 13px;border:1px solid var(--settings-border);border-radius:10px;background:var(--settings-surface);color:var(--settings-muted);font-size:11px;line-height:1.5}
+.team-role-description textarea{width:100%;min-height:82px;padding:10px 11px;border:1px solid var(--settings-border);border-radius:9px;background:#F7F9FC;color:var(--settings-text);font:inherit;font-size:12px;resize:vertical}
+.team-role-description small{color:var(--settings-muted);font-size:10px;line-height:1.4}
+.team-role-assignment{display:grid;gap:8px}
+.team-role-assignment-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.team-role-assignment-editor[hidden]{display:none}
+.team-role-assignment-editor select{min-width:0;min-height:38px;padding:8px;border:1px solid var(--settings-border);border-radius:8px;background:var(--settings-surface);color:var(--settings-text);font-size:11px}
+.team-role-suggestions{display:grid;gap:6px;margin-top:5px}
+.team-role-suggestions>p{margin:0;color:var(--settings-muted);font-size:10px;font-weight:600}
+.team-role-suggestion{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid var(--settings-border);border-radius:8px;font-size:10px}
+.team-role-suggestion .team-secondary{min-height:30px;padding:6px 9px;white-space:nowrap}
+@media(max-width:620px){.team-role-assignment-editor{grid-template-columns:1fr}}
