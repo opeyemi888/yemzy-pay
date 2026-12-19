@@ -141,7 +141,9 @@
     if(options.branchEnabled){
       const branchLabel=el("label","","Destination branch");
       branchSelect=el("select","directory-dialog-control");
+      branchSelect.append(new Option("Keep each employee’s current branch","__keep__"));
       branchSelect.append(new Option("Unassigned branch",""));
+      branchSelect.value="__keep__";
       (structure.branches||[]).filter(b=>b.status==="active"&&!b.archived_at).forEach(b=>branchSelect.add(new Option(b.name,b.id)));
       branchLabel.append(branchSelect);form.append(branchLabel);
     }
@@ -164,7 +166,8 @@
           p_business_id:options.business.business_id,
           p_employee_ids:[...selectedIds],
           p_department_name:deptInput.value.trim()||null,
-          p_branch_id:branchSelect?.value||null
+          p_branch_id:branchSelect?.value==="__keep__"?null:(branchSelect?.value||null),
+          p_keep_current_branch:!branchSelect||branchSelect.value==="__keep__"
         });
         if(rpcError)throw rpcError;
         selectedIds.clear();dialog.close();
@@ -255,6 +258,7 @@
   }
 
   async function render(options) {
+    if(active && active.options.business?.business_id!==options.business?.business_id) selectedIds.clear();
     active={options,container:options.container,structure:{branches:[],departments:[]}};
     const sequence=++renderSequence;
     const container=options.container;
