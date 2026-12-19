@@ -726,7 +726,7 @@
       } else if (heading.includes("payroll")) {
         section.hidden = !has("payroll.view");
       } else if (heading.includes("business tools")) {
-        section.hidden = !has("reports.view") && !has("business.view");
+        section.hidden = true;
       } else if (heading.includes("administration")) {
         const settingsLink = section.querySelector('a[href="settings.html"]');
         if (settingsLink) settingsLink.hidden = true;
