@@ -28,7 +28,7 @@
     const avatar = el("span","directory-employee-avatar",initials(employee.full_name));
     const main = el("span","directory-employee-main");
     const name = el("strong","directory-employee-name",employee.full_name || "Unnamed employee");
-    const meta = el("span","directory-employee-meta",[employee.job_title || "No job title",employee.status === "active" ? "Active" : "Inactive"].join(" · "));
+    const meta = el("span","directory-employee-meta",[employee.job_title || "No job title",archived ? "Archived" : (employee.status === "active" ? "Active" : "Inactive")].join(" · "));
     main.append(name,meta);
     if (employee.salary_kobo !== null && employee.salary_kobo !== undefined) {
       const salary = el("span","directory-employee-salary",new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(Number(employee.salary_kobo)/100));
