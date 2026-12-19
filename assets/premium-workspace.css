@@ -91,14 +91,14 @@ html[data-plan="business"] body:not(.subscription-page) :is(input,select,textare
 html[data-plan="professional"] body:not(.subscription-page) :is(input,select,textarea):focus,
 html[data-plan="business"] body:not(.subscription-page) :is(input,select,textarea):focus {
   border-color:var(--premium-accent)!important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--premium-accent) 18%,transparent)!important;
+  box-shadow:0 0 0 3px rgba(22,127,181,.18)!important;
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary,.settings-primary-action,.team-primary,button.primary),
 html[data-plan="business"] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary,.settings-primary-action,.team-primary,button.primary) {
   background:var(--premium-accent-strong)!important;
   border-color:var(--premium-accent-strong)!important;
   color:#fff!important;
-  box-shadow:0 6px 16px color-mix(in srgb,var(--premium-accent) 18%,transparent);
+  box-shadow:0 6px 16px rgba(22,127,181,.16);
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(a,.text-link,.see-all):not(.btn):not(.nav-link):not(.side-link),
 html[data-plan="business"] body:not(.subscription-page) :is(a,.text-link,.see-all):not(.btn):not(.nav-link):not(.side-link) {
@@ -106,13 +106,13 @@ html[data-plan="business"] body:not(.subscription-page) :is(a,.text-link,.see-al
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(.topbar,.settings-header,.mobile-header,.top),
 html[data-plan="business"] body:not(.subscription-page) :is(.topbar,.settings-header,.mobile-header,.top) {
-  background:color-mix(in srgb,var(--premium-surface) 94%,transparent)!important;
+  background:var(--premium-surface)!important;
   border-color:var(--premium-line)!important;
   backdrop-filter:blur(16px);
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar,.side-menu),
 html[data-plan="business"] body:not(.subscription-page) :is(.sidebar,.side-menu) {
-  background:linear-gradient(180deg,var(--premium-nav),color-mix(in srgb,var(--premium-nav) 86%,var(--premium-accent)) 100%)!important;
+  background:linear-gradient(180deg,var(--premium-nav),#10243A)!important;
   border-color:color-mix(in srgb,var(--premium-accent) 22%,transparent)!important;
   color:#F7FAFD!important;
 }
@@ -120,7 +120,7 @@ html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar,.side-m
 html[data-plan="business"] body:not(.subscription-page) :is(.sidebar,.side-menu) :is(a,span,strong,small) { color:#EAF2F9; }
 html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar .nav-link.active,.sidebar .side-link.active,.side-menu .drawer-item.active),
 html[data-plan="business"] body:not(.subscription-page) :is(.sidebar .nav-link.active,.sidebar .side-link.active,.side-menu .drawer-item.active) {
-  background:color-mix(in srgb,var(--premium-accent) 24%,transparent)!important;
+  background:rgba(22,127,181,.22)!important;
   color:#fff!important;
   box-shadow:inset 3px 0 var(--premium-accent);
 }
@@ -285,7 +285,7 @@ html[data-plan="business"] body:not(.subscription-page) .payroll-app .page-conte
 /* Dedicated Business Tools, Approvals, Audit and Analytics workspaces. */
 html[data-plan="professional"] body:not(.subscription-page) .control-page,
 html[data-plan="business"] body:not(.subscription-page) .control-page {
-  width:min(100% - 40px,1480px);
+  width:calc(100% - 40px);
   max-width:1480px;
   margin:0 auto;
   padding:28px 0 64px;
