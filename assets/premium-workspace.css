@@ -113,7 +113,7 @@ html[data-plan="business"] body:not(.subscription-page) :is(.topbar,.settings-he
 html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar,.side-menu),
 html[data-plan="business"] body:not(.subscription-page) :is(.sidebar,.side-menu) {
   background:linear-gradient(180deg,var(--premium-nav),#10243A)!important;
-  border-color:color-mix(in srgb,var(--premium-accent) 22%,transparent)!important;
+  border-color:var(--premium-line)!important;
   color:#F7FAFD!important;
 }
 html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar,.side-menu) :is(a,span,strong,small),
@@ -568,4 +568,8 @@ html[data-plan="business"] body:not(.subscription-page) #workbookDialog .dialog-
 html[data-plan="professional"] body:not(.subscription-page) #workbookDialog .dialog-content h2,
 html[data-plan="business"] body:not(.subscription-page) #workbookDialog .dialog-content h2 {
   color:var(--premium-heading)!important;
+}
+
+html[data-plan="business"] body:not(.subscription-page) :is(.sidebar .nav-link.active,.sidebar .side-link.active,.side-menu .drawer-item.active) {
+  background:rgba(177,138,67,.22)!important;
 }
