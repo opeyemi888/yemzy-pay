@@ -45,6 +45,7 @@
     if (checked) selectedIds.add(id); else selectedIds.delete(id);
     if (active) {
       active.container.classList.toggle("directory-selection-mode",selectedIds.size>0);
+      if(selectedIds.size) active.container.querySelectorAll("details").forEach(folder=>{folder.open=true;});
       updateBulkBar();
     }
   }
