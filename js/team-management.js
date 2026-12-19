@@ -35,6 +35,186 @@
     return businesses.find(item => item.business_id === stored) || businesses[0] || null;
   }
 
+
+  function renderPermissions() {
+    const host = el("teamPermissionChoices");
+    if (!host) return;
+    host.replaceChildren();
+    if (!state.permissions.length) {
+      host.textContent = state.canManageRoles ? "No permissions are currently available." : "You do not have permission to design roles.";
+      return;
+    }
+    const groups = new Map();
+    state.permissions.forEach(item => {
+      const key = String(item.category || "other").toLowerCase();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    });
+    const labels = {
+      business: "Business overview & finances", employees: "Employee management",
+      workforce: "Employee management", salary: "Salary & compensation",
+      payroll: "Payroll operations", reports: "Reports & analytics",
+      settings: "Business settings", team: "Team administration",
+      roles: "Roles & permissions", organisation: "Business structure",
+      departments: "Departments", branches: "Branches", documents: "Documents"
+    };
+    groups.forEach((items, category) => {
+      const group = document.createElement("section");
+      group.className = "team-permission-group";
+      const heading = document.createElement("h4");
+      heading.textContent = labels[category] || category.replace(/[_-]/g, " ").replace(/^./, c => c.toUpperCase());
+      group.appendChild(heading);
+      items.forEach(permission => {
+        const label = document.createElement("label");
+        label.className = "team-permission-option";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.name = "teamPermission";
+        input.value = permission.permission_key;
+        const copy = document.createElement("span");
+        copy.textContent = permission.description || permission.permission_key;
+        label.append(input, copy);
+        group.appendChild(label);
+      });
+      host.appendChild(group);
+    });
+    const note = document.createElement("p");
+    note.className = "team-permission-note";
+    note.textContent = "Dashboard cards follow the underlying module permissions. No separate dashboard.view permission is currently available.";
+    host.appendChild(note);
+  }
+
+  function renderMembers(rows) {
+    const list = el("teamMembersList");
+    const ownerCard = el("teamOwnerCard");
+    list.replaceChildren();
+    const owner = rows.find(row => row.legacy_role === "owner");
+    if (owner) {
+      ownerCard.replaceChildren();
+      const mark = document.createElement("span"); mark.className = "team-owner-mark"; mark.textContent = "OWNER";
+      const name = document.createElement("strong"); name.textContent = owner.display_name || owner.profile_name || "Business owner";
+      const detail = document.createElement("small"); detail.textContent = "Business owner · Full administrative authority";
+      ownerCard.append(mark, name, detail);
+    }
+    const members = rows.filter(row => row.legacy_role !== "owner");
+    if (!members.length) {
+      const empty = document.createElement("p"); empty.className = "team-list-empty";
+      empty.textContent = "No approved team members yet. Create an invitation to begin building your team.";
+      list.appendChild(empty);
+      return;
+    }
+    members.forEach(member => {
+      const card = document.createElement("article"); card.className = "team-member-card";
+      const name = document.createElement("strong"); name.textContent = member.display_name || "Team member";
+      const roles = document.createElement("p"); roles.textContent = (member.role_names || []).length ? member.role_names.join(", ") : "Role not assigned";
+      const joined = document.createElement("small"); joined.textContent = member.joined_at ? "Joined " + new Date(member.joined_at).toLocaleDateString() : "Approved team member";
+      card.append(name, roles, joined);
+      if (state.canManageRoles) {
+        const assign = document.createElement("button");
+        assign.type = "button"; assign.className = "team-secondary";
+        assign.textContent = (member.role_names || []).length ? "Manage role" : "Assign role";
+        assign.addEventListener("click", () => openMemberRoleEditor(card, member));
+        card.appendChild(assign);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  function openMemberRoleEditor(card, member) {
+    const existing = card.querySelector(".team-member-role-editor");
+    if (existing) { existing.remove(); return; }
+    const form = document.createElement("form"); form.className = "team-member-role-editor";
+    const roleLabel = document.createElement("label"); roleLabel.textContent = "Available role";
+    const roleSelect = document.createElement("select"); roleSelect.required = true;
+    option(roleSelect, "", "Choose a role");
+    state.roles.forEach(role => option(roleSelect, role.id, role.name + " · " + role.scope));
+    const branchLabel = document.createElement("label"); branchLabel.textContent = "Branch scope";
+    const branchSelect = document.createElement("select"); option(branchSelect, "", "Choose a branch");
+    state.branches.forEach(branch => option(branchSelect, branch.id, branch.name));
+    const departmentLabel = document.createElement("label"); departmentLabel.textContent = "Department scope";
+    const departmentSelect = document.createElement("select"); option(departmentSelect, "", "Choose a department");
+    state.departments.forEach(department => option(departmentSelect, department.id, department.name));
+    const role = () => state.roles.find(item => item.id === roleSelect.value);
+    const updateScope = () => {
+      const selected = role();
+      branchLabel.hidden = !selected || selected.scope !== "branch";
+      departmentLabel.hidden = !selected || selected.scope !== "department";
+    };
+    roleSelect.addEventListener("change", updateScope);
+    const save = document.createElement("button"); save.type = "submit"; save.className = "team-primary"; save.textContent = "Save role";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "team-secondary"; cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => form.remove());
+    roleLabel.appendChild(roleSelect); branchLabel.appendChild(branchSelect); departmentLabel.appendChild(departmentSelect);
+    form.append(roleLabel, branchLabel, departmentLabel, save, cancel);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const selected = role();
+      if (!selected) return;
+      const branchId = selected.scope === "branch" ? branchSelect.value || null : null;
+      const departmentId = selected.scope === "department" ? departmentSelect.value || null : null;
+      if (selected.scope === "branch" && !branchId) return message("Choose the branch for this role.", "error");
+      if (selected.scope === "department" && !departmentId) return message("Choose the department for this role.", "error");
+      save.disabled = true; save.textContent = "Saving…";
+      try {
+        const { error } = await state.supabase.rpc("replace_business_member_role", {
+          p_business_id: state.businessId, p_user_id: member.user_id, p_role_id: selected.id,
+          p_branch_id: branchId, p_department_id: departmentId
+        });
+        if (error) throw error;
+        await refresh(); message("Team member role updated.", "success");
+      } catch (error) {
+        message(error.message || "We couldn't assign this role.", "error");
+        save.disabled = false; save.textContent = "Save role";
+      }
+    });
+    card.appendChild(form);
+  }
+
+  function renderInvitations(rows) {
+    const host = el("teamInvitationsList");
+    host.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement("p"); empty.className = "team-list-empty";
+      empty.textContent = "There are no invitations for this business yet.";
+      host.appendChild(empty); return;
+    }
+    rows.forEach(invite => {
+      const card = document.createElement("article"); card.className = "team-invitation-card";
+      const title = document.createElement("strong"); title.textContent = invite.display_name || "Team invitation";
+      const email = document.createElement("p"); email.textContent = invite.email || "";
+      const role = document.createElement("small"); role.textContent = invite.role_name ? invite.role_name : "Role assigned after acceptance";
+      const status = document.createElement("small"); status.textContent = "Status: " + (invite.status || "unknown");
+      card.append(title, email, role, status);
+      if (invite.expires_at) { const expiry = document.createElement("small"); expiry.textContent = "Expires " + new Date(invite.expires_at).toLocaleString(); card.appendChild(expiry); }
+      if (invite.status === "pending" && state.canManage) {
+        const revoke = document.createElement("button"); revoke.type = "button"; revoke.className = "team-danger";
+        revoke.textContent = "Revoke invitation"; revoke.addEventListener("click", () => revokeInvitation(invite.id));
+        card.appendChild(revoke);
+      }
+      host.appendChild(card);
+    });
+  }
+
+  function renderSeatSummary(data) {
+    const card = el("teamSeatCard");
+    if (!card) return;
+    const limit = data.seat_limit == null ? null : Number(data.seat_limit);
+    const used = Number(data.used_seats || 0);
+    state.seatLimit = Number.isFinite(limit) ? limit : null;
+    state.usedSeats = used;
+    card.hidden = false;
+    setText("teamSeatCount", state.seatLimit === null ? used + " seats used" : used + " / " + state.seatLimit + " seats");
+    setText("teamSeatAvailability", data.available_seats == null ? "No fixed limit" : Number(data.available_seats) + " available");
+    setText("teamSeatNote", Number(data.pending_invitation_count || 0) + " pending invitations reserve seats. Employees do not use team seats.");
+    const progress = el("teamSeatProgress");
+    if (progress) {
+      const percent = state.seatLimit ? Math.min(100, Math.round(used / state.seatLimit * 100)) : 0;
+      progress.style.width = percent + "%"; progress.setAttribute("aria-valuenow", String(percent));
+    }
+    const inviteButton = el("teamInviteSubmit");
+    if (inviteButton) inviteButton.disabled = state.seatLimit !== null && used >= state.seatLimit;
+  }
+
   function renderRoles() {
     const library = el("teamRoleLibrary");
     if (library) {
