@@ -20,18 +20,26 @@ function addMenuLinks(){
  }
 }
 function loadPremiumUiStyles(){
- const existing=document.querySelector('link[data-yp-premium-ui]');
- if(existing)return;
- const link=document.createElement("link");
- link.rel="stylesheet";
- link.href="./assets/plan-ui-polish.css";
- link.dataset.ypPremiumUi="1";
- document.head.appendChild(link);
+ const styles=[
+  ["polish","./assets/plan-ui-polish.css"],
+  ["workspace","./assets/premium-workspace.css"]
+ ];
+ styles.forEach(([name,href])=>{
+  if(document.querySelector('link[data-yp-premium-ui="'+name+'"]'))return;
+  const link=document.createElement("link");
+  link.rel="stylesheet";
+  link.href=href;
+  link.dataset.ypPremiumUi=name;
+  document.head.appendChild(link);
+ });
+}
+function loadPremiumStylesForActivePlan(){
+ const plan=document.documentElement.dataset.plan;
+ if(plan==="professional"||plan==="business")loadPremiumUiStyles();
 }
 async function init(){
- if(!document.body.classList.contains("subscription-page")&&!authPage)loadPremiumUiStyles();
  setPlan("free");
- if(authPage){try{const last=localStorage.getItem(LAST_USER_KEY);const hint=last&&localStorage.getItem(PLAN_HINT_KEY+last);if(allowed.has(hint))setPlan(hint);}catch(_){}return;}
+ if(authPage){try{const last=localStorage.getItem(LAST_USER_KEY);const hint=last&&localStorage.getItem(PLAN_HINT_KEY+last);if(allowed.has(hint))setPlan(hint);}catch(_){}loadPremiumStylesForActivePlan();return;}
  if(!window.YemzyAuth||typeof window.YemzyAuth.getSession!=="function")return;
  try{
   const session=await window.YemzyAuth.getSession();const user=session&&session.user;if(!user)return;activeUser=user.id;try{localStorage.setItem(LAST_USER_KEY,user.id);}catch(_){}
@@ -41,6 +49,7 @@ async function init(){
    const business=selectedBusiness(user.id,businesses);
    if(business){const {data,error:entError}=await client.rpc("get_business_entitlements",{p_business_id:business.business_id});if(!entError&&data){setPlan(String(data.plan_code||"free").toLowerCase(),true);document.documentElement.dataset.planSource="server";}}
   }
+  loadPremiumStylesForActivePlan();
   addMenuLinks();
   const drawer=document.getElementById("sideMenu");if(drawer)new MutationObserver(addMenuLinks).observe(drawer,{childList:true,subtree:true});
  }catch(error){console.warn("YEMZY PAY appearance: using safe Free appearance.",error);setPlan("free");}
