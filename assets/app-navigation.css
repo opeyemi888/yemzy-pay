@@ -4,18 +4,18 @@
 .yp-desktop-sidebar .yp-nav-brand{display:flex;align-items:center;gap:11px;padding:0 8px 30px;color:#fff}
 .yp-desktop-sidebar .yp-nav-logo{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;padding:4px;border-radius:11px;background:#fff}
 .yp-desktop-sidebar .yp-nav-logo img{width:100%;height:100%;object-fit:contain}
-.yp-desktop-sidebar .yp-nav-brand strong{display:block;color:#fff;font-size:16px;font-weight:800;letter-spacing:.01em}
-.yp-desktop-sidebar .yp-nav-brand small{display:block;margin-top:3px;color:#C5D2E1;font-size:10px}
+.yp-desktop-sidebar .yp-nav-brand strong{display:block;color:#142B4A;font-size:16px;font-weight:800;letter-spacing:.01em}
+.yp-desktop-sidebar .yp-nav-brand small{display:block;margin-top:3px;color:#64748B;font-size:10px}
 .yp-desktop-sidebar .yp-nav-list{display:grid;gap:7px}
-.yp-desktop-sidebar .yp-nav-link{width:100%;min-height:49px;display:flex;align-items:center;gap:13px;padding:0 13px;border:1px solid transparent;border-radius:11px;background:transparent;color:#D8E3EF;font-size:14px;font-weight:650;text-align:left;transition:background .18s ease,color .18s ease}
+.yp-desktop-sidebar .yp-nav-link{width:100%;min-height:49px;display:flex;align-items:center;gap:13px;padding:0 13px;border:1px solid transparent;border-radius:11px;background:transparent;color:#475569;font-size:14px;font-weight:650;text-align:left;transition:background .18s ease,color .18s ease}
 .yp-desktop-sidebar .yp-nav-link svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.yp-desktop-sidebar .yp-nav-link:hover{background:rgba(255,255,255,.09);color:#fff}
-.yp-desktop-sidebar .yp-nav-link.active{background:#0F9D75;border-color:rgba(126,240,192,.25);color:#fff;font-weight:800}
-.yp-desktop-sidebar .yp-nav-footer{margin-top:auto;padding:15px 9px 0;border-top:1px solid rgba(255,255,255,.15);color:#C5D2E1;font-size:11px;line-height:1.55}
-.yp-desktop-sidebar .yp-nav-footer strong{display:block;color:#fff;font-size:12px}
+.yp-desktop-sidebar .yp-nav-link:hover{background:#F1F5F9;color:#142B4A}
+.yp-desktop-sidebar .yp-nav-link.active{background:#E5F6EF;border-color:#A7E8CE;color:#087653;font-weight:800}
+.yp-desktop-sidebar .yp-nav-footer{margin-top:auto;padding:15px 9px 0;border-top:1px solid #E2E8F0;color:#64748B;font-size:11px;line-height:1.55}
+.yp-desktop-sidebar .yp-nav-footer strong{display:block;color:#142B4A;font-size:12px}
 @media(min-width:768px){
   body.yp-has-sidebar{padding-bottom:0!important}
-  .yp-desktop-sidebar{position:fixed;z-index:35;inset:0 auto 0 0;width:244px;display:flex;flex-direction:column;padding:24px 15px 18px;background:linear-gradient(160deg,#102746 0%,#142B4A 56%,#0D213C 100%);color:#fff;box-shadow:8px 0 26px rgba(12,31,53,.08)}
+  .yp-desktop-sidebar{position:fixed;z-index:35;inset:0 auto 0 0;width:244px;display:flex;flex-direction:column;padding:24px 15px 18px;background:linear-gradient(160deg,#102746 0%,#142B4A 56%,#0D213C 100%);color:#263445;box-shadow:8px 0 26px rgba(12,31,53,.06)}
   #dashboard.app{width:calc(100% - 244px);max-width:none;min-height:100vh;margin:0 0 0 244px;padding:28px clamp(24px,3vw,52px) 36px}
   body.yp-has-sidebar .settings-page{width:calc(100% - 292px);max-width:1500px;margin:0 24px 0 268px;padding-top:30px}
   body.yp-has-sidebar .bottom-nav{display:none!important}
