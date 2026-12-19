@@ -454,3 +454,67 @@ html[data-plan="business"] body:not(.subscription-page) .toolbar {
   html[data-plan="professional"] body:not(.subscription-page) .control-panel,
   html[data-plan="business"] body:not(.subscription-page) .control-panel { padding:15px; }
 }
+
+
+/* Business Overview metric tiles and state cards. */
+html[data-plan="professional"] body:not(.subscription-page) :is(.metric,.state-card),
+html[data-plan="business"] body:not(.subscription-page) :is(.metric,.state-card) {
+  background:var(--premium-surface)!important;
+  border:1px solid var(--premium-line)!important;
+  border-radius:16px!important;
+  box-shadow:var(--premium-shadow)!important;
+  color:var(--premium-ink)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) .metric-top,
+html[data-plan="business"] body:not(.subscription-page) .metric-top {
+  color:var(--premium-muted);
+}
+html[data-plan="professional"] body:not(.subscription-page) .metric-icon,
+html[data-plan="business"] body:not(.subscription-page) .metric-icon {
+  background:var(--premium-accent-soft)!important;
+  color:var(--premium-accent-strong)!important;
+}
+/* Keep the spreadsheet workspace's command bar intentionally dark and high-contrast. */
+html[data-plan="professional"] body:not(.subscription-page) #app .topbar,
+html[data-plan="business"] body:not(.subscription-page) #app .topbar {
+  background:var(--premium-nav)!important;
+  color:#fff!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app .topbar :is(a,button,.brand,.business),
+html[data-plan="business"] body:not(.subscription-page) #app .topbar :is(a,button,.brand,.business) {
+  color:#fff!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app .ribbon,
+html[data-plan="business"] body:not(.subscription-page) #app .ribbon {
+  background:var(--premium-surface-alt)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app .ribbon button.primary {
+  background:var(--premium-accent-strong)!important;border-color:var(--premium-accent-strong)!important;color:#fff!important;
+}
+html[data-plan="business"] body:not(.subscription-page) #app .ribbon button.primary {
+  background:var(--premium-accent-strong)!important;border-color:var(--premium-accent-strong)!important;color:#fff!important;
+}
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #app,
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app,
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #app #gridShell,
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app #gridShell {
+  background:var(--premium-page)!important;color:var(--premium-ink)!important;
+}
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #app .ribbon button,
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app .ribbon button,
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #app #sheetName,
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app #sheetName,
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #app #formulaInput,
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app #formulaInput {
+  background:var(--premium-surface)!important;color:var(--premium-ink)!important;border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #app table,
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app table {
+  background:var(--premium-surface)!important;color:var(--premium-ink)!important;
+}
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #app thead th,
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app thead th {
+  background:var(--premium-surface-alt)!important;color:var(--premium-heading)!important;border-color:var(--premium-line)!important;
+}
