@@ -161,7 +161,7 @@
     const isVerified = selected.verification_status === "verified";
     elements.verificationNotice.hidden = isVerified;
     if (!isVerified && noticeText) {
-      noticeText.textContent = "You can prepare and revise payroll drafts while verification is pending. Verify your business before submitting for approval or releasing payroll.";
+      noticeText.textContent = "Complete business verification to unlock Payroll. Your dashboard and employee records remain available while verification is pending.";
     }
     updatePayrollAccess();
   }
