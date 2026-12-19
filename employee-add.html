@@ -326,6 +326,8 @@
       let isSubmitting = false;
       let lockedUncertain = false;
       let isAuthed = false;
+      let canManageSalary = false;
+      let canViewEmployees = false;
       function showToast(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove("show"), 5000); }
       function setError(input, errorId, message) { const error = document.getElementById(errorId); if (!error) return; input.setAttribute("aria-invalid", "true"); error.textContent = message; error.classList.add("visible"); }
       function clearError(input, errorId) { const error = document.getElementById(errorId); if (!error) return; input.removeAttribute("aria-invalid"); error.textContent = ""; error.classList.remove("visible"); }
@@ -375,15 +377,35 @@
         const hint = document.getElementById("businessHint");
         if (hint) hint.textContent = "This follows the business selected on your Dashboard.";
         let canRegister = selectedRole === "owner";
+        canManageSalary = selectedRole === "owner";
+        canViewEmployees = selectedRole === "owner";
+        let permissionKeys = new Set();
         if (!canRegister) {
           const {data: permissions, error: permissionError} = await supabase.rpc("get_my_business_permissions",{p_business_id:selectedId});
           if (permissionError) throw permissionError;
-          const keys = new Set((permissions||[]).map(item=>item.permission_key));
-          canRegister = keys.has("employees.manage") && keys.has("salary.manage") && keys.has("salary.view");
+          permissionKeys = new Set((permissions||[]).map(item=>item.permission_key));
+          canRegister = permissionKeys.has("employees.create") || permissionKeys.has("employees.manage");
+          canManageSalary = permissionKeys.has("salary.manage") || permissionKeys.has("employees.manage");
+          canViewEmployees = permissionKeys.has("employees.view") || permissionKeys.has("employees.manage");
         }
         if (!canRegister) {
-          setError(businessSelect, "businessError", "Your business owner must grant you employee registration and salary permissions before you can add employees.");
+          setError(businessSelect, "businessError", "Your business owner must grant you employee registration permission before you can add employees.");
           return;
+        }
+        if (!canManageSalary) {
+          salaryAmount.value = "0";
+          payFrequency.value = "monthly";
+          paydayTime.value = "09:00";
+          paydayMonthEnd.checked = true;
+          [payFrequency.closest(".field"), customIntervalGroup, workingDaysGroup, paydayWeekdayGroup,
+            paydayMonthGroup, customAnchorHint, paydayTime.closest(".field"), salaryAmount.closest(".field")]
+            .filter(Boolean).forEach(field => { field.hidden = true; });
+          const salaryNotice = document.createElement("p");
+          salaryNotice.className = "field-hint";
+          salaryNotice.textContent = "Salary and pay schedule details are restricted to members with salary permissions. The owner can add them later.";
+          const salaryCard = salaryAmount.closest(".form-card");
+          if (salaryCard) salaryCard.appendChild(salaryNotice);
+          addBankButton.hidden = true;
         }
         const {data: entitlements,error: entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedId});
         if (entitlementError) throw entitlementError;
@@ -473,32 +495,39 @@
         if (!nameValue) { setError(fullName, "fullNameError", "Please enter the employee's full name."); valid = false; }
         if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) { setError(email, "emailError", "Please enter a valid email address."); valid = false; }
         if (!["full-time", "part-time", "contract"].includes(employmentType.value)) { setError(employmentType, "employmentTypeError", "Please select a valid employment type."); valid = false; }
-        if (!["daily", "weekly", "monthly", "quarterly", "custom"].includes(payFrequency.value)) { setError(payFrequency, "payFrequencyError", "Please select a valid salary frequency."); valid = false; }
-        if (payFrequency.value === "custom" && !validateCustomInterval()) valid = false;
-        const selectedDays = workingDayInputs.filter(input => input.checked).map(input => Number(input.value));
-        if (payFrequency.value === "daily" && selectedDays.length === 0) {
-          const error = document.getElementById("workingDaysError");
-          error.textContent = "Select at least one working day.";
-          error.classList.add("visible");
-          valid = false;
-        }
-        if (payFrequency.value === "weekly" && !paydayWeekday.value) {
-          setError(paydayWeekday, "paydayWeekdayError", "Choose the employee's weekly payday.");
-          valid = false;
-        }
-        if (["monthly","quarterly"].includes(payFrequency.value) && !paydayMonthEnd.checked) {
-          const day = Number(paydayDayOfMonth.value);
-          if (!Number.isInteger(day) || day < 1 || day > 31) {
-            setError(paydayDayOfMonth, "paydayMonthError", "Choose a date between 1 and 31.");
+        if (canManageSalary) {
+          if (!["daily", "weekly", "monthly", "quarterly", "custom"].includes(payFrequency.value)) { setError(payFrequency, "payFrequencyError", "Please select a valid salary frequency."); valid = false; }
+          if (payFrequency.value === "custom" && !validateCustomInterval()) valid = false;
+          const selectedDays = workingDayInputs.filter(input => input.checked).map(input => Number(input.value));
+          if (payFrequency.value === "daily" && selectedDays.length === 0) {
+            const error = document.getElementById("workingDaysError");
+            error.textContent = "Select at least one working day.";
+            error.classList.add("visible");
             valid = false;
           }
+          if (payFrequency.value === "weekly" && !paydayWeekday.value) {
+            setError(paydayWeekday, "paydayWeekdayError", "Choose the employee's weekly payday.");
+            valid = false;
+          }
+          if (["monthly","quarterly"].includes(payFrequency.value) && !paydayMonthEnd.checked) {
+            const day = Number(paydayDayOfMonth.value);
+            if (!Number.isInteger(day) || day < 1 || day > 31) {
+              setError(paydayDayOfMonth, "paydayMonthError", "Choose a date between 1 and 31.");
+              valid = false;
+            }
+          }
+          if (!paydayTime.value) {
+            setError(paydayTime, "paydayTimeError", "Choose an expected payment time.");
+            valid = false;
+          }
+          if (!salaryValue) { setError(salaryAmount, "salaryError", "Please enter the employee's salary amount."); valid = false; }
+          else if (parseSalaryToKobo(salaryValue) === null) { setError(salaryAmount, "salaryError", "Enter a valid salary amount. Maximum two decimal places."); valid = false; }
+        } else {
+          salaryAmount.value = "0";
+          payFrequency.value = "monthly";
+          paydayTime.value = "09:00";
+          paydayMonthEnd.checked = true;
         }
-        if (!paydayTime.value) {
-          setError(paydayTime, "paydayTimeError", "Choose an expected payment time.");
-          valid = false;
-        }
-        if (!salaryValue) { setError(salaryAmount, "salaryError", "Please enter the employee's salary amount."); valid = false; }
-        else if (parseSalaryToKobo(salaryValue) === null) { setError(salaryAmount, "salaryError", "Enter a valid salary amount. Maximum two decimal places."); valid = false; }
         return valid;
       }
       function formatSalaryInput() {
@@ -538,19 +567,19 @@
       }));
       customIntervalUnit.addEventListener("change", () => { clearError(customIntervalValue, "customIntervalError"); updateCustomIntervalLimits(); });
       customIntervalValue.addEventListener("input", () => clearError(customIntervalValue, "customIntervalError"));
-      cancelButton.addEventListener("click", () => { auth.markInternalNavigation("employees.html"); window.location.href = "employees.html"; });
+      cancelButton.addEventListener("click", () => { const target = canViewEmployees ? "employees.html" : "dashboard.html"; auth.markInternalNavigation(target); window.location.href = target; });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (isSubmitting || lockedUncertain) { if (lockedUncertain) showToast("Please check the Employees page before trying again. Do not submit again."); return; }
         if (!validateForm()) { const firstInvalid = form.querySelector('[aria-invalid="true"]'); if (firstInvalid) firstInvalid.focus(); return; }
         supabase = getSupabase();
         if (!supabase || !isAuthed) { showToast("Please log in again to add an employee."); return; }
-        const salaryKoboBig = parseSalaryToKobo(salaryAmount.value.trim());
+        const salaryKoboBig = canManageSalary ? parseSalaryToKobo(salaryAmount.value.trim()) : 0n;
         if (salaryKoboBig === null) { setError(salaryAmount, "salaryError", "Enter a valid salary amount."); return; }
         if (salaryKoboBig > 9007199254740991n) { setError(salaryAmount, "salaryError", "Salary is too large."); return; }
-        const selectedFrequency = payFrequency.value;
-        const customValue = selectedFrequency === "custom" ? Number(customIntervalValue.value) : null;
-        const customUnit = selectedFrequency === "custom" ? customIntervalUnit.value : null;
+        const selectedFrequency = canManageSalary ? payFrequency.value : "monthly";
+        const customValue = canManageSalary && selectedFrequency === "custom" ? Number(customIntervalValue.value) : null;
+        const customUnit = canManageSalary && selectedFrequency === "custom" ? customIntervalUnit.value : null;
         isSubmitting = true;
         saveButton.disabled = true;
         const originalSaveText = saveButton.textContent;
@@ -571,11 +600,11 @@
             p_custom_interval_value: customValue,
             p_custom_interval_unit: customUnit,
             p_start_date: startDate.value ? startDate.value : null,
-            p_payday_weekday: selectedFrequency === "weekly" ? Number(paydayWeekday.value) : null,
-            p_payday_day_of_month: ["monthly","quarterly"].includes(selectedFrequency) && !paydayMonthEnd.checked ? Number(paydayDayOfMonth.value) : null,
-            p_payday_month_end: ["monthly","quarterly"].includes(selectedFrequency) ? paydayMonthEnd.checked : false,
-            p_working_days: workingDayInputs.filter(input => input.checked).map(input => Number(input.value)).length ? workingDayInputs.filter(input => input.checked).map(input => Number(input.value)) : [1,2,3,4,5],
-            p_payday_time: paydayTime.value,
+            p_payday_weekday: canManageSalary && selectedFrequency === "weekly" ? Number(paydayWeekday.value) : null,
+            p_payday_day_of_month: canManageSalary && ["monthly","quarterly"].includes(selectedFrequency) && !paydayMonthEnd.checked ? Number(paydayDayOfMonth.value) : null,
+            p_payday_month_end: canManageSalary && ["monthly","quarterly"].includes(selectedFrequency) ? paydayMonthEnd.checked : true,
+            p_working_days: canManageSalary && workingDayInputs.filter(input => input.checked).length ? workingDayInputs.filter(input => input.checked).map(input => Number(input.value)) : [1,2,3,4,5],
+            p_payday_time: canManageSalary ? paydayTime.value : "09:00",
             p_payday_timezone: "Africa/Lagos"
           });
           if (error) { showToast(friendlyRpcError(error)); return; }
@@ -602,7 +631,7 @@
         auth.markInternalNavigation("employee-profile.html");
         window.location.href = "employee-profile.html?id=" + encodeURIComponent(createdEmployeeId) + "#bankPanel";
       });
-      laterButton.addEventListener("click", () => { auth.markInternalNavigation("employees.html"); window.location.href = "employees.html"; });
+      laterButton.addEventListener("click", () => { const target = canViewEmployees ? "employees.html" : "dashboard.html"; auth.markInternalNavigation(target); window.location.href = target; });
       updateFrequencyInterface();
       initAuthAndBusinesses();
     })();
