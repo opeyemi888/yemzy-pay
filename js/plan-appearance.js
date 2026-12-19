@@ -4,7 +4,7 @@
   const FOUNDER = "f8c089b9-dfdc-4c85-a4fb-13cbfca621c1";
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
   const LAST_USER_KEY = "yemzy_pay_last_user_id";
-  const authPage = /\\/(login|register|forgot-password|reset-password)\\.html$/.test(location.pathname);
+  const authPage = /\/(login|register|forgot-password|reset-password)\.html$/.test(location.pathname);
   const allowed = new Set(["free", "starter", "professional", "business"]);
   let activeUser = null;
 
