@@ -221,3 +221,14 @@ html[data-auth-page="true"][data-plan="starter"] body:has(.auth-section) .auth-s
     radial-gradient(ellipse at 88% 8%, rgba(19,169,130,.09), transparent 36%),
     linear-gradient(145deg, #EAF7F0 0%, #F5FBF7 52%, #E6F4EC 100%) !important;
 }
+
+/* Starter authentication dark mode: override the light-only hero surface and
+   keep the header navigation readable against the dark plan palette. */
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body:has(.auth-section) .auth-section {
+  background:
+    radial-gradient(ellipse at 88% 8%, rgba(98,224,181,.12), transparent 36%),
+    linear-gradient(145deg, #071C17 0%, #0D2921 52%, #102F25 100%) !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .nav-login {
+  color: var(--yp-heading) !important;
+}
