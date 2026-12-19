@@ -656,12 +656,6 @@
       href:"workforce-analytics.html",
       icon:"▤"
     });
-    if (has("settings.manage")) tasks.push({
-      title:"Business settings",
-      detail:"Manage the settings explicitly assigned to your role.",
-      href:"settings.html",
-      icon:"⚙"
-    });
     if (has("team.view") || has("team.manage") || has("roles.manage")) tasks.push({
       title:"Team & permissions",
       detail:"Open team administration within your granted permissions.",
@@ -735,8 +729,8 @@
         section.hidden = !has("reports.view") && !has("business.view");
       } else if (heading.includes("administration")) {
         const settingsLink = section.querySelector('a[href="settings.html"]');
-        if (settingsLink) settingsLink.hidden = !has("settings.manage");
-        section.hidden = !has("settings.manage") && !has("team.view") && !has("team.manage") && !has("roles.manage");
+        if (settingsLink) settingsLink.hidden = true;
+        section.hidden = !has("team.view") && !has("team.manage") && !has("roles.manage");
         if (has("team.view") || has("team.manage") || has("roles.manage")) {
           let teamLink = section.querySelector('a[href="team-management.html"]');
           if (!teamLink) {
