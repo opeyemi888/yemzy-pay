@@ -352,6 +352,10 @@
       state.roles = (options.roles || []).filter(role => state.canCreateCustomRoles || role.is_protected);
       state.branches = options.branches || [];
       state.departments = options.departments || [];
+      const branchScopeOption = el("teamRoleScope").querySelector('option[value="branch"]');
+      const departmentScopeOption = el("teamRoleScope").querySelector('option[value="department"]');
+      if (branchScopeOption) branchScopeOption.disabled = state.branches.length === 0;
+      if (departmentScopeOption) departmentScopeOption.disabled = state.departments.length === 0;
       state.permissions = state.canManageRoles ? (options.permissions || []) : [];
       renderRoles();
             renderPermissions();
