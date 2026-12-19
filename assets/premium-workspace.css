@@ -1,0 +1,282 @@
+/* YEMZY PAY — Premium workspace redesign layer.
+   Professional and Business/Enterprise only. Presentation layer; no entitlement or data logic. */
+html[data-plan="professional"] {
+  --premium-accent:#167FB5;
+  --premium-accent-strong:#0B5F91;
+  --premium-accent-soft:#E5F3FB;
+  --premium-page:#F2F6FB;
+  --premium-surface:#FFFFFF;
+  --premium-surface-alt:#F7FAFD;
+  --premium-ink:#24364B;
+  --premium-heading:#102B49;
+  --premium-muted:#5E7187;
+  --premium-line:#DCE6F0;
+  --premium-shadow:0 12px 34px rgba(18,49,79,.075);
+  --premium-nav:#102B49;
+}
+html[data-plan="professional"][data-theme="dark"] {
+  --premium-accent:#62C8F2;
+  --premium-accent-strong:#2496C8;
+  --premium-accent-soft:#153B55;
+  --premium-page:#071525;
+  --premium-surface:#0E2034;
+  --premium-surface-alt:#132A43;
+  --premium-ink:#DCE8F4;
+  --premium-heading:#F3F8FD;
+  --premium-muted:#A8B9CB;
+  --premium-line:#29435D;
+  --premium-shadow:0 16px 40px rgba(0,0,0,.25);
+  --premium-nav:#06182B;
+}
+html[data-plan="business"] {
+  --premium-accent:#B18A43;
+  --premium-accent-strong:#8C682C;
+  --premium-accent-soft:#F3ECDD;
+  --premium-page:#F3F2EE;
+  --premium-surface:#FFFFFF;
+  --premium-surface-alt:#FAF8F3;
+  --premium-ink:#344256;
+  --premium-heading:#14243A;
+  --premium-muted:#5F6D7D;
+  --premium-line:#E5DFD2;
+  --premium-shadow:0 14px 38px rgba(31,38,48,.075);
+  --premium-nav:#0B192A;
+}
+html[data-plan="business"][data-theme="dark"] {
+  --premium-accent:#D9BA79;
+  --premium-accent-strong:#B28C4D;
+  --premium-accent-soft:#3A3020;
+  --premium-page:#050C15;
+  --premium-surface:#0E1928;
+  --premium-surface-alt:#142337;
+  --premium-ink:#E2E8EF;
+  --premium-heading:#F8F4E9;
+  --premium-muted:#AAB6C4;
+  --premium-line:#2B3B4E;
+  --premium-shadow:0 18px 44px rgba(0,0,0,.3);
+  --premium-nav:#050D18;
+}
+
+html[data-plan="professional"] body:not(.subscription-page),
+html[data-plan="business"] body:not(.subscription-page) {
+  background:var(--premium-page)!important;
+  color:var(--premium-ink)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.app,.main-content,.main-area,.page-content,.page,.settings-page,.report-content),
+html[data-plan="business"] body:not(.subscription-page) :is(.app,.main-content,.main-area,.page-content,.page,.settings-page,.report-content) {
+  color:var(--premium-ink);
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.stat-card,.employee-card,.metric-card,.panel,.card,.content-card,.settings-section,.settings-feature,.form-card,.directory-section,.team-panel,.tool,.status,.report-chart-panel,.report-runs-panel,.payroll-card),
+html[data-plan="business"] body:not(.subscription-page) :is(.stat-card,.employee-card,.metric-card,.panel,.card,.content-card,.settings-section,.settings-feature,.form-card,.directory-section,.team-panel,.tool,.status,.report-chart-panel,.report-runs-panel,.payroll-card) {
+  background:var(--premium-surface)!important;
+  border:1px solid var(--premium-line)!important;
+  color:var(--premium-ink)!important;
+  box-shadow:var(--premium-shadow)!important;
+  border-radius:16px;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(h1,h2,h3,h4,h5,h6,.page-title,.page-heading,.section-title,.directory-title,.panel-heading,.metric-value,.stat-value,.employee-name,.business-name),
+html[data-plan="business"] body:not(.subscription-page) :is(h1,h2,h3,h4,h5,h6,.page-title,.page-heading,.section-title,.directory-title,.panel-heading,.metric-value,.stat-value,.employee-name,.business-name) {
+  color:var(--premium-heading)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(p,.muted,.subtitle,.description,.hint,.field-hint,.stat-label,.metric-label,.employee-role,.panel-subtitle,.business-label),
+html[data-plan="business"] body:not(.subscription-page) :is(p,.muted,.subtitle,.description,.hint,.field-hint,.stat-label,.metric-label,.employee-role,.panel-subtitle,.business-label) {
+  color:var(--premium-muted)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(input,select,textarea),
+html[data-plan="business"] body:not(.subscription-page) :is(input,select,textarea) {
+  background:var(--premium-surface)!important;
+  color:var(--premium-ink)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(input,select,textarea):focus,
+html[data-plan="business"] body:not(.subscription-page) :is(input,select,textarea):focus {
+  border-color:var(--premium-accent)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--premium-accent) 18%,transparent)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary,.settings-primary-action,.team-primary,button.primary),
+html[data-plan="business"] body:not(.subscription-page) :is(.btn-primary,.primary-button,.add-button,.action-button,.payroll-primary,.settings-primary-action,.team-primary,button.primary) {
+  background:var(--premium-accent-strong)!important;
+  border-color:var(--premium-accent-strong)!important;
+  color:#fff!important;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--premium-accent) 18%,transparent);
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(a,.text-link,.see-all):not(.btn):not(.nav-link):not(.side-link),
+html[data-plan="business"] body:not(.subscription-page) :is(a,.text-link,.see-all):not(.btn):not(.nav-link):not(.side-link) {
+  text-underline-offset:3px;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.topbar,.settings-header,.mobile-header,.top),
+html[data-plan="business"] body:not(.subscription-page) :is(.topbar,.settings-header,.mobile-header,.top) {
+  background:color-mix(in srgb,var(--premium-surface) 94%,transparent)!important;
+  border-color:var(--premium-line)!important;
+  backdrop-filter:blur(16px);
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar,.side-menu),
+html[data-plan="business"] body:not(.subscription-page) :is(.sidebar,.side-menu) {
+  background:linear-gradient(180deg,var(--premium-nav),color-mix(in srgb,var(--premium-nav) 86%,var(--premium-accent)) 100%)!important;
+  border-color:color-mix(in srgb,var(--premium-accent) 22%,transparent)!important;
+  color:#F7FAFD!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar,.side-menu) :is(a,span,strong,small),
+html[data-plan="business"] body:not(.subscription-page) :is(.sidebar,.side-menu) :is(a,span,strong,small) { color:#EAF2F9; }
+html[data-plan="professional"] body:not(.subscription-page) :is(.sidebar .nav-link.active,.sidebar .side-link.active,.side-menu .drawer-item.active),
+html[data-plan="business"] body:not(.subscription-page) :is(.sidebar .nav-link.active,.sidebar .side-link.active,.side-menu .drawer-item.active) {
+  background:color-mix(in srgb,var(--premium-accent) 24%,transparent)!important;
+  color:#fff!important;
+  box-shadow:inset 3px 0 var(--premium-accent);
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.welcome-card,.overview-card,.settings-hero,.hero),
+html[data-plan="professional"] body:not(.subscription-page) :is(.welcome-card,.overview-card,.settings-hero,.hero) :is(h1,h2,h3,p,span,strong,small),
+html[data-plan="business"] body:not(.subscription-page) :is(.welcome-card,.overview-card,.settings-hero,.hero),
+html[data-plan="business"] body:not(.subscription-page) :is(.welcome-card,.overview-card,.settings-hero,.hero) :is(h1,h2,h3,p,span,strong,small) { color:#fff!important; }
+html[data-plan="professional"] body:not(.subscription-page) :is(.welcome-card,.overview-card,.settings-hero,.hero) {
+  background:linear-gradient(120deg,#102B49 0%,#14547C 68%,#167FB5 125%)!important;
+  border:1px solid rgba(98,200,242,.3)!important;
+  box-shadow:0 18px 42px rgba(10,44,73,.18)!important;
+}
+html[data-plan="business"] body:not(.subscription-page) :is(.welcome-card,.overview-card,.settings-hero,.hero) {
+  background:linear-gradient(120deg,#091827 0%,#1A2D43 68%,#6E562D 130%)!important;
+  border:1px solid rgba(217,186,121,.32)!important;
+  box-shadow:0 18px 42px rgba(5,14,25,.2)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.stat-icon,.section-icon,.metric-icon,.overview-card-icon,.tool-icon),
+html[data-plan="business"] body:not(.subscription-page) :is(.stat-icon,.section-icon,.metric-icon,.overview-card-icon,.tool-icon) {
+  background:var(--premium-accent-soft)!important;
+  color:var(--premium-accent-strong)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.nav-item.active,.nav-link.active,.side-link.active,.see-all,.eyebrow),
+html[data-plan="business"] body:not(.subscription-page) :is(.nav-item.active,.nav-link.active,.side-link.active,.see-all,.eyebrow) {
+  color:var(--premium-accent)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) .page,
+html[data-plan="business"] body:not(.subscription-page) .page {
+  max-width:1540px;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content),
+html[data-plan="business"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content) {
+  max-width:1540px;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.stats-grid,.metrics-grid,.report-metrics),
+html[data-plan="business"] body:not(.subscription-page) :is(.stats-grid,.metrics-grid,.report-metrics) {
+  gap:16px;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.stat-card,.metric-card) ,
+html[data-plan="business"] body:not(.subscription-page) :is(.stat-card,.metric-card) {
+  padding:20px;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.tool,.employee-card,.settings-section,.settings-feature,.panel,.form-card),
+html[data-plan="business"] body:not(.subscription-page) :is(.tool,.employee-card,.settings-section,.settings-feature,.panel,.form-card) {
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.tool,.employee-card,.stat-card,.metric-card):hover,
+html[data-plan="business"] body:not(.subscription-page) :is(.tool,.employee-card,.stat-card,.metric-card):hover {
+  transform:translateY(-2px);
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.auth-section,.setup-section) {
+  background:radial-gradient(ellipse at 12% 18%,rgba(22,127,181,.12),transparent 36%),var(--premium-page)!important;
+}
+html[data-plan="business"] body:not(.subscription-page) :is(.auth-section,.setup-section) {
+  background:radial-gradient(ellipse at 88% 16%,rgba(177,138,67,.13),transparent 34%),var(--premium-page)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) :is(.auth-card,.setup-card) ,
+html[data-plan="business"] body:not(.subscription-page) :is(.auth-card,.setup-card) {
+  background:var(--premium-surface)!important;
+  border:1px solid var(--premium-line)!important;
+  box-shadow:0 22px 60px rgba(12,35,58,.12)!important;
+  border-radius:22px!important;
+}
+html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) :is(.auth-card,.setup-card),
+html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) :is(.auth-card,.setup-card) {
+  box-shadow:0 24px 64px rgba(0,0,0,.32)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) .auth-wrap,
+html[data-plan="business"] body:not(.subscription-page) .auth-wrap { max-width:560px; }
+html[data-plan="professional"] body:not(.subscription-page) .auth-heading,
+html[data-plan="business"] body:not(.subscription-page) .auth-heading { margin-bottom:26px; }
+html[data-plan="professional"] body:not(.subscription-page) .auth-heading h1,
+html[data-plan="business"] body:not(.subscription-page) .auth-heading h1 { color:var(--premium-heading)!important; }
+html[data-plan="professional"] body:not(.subscription-page) .site-header,
+html[data-plan="professional"] body:not(.subscription-page) .site-footer,
+html[data-plan="business"] body:not(.subscription-page) .site-header,
+html[data-plan="business"] body:not(.subscription-page) .site-footer {
+  background:var(--premium-surface)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) .site-header :is(a,strong),
+html[data-plan="business"] body:not(.subscription-page) .site-header :is(a,strong) { color:var(--premium-heading)!important; }
+html[data-plan="professional"] body:not(.subscription-page) .site-footer p,
+html[data-plan="business"] body:not(.subscription-page) .site-footer p { color:var(--premium-muted)!important; }
+html[data-plan="professional"] body:not(.subscription-page) .tool,
+html[data-plan="business"] body:not(.subscription-page) .tool { min-height:142px; }
+html[data-plan="professional"] body:not(.subscription-page) .tool-copy strong,
+html[data-plan="business"] body:not(.subscription-page) .tool-copy strong { color:var(--premium-heading)!important; }
+html[data-plan="professional"] body:not(.subscription-page) .tool-copy span,
+html[data-plan="business"] body:not(.subscription-page) .tool-copy span { color:var(--premium-muted)!important; }
+html[data-plan="professional"] body:not(.subscription-page) .table-wrap,
+html[data-plan="business"] body:not(.subscription-page) .table-wrap { border:1px solid var(--premium-line);border-radius:14px;overflow:auto; }
+html[data-plan="professional"] body:not(.subscription-page) table,
+html[data-plan="business"] body:not(.subscription-page) table { border-color:var(--premium-line); }
+html[data-plan="professional"] body:not(.subscription-page) th,
+html[data-plan="business"] body:not(.subscription-page) th { background:var(--premium-surface-alt);color:var(--premium-heading); }
+html[data-plan="professional"] body:not(.subscription-page) td,
+html[data-plan="business"] body:not(.subscription-page) td { border-color:var(--premium-line); }
+html[data-plan="professional"] body:not(.subscription-page) .payroll-app .sidebar,
+html[data-plan="business"] body:not(.subscription-page) .payroll-app .sidebar { width:264px; }
+html[data-plan="professional"] body:not(.subscription-page) .payroll-app .main-area,
+html[data-plan="business"] body:not(.subscription-page) .payroll-app .main-area { min-width:0; }
+html[data-plan="professional"] body:not(.subscription-page) .payroll-app .page-content,
+html[data-plan="business"] body:not(.subscription-page) .payroll-app .page-content { max-width:none; }
+
+@media (min-width:900px) {
+  html[data-plan="professional"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content),
+  html[data-plan="business"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content) {
+    padding-top:32px;
+    padding-bottom:64px;
+  }
+  html[data-plan="professional"] body:not(.subscription-page) :is(.stats-grid,.metrics-grid,.report-metrics) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  html[data-plan="business"] body:not(.subscription-page) :is(.stats-grid,.metrics-grid,.report-metrics) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  html[data-plan="professional"] body:not(.subscription-page) .business-tools .grid,
+  html[data-plan="professional"] body:not(.subscription-page) .tool-groups .grid,
+  html[data-plan="business"] body:not(.subscription-page) .business-tools .grid,
+  html[data-plan="business"] body:not(.subscription-page) .tool-groups .grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  html[data-plan="professional"] body:not(.subscription-page) .auth-section,
+  html[data-plan="business"] body:not(.subscription-page) .auth-section {
+    min-height:calc(100vh - 144px);
+    display:grid;
+    align-items:center;
+  }
+}
+@media (min-width:1200px) {
+  html[data-plan="professional"] body:not(.subscription-page) :is(.content-grid,.main-grid) {
+    grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr);
+    gap:22px;
+  }
+  html[data-plan="business"] body:not(.subscription-page) :is(.content-grid,.main-grid) {
+    grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr);
+    gap:22px;
+  }
+}
+@media (min-width:1600px) {
+  html[data-plan="professional"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content) { max-width:1660px; }
+  html[data-plan="business"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content) { max-width:1660px; }
+}
+@media (max-width:899px) {
+  html[data-plan="professional"] body:not(.subscription-page) .payroll-app .sidebar,
+  html[data-plan="business"] body:not(.subscription-page) .payroll-app .sidebar { width:min(86vw,300px); }
+}
+@media (max-width:600px) {
+  html[data-plan="professional"] body:not(.subscription-page) :is(.stat-card,.metric-card,.panel,.tool,.auth-card,.setup-card),
+  html[data-plan="business"] body:not(.subscription-page) :is(.stat-card,.metric-card,.panel,.tool,.auth-card,.setup-card) { border-radius:14px!important; }
+  html[data-plan="professional"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content),
+  html[data-plan="business"] body:not(.subscription-page) :is(.main-content,.page-content,.settings-page,.report-content) { padding-bottom:88px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-plan="professional"] body:not(.subscription-page) *,
+  html[data-plan="business"] body:not(.subscription-page) * { transition:none!important;animation:none!important;scroll-behavior:auto!important; }
+}
