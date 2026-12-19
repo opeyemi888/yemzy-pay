@@ -90,3 +90,14 @@ html[data-theme="dark"] .team-owner-card strong{color:#E5EDF6}
 html[data-theme="dark"] .team-owner-mark{background:#0F9D75;color:#fff}
 html[data-theme="dark"] .team-danger{background:#351E26;border-color:#63343E;color:#FFC6CC}
 @media(max-width:680px){.team-member-grid{grid-template-columns:1fr}.team-owner-card{padding:17px 14px}}
+
+.team-role-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.team-role-card{display:grid;gap:6px;padding:13px;border:1px solid var(--settings-border);border-radius:12px;background:var(--settings-surface)}
+.team-role-card strong{color:var(--yp-heading,#142B4A);font-size:12px;font-weight:850}
+.team-role-card p{margin:0;color:var(--yp-muted,#64748B);font-size:10px;line-height:1.5}
+.team-role-card small{color:var(--yp-muted,#64748B);font-size:10px;font-weight:750}
+.team-role-scope{justify-self:start;padding:4px 7px;border-radius:999px;background:#EAF5F1;color:#087B5A;font-size:9px;font-weight:850}
+html[data-theme="dark"] .team-role-card{background:var(--yp-surface,#101E30)}
+html[data-theme="dark"] .team-role-card strong{color:#E5EDF6}
+html[data-theme="dark"] .team-role-scope{background:#153A32;color:#8CE0C1}
+@media(max-width:540px){.team-role-library{grid-template-columns:1fr}}
