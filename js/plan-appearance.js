@@ -60,7 +60,7 @@ async function init(){
   loadPremiumStylesForActivePlan();
   addMenuLinks();
   const drawer=document.getElementById("sideMenu");if(drawer)new MutationObserver(addMenuLinks).observe(drawer,{childList:true,subtree:true});
- }catch(error){console.warn("YEMZY PAY appearance: using safe Free appearance.",error);setPlan("free");}
+ }catch(error){console.warn("YEMZY PAY appearance: keeping the last known visual plan until the server can confirm it.",error);}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 window.YemzyPlanAppearance={refresh:init,setPreview:setPlan,clearPreview:function(){delete document.documentElement.dataset.plan;init();}};
