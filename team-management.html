@@ -89,7 +89,7 @@
       <form id="teamRoleForm" class="team-form">
         <label>Role name<input id="teamRoleName" type="text" minlength="2" maxlength="80" required placeholder="e.g. HR Manager"></label>
         <label>Scope<select id="teamRoleScope"><option value="business">Entire business</option><option value="branch">One branch</option><option value="department">One department</option></select></label>
-        <label class="team-role-description">Role description<textarea id="teamRoleDescription" maxlength="500" rows="3" placeholder="Describe what this role should be responsible for"></textarea><small>Descriptions help explain the role. Only selected catalogue permissions grant access.</small></label>
+        <label class="team-role-description">Role description<textarea id="teamRoleDescription" maxlength="500" rows="3" placeholder="Describe what this role should be responsible for"></textarea><small>Descriptions explain responsibilities. They never grant access by themselves.</small><button class="team-secondary" id="teamRoleSuggest" type="button">Suggest matching permissions</button><div id="teamRoleSuggestions" class="team-role-suggestions" aria-live="polite"></div></label>
         <fieldset class="team-permission-fieldset"><legend>Permissions</legend><div id="teamPermissionChoices" class="team-permission-groups">Loading permissions…</div></fieldset>
         <div class="team-role-form-actions"><button class="team-primary" id="teamRoleSubmit" type="submit">Create custom role</button><button class="team-secondary" id="teamRoleCancel" type="button" hidden>Cancel editing</button></div>
       </form>
