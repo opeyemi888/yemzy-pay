@@ -157,7 +157,7 @@
     const subscriptionSection = document.getElementById("subscription-section");
     if (!isOwner && subscriptionSection) {
       const manageLink = subscriptionSection.querySelector('a[href^="subscription.html"]');
-      if (manageLink) manageLink.hidden = true;
+      if (manageLink) { manageLink.hidden = true; manageLink.style.display = "none"; }
       const summary = subscriptionSection.querySelector(".section-summary-copy small");
       if (summary) summary.textContent = "View the plan available in this business workspace. Billing is managed by the owner.";
       const note = subscriptionSection.querySelector(".detail-note");
