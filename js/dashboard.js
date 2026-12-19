@@ -504,6 +504,8 @@
     selectedBusinessId = businessId;
     persistSelectedBusinessId(selectedBusinessId);
     closeDrawer();
+    window.location.reload();
+    return;
     createBusinessSelector();
     if (elements.employeeList) elements.employeeList.replaceChildren();
     if (elements.employeeSection) elements.employeeSection.hidden = true;
@@ -546,10 +548,213 @@
     createBusinessSelector();
   }
 
+  async function renderMemberWorkspace(selectedBusiness) {
+    const root = document.getElementById("dashboard-content");
+    if (!root || !selectedBusiness || selectedBusiness.member_role === "owner") return false;
+
+    const { data: permissionRows, error: permissionError } = await supabase.rpc(
+      "get_my_business_permissions", { p_business_id: selectedBusiness.business_id }
+    );
+    if (permissionError) throw permissionError;
+    const permissions = Array.isArray(permissionRows) ? permissionRows : [];
+    const keys = new Set(permissions.map(item => item.permission_key));
+    const has = key => keys.has(key) || (key.startsWith("employees.") && keys.has("employees.manage"));
+    let planCode = "free";
+    try {
+      const { data: entitlement, error } = await supabase.rpc("get_business_entitlements", {
+        p_business_id: selectedBusiness.business_id
+      });
+      if (!error && entitlement?.plan_code) planCode = String(entitlement.plan_code).toLowerCase();
+    } catch (_) {}
+
+    root.replaceChildren();
+    root.classList.remove("tier-dashboard-active");
+    if (elements.bottomNav) elements.bottomNav.hidden = true;
+
+    const shell = document.createElement("section");
+    shell.className = "member-workspace";
+    Object.assign(shell.style, {
+      maxWidth: "980px", margin: "0 auto", padding: "8px 0 28px",
+      color: "#263445"
+    });
+
+    const header = document.createElement("header");
+    Object.assign(header.style, {
+      padding: "22px", borderRadius: "18px", background: "#142B4A",
+      color: "#FFFFFF", marginBottom: "18px"
+    });
+    const eyebrow = document.createElement("div");
+    eyebrow.textContent = "YEMZY PAY · MEMBER WORKSPACE";
+    Object.assign(eyebrow.style, {fontSize:"10px",fontWeight:"800",letterSpacing:"1.4px",color:"#9FE8CE"});
+    const title = document.createElement("h1");
+    title.textContent = "Your assigned workspace";
+    Object.assign(title.style, {fontSize:"24px",margin:"10px 0 7px",lineHeight:"1.25"});
+    const description = document.createElement("p");
+    description.textContent = "Only the work and information granted to your role is available here.";
+    Object.assign(description.style, {fontSize:"13px",lineHeight:"1.55",color:"#D7E2EF"});
+    const workspaceLabel = document.createElement("div");
+    workspaceLabel.textContent = (selectedBusiness.business_name || "Business") + " · " +
+      (planCode === "business" ? "Business/Enterprise" : planCode.charAt(0).toUpperCase()+planCode.slice(1)) +
+      " Workspace — Member access";
+    Object.assign(workspaceLabel.style, {
+      display:"inline-flex",marginTop:"15px",padding:"8px 11px",borderRadius:"9px",
+      background:"rgba(255,255,255,.12)",fontSize:"11px",fontWeight:"700",color:"#FFFFFF"
+    });
+    const accountNote = document.createElement("p");
+    accountNote.textContent = "This is the business owner's workspace. Your own YEMZY PAY account and subscription remain separate.";
+    Object.assign(accountNote.style, {fontSize:"11px",lineHeight:"1.5",color:"#D7E2EF",marginTop:"10px"});
+    header.append(eyebrow,title,description,workspaceLabel,accountNote);
+    shell.appendChild(header);
+
+    const roleNames = [...new Set(permissions.map(item => item.role_name).filter(Boolean))];
+    const roleLine = document.createElement("p");
+    roleLine.textContent = roleNames.length ? "Your assigned role: " + roleNames.join(", ") : "No role has been assigned to you yet.";
+    Object.assign(roleLine.style, {fontSize:"12px",color:"#64748B",margin:"0 2px 16px"});
+    shell.appendChild(roleLine);
+
+    const tasks = [];
+    if (has("employees.create")) tasks.push({
+      title:"Register an employee",
+      detail:"Add a new employee to the business. Existing employee records are not included.",
+      href:"employee-add.html",
+      icon:"+"
+    });
+    if (has("employees.view")) tasks.push({
+      title:"Employee directory",
+      detail:"View employee records within your assigned organisational scope.",
+      href:"employees.html",
+      icon:"👥"
+    });
+    if (has("payroll.view")) tasks.push({
+      title:"Payroll workspace",
+      detail:"View payroll information permitted by your role and the business plan.",
+      href:"payroll.html",
+      icon:"₦"
+    });
+    if (has("business.view")) tasks.push({
+      title:"Business overview",
+      detail:"View the business information your role is allowed to access.",
+      href:"business-overview.html",
+      icon:"▦"
+    });
+    if (has("reports.view")) tasks.push({
+      title:"Business reports",
+      detail:"Open reports available to your role.",
+      href:"workforce-analytics.html",
+      icon:"▤"
+    });
+    if (has("settings.manage")) tasks.push({
+      title:"Business settings",
+      detail:"Manage the settings explicitly assigned to your role.",
+      href:"settings.html",
+      icon:"⚙"
+    });
+    if (has("team.view") || has("team.manage") || has("roles.manage")) tasks.push({
+      title:"Team & permissions",
+      detail:"Open team administration within your granted permissions.",
+      href:"team-management.html",
+      icon:"♙"
+    });
+
+    if (!tasks.length) {
+      const empty = document.createElement("section");
+      Object.assign(empty.style, {
+        padding:"24px",border:"1px solid #E2E8F0",borderRadius:"15px",
+        background:"#FFFFFF",textAlign:"center"
+      });
+      const emptyTitle = document.createElement("h2");
+      emptyTitle.textContent = permissions.length ? "No workspace tasks available" : "Waiting for your role";
+      Object.assign(emptyTitle.style,{fontSize:"18px",color:"#142B4A",marginBottom:"8px"});
+      const emptyText = document.createElement("p");
+      emptyText.textContent = permissions.length
+        ? "Your current role has no page-level tasks available. Contact the business owner if you need additional access."
+        : "Your invitation has been accepted, but the business owner has not assigned a role yet. You will see your authorised work here once a role is assigned.";
+      Object.assign(emptyText.style,{fontSize:"13px",lineHeight:"1.6",color:"#64748B"});
+      empty.append(emptyTitle,emptyText);
+      shell.appendChild(empty);
+    } else {
+      const heading = document.createElement("h2");
+      heading.textContent = "Your available work";
+      Object.assign(heading.style,{fontSize:"17px",color:"#142B4A",margin:"0 2px 12px"});
+      shell.appendChild(heading);
+      const grid = document.createElement("div");
+      Object.assign(grid.style,{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:"12px"});
+      tasks.forEach(task => {
+        const link = document.createElement("a");
+        link.href = task.href;
+        Object.assign(link.style,{
+          display:"block",padding:"19px",border:"1px solid #E2E8F0",borderRadius:"15px",
+          background:"#FFFFFF",color:"#263445",textDecoration:"none",boxShadow:"0 4px 14px rgba(20,43,74,.045)"
+        });
+        const icon = document.createElement("span");
+        icon.textContent = task.icon;
+        Object.assign(icon.style,{display:"grid",placeItems:"center",width:"38px",height:"38px",borderRadius:"11px",background:"#E5F6EF",color:"#0F9D75",fontSize:"20px",fontWeight:"800",marginBottom:"13px"});
+        const name = document.createElement("strong");
+        name.textContent = task.title;
+        Object.assign(name.style,{display:"block",fontSize:"14px",color:"#142B4A",marginBottom:"6px"});
+        const detail = document.createElement("span");
+        detail.textContent = task.detail;
+        Object.assign(detail.style,{display:"block",fontSize:"12px",lineHeight:"1.55",color:"#64748B"});
+        link.append(icon,name,detail);
+        grid.appendChild(link);
+      });
+      shell.appendChild(grid);
+    }
+
+    const accountFooter = document.createElement("p");
+    accountFooter.textContent = "To switch to another business or return to a business you own, open the menu above. Log out is always available there.";
+    Object.assign(accountFooter.style,{fontSize:"11px",lineHeight:"1.5",color:"#64748B",margin:"18px 2px 0"});
+    shell.appendChild(accountFooter);
+    root.appendChild(shell);
+
+    // Keep account controls available while removing links to unassigned modules.
+    const sections = elements.sideMenu ? Array.from(elements.sideMenu.querySelectorAll(".drawer-section")) : [];
+    sections.forEach(section => {
+      const heading = section.querySelector("h2")?.textContent?.toLowerCase() || "";
+      if (heading.includes("business management") || heading.includes("account & support") || heading.includes("account action")) return;
+      if (heading.includes("workforce")) {
+        const link = section.querySelector('a[href="employees.html"]');
+        section.hidden = !has("employees.view");
+        if (link) link.hidden = !has("employees.view");
+      } else if (heading.includes("payroll")) {
+        section.hidden = !has("payroll.view");
+      } else if (heading.includes("business tools")) {
+        section.hidden = !has("reports.view") && !has("business.view");
+      } else if (heading.includes("administration")) {
+        const settingsLink = section.querySelector('a[href="settings.html"]');
+        if (settingsLink) settingsLink.hidden = !has("settings.manage");
+        section.hidden = !has("settings.manage") && !has("team.view") && !has("team.manage") && !has("roles.manage");
+        if (has("team.view") || has("team.manage") || has("roles.manage")) {
+          let teamLink = section.querySelector('a[href="team-management.html"]');
+          if (!teamLink) {
+            teamLink = document.createElement("a");
+            teamLink.className = "drawer-item";
+            teamLink.href = "team-management.html";
+            teamLink.textContent = "Team & Permissions";
+            section.appendChild(teamLink);
+          }
+          teamLink.hidden = false;
+        }
+      } else if (!heading) {
+        section.hidden = false;
+      }
+    });
+    const dashboardLink = elements.sideMenu?.querySelector('.drawer-section a[href="dashboard.html"]');
+    if (dashboardLink) dashboardLink.querySelector(".drawer-label")?.replaceChildren(document.createTextNode("My workspace"));
+    if (elements.businessName) elements.businessName.textContent = (selectedBusiness.business_name || "Business") + " · " + planCode.toUpperCase();
+    if (elements.businessRegistrationButton) elements.businessRegistrationButton.hidden = true;
+    return true;
+  }
+
   async function loadBusinesses() {
     const data = await fetchAuthorisedBusinesses();
     await applyAuthorisedBusinesses(data);
     if (selectedBusinessId) {
+      const selected = businesses.find(item => item.business_id === selectedBusinessId);
+      if (selected && selected.member_role !== "owner") {
+        await renderMemberWorkspace(selected);
+        return;
+      }
       try {
         const { data: promptState, error: promptError } = await supabase.rpc("get_my_subscription_prompt_state", { p_business_id: selectedBusinessId });
         if (!promptError && promptState?.should_show_first_prompt === true) {
