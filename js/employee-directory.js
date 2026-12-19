@@ -82,33 +82,33 @@
   }
 
   function renderDepartmentFolder(group, archived) {
-    const details = el("details","directory-folder");
-    const summary = el("summary","directory-folder-summary");
+    const link = el("a","directory-folder");
+    const query = new URLSearchParams({departmentId:String(group.id),departmentName:group.name});
+    link.href = "employees.html?" + query.toString() + (archived ? "&archived=1" : "");
+    link.setAttribute("aria-label","Open " + group.name + " department, " + group.employees.length + " employees");
+    const summary = el("span","directory-folder-summary");
     const icon = el("span","directory-folder-icon","▰");
     const info = el("span","directory-folder-info");
     info.append(el("strong","directory-folder-name",group.name),el("span","directory-folder-count",group.employees.length+" employees"));
-    const chevron = el("span","directory-folder-chevron","›");
-    summary.append(icon,info,chevron);
-    const body = el("div","directory-folder-employees");
-    if (!group.employees.length) body.append(el("p","directory-folder-empty","No employees in this department yet."));
-    group.employees.forEach(employee=>body.append(employeeRow(employee,archived)));
-    details.append(summary,body);
-    return details;
+    summary.append(icon,info,el("span","directory-folder-chevron","›"));
+    link.append(summary);
+    return link;
   }
 
   function renderBranchFolder(branch, employees, structure, archived) {
-    const details = el("details","directory-branch-folder");
-    const summary = el("summary","directory-branch-summary");
+    const section = el("section","directory-branch-folder");
+    const heading = el("div","directory-branch-summary");
     const icon = el("span","directory-branch-icon","▦");
     const info = el("span","directory-folder-info");
     info.append(el("strong","directory-folder-name",branch ? branch.name : "Unassigned branch"),
       el("span","directory-folder-count",employees.length+" employees"));
-    summary.append(icon,info,el("span","directory-folder-chevron","›"));
+    heading.append(icon,info);
+    section.append(heading);
     const body = el("div","directory-branch-body");
     const groups = departmentGroups(employees,branch ? branch.id : null,structure,archived);
     groups.forEach(group=>body.append(renderDepartmentFolder(group,archived)));
-    details.append(summary,body);
-    return details;
+    section.append(body);
+    return section;
   }
 
   function makeBulkBar() {
@@ -295,6 +295,33 @@
     options.canManageBranches=options.business.member_role==="owner"||keys.has("branches.manage");
     options.canManageEmployees=options.business.member_role==="owner"||keys.has("employees.manage");
     container.replaceChildren();
+    const params = new URLSearchParams(window.location.search);
+    const departmentId = params.get("departmentId");
+    if (departmentId) {
+      document.body.classList.add("department-page-mode");
+      const departmentName = params.get("departmentName") || "Department";
+      const header = el("div","directory-page-header");
+      const back = el("a","directory-action-secondary","← All departments");
+      back.href = "employees.html";
+      const title = el("h2","directory-page-title",departmentName);
+      const matching = options.employees.filter(employee =>
+        departmentId === "__unassigned__"
+          ? (!employee.department_id && !employee.department)
+          : (String(employee.department_id || "") === departmentId ||
+             (departmentId.startsWith("name:") && normal(employee.department) === normal(departmentName)) ||
+             (!employee.department_id && normal(employee.department) === normal(departmentName)))
+      );
+      header.append(back,title,el("p","directory-page-count",matching.length+" employees"));
+      container.append(header);
+      if(options.canManageEmployees && !options.archived) container.append(makeBulkBar());
+      if(!matching.length) container.append(el("div","directory-empty","No employees in this department yet."));
+      matching.sort((a,b)=>String(a.full_name||"").localeCompare(String(b.full_name||"")));
+      matching.forEach(employee=>container.append(employeeRow(employee,options.archived)));
+      updateBulkBar();
+      bindLongPress(container);
+      return;
+    }
+    document.body.classList.remove("department-page-mode");
     const toolbar=el("div","directory-toolbar");
     const intro=el("div","directory-toolbar-intro");
     intro.append(el("strong","",options.branchEnabled?"Branches and departments":"Departments"),
