@@ -52,9 +52,10 @@
   const totalIncome = financeTrend.reduce((s, x) => s + x.income_kobo, 0);
   const totalExpenses = financeTrend.reduce((s, x) => s + x.expense_kobo, 0);
   const payrollSummary = {
-    total_obligation_kobo: payrollTrend.reduce((s, x) => s + x.obligation_kobo, 0),
-    total_paid_kobo: payrollTrend.reduce((s, x) => s + x.paid_kobo, 0),
-    total_outstanding_kobo: payrollTrend.reduce((s, x) => s + x.outstanding_kobo, 0),
+    total_obligation_kobo: money(7200000),
+    total_paid_kobo: money(5800000),
+    total_outstanding_kobo: money(1275000),
+    total_failed_kobo: money(125000),
     employees_included: active
   };
   const workforceReport = {
