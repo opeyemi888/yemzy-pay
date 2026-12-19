@@ -232,3 +232,49 @@ html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body:has(.au
 html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .nav-login {
   color: var(--yp-heading) !important;
 }
+
+
+/* Starter authentication dark mode: keep every auth surface and text readable. */
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body {
+  background:#071C17 !important;
+  color:#D6F1E5 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .site-header,
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .site-footer {
+  background:#0B241D !important;
+  border-color:#285443 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .auth-section {
+  background:
+    radial-gradient(ellipse at 88% 8%, rgba(98,224,181,.14), transparent 38%),
+    linear-gradient(145deg,#071C17 0%,#0D2921 52%,#102F25 100%) !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .auth-card {
+  background:#102B23 !important;
+  border-color:#285443 !important;
+  color:#D6F1E5 !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.28) !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body :is(.auth-heading h1,label,.nav-login) {
+  color:#E9FFF5 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body :is(.auth-heading p,.auth-footer-text,.copyright,.footer-content p) {
+  color:#A6C9B9 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body input {
+  background:#0B211B !important;
+  color:#E9FFF5 !important;
+  border-color:#356452 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body input::placeholder {
+  color:#8EAD9F !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .auth-footer-text a,
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .forgot-row a {
+  color:#62E0B5 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .toggle-btn {
+  background:#1B4033 !important;
+  border-color:#356452 !important;
+  color:#E9FFF5 !important;
+}
