@@ -129,3 +129,19 @@ body { color:var(--yp-text); }
   }
   html[data-auth-page="true"] .site-footer { flex:0 0 auto; padding:20px 0; }
 }
+
+/* Preserve readable contrast when the user's dark appearance is enabled. */
+html[data-theme="dark"] body :where(.muted,.subtitle,.sub,.hint,.field-help,.form-hint,.auth-footer-text,.copyright,
+       .panel-subtitle,.section-description,.helper-text,.meta-text,.updated,.empty-description) {
+  color:#A8B6C8 !important;
+}
+html[data-theme="dark"] body :where(label,.field-label,.form-label,th,legend) {
+  color:#DCE6F2 !important;
+}
+html[data-theme="dark"] body :where(input,select,textarea) { color:#E5EDF6 !important; }
+html[data-theme="dark"] body :where(input::placeholder,textarea::placeholder) { color:#A8B6C8 !important; }
+@media (min-width:900px) {
+  html[data-theme="dark"][data-auth-page="true"] body {
+    background:radial-gradient(ellipse at 12% 18%,rgba(15,157,117,.12),transparent 34%),linear-gradient(135deg,#0B1422 0%,#142238 100%);
+  }
+}
