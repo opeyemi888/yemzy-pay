@@ -377,6 +377,8 @@
   <link rel="stylesheet" href="./assets/plan-themes.css">
   <link rel="stylesheet" href="./assets/plan-experience.css">
   <link rel="stylesheet" href="./assets/responsive-foundation.css">
+  <link rel="stylesheet" href="./assets/employee-directory.css">
+  <script src="./js/employee-directory.js" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -633,6 +635,9 @@
       let currentFilter = "all";
       let currentSort = "newest";
       let advancedFiltersEnabled = false;
+      let departmentDirectoryEnabled = false;
+      let branchDirectoryEnabled = false;
+      let directoryPlan = "";
       let visibleEmployeeCount = 5;
       let showingArchived = false;
       let pendingArchiveEmployee = null;
@@ -776,6 +781,22 @@
           return stableTie;
         });
 
+        if (departmentDirectoryEnabled && window.YemzyEmployeeDirectory) {
+          directoryPagination.hidden = true;
+          directoryCount.textContent = filteredEmployees.length.toLocaleString("en-NG") + (showingArchived ? " archived employees" : " employees");
+          window.YemzyEmployeeDirectory.render({
+            container: employeeList,
+            employees: filteredEmployees,
+            business: selectedBusiness,
+            supabase,
+            plan: directoryPlan,
+            branchEnabled: branchDirectoryEnabled,
+            archived: showingArchived,
+            onRefresh: () => loadEmployees(selectedBusiness.business_id),
+            onToast: showToast
+          });
+          return;
+        }
         if (filteredEmployees.length === 0) {
           directoryCount.textContent = `0 ${showingArchived ? "archived " : ""}employees`;
           directoryPagination.hidden = true;
@@ -842,11 +863,20 @@
         populateDynamicFilter(jobTitleFilter, records.map(employee => employee.job_title), "All job titles");
       }
       async function refreshBulkToolsAccess(){
-        if(!selectedBusiness){if(bulkTools)bulkTools.hidden=true;advancedFiltersEnabled=false;advancedEmployeeFilters.hidden=true;return;}
+        if(!selectedBusiness){
+          if(bulkTools)bulkTools.hidden=true;
+          advancedFiltersEnabled=false;
+          departmentDirectoryEnabled=false;
+          branchDirectoryEnabled=false;
+          advancedEmployeeFilters.hidden=true;
+          return;
+        }
         const {data,error}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedBusiness.business_id});
-        // This existing entitlement is assigned only to Professional and Business plans.
-        // Reuse the server-resolved plan entitlement rather than trusting local plan labels.
-        advancedFiltersEnabled=!error&&data?.features?.["employees.bulk_import_export"]?.enabled===true;
+        const features=data?.features||{};
+        directoryPlan=data?.plan_code||data?.plan?.code||"";
+        departmentDirectoryEnabled=!error&&["professional","business"].includes(directoryPlan)&&features["business.departments"]?.enabled===true;
+        branchDirectoryEnabled=departmentDirectoryEnabled&&directoryPlan==="business"&&features["business.branches"]?.enabled===true;
+        advancedFiltersEnabled=!error&&features["employees.bulk_import_export"]?.enabled===true;
         advancedEmployeeFilters.hidden=!advancedFiltersEnabled;
         if(!advancedFiltersEnabled){
           payFrequencyFilter.value="";
@@ -933,7 +963,9 @@
         visibleEmployeeCount = 5;
         setLoading("Loading archived employees...");
         enableDirectoryControls(false);
-        const { data, error } = await supabase.rpc("list_archived_employees", { p_business_id: selectedBusiness.business_id });
+        const { data, error } = departmentDirectoryEnabled
+          ? await supabase.rpc("list_employee_directory", { p_business_id: selectedBusiness.business_id, p_include_archived: true })
+          : await supabase.rpc("list_archived_employees", { p_business_id: selectedBusiness.business_id });
         if (error) {
           console.error("Archived employee loading error:", error);
           setError("We couldn't load archived employees. Please try again.");
@@ -994,8 +1026,10 @@
         updateStatistics();
         setLoading("Loading employees...");
         enableDirectoryControls(false);
-        const employeeRpc = selectedBusiness?.member_role === "owner" ? "list_employees_owner_with_schedule" : "list_employees_safe";
-        const { data, error } = await supabase.rpc(employeeRpc, { p_business_id: businessId });
+        const employeeRpc = departmentDirectoryEnabled ? "list_employee_directory" : (selectedBusiness?.member_role === "owner" ? "list_employees_owner_with_schedule" : "list_employees_safe");
+        const { data, error } = departmentDirectoryEnabled
+          ? await supabase.rpc(employeeRpc, { p_business_id: businessId, p_include_archived: false })
+          : await supabase.rpc(employeeRpc, { p_business_id: businessId });
         if (requestId !== loadRequest) return;
         if (error) { console.error("Employee directory error:", error); setError("We couldn't load employees. Please try again."); return; }
         employees = Array.isArray(data) ? data : [];
