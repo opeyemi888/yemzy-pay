@@ -325,3 +325,21 @@ html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body input::
 html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .toggle-btn {
   color:#F2FFF9 !important;
 }
+
+
+/* Free dark authentication: make the two account-navigation links unmistakable. */
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body .forgot-row a,
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body .auth-footer-text a {
+  color:#63E6B8 !important;
+  -webkit-text-fill-color:#63E6B8 !important;
+  font-weight:800 !important;
+  text-decoration:underline !important;
+  text-decoration-color:rgba(99,230,184,.75) !important;
+  text-underline-offset:3px !important;
+  opacity:1 !important;
+}
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body .forgot-row,
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body .auth-footer-text {
+  color:#E5EDF6 !important;
+  opacity:1 !important;
+}
