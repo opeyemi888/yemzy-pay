@@ -338,5 +338,5 @@
     });
   }
 
-  window.YemzyEmployeeDirectory={render,clearSelection:()=>{selectedIds.clear();}};
+  window.YemzyEmployeeDirectory={render,clearSelection:()=>{selectedIds.clear();},invalidate:()=>{cachedBusinessId=null;cachedStructure=null;cachedPermissionKeys=new Set();}};
 })();
