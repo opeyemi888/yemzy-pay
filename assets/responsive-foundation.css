@@ -71,3 +71,61 @@ table { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Consistent text contrast across customer-facing pages. */
+:root {
+  --yp-text:#263445;
+  --yp-muted:#64748B;
+  --yp-heading:#142B4A;
+  --yp-border:#E2E8F0;
+}
+body { color:var(--yp-text); }
+:where(.muted,.subtitle,.sub,.hint,.field-help,.form-hint,.auth-footer-text,.copyright,
+       .panel-subtitle,.section-description,.helper-text,.meta-text,.updated,.empty-description) {
+  color:#526277;
+}
+:where(label,.field-label,.form-label,th,legend) { color:#263445; }
+:where(input,select,textarea) { color:#263445; }
+:where(input::placeholder,textarea::placeholder) { color:#64748B; opacity:1; }
+:where(a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible) {
+  outline:3px solid rgba(15,157,117,.38);
+  outline-offset:2px;
+}
+
+/* Desktop authentication pages fill the viewport without stretching the form fields. */
+@media (min-width:900px) {
+  html[data-auth-page="true"], html[data-auth-page="true"] body { min-height:100%; }
+  html[data-auth-page="true"] body {
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    background:
+      radial-gradient(ellipse at 12% 18%, rgba(15,157,117,.09), transparent 34%),
+      linear-gradient(135deg,#F4F7FA 0%,#EDF3F8 100%);
+  }
+  html[data-auth-page="true"] .site-header { flex:0 0 auto; background:rgba(255,255,255,.94); }
+  html[data-auth-page="true"] .auth-section {
+    flex:1 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:calc(100vh - 145px);
+    padding:48px clamp(40px,8vw,120px);
+  }
+  html[data-auth-page="true"] .auth-wrap {
+    width:min(100%,640px);
+    max-width:640px;
+    margin:auto;
+  }
+  html[data-auth-page="true"] .auth-heading { margin-bottom:30px; }
+  html[data-auth-page="true"] .auth-heading h1 { font-size:clamp(34px,3vw,46px); }
+  html[data-auth-page="true"] .auth-card {
+    width:100%;
+    padding:clamp(34px,4vw,48px);
+    border-radius:22px;
+    box-shadow:0 18px 55px rgba(20,43,74,.10);
+  }
+  html[data-auth-page="true"] .site-footer { flex:0 0 auto; padding:20px 0; }
+}
