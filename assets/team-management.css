@@ -114,3 +114,6 @@ html[data-theme="dark"] .team-role-scope{background:#153A32;color:#8CE0C1}
 .team-role-suggestion{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid var(--settings-border);border-radius:8px;font-size:10px}
 .team-role-suggestion .team-secondary{min-height:30px;padding:6px 9px;white-space:nowrap}
 @media(max-width:620px){.team-role-assignment-editor{grid-template-columns:1fr}}
+
+.team-permission-info p{margin:0;color:var(--settings-muted);font-size:10px;line-height:1.5}
+html[data-theme="dark"] .team-role-description textarea{background:#0E1B2D;border-color:#344961;color:#E5EDF6}
