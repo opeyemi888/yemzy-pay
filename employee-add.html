@@ -394,6 +394,11 @@
           setError(businessSelect, "businessError", "Your business owner must grant you employee registration permission before you can add employees.");
           return;
         }
+        if (!canViewEmployees) {
+          const backLink = document.querySelector(".mobile-header .back-link");
+          if (backLink) backLink.href = "dashboard.html";
+          document.querySelectorAll('.sidebar-nav a[href="employees.html"], .mobile-bottom-nav a[href="employees.html"]').forEach(link => { link.hidden = true; });
+        }
         if (!canManageSalary) {
           salaryAmount.value = "0";
           payFrequency.value = "monthly";
