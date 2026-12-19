@@ -335,6 +335,7 @@
         },480);
       });
       ["pointerup","pointerleave","pointercancel"].forEach(name=>row.addEventListener(name,()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;}));
+      row.addEventListener("contextmenu",event=>{event.preventDefault();if(!held){held=true;toggleSelected(row.dataset.employeeId,!selectedIds.has(row.dataset.employeeId));}});
       row.addEventListener("click",event=>{
         if(event.target.closest("input,a,button"))return;
         if(held){event.preventDefault();held=false;return;}
