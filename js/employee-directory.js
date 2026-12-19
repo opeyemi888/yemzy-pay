@@ -123,7 +123,7 @@
   }
 
   function makeManageButton() {
-    const button=el("button","directory-manage-button","Manage departments"+(active.options.branchEnabled?" & branches":""));
+    const button=el("button","directory-manage-button","Manage departments"+(active.options.canManageBranches?" & branches":""));
     button.type="button";
     button.addEventListener("click",openManageDialog);
     return button;
@@ -150,6 +150,9 @@
     const deptLabel=el("label","","Destination department");
     const deptInput=el("input","directory-dialog-control");
     deptInput.type="text";deptInput.maxLength=120;deptInput.placeholder="Type an existing or new department";
+    const selectedEmployees=options.employees.filter(employee=>selectedIds.has(employee.id));
+    const selectedDepartmentNames=[...new Set(selectedEmployees.map(employee=>normal(employee.department)))];
+    if(selectedEmployees.length&&selectedDepartmentNames.length===1)deptInput.value=selectedEmployees[0].department||"";
     const datalist=el("datalist","");datalist.id="directory-departments-"+Math.random().toString(36).slice(2);
     (structure.departments||[]).forEach(d=>datalist.append(new Option(d.name,d.name)));
     deptInput.setAttribute("list",datalist.id);deptLabel.append(deptInput);form.append(deptLabel,datalist);
