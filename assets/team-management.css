@@ -68,3 +68,25 @@ html[data-theme="dark"] .team-seat-card{background:var(--yp-surface,#101E30);bor
 .team-plan-note p{margin:6px 0 8px;color:var(--yp-muted,#64748B);font-size:11px;line-height:1.55}
 .team-plan-note a{color:var(--yp-text-accent,var(--yp-accent-strong,#0F8064));font-size:10px;font-weight:850;text-decoration:none}
 html[data-theme="dark"] .team-plan-note{background:var(--yp-surface,#101E30);border-color:var(--yp-line,#26384D)}
+
+/* Team & Access professional owner-led workspace */
+.team-field-hint{display:block;margin-top:5px;color:var(--yp-muted,#64748B);font-size:10px;line-height:1.45}
+.team-org-chart{display:grid;justify-items:center;gap:0;padding:18px 4px 4px}
+.team-owner-card{width:min(100%,390px);display:grid;justify-items:center;gap:7px;padding:20px 18px;border:1px solid rgba(15,157,117,.3);border-radius:16px;background:linear-gradient(145deg,#F5FBF8,#FFFFFF);text-align:center;box-shadow:0 8px 24px rgba(20,43,74,.06)}
+.team-owner-mark{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border-radius:999px;background:#142B4A;color:#fff;font-size:9px;font-weight:900;letter-spacing:.12em}
+.team-owner-card strong{color:#142B4A;font-size:16px;font-weight:850}
+.team-owner-card small{color:#64748B;font-size:11px;line-height:1.5}
+.team-org-connector{width:2px;height:24px;background:#CBD8E4}
+.team-member-grid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.team-member-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;border:1px solid var(--settings-border);border-radius:14px;background:var(--settings-surface);box-shadow:0 3px 12px rgba(20,43,74,.035)}
+.team-member-card .team-row-main{display:grid;gap:5px}
+.team-member-display-name{color:var(--yp-heading,#142B4A);font-size:14px;font-weight:850}
+.team-member-meta{color:var(--yp-muted,#64748B);font-size:10px}
+.team-member-card .team-row-actions{margin-top:auto}
+.team-danger{min-height:34px;padding:7px 11px;border:1px solid #E7C7CA;border-radius:9px;background:#FFF7F7;color:#A82028;font-size:11px;font-weight:800}
+.team-danger:hover{background:#FDECEC}
+html[data-theme="dark"] .team-owner-card{background:linear-gradient(145deg,#142D32,#142238);border-color:#23634F}
+html[data-theme="dark"] .team-owner-card strong{color:#E5EDF6}
+html[data-theme="dark"] .team-owner-mark{background:#0F9D75;color:#fff}
+html[data-theme="dark"] .team-danger{background:#351E26;border-color:#63343E;color:#FFC6CC}
+@media(max-width:680px){.team-member-grid{grid-template-columns:1fr}.team-owner-card{padding:17px 14px}}
