@@ -380,6 +380,7 @@
         canManageSalary = selectedRole === "owner";
         canViewEmployees = selectedRole === "owner";
         let permissionKeys = new Set();
+        let canAssignBranch = selectedRole === "owner";
         if (!canRegister) {
           const {data: permissions, error: permissionError} = await supabase.rpc("get_my_business_permissions",{p_business_id:selectedId});
           if (permissionError) throw permissionError;
@@ -387,6 +388,7 @@
           canRegister = permissionKeys.has("employees.create") || permissionKeys.has("employees.manage");
           canManageSalary = permissionKeys.has("salary.manage") || permissionKeys.has("employees.manage");
           canViewEmployees = permissionKeys.has("employees.view") || permissionKeys.has("employees.manage");
+          canAssignBranch = permissionKeys.has("employees.move") || permissionKeys.has("employees.manage");
         }
         if (!canRegister) {
           setError(businessSelect, "businessError", "Your business owner must grant you employee registration permission before you can add employees.");
@@ -410,7 +412,7 @@
         const {data: entitlements,error: entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedId});
         if (entitlementError) throw entitlementError;
         const planCode=entitlements?.plan_code||entitlements?.plan?.code||"";
-        const branchEnabled=planCode==="business"&&entitlements?.features?.["business.branches"]?.enabled===true;
+        const branchEnabled=canAssignBranch&&planCode==="business"&&entitlements?.features?.["business.branches"]?.enabled===true;
         branchField.hidden=!branchEnabled;
         branchSelect.disabled=!branchEnabled;
         branchSelect.replaceChildren(new Option("Unassigned branch",""));
