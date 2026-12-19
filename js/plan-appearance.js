@@ -37,9 +37,17 @@ function loadPremiumStylesForActivePlan(){
  const plan=document.documentElement.dataset.plan;
  if(plan==="professional"||plan==="business")loadPremiumUiStyles();
 }
+function applyCachedPlanBeforePaint(){
+ try{
+  const last=localStorage.getItem(LAST_USER_KEY);
+  const hint=last&&localStorage.getItem(PLAN_HINT_KEY+last);
+  setPlan(allowed.has(hint)?hint:"free");
+ }catch(_){setPlan("free");}
+ loadPremiumStylesForActivePlan();
+}
+applyCachedPlanBeforePaint();
 async function init(){
- setPlan("free");
- if(authPage){try{const last=localStorage.getItem(LAST_USER_KEY);const hint=last&&localStorage.getItem(PLAN_HINT_KEY+last);if(allowed.has(hint))setPlan(hint);}catch(_){}loadPremiumStylesForActivePlan();return;}
+ if(authPage){loadPremiumStylesForActivePlan();return;}
  if(!window.YemzyAuth||typeof window.YemzyAuth.getSession!=="function")return;
  try{
   const session=await window.YemzyAuth.getSession();const user=session&&session.user;if(!user)return;activeUser=user.id;try{localStorage.setItem(LAST_USER_KEY,user.id);}catch(_){}
