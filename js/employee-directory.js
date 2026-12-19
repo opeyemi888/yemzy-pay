@@ -55,7 +55,11 @@
     const count = active.container.querySelector("[data-selected-count]");
     const bar = active.container.querySelector(".directory-bulk-bar");
     if (count) count.textContent = selectedIds.size+" selected";
-    if (bar) bar.hidden = selectedIds.size===0;
+    if (bar) {
+      bar.hidden = selectedIds.size===0;
+      const moveButton=bar.querySelector(".directory-action-primary");
+      if(moveButton)moveButton.textContent=selectedIds.size===1?"Move employee":"Move employees";
+    }
     active.container.classList.toggle("directory-selection-mode",selectedIds.size>0);
   }
 
@@ -139,8 +143,8 @@
     const dialog=el("dialog","directory-dialog");
     const form=el("form","directory-dialog-form");
     form.method="dialog";
-    form.append(el("h2","","Move selected employees"));
-    form.append(el("p","directory-dialog-hint",selectedIds.size+" selected employee(s). Their employee records and payroll history will remain intact."));
+    form.append(el("h2","",selectedIds.size===1?"Move employee":"Move employees"));
+    form.append(el("p","directory-dialog-hint",selectedIds.size+" selected "+(selectedIds.size===1?"employee":"employees")+". Their employee records and payroll history will remain intact."));
     const fields=el("div","directory-move-fields");
     let branchSelect=null;
     if(options.branchEnabled){
@@ -216,7 +220,7 @@
         const destinationBranch=branchSelect
           ? (branchSelect.value==="__keep__"?"each employee’s current branch":(branchSelect.selectedOptions[0]?.textContent||"Unassigned branch"))
           : "the current branch";
-        reviewSummary.textContent=selectedIds.size+" employee(s) will move to "+destinationBranch+".";
+        reviewSummary.textContent=selectedIds.size+" "+(selectedIds.size===1?"employee":"employees")+" will move to "+destinationBranch+".";
         reviewDetails.textContent=keepDepartment.checked
           ? "Each employee will keep their current department. If a department folder is missing at the destination branch, YEMZY PAY will create it automatically when your role has the required permission."
           : "All selected employees will be assigned to "+(departmentName||"Unassigned department")+". A new department folder will be created if needed and your role permits it.";
@@ -236,7 +240,8 @@
         });
         if(rpcError)throw rpcError;
         selectedIds.clear();cachedBusinessId=null;cachedStructure=null;dialog.close();
-        options.onToast?.((data?.moved_count||0)+" employees moved successfully.");
+        const movedCount=Number(data?.moved_count)||0;
+        options.onToast?.(movedCount+" "+(movedCount===1?"employee":"employees")+" moved successfully.");
         await options.onRefresh?.();
       }catch(e){
         error.textContent=e.message||"Could not move the selected employees.";
