@@ -54,6 +54,15 @@ async function init(){
   isAdmin=userData.user.id===FOUNDER_USER_ID && userData.user.app_metadata?.platform_admin===true;
   const {data:businesses,error}=await client.rpc("get_my_businesses");if(error||!Array.isArray(businesses)||!businesses.length)throw new Error("No business workspace is available for this account.");
   const selected=currentBusiness(userData.user.id,businesses);businessId=selected.business_id;
+  if(selected.member_role!=="owner"&&!isAdmin){
+   grid.replaceChildren();
+   const restricted=document.createElement("div");restricted.className="loading";
+   restricted.textContent="Subscription and billing controls are reserved for the business owner. This invitation gives you access to assigned work in the business workspace; it does not upgrade your personal account.";
+   grid.append(restricted);
+   document.querySelectorAll("[data-period]").forEach(button=>button.hidden=true);
+   const hint=document.getElementById("billingHint");if(hint)hint.hidden=true;
+   return;
+  }
   const {data:ent,error:entError}=await client.rpc("get_business_entitlements",{p_business_id:businessId});if(entError)throw entError;currentPlan=ent.plan_code||"free";
   const {data:cat,error:catError}=await client.rpc("get_subscription_catalog");if(catError)throw catError;catalog=Array.isArray(cat)?cat:[];
   render();
