@@ -214,20 +214,10 @@ html[data-auth-page="true"][data-plan="free"][data-theme="dark"] {
   --yp-accent-soft:#F1F5F9;--yp-focus:rgba(20,43,74,.14);
 }
 
-
-/* Keep Starter authentication surfaces light, matching the brightness of the other plans. */
-html[data-auth-page="true"][data-plan="starter"]:not([data-theme="dark"]) body .auth-section {
+/* Starter authentication: keep the plan green, but use the same light visual weight
+   as the Professional and Business authentication backgrounds in every appearance mode. */
+html[data-auth-page="true"][data-plan="starter"] body:has(.auth-section) .auth-section {
   background:
-    radial-gradient(ellipse at 85% 12%,rgba(19,169,130,.10),transparent 34%),
-    linear-gradient(145deg,#F1FAF6 0%,#F8FCFA 55%,#EAF8F2 100%)!important;
-}
-
-
-/* FINAL STARTER AUTH LIGHT-SURFACE OVERRIDE */
-/* Match the light mint treatment used before the Starter auth redesign.
-   This selector intentionally outranks the older dark-green auth hero rule. */
-html[data-auth-page="true"][data-plan="starter"]:not([data-theme="dark"]) body:has(.auth-section) .auth-section {
-  background:
-    radial-gradient(ellipse at 85% 12%, rgba(19,169,130,.07), transparent 36%),
-    linear-gradient(145deg, #F4FBF7 0%, #FBFEFC 55%, #EFF9F3 100%) !important;
+    radial-gradient(ellipse at 88% 8%, rgba(19,169,130,.09), transparent 36%),
+    linear-gradient(145deg, #EAF7F0 0%, #F5FBF7 52%, #E6F4EC 100%) !important;
 }
