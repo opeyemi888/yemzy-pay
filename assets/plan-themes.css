@@ -278,3 +278,50 @@ html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .toggle
   border-color:#356452 !important;
   color:#E9FFF5 !important;
 }
+
+/* Free + Starter authentication dark-mode typography: contrast only. */
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body :is(.auth-card,.auth-section),
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body .auth-card {
+  color:#E5EDF6 !important;
+}
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body :is(.auth-heading h1,.auth-card h1,.auth-card h2,label,.nav-login,.brand,.brand span) {
+  color:#F5F8FC !important;
+}
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body :is(.auth-heading p,.auth-footer-text,.copyright,.footer-content p,.strength-text,.form-hint,.field-hint,.auth-card small) {
+  color:#B8C6D6 !important;
+}
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body :is(.auth-footer-text a,.forgot-row a,.auth-card a,.brand em) {
+  color:#63DDB5 !important;
+}
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body input {
+  color:#F1F6FC !important;
+}
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body input::placeholder {
+  color:#A9B8C9 !important;
+  opacity:1 !important;
+}
+html[data-auth-page="true"][data-plan="free"][data-theme="dark"] body .toggle-btn {
+  color:#F3F7FC !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body :is(.auth-card,.auth-section) {
+  color:#E4F5ED !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body :is(.auth-heading h1,.auth-card h1,.auth-card h2,label,.nav-login,.brand,.brand span) {
+  color:#F2FFF9 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body :is(.auth-heading p,.auth-footer-text,.copyright,.footer-content p,.strength-text,.form-hint,.field-hint,.auth-card small) {
+  color:#B9D8CA !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body :is(.auth-footer-text a,.forgot-row a,.auth-card a,.brand em) {
+  color:#78EBC3 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body input {
+  color:#F0FFF8 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body input::placeholder {
+  color:#A9CBBB !important;
+  opacity:1 !important;
+}
+html[data-auth-page="true"][data-plan="starter"][data-theme="dark"] body .toggle-btn {
+  color:#F2FFF9 !important;
+}
