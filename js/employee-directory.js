@@ -151,15 +151,20 @@
       (structure.branches||[]).filter(b=>b.status==="active"&&!b.archived_at).forEach(b=>branchSelect.add(new Option(b.name,b.id)));
       branchLabel.append(branchSelect);form.append(branchLabel);
     }
+    const keepDepartmentLabel=el("label","directory-keep-current");
+    const keepDepartment=el("input","");
+    keepDepartment.type="checkbox";keepDepartment.checked=true;
+    keepDepartmentLabel.append(keepDepartment,document.createTextNode(" Keep each employee’s current department"));
     const deptLabel=el("label","","Destination department");
     const deptInput=el("input","directory-dialog-control");
-    deptInput.type="text";deptInput.maxLength=120;deptInput.placeholder="Type an existing or new department";
+    deptInput.type="text";deptInput.maxLength=120;deptInput.placeholder="Type an existing or new department";deptInput.disabled=true;
     const selectedEmployees=options.employees.filter(employee=>selectedIds.has(employee.id));
     const selectedDepartmentNames=[...new Set(selectedEmployees.map(employee=>normal(employee.department)))];
     if(selectedEmployees.length&&selectedDepartmentNames.length===1)deptInput.value=selectedEmployees[0].department||"";
+    keepDepartment.addEventListener("change",()=>{deptInput.disabled=keepDepartment.checked;});
     const datalist=el("datalist","");datalist.id="directory-departments-"+Math.random().toString(36).slice(2);
     (structure.departments||[]).forEach(d=>datalist.append(new Option(d.name,d.name)));
-    deptInput.setAttribute("list",datalist.id);deptLabel.append(deptInput);form.append(deptLabel,datalist);
+    deptInput.setAttribute("list",datalist.id);deptLabel.append(deptInput);form.append(keepDepartmentLabel,deptLabel,datalist);
     const error=el("p","directory-dialog-error","");
     const actions=el("div","directory-dialog-actions");
     const cancel=el("button","directory-action-secondary","Cancel");cancel.type="button";cancel.addEventListener("click",()=>dialog.close());
@@ -172,9 +177,10 @@
         const {data,error:rpcError}=await options.supabase.rpc("move_employees_to_group",{
           p_business_id:options.business.business_id,
           p_employee_ids:[...selectedIds],
-          p_department_name:deptInput.value.trim()||null,
+          p_department_name:keepDepartment.checked?null:(deptInput.value.trim()||null),
           p_branch_id:branchSelect?.value==="__keep__"?null:(branchSelect?.value||null),
-          p_keep_current_branch:!branchSelect||branchSelect.value==="__keep__"
+          p_keep_current_branch:!branchSelect||branchSelect.value==="__keep__",
+          p_keep_current_department:keepDepartment.checked
         });
         if(rpcError)throw rpcError;
         selectedIds.clear();cachedBusinessId=null;cachedStructure=null;dialog.close();
