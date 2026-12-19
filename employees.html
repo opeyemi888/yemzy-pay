@@ -755,7 +755,7 @@
         const selectedJobTitle = advancedFiltersEnabled ? jobTitleFilter.value.toLowerCase() : "";
         const filteredEmployees = sourceEmployees.filter(employee => {
           const matchesFilter = showingArchived || currentFilter === "all" || employee.status === currentFilter;
-          const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department].join(" ").toLowerCase();
+          const searchableText = [employee.full_name, employee.email, employee.phone, employee.job_title, employee.department, employee.branch_name].join(" ").toLowerCase();
           const matchesFrequency = !selectedFrequency || String(employee.pay_frequency || "").toLowerCase() === selectedFrequency;
           const matchesDepartment = !selectedDepartment || String(employee.department || "").trim().toLowerCase() === selectedDepartment;
           const matchesEmploymentType = !selectedEmploymentType || String(employee.employment_type || "").trim().toLowerCase() === selectedEmploymentType;
