@@ -3,6 +3,9 @@
   const selectedIds = new Set();
   let active = null;
   let renderSequence = 0;
+  let cachedBusinessId = null;
+  let cachedStructure = null;
+  let cachedPermissionKeys = new Set();
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -173,7 +176,7 @@
           p_keep_current_branch:!branchSelect||branchSelect.value==="__keep__"
         });
         if(rpcError)throw rpcError;
-        selectedIds.clear();dialog.close();
+        selectedIds.clear();cachedBusinessId=null;cachedStructure=null;dialog.close();
         options.onToast?.((data?.moved_count||0)+" employees moved successfully.");
         await options.onRefresh?.();
       }catch(e){error.textContent=e.message||"Could not move the selected employees.";submit.disabled=false;}
@@ -197,7 +200,7 @@
       addBranch.addEventListener("click",async()=>{
         if(!branchInput.value.trim())return;
         addBranch.disabled=true;
-        try{const {error}=await options.supabase.rpc("create_business_branch",{p_business_id:options.business.business_id,p_name:branchInput.value.trim(),p_branch_code:null,p_email:null,p_phone:null,p_address:null,p_city:null,p_state:null});if(error)throw error;options.onToast?.("Branch created.");dialog.close();await options.onRefresh?.();}
+        try{const {error}=await options.supabase.rpc("create_business_branch",{p_business_id:options.business.business_id,p_name:branchInput.value.trim(),p_branch_code:null,p_email:null,p_phone:null,p_address:null,p_city:null,p_state:null});if(error)throw error;options.onToast?.("Branch created.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
         catch(e){options.onToast?.(e.message||"Could not create branch.");addBranch.disabled=false;}
       });
       branchSection.append(branchInput,addBranch);
@@ -207,13 +210,13 @@
         const rename=el("button","directory-action-secondary","Rename");rename.type="button";
         rename.addEventListener("click",async()=>{
           const name=window.prompt("New branch name",branch.name);if(!name||!name.trim())return;
-          try{const {error}=await options.supabase.rpc("rename_business_branch",{p_business_id:options.business.business_id,p_branch_id:branch.id,p_name:name.trim(),p_branch_code:branch.branch_code||null,p_email:branch.email||null,p_phone:branch.phone||null,p_address:branch.address||null,p_city:branch.city||null,p_state:branch.state||null});if(error)throw error;options.onToast?.("Branch renamed.");dialog.close();await options.onRefresh?.();}
+          try{const {error}=await options.supabase.rpc("rename_business_branch",{p_business_id:options.business.business_id,p_branch_id:branch.id,p_name:name.trim(),p_branch_code:branch.branch_code||null,p_email:branch.email||null,p_phone:branch.phone||null,p_address:branch.address||null,p_city:branch.city||null,p_state:branch.state||null});if(error)throw error;options.onToast?.("Branch renamed.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
           catch(e){options.onToast?.(e.message||"Could not rename branch.");}
         });
         const archive=el("button","directory-action-danger","Archive");archive.type="button";
         archive.addEventListener("click",async()=>{
           if(!window.confirm("Archive "+branch.name+"? Employees will move to Unassigned branch; their records will remain."))return;
-          try{const {error}=await options.supabase.rpc("archive_business_branch",{p_business_id:options.business.business_id,p_branch_id:branch.id});if(error)throw error;options.onToast?.("Branch archived.");dialog.close();await options.onRefresh?.();}
+          try{const {error}=await options.supabase.rpc("archive_business_branch",{p_business_id:options.business.business_id,p_branch_id:branch.id});if(error)throw error;options.onToast?.("Branch archived.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
           catch(e){options.onToast?.(e.message||"Could not archive branch.");}
         });
         row.append(rename,archive);branchSection.append(row);
@@ -233,7 +236,7 @@
       const addDept=el("button","directory-action-primary","Create department");addDept.type="button";
       addDept.addEventListener("click",async()=>{
         if(!deptInput.value.trim())return;addDept.disabled=true;
-        try{const {error}=await options.supabase.rpc("create_business_department",{p_business_id:options.business.business_id,p_name:deptInput.value.trim(),p_branch_id:branchSelect?.value||null,p_description:null});if(error)throw error;options.onToast?.("Department created.");dialog.close();await options.onRefresh?.();}
+        try{const {error}=await options.supabase.rpc("create_business_department",{p_business_id:options.business.business_id,p_name:deptInput.value.trim(),p_branch_id:branchSelect?.value||null,p_description:null});if(error)throw error;options.onToast?.("Department created.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
         catch(e){options.onToast?.(e.message||"Could not create department.");addDept.disabled=false;}
       });
       departmentSection.append(deptInput);if(branchSelect)departmentSection.append(branchSelect);departmentSection.append(addDept);
@@ -243,13 +246,13 @@
         const rename=el("button","directory-action-secondary","Rename");rename.type="button";
         rename.addEventListener("click",async()=>{
           const name=window.prompt("New department name",dept.name);if(!name||!name.trim())return;
-          try{const {error}=await options.supabase.rpc("rename_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id,p_name:name.trim(),p_description:dept.description||null});if(error)throw error;options.onToast?.("Department renamed.");dialog.close();await options.onRefresh?.();}
+          try{const {error}=await options.supabase.rpc("rename_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id,p_name:name.trim(),p_description:dept.description||null});if(error)throw error;options.onToast?.("Department renamed.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
           catch(e){options.onToast?.(e.message||"Could not rename department.");}
         });
         const archive=el("button","directory-action-danger","Archive");archive.type="button";
         archive.addEventListener("click",async()=>{
           if(!window.confirm("Archive "+dept.name+"? Employees will remain in the business under Unassigned department."))return;
-          try{const {error}=await options.supabase.rpc("archive_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});if(error)throw error;options.onToast?.("Department archived.");dialog.close();await options.onRefresh?.();}
+          try{const {error}=await options.supabase.rpc("archive_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});if(error)throw error;options.onToast?.("Department archived.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
           catch(e){options.onToast?.(e.message||"Could not archive department.");}
         });
         row.append(rename,archive);departmentSection.append(row);
@@ -261,19 +264,26 @@
   }
 
   async function render(options) {
-    if(active && active.options.business?.business_id!==options.business?.business_id) selectedIds.clear();
+    if(active && active.options.business?.business_id!==options.business?.business_id) {
+      selectedIds.clear();cachedBusinessId=null;cachedStructure=null;cachedPermissionKeys=new Set();
+    }
     active={options,container:options.container,structure:{branches:[],departments:[]}};
     const sequence=++renderSequence;
     const container=options.container;
     container.classList.add("directory-mode");
     container.replaceChildren(el("div","directory-loading","Loading department folders…"));
-    const {data,error}=await options.supabase.rpc("get_business_structure",{p_business_id:options.business.business_id});
-    if(sequence!==renderSequence)return;
-    if(error){container.replaceChildren(el("div","directory-error",error.message||"Could not load the business structure."));return;}
-    active.structure=data||{branches:[],departments:[]};
-    const perms=await options.supabase.rpc("get_my_business_permissions",{p_business_id:options.business.business_id});
-    if(sequence!==renderSequence)return;
-    const keys=new Set((perms.data||[]).map(x=>x.permission_key));
+    if(cachedBusinessId!==options.business.business_id||!cachedStructure){
+      const {data,error}=await options.supabase.rpc("get_business_structure",{p_business_id:options.business.business_id});
+      if(sequence!==renderSequence)return;
+      if(error){container.replaceChildren(el("div","directory-error",error.message||"Could not load the business structure."));return;}
+      const perms=await options.supabase.rpc("get_my_business_permissions",{p_business_id:options.business.business_id});
+      if(sequence!==renderSequence)return;
+      cachedBusinessId=options.business.business_id;
+      cachedStructure=data||{branches:[],departments:[]};
+      cachedPermissionKeys=new Set((perms.data||[]).map(x=>x.permission_key));
+    }
+    active.structure=cachedStructure;
+    const keys=cachedPermissionKeys;
     options.canManageDepartments=options.business.member_role==="owner"||keys.has("departments.manage");
     options.canManageBranches=options.business.member_role==="owner"||keys.has("branches.manage");
     options.canManageEmployees=options.business.member_role==="owner"||keys.has("employees.manage");
