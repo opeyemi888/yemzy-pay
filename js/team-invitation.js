@@ -20,7 +20,8 @@
       ["Business", data.business_name],
       ["Invited by", data.inviter_name],
       ["Invited email", data.invited_email],
-      ["Role", data.role_name + " · " + data.scope],
+      ["Team position", data.display_name || "Team member"],
+      ["Access role", data.role_name + " · " + data.scope],
       ["Expires", new Date(data.expires_at).toLocaleString()]
     ];
     rows.forEach(([label, value]) => {
