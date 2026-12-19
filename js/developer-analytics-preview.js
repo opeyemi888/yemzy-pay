@@ -82,7 +82,7 @@
     if (name === "get_payroll_workspace") return {
       summary: payrollSummary, trend: payrollTrend,
       runs: payrollTrend.map((x, i) => ({
-        id: "preview-payroll-" + i, is_sandbox: true, status: "paid",
+        id: "preview-payroll-" + i, is_sandbox: false, status: "paid",
         pay_frequency: "monthly", period_start: x.month,
         period_end: monthDate(i - 10), total_obligation_kobo: x.obligation_kobo
       }))
@@ -155,6 +155,5 @@
       else refreshNotice();
     }).catch(() => {});
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install, { once: true });
-  else install();
+  install();
 })();
