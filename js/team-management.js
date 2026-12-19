@@ -141,6 +141,14 @@
   function renderPermissions() {
     const host = el("teamPermissionChoices");
     host.replaceChildren();
+    const dashboardGroup = document.createElement("div");
+    dashboardGroup.className = "team-permission-group team-permission-info";
+    const dashboardHeading = document.createElement("h4");
+    dashboardHeading.textContent = "Dashboard";
+    const dashboardNote = document.createElement("p");
+    dashboardNote.textContent = "Dashboard cards follow the permissions for their underlying modules. YEMZY PAY does not currently expose a separate dashboard permission.";
+    dashboardGroup.append(dashboardHeading, dashboardNote);
+    host.appendChild(dashboardGroup);
     const groups = new Map();
     const categoryLabels = {
       business: "Business overview & finances",
