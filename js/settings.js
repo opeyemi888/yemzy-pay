@@ -154,6 +154,15 @@
     await loadSubscriptionSettings();
     const businessSection = document.getElementById("business-section");
     if (businessSection) businessSection.hidden = !isOwner;
+    const subscriptionSection = document.getElementById("subscription-section");
+    if (!isOwner && subscriptionSection) {
+      const manageLink = subscriptionSection.querySelector('a[href^="subscription.html"]');
+      if (manageLink) manageLink.hidden = true;
+      const summary = subscriptionSection.querySelector(".section-summary-copy small");
+      if (summary) summary.textContent = "View the plan available in this business workspace. Billing is managed by the owner.";
+      const note = subscriptionSection.querySelector(".detail-note");
+      if (note) note.textContent = "This subscription belongs to the selected business workspace. It does not change your personal YEMZY PAY account or subscription. Only the business owner can manage plans and billing.";
+    }
     if (!isOwner) return;
 
     const { data, error } = await supabase.from("businesses")
