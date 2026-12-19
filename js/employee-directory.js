@@ -300,7 +300,7 @@
     const dialog=el("dialog","directory-dialog directory-manage-dialog");
     const form=el("div","directory-dialog-form");
     form.append(el("h2","","Manage business structure"));
-    form.append(el("p","directory-dialog-hint","Create, rename or archive the departments and branches used by employee registration."));
+    form.append(el("p","directory-dialog-hint","Create, rename, archive, restore or delete the departments and branches used by employee registration."));
     const branchEnabled=options.branchEnabled;
     if(branchEnabled && options.canManageBranches){
       const branchSection=el("section","directory-manage-section");
