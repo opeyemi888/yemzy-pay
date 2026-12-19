@@ -248,6 +248,56 @@
     dialog.showModal();
   }
 
+  function openDepartmentDeleteDialog(dept, parentDialog) {
+    if(!active?.options.canManageDepartments || !dept?.id) return;
+    const {options}=active;
+    const assignedCount=(options.employees||[]).filter(employee=>employee.department_id===dept.id).length;
+    const dialog=el("dialog","directory-dialog");
+    const form=el("div","directory-dialog-form");
+    form.append(el("h2","","Delete department"));
+    form.append(el("p","directory-dialog-hint","What would you like to do with “"+dept.name+"”?"));
+    const archiveInfo=el("p","directory-dialog-hint","Archive: hides this folder from the active directory. Employees currently in it will be moved to Unassigned; their employee profiles and payroll history remain safe. You can restore the folder later from Employees → Manage departments → Archived departments.");
+    const permanentInfo=el("p","directory-dialog-hint",assignedCount
+      ? "Permanent deletion is unavailable while "+assignedCount+" employee(s) are assigned. Move them to another department or Unassigned first, or archive this folder."
+      : "Permanently delete: removes this empty department folder. This cannot be undone.");
+    const actions=el("div","directory-dialog-actions");
+    const cancel=el("button","directory-action-secondary","Cancel");
+    cancel.type="button";cancel.addEventListener("click",()=>dialog.close());
+    const archive=el("button","directory-action-secondary","Archive department");
+    archive.type="button";
+    archive.addEventListener("click",async()=>{
+      if(!window.confirm("Archive “"+dept.name+"”? Employees assigned to it will be moved to Unassigned. You can restore the folder later from Employees → Manage departments → Archived departments."))return;
+      archive.disabled=true;permanent.disabled=true;error.textContent="Archiving department…";
+      try{
+        const {error:rpcError}=await options.supabase.rpc("archive_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});
+        if(rpcError)throw rpcError;
+        dialog.close();parentDialog?.close();cachedBusinessId=null;cachedStructure=null;
+        options.onToast?.("Department archived. Find it under Employees → Manage departments → Archived departments.");
+        await options.onRefresh?.();
+      }catch(e){error.textContent=e.message||"Could not archive department.";archive.disabled=false;permanent.disabled=assignedCount>0;}
+    });
+    const permanent=el("button","directory-action-danger","Permanently delete");
+    permanent.type="button";permanent.disabled=assignedCount>0;
+    permanent.addEventListener("click",async()=>{
+      if(assignedCount>0)return;
+      if(!window.confirm("Permanently delete “"+dept.name+"”? This cannot be undone."))return;
+      archive.disabled=true;permanent.disabled=true;error.textContent="Deleting department…";
+      try{
+        const {error:rpcError}=await options.supabase.rpc("permanently_delete_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});
+        if(rpcError)throw rpcError;
+        dialog.close();parentDialog?.close();cachedBusinessId=null;cachedStructure=null;
+        options.onToast?.("Department permanently deleted.");
+        await options.onRefresh?.();
+      }catch(e){error.textContent=e.message||"Could not permanently delete department.";archive.disabled=false;permanent.disabled=false;}
+    });
+    const error=el("p","directory-dialog-error","");
+    actions.append(cancel,archive,permanent);
+    form.append(archiveInfo,permanentInfo,error,actions);
+    dialog.append(form);document.body.append(dialog);
+    dialog.addEventListener("close",()=>dialog.remove());
+    dialog.showModal();
+  }
+
   async function openManageDialog() {
     if (!active) return;
     const {options}=active;
@@ -304,7 +354,8 @@
         catch(e){options.onToast?.(e.message||"Could not create department.");addDept.disabled=false;}
       });
       departmentSection.append(deptInput);if(branchSelect)departmentSection.append(branchSelect);departmentSection.append(addDept);
-      (active.structure.departments||[]).filter(d=>d.status!=="inactive").forEach(dept=>{
+      const activeDepartments=(active.structure.departments||[]).filter(d=>d.status==="active");
+      activeDepartments.forEach(dept=>{
         const row=el("div","directory-manage-row");
         row.append(el("span","",dept.name+(dept.branch_id?" · branch-specific":"")));
         const rename=el("button","directory-action-secondary","Rename");rename.type="button";
@@ -313,14 +364,43 @@
           try{const {error}=await options.supabase.rpc("rename_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id,p_name:name.trim(),p_description:dept.description||null});if(error)throw error;options.onToast?.("Department renamed.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
           catch(e){options.onToast?.(e.message||"Could not rename department.");}
         });
-        const archive=el("button","directory-action-danger","Archive");archive.type="button";
-        archive.addEventListener("click",async()=>{
-          if(!window.confirm("Archive "+dept.name+"? Employees will remain in the business under Unassigned department."))return;
-          try{const {error}=await options.supabase.rpc("archive_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});if(error)throw error;options.onToast?.("Department archived.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();}
-          catch(e){options.onToast?.(e.message||"Could not archive department.");}
-        });
-        row.append(rename,archive);departmentSection.append(row);
+        const remove=el("button","directory-action-danger","Delete");remove.type="button";
+        remove.addEventListener("click",()=>openDepartmentDeleteDialog(dept,dialog));
+        row.append(rename,remove);departmentSection.append(row);
       });
+      const archivedDepartments=(active.structure.departments||[]).filter(d=>d.status==="inactive");
+      const archivedSection=el("section","directory-manage-section");
+      archivedSection.append(el("h3","","Archived departments"));
+      archivedSection.append(el("p","directory-dialog-hint","Archived folders are kept here. Restore one to make it available again in the employee directory."));
+      if(!archivedDepartments.length){
+        archivedSection.append(el("p","directory-dialog-hint","No archived departments."));
+      }else{
+        archivedDepartments.forEach(dept=>{
+          const row=el("div","directory-manage-row");
+          row.append(el("span","",dept.name+(dept.branch_id?" · branch-specific":"")));
+          const restore=el("button","directory-action-secondary","Restore");restore.type="button";
+          restore.addEventListener("click",async()=>{
+            restore.disabled=true;
+            try{
+              const {error}=await options.supabase.rpc("restore_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});
+              if(error)throw error;
+              options.onToast?.("Department restored.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();
+            }catch(e){options.onToast?.(e.message||"Could not restore department.");restore.disabled=false;}
+          });
+          const remove=el("button","directory-action-danger","Delete permanently");remove.type="button";
+          remove.addEventListener("click",async()=>{
+            if(!window.confirm("Permanently delete archived department “"+dept.name+"”? This cannot be undone."))return;
+            remove.disabled=true;
+            try{
+              const {error}=await options.supabase.rpc("permanently_delete_business_department",{p_business_id:options.business.business_id,p_department_id:dept.id});
+              if(error)throw error;
+              options.onToast?.("Archived department permanently deleted.");cachedBusinessId=null;cachedStructure=null;dialog.close();await options.onRefresh?.();
+            }catch(e){options.onToast?.(e.message||"Could not permanently delete department.");remove.disabled=false;}
+          });
+          row.append(restore,remove);archivedSection.append(row);
+        });
+      }
+      departmentSection.append(archivedSection);
       form.append(departmentSection);
     }
     const close=el("button","directory-action-secondary","Close");close.type="button";close.addEventListener("click",()=>dialog.close());
