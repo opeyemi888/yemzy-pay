@@ -251,15 +251,12 @@
   function openDepartmentDeleteDialog(dept, parentDialog) {
     if(!active?.options.canManageDepartments || !dept?.id) return;
     const {options}=active;
-    const assignedCount=(options.employees||[]).filter(employee=>employee.department_id===dept.id).length;
     const dialog=el("dialog","directory-dialog");
     const form=el("div","directory-dialog-form");
     form.append(el("h2","","Delete department"));
     form.append(el("p","directory-dialog-hint","What would you like to do with “"+dept.name+"”?"));
     const archiveInfo=el("p","directory-dialog-hint","Archive: hides this folder from the active directory. Employees currently in it will be moved to Unassigned; their employee profiles and payroll history remain safe. You can restore the folder later from Employees → Manage departments → Archived departments.");
-    const permanentInfo=el("p","directory-dialog-hint",assignedCount
-      ? "Permanent deletion is unavailable while "+assignedCount+" employee(s) are assigned. Move them to another department or Unassigned first, or archive this folder."
-      : "Permanently delete: removes this empty department folder. This cannot be undone.");
+    const permanentInfo=el("p","directory-dialog-hint","Permanently delete: removes this folder only when no employees, team permissions, invitations, payroll history or workforce schedules still reference it. If records still depend on it, YEMZY PAY will block deletion; archive the folder instead. Permanent deletion cannot be undone.");
     const actions=el("div","directory-dialog-actions");
     const cancel=el("button","directory-action-secondary","Cancel");
     cancel.type="button";cancel.addEventListener("click",()=>dialog.close());
@@ -274,12 +271,11 @@
         dialog.close();parentDialog?.close();cachedBusinessId=null;cachedStructure=null;
         options.onToast?.("Department archived. Find it under Employees → Manage departments → Archived departments.");
         await options.onRefresh?.();
-      }catch(e){error.textContent=e.message||"Could not archive department.";archive.disabled=false;permanent.disabled=assignedCount>0;}
+      }catch(e){error.textContent=e.message||"Could not archive department.";archive.disabled=false;permanent.disabled=false;}
     });
     const permanent=el("button","directory-action-danger","Permanently delete");
-    permanent.type="button";permanent.disabled=assignedCount>0;
+    permanent.type="button";
     permanent.addEventListener("click",async()=>{
-      if(assignedCount>0)return;
       if(!window.confirm("Permanently delete “"+dept.name+"”? This cannot be undone."))return;
       archive.disabled=true;permanent.disabled=true;error.textContent="Deleting department…";
       try{
