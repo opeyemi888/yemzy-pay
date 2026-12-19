@@ -82,7 +82,8 @@ for each row execute function private.sync_employee_department_reference();
 
 -- Backfill existing paid-plan employee records into the department structure.
 insert into public.departments(business_id,branch_id,name,created_by)
-select distinct e.business_id,e.primary_branch_id,btrim(e.department),e.created_by
+select distinct on (e.business_id,e.primary_branch_id,lower(btrim(e.department)))
+       e.business_id,e.primary_branch_id,btrim(e.department),coalesce(e.created_by,auth.uid())
 from public.employees e
 where nullif(btrim(e.department),'') is not null
   and exists (
@@ -94,7 +95,8 @@ where nullif(btrim(e.department),'') is not null
     where d.business_id=e.business_id
       and d.branch_id is not distinct from e.primary_branch_id
       and lower(btrim(d.name))=lower(btrim(e.department))
-  );
+  )
+order by e.business_id,e.primary_branch_id,lower(btrim(e.department)),e.created_at,e.id;
 
 update public.employees e
 set department_id=d.id
