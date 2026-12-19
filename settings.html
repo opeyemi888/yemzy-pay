@@ -121,7 +121,8 @@
     <section class="team-panel" id="teamInvitePanel" hidden>
       <div class="team-panel-heading"><div><h3>Create a team invitation</h3><p>Create a single-use invitation link for a verified email address. Email delivery is not connected yet, so you will share the link yourself.</p></div></div>
       <form id="teamInviteForm" class="team-form">
-        <label>Email address<input id="teamInviteEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></label>
+        <label>Team display name / Position<input id="teamInviteDisplayName" type="text" minlength="2" maxlength="80" autocomplete="off" placeholder="e.g. Sports Manager" required><small class="team-field-hint">This is how the person will appear in your team workspace. It is not their email address.</small></label>
+        <label>Invitation email<input id="teamInviteEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></label>
         <label>Role<select id="teamInviteRole" required><option value="">Loading roles…</option></select></label>
         <label id="teamInviteBranchWrap" hidden>Branch<select id="teamInviteBranch"><option value="">Choose branch</option></select></label>
         <label id="teamInviteDepartmentWrap" hidden>Department<select id="teamInviteDepartment"><option value="">Choose department</option></select></label>
@@ -136,16 +137,16 @@
       </div>
     </section>
     <section class="team-panel" id="teamMembersPanel" hidden>
-      <div class="team-panel-heading"><div><h3>Business team</h3><p>Members and their current role assignments.</p></div><button class="team-secondary" id="teamRefresh" type="button">Refresh</button></div>
-      <div class="team-list" id="teamMembersList"><p>Loading team members…</p></div>
+      <div class="team-panel-heading"><div><h3>Leadership &amp; team</h3><p>Your owner-led workspace. Approved members are organised beneath the business owner by their assigned position.</p></div><button class="team-secondary" id="teamRefresh" type="button">Refresh workspace</button></div>
+      <div class="team-org-chart"><div class="team-owner-card" id="teamOwnerCard"><span class="team-owner-mark">OWNER</span><strong>Loading business owner…</strong><small>Business owner · Full administrative authority</small></div><div class="team-org-connector" aria-hidden="true"></div><div class="team-list team-member-grid" id="teamMembersList"><p>Loading approved team members…</p></div></div>
     </section>
     <section class="team-panel" id="teamInvitationsPanel" hidden>
       <div class="team-panel-heading"><div><h3>Invitations</h3><p>Pending, accepted, expired and revoked invitations.</p></div></div>
       <div class="team-list" id="teamInvitationsList"><p>Loading invitations…</p></div>
     </section>
-    <div class="team-plan-note" id="teamCustomRolesNotice" hidden><strong>Custom roles &amp; advanced permissions</strong><p>Your current plan includes standard team roles. Build custom roles with detailed permissions and branch or department scopes on Business/Enterprise.</p><a href="subscription.html">View plan details</a></div>
+    <div class="team-plan-note" id="teamCustomRolesNotice" hidden><strong>Custom roles are included on every plan</strong><p>Create roles around the real responsibilities in your business. Higher plans unlock broader team capacity, advanced permission controls and wider organisational scopes.</p><a href="subscription.html">Compare plan capabilities</a></div>
     <section class="team-panel" id="teamRolesPanel" hidden>
-      <div class="team-panel-heading"><div><h3>Custom roles</h3><p>Create a role using only permissions you are authorised to delegate.</p></div></div>
+      <div class="team-panel-heading"><div><h3>Roles &amp; permissions</h3><p>Design named roles with least-privilege access. You can only delegate permissions you personally hold unless you are the business owner.</p></div></div>
       <form id="teamRoleForm" class="team-form">
         <label>Role name<input id="teamRoleName" type="text" minlength="2" maxlength="80" required placeholder="e.g. Office Coordinator"></label>
         <label>Scope<select id="teamRoleScope"><option value="business">Entire business</option><option value="branch">One branch</option><option value="department">One department</option></select></label>
