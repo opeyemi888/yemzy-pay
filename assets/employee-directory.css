@@ -21,7 +21,7 @@ details[open]>.directory-branch-summary .directory-folder-chevron,details[open]>
 .directory-branch-body{padding:0 12px 12px 20px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--bg) 55%,white)}
 .directory-folder-employees{padding:4px 10px 10px;border-top:1px solid var(--border)}
 .directory-branch-body>.directory-folder{margin-top:10px}
-.directory-employee-row{display:flex;align-items:center;gap:10px;min-height:63px;padding:9px 4px;border-bottom:1px solid var(--border);cursor:pointer;touch-action:pan-y}
+.directory-employee-row{display:flex;align-items:center;gap:10px;min-height:63px;padding:9px 4px;border-bottom:1px solid var(--border);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .directory-employee-row:last-child{border-bottom:0}
 .directory-employee-check{width:18px;height:18px;accent-color:var(--emerald);flex-shrink:0;opacity:0;pointer-events:none}
 .directory-selection-mode .directory-employee-check{opacity:1;pointer-events:auto}
