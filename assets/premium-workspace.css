@@ -518,3 +518,54 @@ html[data-plan="professional"][data-theme="dark"] body:not(.subscription-page) #
 html[data-plan="business"][data-theme="dark"] body:not(.subscription-page) #app thead th {
   background:var(--premium-surface-alt)!important;color:var(--premium-heading)!important;border-color:var(--premium-line)!important;
 }
+
+
+/* Spreadsheet cells and saved-workbook dialog follow the selected premium palette. */
+html[data-plan="professional"] body:not(.subscription-page) #app :is(.formula,.statusbar),
+html[data-plan="business"] body:not(.subscription-page) #app :is(.formula,.statusbar) {
+  background:var(--premium-surface-alt)!important;
+  color:var(--premium-muted)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app thead th,
+html[data-plan="business"] body:not(.subscription-page) #app thead th {
+  background:var(--premium-surface-alt)!important;
+  color:var(--premium-heading)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app tbody td,
+html[data-plan="business"] body:not(.subscription-page) #app tbody td {
+  background:var(--premium-surface)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app tbody td.row-number,
+html[data-plan="business"] body:not(.subscription-page) #app tbody td.row-number {
+  background:var(--premium-surface-alt)!important;color:var(--premium-muted)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app tbody input,
+html[data-plan="professional"] body:not(.subscription-page) #app tbody select,
+html[data-plan="business"] body:not(.subscription-page) #app tbody input,
+html[data-plan="business"] body:not(.subscription-page) #app tbody select {
+  background:transparent!important;color:var(--premium-ink)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #app tbody td.selected,
+html[data-plan="business"] body:not(.subscription-page) #app tbody td.selected {
+  background:var(--premium-accent-soft)!important;box-shadow:inset 0 0 0 1px var(--premium-accent)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #workbookDialog,
+html[data-plan="business"] body:not(.subscription-page) #workbookDialog {
+  background:var(--premium-surface)!important;color:var(--premium-ink)!important;
+  border-color:var(--premium-line)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #workbookDialog .dialog-head,
+html[data-plan="business"] body:not(.subscription-page) #workbookDialog .dialog-head {
+  background:var(--premium-nav)!important;color:#fff!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #workbookDialog .dialog-content .panel,
+html[data-plan="business"] body:not(.subscription-page) #workbookDialog .dialog-content .panel {
+  background:var(--premium-surface)!important;border-color:var(--premium-line)!important;color:var(--premium-ink)!important;
+}
+html[data-plan="professional"] body:not(.subscription-page) #workbookDialog .dialog-content h2,
+html[data-plan="business"] body:not(.subscription-page) #workbookDialog .dialog-content h2 {
+  color:var(--premium-heading)!important;
+}
