@@ -172,41 +172,6 @@
     });
   }
 
-  function renderPaymentStatus(summary) {
-    const ring = document.querySelector(".empty-ring");
-    const message = document.querySelector(".status-empty > p");
-    const legend = document.querySelector(".status-legend");
-    if (!ring || !message || !legend) return;
-
-    const paid = Math.max(0, Number(summary.total_paid_kobo) || 0);
-    const outstanding = Math.max(0, Number(summary.total_outstanding_kobo) || 0);
-    const failed = Math.max(0, Number(summary.total_failed_kobo) || 0);
-    const total = paid + outstanding + failed;
-    if (!total) return;
-
-    const paidDegrees = paid / total * 360;
-    const outstandingDegrees = (paid + outstanding) / total * 360;
-    const percentPaid = Math.round(paid / total * 100);
-    ring.style.background = "conic-gradient(#0FAD82 0deg " + paidDegrees + "deg, #F3A43B " + paidDegrees + "deg " + outstandingDegrees + "deg, #E65C5C " + outstandingDegrees + "deg 360deg)";
-    ring.querySelector("span").textContent = percentPaid + "%";
-    ring.querySelector("small").textContent = "Paid";
-    message.textContent = money(paid) + " paid · " + money(outstanding) + " outstanding · " + money(failed) + " failed";
-
-    const values = [
-      ["Paid", paid, "paid"],
-      ["Outstanding", outstanding, "pending"],
-      ["Failed", failed, "failed"]
-    ];
-    legend.replaceChildren();
-    values.forEach(([label, amount, color]) => {
-      const item = document.createElement("span");
-      const dot = document.createElement("i");
-      dot.className = "dot " + color;
-      item.append(dot, document.createTextNode(label + " · " + money(amount)));
-      legend.append(item);
-    });
-  }
-
   async function loadWorkspace() {
     if (!client || !business) return;
     const period = selectedPeriod();
@@ -226,7 +191,6 @@
     visibleRuns = Array.isArray(data?.runs) ? data.runs : [];
     renderRuns(visibleRuns);
     renderTrend(Array.isArray(data?.trend) ? data.trend : []);
-    renderPaymentStatus(summary);
 
     const banner = document.querySelector(".verification-banner small");
     if (banner && isSandboxPreview) {
