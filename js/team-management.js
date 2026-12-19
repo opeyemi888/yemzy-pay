@@ -40,6 +40,32 @@
     select.replaceChildren();
     option(select, "", "Choose a role");
     state.roles.forEach(role => option(select, role.id, role.name + " · " + role.scope));
+    const library = el("teamRoleLibrary");
+    if (library) {
+      library.replaceChildren();
+      if (!state.roles.length) {
+        const empty = document.createElement("p");
+        empty.className = "team-list-empty";
+        empty.textContent = "No saved roles yet. Create your first custom role below.";
+        library.appendChild(empty);
+      } else {
+        state.roles.forEach(role => {
+          const card = document.createElement("article");
+          card.className = "team-role-card";
+          const title = document.createElement("strong");
+          title.textContent = role.name;
+          const scope = document.createElement("span");
+          scope.className = "team-role-scope";
+          scope.textContent = String(role.scope || "business").replace(/^./,x=>x.toUpperCase()) + " access";
+          const description = document.createElement("p");
+          description.textContent = role.description || "Custom access profile for approved team responsibilities.";
+          const count = document.createElement("small");
+          count.textContent = (Array.isArray(role.permission_keys) ? role.permission_keys.length : 0) + " permissions";
+          card.append(title, scope, description, count);
+          library.appendChild(card);
+        });
+      }
+    }
   }
 
   function renderScopes() {
@@ -349,7 +375,7 @@
     message("Refreshing team information…");
     const [teamResult, inviteResult, seatResult] = await Promise.all([
       state.supabase.rpc("get_business_team_workspace", { p_business_id: state.businessId }),
-      state.supabase.rpc("get_business_invitations", { p_business_id: state.businessId }),
+      state.supabase.rpc("get_business_invitations_workspace", { p_business_id: state.businessId }),
       state.supabase.rpc("get_business_team_seat_usage", { p_business_id: state.businessId })
     ]);
     if (teamResult.error) throw teamResult.error;
