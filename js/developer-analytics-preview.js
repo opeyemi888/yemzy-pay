@@ -125,26 +125,25 @@
   function install() {
     const auth = window.YemzyAuth;
     if (!auth || typeof auth.getSupabaseClient !== "function") return;
-    const original = auth.getSupabaseClient.bind(auth);
-    auth.getSupabaseClient = function () {
-      const client = original();
-      if (!client || client.__ypFounderPreviewPatched) return client;
-      const rpc = client.rpc.bind(client);
-      let userPromise = null;
-      client.rpc = function (name, args) {
-        const demo = demoResponse(name);
-        if (!demo || args?.p_business_id !== DEMO_BUSINESS_ID) return rpc(name, args);
-        if (!userPromise) userPromise = client.auth.getUser().then(({ data, error }) => (!error && data?.user?.id === FOUNDER_ID) ? FOUNDER_ID : null).catch(() => null);
-        return userPromise.then(userId => {
-          const enabled = userId === FOUNDER_ID && localStorage.getItem(PREF_KEY + FOUNDER_ID) !== "off";
-          if (!enabled) return rpc(name, args);
-          return { data: demo, error: null };
-        });
-      };
-      Object.defineProperty(client, "__ypFounderPreviewPatched", { value: true });
-      return client;
+    // YemzyAuth is intentionally frozen; patch the returned client, not the auth API.
+    const client = auth.getSupabaseClient();
+    if (!client || client.__ypFounderPreviewPatched) return;
+    const rpc = client.rpc.bind(client);
+    let userPromise = null;
+    client.rpc = function (name, args) {
+      const demo = demoResponse(name);
+      if (!demo || args?.p_business_id !== DEMO_BUSINESS_ID) return rpc(name, args);
+      if (!userPromise) userPromise = client.auth.getUser()
+        .then(({ data, error }) => (!error && data?.user?.id === FOUNDER_ID) ? FOUNDER_ID : null)
+        .catch(() => null);
+      return userPromise.then(userId => {
+        const enabled = userId === FOUNDER_ID && localStorage.getItem(PREF_KEY + FOUNDER_ID) !== "off";
+        if (!enabled) return rpc(name, args);
+        return { data: demo, error: null };
+      });
     };
-    auth.getSupabaseClient().auth.getUser().then(({ data, error }) => {
+    Object.defineProperty(client, "__ypFounderPreviewPatched", { value: true });
+    client.auth.getUser().then(({ data, error }) => {
       if (error || data?.user?.id !== FOUNDER_ID) return;
       const refreshNotice = () => addPreviewNotice(localStorage.getItem(PREF_KEY + FOUNDER_ID) !== "off", () => {
         localStorage.setItem(PREF_KEY + FOUNDER_ID, localStorage.getItem(PREF_KEY + FOUNDER_ID) === "off" ? "on" : "off");
@@ -152,7 +151,7 @@
       });
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refreshNotice, { once: true });
       else refreshNotice();
-    }).catch(() => {});
+    }).catch(error => console.error("YEMZY founder analytics preview could not initialise:", error));
   }
   install();
 })();
