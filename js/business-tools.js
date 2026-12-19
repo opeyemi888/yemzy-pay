@@ -25,7 +25,7 @@ async function init(){
    bulk:!!features["employees.bulk_import_export"]?.enabled&&canUseBulk,
    approvals:!!features["employees.bulk_approval_workflow"]?.enabled&&canApproveImports,
    errors:!!features["employees.bulk_error_reports"]?.enabled&&canManageEmployees,
-   overview:!!config.business_overview&&config.business_overview!=="none"&&(owner||permissions.has("employees.view")),
+   overview:!!config.business_overview&&config.business_overview!=="none"&&(owner||(permissions.has("employees.view")&&permissions.has("business.view"))),
    payrollReports:owner&&!!config.financial_reports&&config.financial_reports!=="none",
    analytics:!!features["reports.executive_intelligence"]?.enabled&&!!features["workforce.advanced_management"]?.enabled&&permissions.has("reports.view"),
    audit:!!features["security.audit_trails"]?.enabled&&owner,
