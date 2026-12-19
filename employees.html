@@ -743,7 +743,7 @@
         `;
       }
       function renderEmployees() {
-        if (!departmentDirectoryEnabled) employeeList.classList.remove("directory-mode");
+        if (!departmentDirectoryEnabled) { employeeList.classList.remove("directory-mode"); directoryPagination.hidden = false; }
         // Refresh summary whenever the directory is rendered so cards cannot
         // remain stale after employee data has loaded or filters change.
         updateStatistics();
