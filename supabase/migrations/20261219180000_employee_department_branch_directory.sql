@@ -193,15 +193,28 @@ declare
 begin
   v_definition := pg_get_functiondef('private.bulk_register_employees_unchecked(uuid,uuid,jsonb)'::regprocedure);
 
-  v_old := '     nullif(btrim(v_row->>''department''),''),';
-  v_new := '     case when nullif(v_row->>''branch_id'','''') is null then nullif(btrim(v_row->>''department''),'''') else null end,';
+  v_old := $old$     nullif(btrim(v_row->>'department'),''),$old$;
+  v_new := $new$     case when nullif(v_row->>'branch_id','') is null then nullif(btrim(v_row->>'department'),'') else null end,$new$;
   if position(v_old in v_definition)=0 then
     raise exception 'Could not locate the existing bulk department argument; migration stopped safely';
   end if;
   v_definition := replace(v_definition,v_old,v_new);
 
-  v_old := E'   );\n   v_bank :=';
-  v_new := E'   );\n   if nullif(v_row->>''branch_id'','''') is not null then\n     perform private.assert_business_entitlement(p_business_id,''business.branches'',1);\n     perform public.assign_employee_to_branch(\n       p_business_id,v_employee_id,(v_row->>''branch_id'')::uuid,\n       coalesce(nullif(v_row->>''start_date'','''')::date,current_date),\n       null,null,true,''Primary branch assigned during bulk employee registration''\n     );\n     update public.employees\n        set department=nullif(btrim(v_row->>''department''),''''),updated_at=now()\n      where id=v_employee_id and business_id=p_business_id;\n   end if;\n   v_bank :=';
+  v_old := $old$   );
+   v_bank :=$old$;
+  v_new := $new$   );
+   if nullif(v_row->>'branch_id','') is not null then
+     perform private.assert_business_entitlement(p_business_id,'business.branches',1);
+     perform public.assign_employee_to_branch(
+       p_business_id,v_employee_id,(v_row->>'branch_id')::uuid,
+       coalesce(nullif(v_row->>'start_date','')::date,current_date),
+       null,null,true,'Primary branch assigned during bulk employee registration'
+     );
+     update public.employees
+        set department=nullif(btrim(v_row->>'department'),''),updated_at=now()
+      where id=v_employee_id and business_id=p_business_id;
+   end if;
+   v_bank :=$new$;
   if position(v_old in v_definition)=0 then
     raise exception 'Could not locate the bulk employee creation boundary; migration stopped safely';
   end if;
