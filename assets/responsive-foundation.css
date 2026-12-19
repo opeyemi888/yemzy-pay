@@ -16,7 +16,7 @@ table { max-width: 100%; }
 :where(a, button) { touch-action: manipulation; }
 @media (max-width: 600px) {
   body { font-size: 14px; }
-  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main:not(.auth-section)) {
     width: calc(100% - 24px);
     max-width: none;
     margin-left: auto;
@@ -30,7 +30,7 @@ table { max-width: 100%; }
   :where(.grid, .content-grid, .settings-grid, .overview-grid) { min-width: 0; }
 }
 @media (min-width: 601px) and (max-width: 899px) {
-  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main:not(.auth-section)) {
     width: calc(100% - 40px);
     max-width: none;
     margin-left: auto;
@@ -39,7 +39,7 @@ table { max-width: 100%; }
 }
 @media (min-width: 900px) {
   body { font-size: 15px; }
-  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main:not(.auth-section)) {
     width: calc(100% - clamp(48px, 5vw, 112px));
     max-width: 1760px;
     margin-left: auto;
@@ -64,7 +64,7 @@ table { max-width: 100%; }
 }
 @media (min-width: 1440px) {
   body { font-size: 16px; }
-  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main) {
+  :where(.page, .main-content, .page-content, .settings-page, .sub-shell, .report-content, .content-grid, body > main:not(.auth-section)) {
     width: calc(100% - 112px);
   }
 }
@@ -93,6 +93,42 @@ body { color:var(--yp-text); }
   outline-offset:2px;
 }
 
+/* Authentication pages: restore the original mobile layout and use the full desktop viewport. */
+html[data-auth-page="true"] body > .auth-section {
+  width:100%;
+  max-width:none;
+  margin:0;
+}
+html[data-auth-page="true"] .auth-card {
+  background:var(--yp-surface,#FFFFFF);
+  color:var(--yp-ink,#263445);
+}
+html[data-auth-page="true"] .auth-heading h1 { color:var(--yp-heading,#142B4A); }
+html[data-auth-page="true"] .auth-heading p,
+html[data-auth-page="true"] .auth-footer-text,
+html[data-auth-page="true"] .form-hint { color:var(--yp-muted,#64748B); }
+html[data-auth-page="true"] .auth-card label { color:var(--yp-ink,#263445); }
+html[data-auth-page="true"] .auth-card input {
+  color:var(--yp-ink,#263445);
+  background:var(--yp-surface,#FFFFFF);
+  border-color:var(--yp-line,#E2E8F0);
+}
+html[data-auth-page="true"] .auth-card input::placeholder {
+  color:var(--yp-muted,#64748B);
+  opacity:1;
+}
+@media (max-width:899px) {
+  html[data-auth-page="true"] body > .auth-section {
+    min-height:70vh;
+    padding:36px 0 48px;
+  }
+  html[data-auth-page="true"] .auth-wrap {
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+  }
+  html[data-auth-page="true"] .auth-card { padding:24px; }
+}
 /* Desktop authentication pages fill the viewport without stretching the form fields. */
 @media (min-width:900px) {
   html[data-auth-page="true"], html[data-auth-page="true"] body { min-height:100%; }
