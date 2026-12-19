@@ -505,13 +505,6 @@
     persistSelectedBusinessId(selectedBusinessId);
     closeDrawer();
     window.location.reload();
-    return;
-    createBusinessSelector();
-    if (elements.employeeList) elements.employeeList.replaceChildren();
-    if (elements.employeeSection) elements.employeeSection.hidden = true;
-    showLoadingValues();
-    updateVerificationNotice();
-    loadBusinessDashboard(selectedBusinessId);
   }
 
   async function fetchAuthorisedBusinesses() {
@@ -569,7 +562,7 @@
 
     root.replaceChildren();
     root.classList.remove("tier-dashboard-active");
-    if (elements.bottomNav) elements.bottomNav.hidden = true;
+    if (elements.bottomNav) { elements.bottomNav.hidden = true; elements.bottomNav.style.display = "none"; }
 
     const shell = document.createElement("section");
     shell.className = "member-workspace";
