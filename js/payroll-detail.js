@@ -155,6 +155,7 @@ async function init(){
  supabase=auth.getSupabaseClient();const {data:businesses,error:e}=await supabase.rpc("get_my_businesses");if(e||!Array.isArray(businesses)||!businesses.length)throw new Error("Business access could not be confirmed.");
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
  business=businesses.find(b=>b.business_id===saved)||businesses[0];if(scoped)localStorage.setItem(scoped,business.business_id);
+ if(business.verification_status!=="verified"){const {data:preview,error:previewError}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(previewError||preview!==true){location.replace("dashboard.html#payroll-locked");return;}}
  if(business.member_role!=="owner")throw new Error("Only the business owner can access payroll salary details.");const {data:entitlements,error:entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(entitlementError||!entitlements?.features)throw new Error("Payroll plan permissions could not be loaded.");hasApprovalWorkflows=entitlements.features["payroll.approval_workflows"]?.enabled===true;
  
  runId=new URLSearchParams(location.search).get("run");if(!runId)throw new Error("No payroll record was selected.");
