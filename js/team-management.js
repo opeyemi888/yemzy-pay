@@ -147,16 +147,16 @@
     host.replaceChildren();
     const groups = new Map();
     const categoryLabels = {
-      business: "Business administration",
+      business: "Business overview & finances",
       documents: "Documents & records",
-      employees: "Employee operations",
+      employees: "Employee management",
       integrations: "Integrations & API access",
-      payroll: "Payroll operations",
+      payroll: "Payroll management",
       salary: "Salary & bank details",
       reports: "Reports & analytics",
-      settings: "Business settings",
-      team: "Team administration",
-      workforce: "Workforce management"
+      settings: "Settings & administration",
+      team: "Team & permissions",
+      workforce: "Employee management"
     };
     state.permissions.forEach(item => {
       const key = String(item.category || "").toLowerCase();
@@ -189,80 +189,87 @@
   }
 
   function renderRoleAssignmentControls(host, member) {
-    if (!state.canManageRoles || member.legacy_role === "owner" || !state.roles.length) return;
+    if (!state.canManageRoles || member.legacy_role === "owner") return;
 
     const controls = document.createElement("div");
-    controls.className = "team-row-actions";
-    controls.style.display = "flex";
-    controls.style.flexWrap = "wrap";
-    controls.style.gap = "8px";
-    controls.style.marginTop = "8px";
+    controls.className = "team-row-actions team-role-assignment";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "team-secondary";
+    open.textContent = Array.isArray(member.role_names) && member.role_names.length ? "Manage role" : "Assign role";
 
+    const editor = document.createElement("div");
+    editor.className = "team-role-assignment-editor";
+    editor.hidden = true;
     const roleSelect = document.createElement("select");
-    roleSelect.setAttribute("aria-label", "New role for " + (member.display_name || "team member"));
-    option(roleSelect, "", "Change role…");
-    state.roles.forEach(role => option(roleSelect, role.id, role.name + " · " + role.scope));
-
+    roleSelect.setAttribute("aria-label", "Role for " + (member.display_name || "team member"));
+    option(roleSelect, "", "Choose an available role");
+    state.roles.forEach(role => option(roleSelect, role.id, role.name));
     const branchSelect = document.createElement("select");
-    branchSelect.setAttribute("aria-label", "Role branch scope");
-    option(branchSelect, "", "Select branch");
+    branchSelect.setAttribute("aria-label", "Branch access scope");
+    option(branchSelect, "", "Choose branch");
     state.branches.forEach(item => option(branchSelect, item.id, item.name));
-    if (member.branch_id) branchSelect.value = member.branch_id;
     branchSelect.hidden = true;
-
     const departmentSelect = document.createElement("select");
-    departmentSelect.setAttribute("aria-label", "Role department scope");
-    option(departmentSelect, "", "Select department");
+    departmentSelect.setAttribute("aria-label", "Department access scope");
+    option(departmentSelect, "", "Choose department");
     state.departments.forEach(item => option(departmentSelect, item.id, item.name));
-    if (member.department_id) departmentSelect.value = member.department_id;
     departmentSelect.hidden = true;
-
-    const apply = document.createElement("button");
-    apply.type = "button";
-    apply.className = "team-secondary";
-    apply.textContent = "Apply role";
-    apply.disabled = true;
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "team-primary";
+    save.textContent = "Save role";
+    save.disabled = true;
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "team-secondary";
+    cancel.textContent = "Cancel";
 
     roleSelect.addEventListener("change", () => {
       const selected = state.roles.find(role => role.id === roleSelect.value);
       branchSelect.hidden = !selected || selected.scope !== "branch";
       departmentSelect.hidden = !selected || selected.scope !== "department";
-      apply.disabled = !selected;
+      save.disabled = !selected;
     });
-
-    apply.addEventListener("click", async () => {
+    open.addEventListener("click", () => {
+      editor.hidden = !editor.hidden;
+      open.textContent = editor.hidden
+        ? (Array.isArray(member.role_names) && member.role_names.length ? "Manage role" : "Assign role")
+        : "Close role assignment";
+    });
+    cancel.addEventListener("click", () => {
+      editor.hidden = true;
+      open.textContent = Array.isArray(member.role_names) && member.role_names.length ? "Manage role" : "Assign role";
+      roleSelect.value = "";
+      branchSelect.hidden = true;
+      departmentSelect.hidden = true;
+      save.disabled = true;
+    });
+    save.addEventListener("click", async () => {
       const selected = state.roles.find(role => role.id === roleSelect.value);
       if (!selected) return;
       const branchId = selected.scope === "branch" ? branchSelect.value || null : null;
       const departmentId = selected.scope === "department" ? departmentSelect.value || null : null;
-      if (selected.scope === "branch" && !branchId) {
-        return message("Choose the branch for this role.", "error");
-      }
-      if (selected.scope === "department" && !departmentId) {
-        return message("Choose the department for this role.", "error");
-      }
-
-      apply.disabled = true;
-      apply.textContent = "Updating…";
+      if (selected.scope === "branch" && !branchId) return message("Choose the branch this role should cover.", "error");
+      if (selected.scope === "department" && !departmentId) return message("Choose the department this role should cover.", "error");
+      save.disabled = true;
+      save.textContent = "Saving…";
       try {
         const { error } = await state.supabase.rpc("replace_business_member_role", {
-          p_business_id: state.businessId,
-          p_user_id: member.user_id,
-          p_role_id: selected.id,
-          p_branch_id: branchId,
-          p_department_id: departmentId
+          p_business_id: state.businessId, p_user_id: member.user_id,
+          p_role_id: selected.id, p_branch_id: branchId, p_department_id: departmentId
         });
         if (error) throw error;
-        message("Team member role updated successfully.", "success");
+        message("Role assigned successfully. The member's access has been updated.", "success");
         await refresh();
       } catch (error) {
-        message(error.message || "We couldn't update this team member's role.", "error");
-        apply.disabled = false;
-        apply.textContent = "Apply role";
+        message(error.message || "We couldn't assign this role.", "error");
+        save.disabled = false;
+        save.textContent = "Save role";
       }
     });
-
-    controls.append(roleSelect, branchSelect, departmentSelect, apply);
+    editor.append(roleSelect, branchSelect, departmentSelect, save, cancel);
+    controls.append(open, editor);
     host.appendChild(controls);
   }
 
@@ -298,15 +305,10 @@
       const title = document.createElement("strong");
       title.className = "team-member-display-name";
       title.textContent = member.display_name || "Team member";
-      const detail = document.createElement("small");
-      const roles = Array.isArray(member.role_names) && member.role_names.length
-        ? member.role_names.join(" · ")
-        : "Access role not assigned";
-      detail.textContent = roles;
       const joined = document.createElement("small");
       joined.className = "team-member-meta";
       joined.textContent = "Approved member · Joined " + new Date(member.joined_at).toLocaleDateString();
-      main.append(title, detail, joined);
+      main.append(title, joined);
       row.appendChild(main);
 
       if (state.isOwner) {
@@ -389,7 +391,7 @@
       const email = document.createElement("strong");
       email.textContent = invite.display_name || "Team invitation";
       const detail = document.createElement("small");
-      detail.textContent = "Invitation sent to " + invite.email + " · " + (invite.role_name || "Role") + " · Expires " + new Date(invite.expires_at).toLocaleString();
+      detail.textContent = "Invitation sent to " + invite.email + " · Role assigned after acceptance · Expires " + new Date(invite.expires_at).toLocaleString();
       const status = document.createElement("span");
       status.className = "team-status " + String(invite.status || "").toLowerCase();
       status.textContent = invite.status || "unknown";
@@ -464,14 +466,7 @@
   }
 
   function updateInviteScope() {
-    const role = state.roles.find(item => item.id === el("teamInviteRole").value);
-    const branchWrap = el("teamInviteBranchWrap");
-    const departmentWrap = el("teamInviteDepartmentWrap");
-    branchWrap.hidden = !role || role.scope !== "branch";
-    departmentWrap.hidden = !role || role.scope !== "department";
-    if (role && role.scope === "department") {
-      branchWrap.hidden = true;
-    }
+    return;
   }
 
   async function createInvitation(event) {
@@ -483,12 +478,8 @@
     const email = el("teamInviteEmail").value.trim().toLowerCase();
     const displayName = el("teamInviteDisplayName").value.trim();
     if (displayName.length < 2 || displayName.length > 80) return message("Enter a team display name between 2 and 80 characters.", "error");
-    const role = state.roles.find(item => item.id === el("teamInviteRole").value);
-    if (!role) return message("Choose a valid role for this invitation.", "error");
-    const branchId = role.scope === "branch" ? el("teamInviteBranch").value || null : null;
-    const departmentId = role.scope === "department" ? el("teamInviteDepartment").value || null : null;
-    if (role.scope === "branch" && !branchId) return message("Choose the branch this person will be assigned to.", "error");
-    if (role.scope === "department" && !departmentId) return message("Choose the department this person will be assigned to.", "error");
+    const branchId = null;
+    const departmentId = null;
 
     const button = el("teamInviteSubmit");
     button.disabled = true;
@@ -497,7 +488,7 @@
       const { data, error } = await state.supabase.rpc("invite_business_member", {
         p_business_id: state.businessId,
         p_email: email,
-        p_role_id: role.id,
+        p_role_id: null,
         p_branch_id: branchId,
         p_department_id: departmentId,
         p_display_name: displayName
@@ -612,7 +603,7 @@
       el("teamInvitePanel").hidden = !state.canManage;
       el("teamRolesPanel").hidden = !state.canManageRoles;
       el("teamCustomRolesNotice").hidden = false;
-      el("teamInviteRole").addEventListener("change", updateInviteScope);
+
       el("teamInviteForm").addEventListener("submit", createInvitation);
       el("teamCopyInvite").addEventListener("click", copyInvitation);
       el("teamRefresh").addEventListener("click", () => refresh().catch(error => message(error.message, "error")));
