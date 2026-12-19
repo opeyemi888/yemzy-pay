@@ -7,6 +7,7 @@ on:
     paths:
       - "employees.html"
       - "employee-add.html"
+      - "employee-profile.html"
       - "js/employee-directory.js"
       - "js/bulk-registration-workspace.js"
       - ".github/workflows/validate-employee-directory.yml"
