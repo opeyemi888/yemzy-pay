@@ -9,7 +9,7 @@
     supabase: null, businessId: null, userId: null, isOwner: false,
     canManage: false, canManageRoles: false, roles: [], branches: [],
     departments: [], permissions: [], selectedInvite: null,
-    seatLimit: null, usedSeats: 0, canCreateCustomRoles: false
+    seatLimit: null, usedSeats: 0, canCreateCustomRoles: false, editingRoleId: null
   };
 
   function message(text, type) {
@@ -62,10 +62,73 @@
           const count = document.createElement("small");
           count.textContent = (Array.isArray(role.permission_keys) ? role.permission_keys.length : 0) + " permissions";
           card.append(title, scope, description, count);
+          if (!role.is_protected && state.canManageRoles) {
+            const actions = document.createElement("div");
+            actions.className = "team-role-actions";
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "team-secondary";
+            edit.textContent = "Edit role";
+            edit.addEventListener("click", () => startEditRole(role));
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "team-danger";
+            remove.textContent = "Delete role";
+            remove.addEventListener("click", () => deleteRole(role));
+            actions.append(edit, remove);
+            card.appendChild(actions);
+          }
           library.appendChild(card);
         });
       }
     }
+  }
+
+  function startEditRole(role) {
+    state.editingRoleId = role.id;
+    el("teamRoleName").value = role.name || "";
+    el("teamRoleScope").value = role.scope || "business";
+    el("teamRoleDescription").value = role.description || "";
+    const selected = new Set(Array.isArray(role.permission_keys) ? role.permission_keys : []);
+    document.querySelectorAll('input[name="teamPermission"]').forEach(input => {
+      input.checked = selected.has(input.value);
+    });
+    el("teamRoleSubmit").textContent = "Save role changes";
+    el("teamRoleCancel").hidden = false;
+    el("teamRoleForm").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+
+  function cancelRoleEdit() {
+    state.editingRoleId = null;
+    el("teamRoleForm").reset();
+    document.querySelectorAll('input[name="teamPermission"]').forEach(input => { input.checked = false; });
+    el("teamRoleSubmit").textContent = "Create custom role";
+    el("teamRoleCancel").hidden = true;
+  }
+
+  async function deleteRole(role) {
+    if (!window.confirm('Delete the custom role "' + role.name + '"? Roles currently assigned to members or pending invitations must be reassigned or revoked first.')) return;
+    try {
+      const { error } = await state.supabase.rpc("delete_business_role", {
+        p_business_id: state.businessId,
+        p_role_id: role.id
+      });
+      if (error) throw error;
+      if (state.editingRoleId === role.id) cancelRoleEdit();
+      await loadRoleOptions();
+      message("Custom role deleted.", "success");
+    } catch (error) {
+      message(error.message || "This role could not be deleted. Reassign members and invitations first.", "error");
+    }
+  }
+
+  async function loadRoleOptions() {
+    const { data, error } = await state.supabase.rpc("get_business_team_options", { p_business_id: state.businessId });
+    if (error) throw error;
+    state.roles = data.roles || [];
+    state.permissions = state.canManageRoles ? (data.permissions || []) : [];
+    renderRoles();
+    renderPermissions();
   }
 
   function renderScopes() {
@@ -476,28 +539,29 @@
     const keys = Array.from(document.querySelectorAll('input[name="teamPermission"]:checked')).map(input => input.value);
     if (!keys.length) return message("Select at least one permission for this role.", "error");
     const button = el("teamRoleSubmit");
+    const editing = Boolean(state.editingRoleId);
     button.disabled = true;
-    button.textContent = "Creating role…";
+    button.textContent = editing ? "Saving role…" : "Creating role…";
     try {
-      const { error } = await state.supabase.rpc("create_business_role", {
+      const args = {
         p_business_id: state.businessId,
         p_name: el("teamRoleName").value.trim(),
         p_scope: el("teamRoleScope").value,
         p_description: el("teamRoleDescription").value.trim() || null,
         p_permission_keys: keys
-      });
+      };
+      const { error } = editing
+        ? await state.supabase.rpc("update_business_role", {...args,p_role_id:state.editingRoleId})
+        : await state.supabase.rpc("create_business_role", args);
       if (error) throw error;
-      el("teamRoleForm").reset();
-      const { data, error: optionsError } = await state.supabase.rpc("get_business_team_options", { p_business_id: state.businessId });
-      if (optionsError) throw optionsError;
-      state.roles = data.roles || [];
-      renderRoles();
-      message("Custom role created successfully. It is now available for future invitations.", "success");
+      cancelRoleEdit();
+      await loadRoleOptions();
+      message(editing ? "Custom role updated successfully." : "Custom role created successfully.", "success");
     } catch (error) {
-      message(error.message || "We couldn't create that role.", "error");
+      message(error.message || "We couldn't save that role.", "error");
     } finally {
       button.disabled = false;
-      button.textContent = "Create custom role";
+      button.textContent = state.editingRoleId ? "Save role changes" : "Create custom role";
     }
   }
 
@@ -552,7 +616,10 @@
       el("teamInviteForm").addEventListener("submit", createInvitation);
       el("teamCopyInvite").addEventListener("click", copyInvitation);
       el("teamRefresh").addEventListener("click", () => refresh().catch(error => message(error.message, "error")));
-      if (state.canManageRoles && state.canCreateCustomRoles) el("teamRoleForm").addEventListener("submit", createRole);
+      if (state.canManageRoles) {
+        el("teamRoleForm").addEventListener("submit", createRole);
+        el("teamRoleCancel").addEventListener("click", cancelRoleEdit);
+      }
       setText("teamAccessState", state.canManage ? "Manage access" : "View access");
       await refresh();
     } catch (error) {
