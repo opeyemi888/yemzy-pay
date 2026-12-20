@@ -11,6 +11,8 @@
   let client = null;
   let business = null;
   let isSandboxPreview = false;
+  let isOwnPayrollWorkspace = false;
+  let canPreparePayroll = false;
   let visibleRuns = [];
 
   function showNotice(message) {
@@ -91,11 +93,16 @@
         );
         if (permissionError) throw permissionError;
         const permissionKeys = new Set((permissionRows || []).map(item => item.permission_key));
-        if (!permissionKeys.has("payroll.view")) {
+        canPreparePayroll=permissionKeys.has("payroll.prepare");
+        isOwnPayrollWorkspace=!permissionKeys.has("payroll.view")&&canPreparePayroll&&permissionKeys.has("salary.view");
+        if (!permissionKeys.has("payroll.view")&&!isOwnPayrollWorkspace) {
           showNotice("You don't have permission to view this payroll workspace. Contact your business owner if you need access.");
           window.location.replace("dashboard.html?access=restricted");
           return false;
         }
+        [byId("createPayrollButton"),byId("emptyCreatePayroll")].forEach(button=>{if(button)button.hidden=!canPreparePayroll;});
+        document.querySelectorAll('[data-tool="create"]').forEach(link=>{link.hidden=!canPreparePayroll;});
+        document.querySelectorAll('[data-tool="reports"]').forEach(link=>{link.hidden=!permissionKeys.has("payroll.view");});
       }
 
       isSandboxPreview = false;
@@ -187,6 +194,20 @@
 
   async function loadWorkspace() {
     if (!client || !business) return;
+    if(isOwnPayrollWorkspace){
+      const {data,error}=await client.rpc("get_payroll_history",{p_business_id:business.business_id,p_limit:5,p_offset:0});
+      if(error)throw error;
+      visibleRuns=Array.isArray(data)?data:[];
+      renderRuns(visibleRuns);
+      renderTrend([]);
+      const metrics=document.querySelector(".metrics-grid");
+      if(metrics)metrics.hidden=true;
+      const chart=document.querySelector(".chart-empty");
+      if(chart)chart.hidden=true;
+      const banner=document.querySelector(".verification-banner small");
+      if(banner)banner.textContent="You are viewing payroll work you prepared. Other team members' payroll remains private unless the owner grants payroll viewing permission.";
+      return;
+    }
     const period = selectedPeriod();
     const { data, error } = await client.rpc("get_payroll_workspace", {
       p_business_id: business.business_id,
