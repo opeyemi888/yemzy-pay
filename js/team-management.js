@@ -79,8 +79,19 @@
       });
       host.appendChild(group);
     });
+    const toolbar=document.createElement("div");toolbar.className="team-permission-toolbar";
+    const selectAll=document.createElement("button");selectAll.type="button";selectAll.className="team-permission-tool";
+    selectAll.textContent="Select all available";
+    const clearAll=document.createElement("button");clearAll.type="button";clearAll.className="team-permission-tool";
+    clearAll.textContent="Clear all";
+    const counter=document.createElement("span");counter.className="team-permission-count";
+    const updateCount=()=>{counter.textContent=host.querySelectorAll('input[name="teamAccessPermission"]:checked').length+" of "+state.permissions.length+" selected";};
+    selectAll.addEventListener("click",()=>{host.querySelectorAll('input[name="teamAccessPermission"]').forEach(input=>{input.checked=true;});updateCount();});
+    clearAll.addEventListener("click",()=>{host.querySelectorAll('input[name="teamAccessPermission"]').forEach(input=>{input.checked=false;});updateCount();});
+    host.addEventListener("change",event=>{if(event.target&&event.target.name==="teamAccessPermission")updateCount();});
+    toolbar.append(selectAll,clearAll,counter);host.prepend(toolbar);updateCount();
     const note=document.createElement("p");note.className="team-permission-note";
-    note.textContent="Only the permissions selected here are granted. Payroll, salary and sensitive actions remain subject to YEMZY PAY's server-side security and business verification rules.";
+    note.textContent="There is no artificial selection limit. Select only the access this person needs. Owner-written responsibilities below are guidance, not extra system permissions.";
     host.appendChild(note);
   }
   function renderMembers(rows){
@@ -113,6 +124,10 @@
       const joined=document.createElement("small");joined.className="team-member-meta";
       joined.textContent=member.joined_at?"Joined "+new Date(member.joined_at).toLocaleDateString():"Approved team member";
       card.append(display,count,joined);
+      if(member.custom_access_note){
+        const custom=document.createElement("small");custom.className="team-member-custom-note";
+        custom.textContent=member.custom_access_note;card.appendChild(custom);
+      }
       if(state.canManagePermissions){
         const openHint=document.createElement("span");openHint.className="team-member-open-label";
         openHint.textContent="Manage individual access  →";
@@ -136,6 +151,7 @@
     setText("teamAccessEmail",member.email||"");
     setText("teamAccessPhone",member.phone_number||"Not provided");
     setText("teamAccessJoined",member.joined_at?"Joined "+new Date(member.joined_at).toLocaleDateString():"");
+    el("teamAccessCustomNote").value=member.custom_access_note||"";
     const scope=el("teamAccessScope");
     scope.value=member.scope||"business";
     el("teamAccessBranch").replaceChildren();
@@ -185,7 +201,12 @@
         p_permission_keys:keys,p_scope:scope,p_branch_id:branchId,p_department_id:departmentId
       });
       if(error)throw error;
-      await refresh();closeAccessEditor();message("Individual permissions saved securely.","success");
+      const {error:noteError}=await state.supabase.rpc("set_business_member_access_note_v1",{
+        p_business_id:state.businessId,p_user_id:state.activeMember.user_id,
+        p_note:el("teamAccessCustomNote").value.trim()
+      });
+      if(noteError)throw noteError;
+      await refresh();closeAccessEditor();message("Permissions and owner-written responsibility saved securely.","success");
     }catch(error){message(error.message||"We couldn't save these permissions.","error");}
     finally{button.disabled=false;button.textContent="Save permissions";}
   }
@@ -228,7 +249,7 @@
   async function refresh(){
     message("Refreshing team information…");
     const results=await Promise.all([
-      state.supabase.rpc("get_business_team_workspace_v2",{p_business_id:state.businessId}),
+      state.supabase.rpc("get_business_team_workspace_v3",{p_business_id:state.businessId}),
       state.supabase.rpc("get_business_invitations_workspace_v2",{p_business_id:state.businessId}),
       state.supabase.rpc("get_business_team_seat_usage",{p_business_id:state.businessId})
     ]);
