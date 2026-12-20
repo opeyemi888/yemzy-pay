@@ -80,6 +80,11 @@
         { p_invitation_token: token }
       );
       if (previewError) throw previewError;
+      if (preview && preview.status === "wrong_account") {
+        show("This invitation was sent to " + preview.invited_email + ". Switch to that verified account before viewing or accepting it.", "error");
+        await offerAccountSwitch();
+        return;
+      }
       if (!preview || preview.status !== "pending") {
         throw new Error(
           preview && preview.status === "expired"
