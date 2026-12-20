@@ -14,7 +14,9 @@
   ["working_days","Working days (1–7)","text"],["payday_time","Payday time","time"],["payday_timezone","Timezone","text"],
   ["bank_name","Bank name","text"],["bank_account_name","Account name","text"],["bank_account_number","Account number","text"]
  ];
+ const allColumns=columns.slice();
  let business=null,plan="",capacity=0,features={},currentBatch=null,employeeLimit=null,isOwner=false,permissionKeys=new Set(),teamOptions=null,lastWorkforceAnalytics=null;
+ let canManageSalary=false,canManageBankDetails=false,canAssignBranch=false;
  const grid=$("grid"),gridShell=$("gridShell");
  let sheetRows=[],selectedCell={row:0,col:0},selectionAnchor={row:0,col:0},selectedRange=null,renderStart=-1,renderEnd=-1;
  const ROW_HEIGHT=34,OVERSCAN=20;
@@ -68,19 +70,21 @@
  function hasContent(r){return meaningfulKeys.some(k=>String(r[k]??"").trim()!=="")}
  function normaliseBranch(value){return String(value||"").trim().toLocaleLowerCase()}
  function toPayload(r){
-  const salary=r.salary_naira===""?null:Math.round(Number(r.salary_naira)*100);
-  const working=(r.working_days||"1,2,3,4,5").split(",").map(x=>Number(x.trim())).filter(Number.isFinite);
+  const salary=canManageSalary?(r.salary_naira===""?null:Math.round(Number(r.salary_naira)*100)):0;
+  const working=canManageSalary?(r.working_days||"1,2,3,4,5").split(",").map(x=>Number(x.trim())).filter(Number.isFinite):[1,2,3,4,5];
   return {
    full_name:r.full_name||null,email:r.email||null,phone:r.phone||null,job_title:r.job_title||null,department:r.department||null,
-   branch_id:r.branch_id?(branchOptions.find(b=>b.id===r.branch_id||normaliseBranch(b.name)===normaliseBranch(r.branch_id))?.id||r.branch_id):null,
-   employment_type:r.employment_type||"full-time",salary_kobo:salary,pay_frequency:r.pay_frequency||"monthly",
-   custom_interval_value:r.custom_interval_value===""?null:Number(r.custom_interval_value),
-   custom_interval_unit:r.custom_interval_unit||null,start_date:r.start_date||null,
-   payday_weekday:r.payday_weekday===""?null:Number(r.payday_weekday),
-   payday_day_of_month:r.payday_day_of_month===""?null:Number(r.payday_day_of_month),
-   payday_month_end:r.payday_month_end==="true",working_days:working,working_days_input:r.working_days||"1,2,3,4,5",
-   payday_time:r.payday_time||"09:00",payday_timezone:r.payday_timezone||"Africa/Lagos",
-   bank_details:{bank_name:r.bank_name||null,account_name:r.bank_account_name||null,account_number:r.bank_account_number||null}
+   branch_id:canAssignBranch&&r.branch_id?(branchOptions.find(b=>b.id===r.branch_id||normaliseBranch(b.name)===normaliseBranch(r.branch_id))?.id||r.branch_id):null,
+   employment_type:r.employment_type||"full-time",salary_kobo:salary,pay_frequency:canManageSalary?(r.pay_frequency||"monthly"):"monthly",
+   custom_interval_value:canManageSalary&&r.custom_interval_value!==""?Number(r.custom_interval_value):null,
+   custom_interval_unit:canManageSalary?(r.custom_interval_unit||null):null,start_date:r.start_date||null,
+   payday_weekday:canManageSalary&&r.payday_weekday!==""?Number(r.payday_weekday):null,
+   payday_day_of_month:canManageSalary&&r.payday_day_of_month!==""?Number(r.payday_day_of_month):null,
+   payday_month_end:canManageSalary?r.payday_month_end==="true":true,working_days:working,
+   working_days_input:canManageSalary?(r.working_days||"1,2,3,4,5"):"1,2,3,4,5",
+   payday_time:canManageSalary?(r.payday_time||"09:00"):"09:00",
+   payday_timezone:canManageSalary?(r.payday_timezone||"Africa/Lagos"):"Africa/Lagos",
+   bank_details:canManageBankDetails?{bank_name:r.bank_name||null,account_name:r.bank_account_name||null,account_number:r.bank_account_number||null}:{}
   };
  }
  function collectPayload(){return collectRaw().map(toPayload)}
@@ -88,21 +92,24 @@
  function validate(rows){
   const errors=[],emails=new Set();
   rows.forEach((r,i)=>{
-   const row=r._sheet_row||i+1;
-   const fail=(field,msg)=>errors.push({row,field,message:msg});
+   const row=r._sheet_row||i+1,fail=(field,msg)=>errors.push({row,field,message:msg});
    if(!r.full_name)fail("full_name","Full name is required.");
-   if(r.branch_id&&plan!=="business")fail("branch_id","Branch assignment is available on Business/Enterprise only.");
+   if(r.branch_id&&(!canAssignBranch||plan!=="business"))fail("branch_id","Branch assignment is not included in your permissions or plan.");
    if(r.branch_id&&!branchOptions.some(b=>b.id===r.branch_id||normaliseBranch(b.name)===normaliseBranch(r.branch_id)))fail("branch_id","Choose a valid existing branch.");
-   if(r.salary_kobo===null||!Number.isSafeInteger(r.salary_kobo)||r.salary_kobo<0)fail("salary_naira","Enter a valid non-negative salary.");
    if(r.email){const e=r.email.toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))fail("email","Enter a valid email address.");if(emails.has(e))fail("email","This email appears more than once.");emails.add(e)}
-   if(!r.payday_time||!r.payday_timezone)fail("payday_time","Payday time and timezone are required.");
-   if(r.pay_frequency==="weekly"&&(!Number.isInteger(r.payday_weekday)||r.payday_weekday<1||r.payday_weekday>7))fail("payday_weekday","Choose a weekly payday from 1 to 7.");
-   if(["monthly","quarterly"].includes(r.pay_frequency)&&!r.payday_month_end&&(!Number.isInteger(r.payday_day_of_month)||r.payday_day_of_month<1||r.payday_day_of_month>31))fail("payday_day_of_month","Choose a payday from 1 to 31 or select month end.");
-   if(r.pay_frequency==="custom"){const limits={hours:[24,17520],days:[1,730],weeks:[1,104],months:[1,24],years:[1,2]},range=limits[r.custom_interval_unit];if(!Number.isInteger(r.custom_interval_value)||!range||r.custom_interval_value<range[0]||r.custom_interval_value>range[1])fail("custom_interval_value","Enter a valid custom interval for the selected unit.");}
-   const workInput=String(r.working_days_input||"").split(",").map(x=>x.trim());
-   if(!workInput.length||workInput.some(x=>!/^\d+$/.test(x)||Number(x)<1||Number(x)>7)||new Set(workInput).size!==workInput.length)fail("working_days","Working days must be unique numbers from 1 to 7.");
-   const b=r.bank_details,hasBank=!!(b.bank_name||b.account_name||b.account_number);
-   if(hasBank&&(!b.bank_name||!b.account_name||!/^\d{10}$/.test(b.account_number||"")))fail("bank_account_number","Complete all bank fields and enter a 10-digit account number.");
+   if(canManageSalary){
+    if(r.salary_kobo===null||!Number.isSafeInteger(r.salary_kobo)||r.salary_kobo<0)fail("salary_naira","Enter a valid non-negative salary.");
+    if(!r.payday_time||!r.payday_timezone)fail("payday_time","Payday time and timezone are required.");
+    if(r.pay_frequency==="weekly"&&(!Number.isInteger(r.payday_weekday)||r.payday_weekday<1||r.payday_weekday>7))fail("payday_weekday","Choose a weekly payday from 1 to 7.");
+    if(["monthly","quarterly"].includes(r.pay_frequency)&&!r.payday_month_end&&(!Number.isInteger(r.payday_day_of_month)||r.payday_day_of_month<1||r.payday_day_of_month>31))fail("payday_day_of_month","Choose a payday from 1 to 31 or select month end.");
+    if(r.pay_frequency==="custom"){const limits={hours:[24,17520],days:[1,730],weeks:[1,104],months:[1,24],years:[1,2]},range=limits[r.custom_interval_unit];if(!Number.isInteger(r.custom_interval_value)||!range||r.custom_interval_value<range[0]||r.custom_interval_value>range[1])fail("custom_interval_value","Enter a valid custom interval for the selected unit.");}
+    const workInput=String(r.working_days_input||"").split(",").map(x=>x.trim());
+    if(!workInput.length||workInput.some(x=>!/^[0-9]+$/.test(x)||Number(x)<1||Number(x)>7)||new Set(workInput).size!==workInput.length)fail("working_days","Working days must be unique numbers from 1 to 7.");
+   }
+   if(canManageBankDetails){
+    const b=r.bank_details,hasBank=!!(b.bank_name||b.account_name||b.account_number);
+    if(hasBank&&(!b.bank_name||!b.account_name||!/^\d{10}$/.test(b.account_number||"")))fail("bank_account_number","Complete all bank fields and enter a 10-digit account number.");
+   }
   });
   return errors;
  }
@@ -158,6 +165,7 @@
   currentBatch=null;setGridLocked(true);await refreshRemaining();await loadHistory();
  }
  async function refreshRemaining(){
+  if(!isOwner){$("remaining").textContent="Managed by business owner";return null;}
   const {data,error}=await supabase.rpc("get_employee_summary",{p_business_id:business.business_id});if(error)throw error;
   const total=Number(data?.total_count||0),left=employeeLimit==null?null:Math.max(0,employeeLimit-total);
   $("remaining").textContent=left===null?"Not limited":left;
@@ -387,12 +395,19 @@
   isOwner=business.member_role==="owner";
   const {data:permissionRows,error:permissionError}=await supabase.rpc("get_my_business_permissions",{p_business_id:business.business_id});if(permissionError)throw permissionError;
   permissionKeys=new Set((permissionRows||[]).map(p=>p.permission_key));
-  if(!isOwner&&(!permissionKeys.has("employees.manage")||!permissionKeys.has("salary.manage")||!permissionKeys.has("salary.view")))throw Error("Your team role needs employee management, salary management and salary viewing permissions to use this workspace.");
+  if(!isOwner&&!permissionKeys.has("employees.create"))throw Error("Your team permissions do not include employee registration.");
   const {data:e,error}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(error)throw error;
   plan=e?.plan_code||"";features=e?.features||{};
   if(!features["employees.bulk_import_export"]?.enabled||!["professional","business"].includes(plan))throw Error("Bulk registration is available on Professional and Business/Enterprise plans.");
+  canManageSalary=isOwner||(permissionKeys.has("salary.manage")&&permissionKeys.has("salary.view"));
+  canManageBankDetails=isOwner||permissionKeys.has("employees.bank_details.manage");
+  canAssignBranch=isOwner||(permissionKeys.has("employees.move")&&(permissionKeys.has("branches.view")||permissionKeys.has("branches.manage")));
+  const salaryFields=["salary_naira","pay_frequency","custom_interval_value","custom_interval_unit","payday_weekday","payday_day_of_month","payday_month_end","working_days","payday_time","payday_timezone"];
+  const bankFields=["bank_name","bank_account_name","bank_account_number"];
+  columns=allColumns.filter(column=>(canManageSalary||!salaryFields.includes(column[0]))&&(canManageBankDetails||!bankFields.includes(column[0]))&&(column[0]!=="branch_id"||(canAssignBranch&&plan==="business"&&features["business.branches"]?.enabled===true)));
+  columnWidths=columns.map(()=>155);
   branchOptions=[];
-  if(plan==="business"&&features["business.branches"]?.enabled===true){
+  if(canAssignBranch&&plan==="business"&&features["business.branches"]?.enabled===true){
    const {data:structure,error:structureError}=await supabase.rpc("get_business_structure",{p_business_id:business.business_id});
    if(structureError)throw structureError;
    branchOptions=(structure?.branches||[]).filter(b=>b.status==="active"&&!b.archived_at).map(b=>({id:b.id,name:b.name}));
