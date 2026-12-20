@@ -414,6 +414,7 @@
    branchOptions=(structure?.branches||[]).filter(b=>b.status==="active"&&!b.archived_at).map(b=>({id:b.id,name:b.name}));
    columns=[...columns.slice(0,5),["branch_id","Branch","select",[{value:"",label:"Unassigned"},...branchOptions.map(b=>({value:b.id,label:b.name}))]],...columns.slice(5)];
    columnWidths=columns.map(()=>155);
+   renderHeaders();
   }
   capacity=plan==="business"?1000:200;
   employeeLimit=features["workforce.employee_limit"]?.limit??null;
