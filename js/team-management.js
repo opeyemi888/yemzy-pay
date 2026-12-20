@@ -272,7 +272,7 @@
           const count = document.createElement("small");
           count.textContent = (Array.isArray(role.permission_keys) ? role.permission_keys.length : 0) + " permissions";
           card.append(title, scope, description, count);
-          if (!role.is_protected && state.canManageRoles) {
+          if (state.canManageRoles) {
             const actions = document.createElement("div");
             actions.className = "team-role-actions";
             const edit = document.createElement("button");
@@ -280,12 +280,15 @@
             edit.className = "team-secondary";
             edit.textContent = "Edit title & permissions";
             edit.addEventListener("click", () => startEditRole(role));
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.className = "team-danger";
-            remove.textContent = "Delete role";
-            remove.addEventListener("click", () => deleteRole(role));
-            actions.append(edit, remove);
+            actions.appendChild(edit);
+            if (!role.is_protected) {
+              const remove = document.createElement("button");
+              remove.type = "button";
+              remove.className = "team-danger";
+              remove.textContent = "Delete role";
+              remove.addEventListener("click", () => deleteRole(role));
+              actions.appendChild(remove);
+            }
             card.appendChild(actions);
           }
           library.appendChild(card);
