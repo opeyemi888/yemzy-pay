@@ -102,14 +102,17 @@
       const card=document.createElement("article");card.className="team-member-card";
       const display=document.createElement("strong");display.className="team-member-display-name";
       display.textContent=member.display_name||"Team member";
-      const full=document.createElement("span");full.className="team-member-full-name";
-      full.textContent=member.full_name||"Name not available";
+      if(member.full_name){
+        const full=document.createElement("span");full.className="team-member-full-name";
+        full.textContent=member.full_name;
+        card.appendChild(full);
+      }
       const count=document.createElement("small");count.className="team-member-permission-summary";
       const permissions=Array.isArray(member.permission_keys)?member.permission_keys:[];
       count.textContent=permissions.length?permissions.length+" individual permissions":"Access not assigned yet";
       const joined=document.createElement("small");joined.className="team-member-meta";
       joined.textContent=member.joined_at?"Joined "+new Date(member.joined_at).toLocaleDateString():"Approved team member";
-      card.append(display,full,count,joined);
+      card.append(display,count,joined);
       if(state.canManagePermissions){
         const openHint=document.createElement("span");openHint.className="team-member-open-label";
         openHint.textContent="Manage individual access  →";
