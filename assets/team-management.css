@@ -207,3 +207,28 @@ html[data-theme="dark"] .team-permission-choice input:checked{background:#2563EB
 .team-member-custom-note{display:block;margin-top:5px;padding:7px 9px;border-left:3px solid #2563EB;border-radius:4px;background:#EFF6FF;color:#1E3A8A;font-size:10px;line-height:1.45}
 
 .team-permission-toolbar,.team-permission-note{grid-column:1/-1}
+
+
+/* Permission selections use a clear blue checked state */
+.team-permission-choice:has(input:checked){
+  border-color:#2563EB;
+  background:#EFF6FF;
+  box-shadow:inset 0 0 0 1px rgba(37,99,235,.12);
+}
+.team-permission-choice input:checked{
+  border-color:#2563EB;
+  background:#2563EB;
+}
+.team-permission-choice input:focus-visible{
+  outline:3px solid rgba(37,99,235,.24);
+  outline-offset:2px;
+}
+html[data-theme="dark"] .team-permission-choice:hover,
+html[data-theme="dark"] .team-permission-choice:has(input:checked){
+  background:#172D50;
+  border-color:#3B82F6;
+}
+html[data-theme="dark"] .team-permission-choice input:checked{
+  background:#2563EB;
+  border-color:#2563EB;
+}
