@@ -406,6 +406,7 @@
   const bankFields=["bank_name","bank_account_name","bank_account_number"];
   columns=allColumns.filter(column=>(canManageSalary||!salaryFields.includes(column[0]))&&(canManageBankDetails||!bankFields.includes(column[0]))&&(column[0]!=="branch_id"||(canAssignBranch&&plan==="business"&&features["business.branches"]?.enabled===true)));
   columnWidths=columns.map(()=>155);
+  renderHeaders();
   branchOptions=[];
   if(canAssignBranch&&plan==="business"&&features["business.branches"]?.enabled===true){
    const {data:structure,error:structureError}=await supabase.rpc("get_business_structure",{p_business_id:business.business_id});
