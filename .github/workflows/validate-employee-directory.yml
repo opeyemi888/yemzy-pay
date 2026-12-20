@@ -9,6 +9,10 @@ on:
       - "employee-add.html"
       - "employee-profile.html"
       - "team-management.html"
+      - "bulk-registration.html"
+      - "bulk-registration-workspace.html"
+      - "payroll.html"
+      - "payroll-history.html"
       - "js/employee-directory.js"
       - "js/bulk-registration.js"
       - "js/bulk-registration-workspace.js"
@@ -48,7 +52,7 @@ jobs:
         run: |
           python - <<'PY'
           import pathlib, re, subprocess, tempfile
-          for html_name in ("employees.html", "employee-add.html", "employee-profile.html", "team-management.html"):
+          for html_name in ("employees.html", "employee-add.html", "employee-profile.html", "team-management.html", "bulk-registration.html", "bulk-registration-workspace.html", "payroll.html", "payroll-history.html"):
               source = pathlib.Path(html_name).read_text(encoding="utf-8")
               scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', source, flags=re.I)
               for index, script in enumerate(scripts, 1):
