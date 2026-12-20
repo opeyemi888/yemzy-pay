@@ -387,7 +387,7 @@
           const {data: permissions, error: permissionError} = await supabase.rpc("get_my_business_permissions",{p_business_id:selectedId});
           if (permissionError) throw permissionError;
           permissionKeys = new Set((permissions||[]).map(item=>item.permission_key));
-          canRegister = permissionKeys.has("employees.create") || permissionKeys.has("employees.manage");
+          canRegister = permissionKeys.has("employees.create");
           canManageSalary = permissionKeys.has("salary.manage");
           canManageBankDetails = permissionKeys.has("employees.bank_details.manage");
           canViewEmployees = permissionKeys.has("employees.view") || permissionKeys.has("employees.manage");
