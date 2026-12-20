@@ -88,7 +88,7 @@
     const updateCount=()=>{counter.textContent=host.querySelectorAll('input[name="teamAccessPermission"]:checked').length+" of "+state.permissions.length+" selected";};
     selectAll.addEventListener("click",()=>{host.querySelectorAll('input[name="teamAccessPermission"]').forEach(input=>{input.checked=true;});updateCount();});
     clearAll.addEventListener("click",()=>{host.querySelectorAll('input[name="teamAccessPermission"]').forEach(input=>{input.checked=false;});updateCount();});
-    host.addEventListener("change",event=>{if(event.target&&event.target.name==="teamAccessPermission")updateCount();});
+    host.onchange=event=>{if(event.target&&event.target.name==="teamAccessPermission")updateCount();};
     toolbar.append(selectAll,clearAll,counter);host.prepend(toolbar);updateCount();
     const note=document.createElement("p");note.className="team-permission-note";
     note.textContent="There is no artificial selection limit. Select only the access this person needs. Owner-written responsibilities below are guidance, not extra system permissions.";
@@ -152,6 +152,7 @@
     setText("teamAccessPhone",member.phone_number||"Not provided");
     setText("teamAccessJoined",member.joined_at?"Joined "+new Date(member.joined_at).toLocaleDateString():"");
     el("teamAccessCustomNote").value=member.custom_access_note||"";
+    el("teamAccessCustomNoteField").hidden=!state.isOwner;
     const scope=el("teamAccessScope");
     scope.value=member.scope||"business";
     el("teamAccessBranch").replaceChildren();
