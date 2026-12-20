@@ -25,7 +25,7 @@
   }
   function permissionLabel(item){
     const labels={
-      "employees.create":"Register employees","employees.view":"View employee directory",
+      "employees.create":"Register employees","employees.view":"View employee directory","employees.bank_details.manage":"Manage employee bank details",
       "employees.edit":"Edit employee records","employees.archive":"Archive employees",
       "employees.restore":"Restore archived employees","employees.move":"Move employees between departments or branches",
       "employees.manage":"Manage employee records","salary.view":"View salary and compensation",
@@ -51,6 +51,7 @@
   }
   const responsibilityMatchers=[
     ["employees.create",["register employees","register employee","add employees","add employee","add staff","register staff","new employees","new staff","create employee profiles","onboard employees","hire employees"]],
+    ["employees.bank_details.manage",["add employee bank details","manage employee bank details","enter bank details","add missing bank details","update bank details I entered","complete employee bank details"]],
     ["employees.view",["view employee records","view employees","employee directory","staff records","see employee records"]],
     ["employees.edit",["edit employee records","edit employees","update employee records","update employee profiles","modify employee records"]],
     ["employees.archive",["archive employees","archive employee","put employees into archive"]],
