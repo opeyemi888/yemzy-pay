@@ -45,7 +45,7 @@ h1{font-size:21px;color:var(--navy);margin:0}.sub{font-size:12px;color:var(--mut
 (()=>{"use strict";
 const auth=window.YemzyAuth,supabase=auth?.getSupabaseClient?.(),id=new URLSearchParams(location.search).get("id"),archivedView=new URLSearchParams(location.search).get("archived")==="1";
 const content=document.getElementById("content"),toast=document.getElementById("toast"),businessKey="yemzy_pay_selected_business_id";
-let business=null,employee=null,role="",showAccount=false,canEditEmployee=false,branchEnabled=false,branchEditEnabled=false,branchOptions=[];
+let business=null,employee=null,role="",showAccount=false,canEditEmployee=false,canEditOwnOnly=false,canManageBankDetails=false,branchEnabled=false,branchEditEnabled=false,branchOptions=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const notify=m=>{toast.textContent=m;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3500)};
 const money=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(n/100):"Private"};
@@ -56,20 +56,21 @@ const archived=!!employee.archived_at||archivedView,status=archived?"Archived":e
 const initials=String(employee.full_name||"E").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
 const canManage=role==="owner";
 const canEdit=canEditEmployee&&!archived;
+const ownOnly=canEditOwnOnly;
 content.className="";
 content.innerHTML=`
 <section class="heading"><div class="avatar">${esc(initials)}</div><div style="min-width:0;flex:1"><h1>${esc(employee.full_name||"Employee")}</h1><div class="sub">${esc(employee.job_title||"Employee")} · ${esc(employee.department||"No department")}</div></div><span class="status ${archived?"archived":status==="Inactive"?"inactive":""}">${status}</span></section>
 <section class="panel"><div style="padding:17px 18px;font-size:13px;font-weight:600;color:var(--navy)">Employment information</div><div class="panel-body info-grid">
 ${field("Email",employee.email)}${field("Phone",employee.phone)}${field("Department",employee.department)}${(branchEnabled&&employee.branch_name)?field("Branch",employee.branch_name):""}${field("Job title",employee.job_title)}${field("Employment type",employee.employment_type)}${field("Start date",employee.start_date)}${canManage?field("Salary",money(employee.salary_kobo)):""}${canManage?field("Pay frequency",employee.pay_frequency):""}
 </div></section>
-${canEdit?`<details class="panel" id="editEmployeePanel"><summary>Edit employee details</summary><div class="panel-body"><form id="employeeDetailsForm"><div class="edit-grid"><div class="edit-field"><label for="editFullName">Full name</label><input id="editFullName" maxlength="150" required value="${esc(employee.full_name||"")}"></div><div class="edit-field"><label for="editEmail">Email address</label><input id="editEmail" type="email" maxlength="254" value="${esc(employee.email||"")}"></div><div class="edit-field"><label for="editPhone">Phone number</label><input id="editPhone" type="tel" maxlength="30" value="${esc(employee.phone||"")}"></div><div class="edit-field"><label for="editJobTitle">Job title</label><input id="editJobTitle" maxlength="120" value="${esc(employee.job_title||"")}"></div><div class="edit-field"><label for="editDepartment">Department</label><input id="editDepartment" maxlength="120" list="editDepartmentOptions" value="${esc(employee.department||"")}" placeholder="Type a department name"><datalist id="editDepartmentOptions"></datalist></div><div class="edit-field"><label for="editEmploymentType">Employment type</label><select id="editEmploymentType"><option value="full-time" ${employee.employment_type==="full-time"?"selected":""}>Full-time</option><option value="part-time" ${employee.employment_type==="part-time"?"selected":""}>Part-time</option><option value="contract" ${employee.employment_type==="contract"?"selected":""}>Contract</option></select></div><div class="edit-field"><label for="editStartDate">Employment start date</label><input id="editStartDate" type="date" value="${esc(employee.start_date||"")}"></div>${branchEditEnabled?`<div class="edit-field"><label for="editBranch">Branch</label><select id="editBranch"><option value="">Unassigned branch</option>${branchOptions.map(b=>`<option value="${esc(b.id)}" ${employee.primary_branch_id===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>`:""}</div><p class="edit-status" id="editEmployeeStatus" role="status" aria-live="polite"></p><button class="save" type="submit" id="saveEmployeeDetails">Save employee details</button></form></div></details>`:""}
+${canEdit?`<details class="panel" id="editEmployeePanel"><summary>Edit employee details</summary><div class="panel-body"><form id="employeeDetailsForm"><div class="edit-grid"><div class="edit-field"><label for="editFullName">Full name</label><input id="editFullName" maxlength="150" required value="${esc(employee.full_name||"")}"></div><div class="edit-field"><label for="editEmail">Email address</label><input id="editEmail" type="email" maxlength="254" value="${esc(employee.email||"")}"></div><div class="edit-field"><label for="editPhone">Phone number</label><input id="editPhone" type="tel" maxlength="30" value="${esc(employee.phone||"")}"></div><div class="edit-field"><label for="editJobTitle">Job title</label><input id="editJobTitle" maxlength="120" value="${esc(employee.job_title||"")}"></div><div class="edit-field"><label for="editDepartment">Department</label><input id="editDepartment" maxlength="120" list="editDepartmentOptions" value="${esc(employee.department||"")}" placeholder="Type a department name" ${ownOnly?"disabled":""}><datalist id="editDepartmentOptions"></datalist></div><div class="edit-field"><label for="editEmploymentType">Employment type</label><select id="editEmploymentType"><option value="full-time" ${employee.employment_type==="full-time"?"selected":""}>Full-time</option><option value="part-time" ${employee.employment_type==="part-time"?"selected":""}>Part-time</option><option value="contract" ${employee.employment_type==="contract"?"selected":""}>Contract</option></select></div><div class="edit-field"><label for="editStartDate">Employment start date</label><input id="editStartDate" type="date" value="${esc(employee.start_date||"")}"></div>${branchEditEnabled?`<div class="edit-field"><label for="editBranch">Branch</label><select id="editBranch"><option value="">Unassigned branch</option>${branchOptions.map(b=>`<option value="${esc(b.id)}" ${employee.primary_branch_id===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>`:""}</div><p class="edit-status" id="editEmployeeStatus" role="status" aria-live="polite"></p><button class="save" type="submit" id="saveEmployeeDetails">Save employee details</button></form></div></details>`:""}
 ${canManage?`<section class="panel"><div style="padding:17px 18px;font-size:13px;font-weight:600;color:var(--navy)">Salary & pay schedule</div><div class="panel-body info-grid">
 ${field("Expected payday",paydayLabel())}${field("Expected payment time",employee.pay_schedule_configured?String(employee.payday_time||"").slice(0,5)+" WAT":"Not set")}${field("Time zone","Africa/Lagos")}${field("Schedule status",employee.pay_schedule_configured?"Configured":"Needs setup")}
 <div style="grid-column:1/-1">${archived?`<span class="settings-copy">Archived employee schedules are read-only.</span>`:`<a class="save" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="employee-pay-settings.html?id=${encodeURIComponent(employee.id)}">Edit salary & pay schedule</a>`}</div>
 </div></section>`:""}
 ${canManage?`<details class="panel" id="salaryHistoryPanel"><summary>Salary History</summary><div class="panel-body"><div id="salaryHistoryContent" class="salary-history-list">Checking subscription access…</div></div></details>`:""}
- ${canManage?`<details class="panel" id="bankPanel"><summary>Bank Details</summary><div class="panel-body">
-<p class="bank-intro">Secure employee payment details. Only the business owner can view or manage this information.</p>
+ ${canManageBankDetails?`<details class="panel" id="bankPanel"><summary>Bank Details</summary><div class="panel-body">
+<p class="bank-intro">Secure bank details. You can view and update only bank details you personally added. Employee registration information remains read-only here.</p>
 <div class="bank-grid">
 <div class="bank-field"><label for="bankName">Bank name</label><select id="bankName"><option value="">Select bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>United Bank for Africa</option><option>Zenith Bank</option><option>Fidelity Bank</option><option>Stanbic IBTC</option><option>Wema Bank</option><option>Union Bank</option><option>Ecobank</option><option>FCMB</option><option>Other</option></select></div>
 <div class="bank-field"><label for="accountName">Account name</label><input id="accountName" maxlength="120" autocomplete="off" placeholder="Account holder's name"></div>
@@ -117,13 +118,19 @@ async function saveEmployeeDetails(event){
  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Enter a valid email address.";return;}
  button.disabled=true;status.textContent="Saving employee details…";
  try{
-  const {error}=await supabase.rpc("update_employee_directory_details",{
-   p_business_id:business.business_id,p_employee_id:employee.id,p_full_name:fullName,
-   p_email:email||null,p_phone:phone||null,p_job_title:jobTitle||null,
-   p_department_name:department||null,p_branch_id:branch?branch.value||null:(branchEnabled?(employee.primary_branch_id||null):null),
-   p_employment_type:employmentType,p_start_date:startDate
-  });
-  if(error)throw error;
+  const result=ownOnly
+   ? await supabase.rpc("update_employee_registration_by_creator",{
+      p_business_id:business.business_id,p_employee_id:employee.id,p_full_name:fullName,
+      p_email:email||null,p_phone:phone||null,p_job_title:jobTitle||null,
+      p_employment_type:employmentType,p_start_date:startDate
+     })
+   : await supabase.rpc("update_employee_directory_details",{
+      p_business_id:business.business_id,p_employee_id:employee.id,p_full_name:fullName,
+      p_email:email||null,p_phone:phone||null,p_job_title:jobTitle||null,
+      p_department_name:department||null,p_branch_id:branch?branch.value||null:(branchEnabled?(employee.primary_branch_id||null):null),
+      p_employment_type:employmentType,p_start_date:startDate
+     });
+  if(result.error)throw result.error;
   employee.full_name=fullName;employee.email=email||null;employee.phone=phone||null;
   employee.job_title=jobTitle||null;employee.department=department||null;
   employee.employment_type=employmentType;employee.start_date=startDate;
@@ -137,7 +144,7 @@ async function loadBankDetails(){
  const bankName=document.getElementById("bankName"),accountName=document.getElementById("accountName");
  const accountNumber=document.getElementById("accountNumber"),notice=document.getElementById("bankNotice");
  const save=document.getElementById("bankSaveButton");
- if(!bankName||!accountName||!accountNumber||!notice||!save||role!=="owner")return;
+ if(!bankName||!accountName||!accountNumber||!notice||!save||!canManageBankDetails)return;
  save.disabled=true;
  try{
   const {data,error}=await supabase.rpc("get_employee_bank_details",{p_business_id:business.business_id,p_employee_id:id});
@@ -172,7 +179,7 @@ async function saveBankDetails(){
  const bankName=document.getElementById("bankName"),accountName=document.getElementById("accountName");
  const accountNumber=document.getElementById("accountNumber"),notice=document.getElementById("bankNotice");
  const save=document.getElementById("bankSaveButton");
- if(!bankName||!accountName||!accountNumber||!notice||!save||role!=="owner")return;
+ if(!bankName||!accountName||!accountNumber||!notice||!save||!canManageBankDetails)return;
  const bank=bankName.value.trim(),holder=accountName.value.trim(),number=accountNumber.value.replace(/\D/g,"");
  if(!bank||!holder||!/^\d{10}$/.test(number)){
   notice.textContent="Enter the bank name, account name and a valid 10-digit account number.";
@@ -203,7 +210,7 @@ async function saveBankDetails(){
  }catch(error){
   console.error("Secure bank-details save failed:",error);
   notice.textContent=error.code==="42501"
-   ?"Only the business owner can save bank details for this employee."
+   ?"Your assigned bank-details permission does not allow this change."
    :"Bank details could not be saved. Check the details and try again.";
   save.textContent=originalText;
  }finally{
@@ -263,21 +270,34 @@ role=String(business.member_role||"").toLowerCase();
 const {data:permissions,error:permissionError}=await supabase.rpc("get_my_business_permissions",{p_business_id:business.business_id});
 if(permissionError)throw permissionError;
 const permissionKeys=new Set((permissions||[]).map(item=>item.permission_key));
-canEditEmployee=role==="owner"||permissionKeys.has("employees.manage");
+canEditEmployee=role==="owner"||permissionKeys.has("employees.manage")||permissionKeys.has("employees.edit");
+canManageBankDetails=role==="owner"||permissionKeys.has("employees.bank_details.manage");
 const {data:entitlements,error:entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});
 if(entitlementError)throw entitlementError;
 const planCode=entitlements?.plan_code||entitlements?.plan?.code||"";
 branchEnabled=planCode==="business"&&entitlements?.features?.["business.branches"]?.enabled===true;
-branchEditEnabled=branchEnabled&&(role==="owner"||permissionKeys.has("branches.view")||permissionKeys.has("branches.manage"));
+branchEditEnabled=branchEnabled&&(role==="owner"||permissionKeys.has("employees.edit")||permissionKeys.has("employees.manage"))&&(role==="owner"||permissionKeys.has("branches.view")||permissionKeys.has("branches.manage"));
 if(branchEditEnabled){
  const {data:structure,error:structureError}=await supabase.rpc("get_business_structure",{p_business_id:business.business_id});
  if(structureError)throw structureError;
  branchOptions=(structure?.branches||[]).filter(b=>b.status==="active"&&!b.archived_at);
 }
 const paidDirectory=entitlements?.features?.["business.departments"]?.enabled===true&&["professional","business"].includes(planCode);
-const rpc=paidDirectory?"list_employee_directory":(role==="owner"?(archivedView?"list_archived_employees":"list_employees_owner_with_schedule"):"list_employees_safe");
-const {data,error}=await supabase.rpc(rpc,paidDirectory?{p_business_id:business.business_id,p_include_archived:archivedView}:{p_business_id:business.business_id});if(error)throw error;
+let data;
+if(role==="owner"){
+ const rpc=paidDirectory?"list_employee_directory":(archivedView?"list_archived_employees":"list_employees_owner_with_schedule");
+ const result=await supabase.rpc(rpc,paidDirectory?{p_business_id:business.business_id,p_include_archived:archivedView}:{p_business_id:business.business_id});
+ if(result.error)throw result.error;data=result.data;
+}else{
+ const result=await supabase.rpc("list_employee_work_workspace",{p_business_id:business.business_id});
+ if(result.error)throw result.error;data=result.data;
+}
 employee=(Array.isArray(data)?data:[]).find(x=>x.id===id);
+if(employee&&role!=="owner"){
+ canEditEmployee=!!employee.can_edit_registration;
+ canManageBankDetails=!!employee.can_manage_bank_details;
+ canEditOwnOnly=!!employee.is_created_by_me&&canEditEmployee&&!permissionKeys.has("employees.edit")&&!permissionKeys.has("employees.manage");
+}else if(role==="owner"){canEditEmployee=true;canManageBankDetails=true;}
 if(!employee)throw new Error("This employee is not available in the selected business.");
 render();
  await Promise.all([loadSalaryHistory(),loadBankDetails()]);
