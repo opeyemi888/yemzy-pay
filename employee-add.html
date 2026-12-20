@@ -378,6 +378,7 @@
         if (hint) hint.textContent = "This follows the business selected on your Dashboard.";
         let canRegister = selectedRole === "owner";
         canManageSalary = selectedRole === "owner";
+        canManageBankDetails = selectedRole === "owner";
         canViewEmployees = selectedRole === "owner";
         let permissionKeys = new Set();
         let canAssignBranch = selectedRole === "owner";
@@ -386,7 +387,8 @@
           if (permissionError) throw permissionError;
           permissionKeys = new Set((permissions||[]).map(item=>item.permission_key));
           canRegister = permissionKeys.has("employees.create") || permissionKeys.has("employees.manage");
-          canManageSalary = permissionKeys.has("salary.manage") || permissionKeys.has("employees.manage");
+          canManageSalary = permissionKeys.has("salary.manage");
+          canManageBankDetails = permissionKeys.has("employees.bank_details.manage");
           canViewEmployees = permissionKeys.has("employees.view") || permissionKeys.has("employees.manage");
           canAssignBranch = permissionKeys.has("employees.move") || permissionKeys.has("employees.manage");
         }
@@ -412,8 +414,8 @@
           salaryNotice.textContent = "Salary and pay schedule details are restricted to members with salary permissions. The owner can add them later.";
           const salaryCard = salaryAmount.closest(".form-card");
           if (salaryCard) salaryCard.appendChild(salaryNotice);
-          addBankButton.hidden = true;
         }
+        addBankButton.hidden = !canManageBankDetails;
         const {data: entitlements,error: entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:selectedId});
         if (entitlementError) throw entitlementError;
         const planCode=entitlements?.plan_code||entitlements?.plan?.code||"";
