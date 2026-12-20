@@ -66,7 +66,7 @@
       group.appendChild(heading);
       items.forEach(permission => {
         const label = document.createElement("label");
-        label.className = "team-permission-option";
+        label.className = "team-permission-choice";
         const input = document.createElement("input");
         input.type = "checkbox";
         input.name = "teamPermission";
@@ -244,7 +244,7 @@
             const edit = document.createElement("button");
             edit.type = "button";
             edit.className = "team-secondary";
-            edit.textContent = "Edit role";
+            edit.textContent = "Edit title & permissions";
             edit.addEventListener("click", () => startEditRole(role));
             const remove = document.createElement("button");
             remove.type = "button";
