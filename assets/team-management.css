@@ -232,3 +232,41 @@ html[data-theme="dark"] .team-permission-choice input:checked{
   background:#2563EB;
   border-color:#2563EB;
 }
+
+
+/* Keep the permission selector itself circular and blue while selected */
+.team-permission-choice input[type="checkbox"]{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  min-height:18px;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  border:2px solid #94A3B8;
+  border-radius:50%!important;
+  background:#fff;
+  display:grid;
+  place-content:center;
+  cursor:pointer;
+}
+.team-permission-choice input[type="checkbox"]:checked{
+  border-color:#2563EB!important;
+  background:#2563EB!important;
+}
+.team-permission-choice input[type="checkbox"]:checked::after{
+  content:"";
+  width:7px;
+  height:4px;
+  border:2px solid #fff;
+  border-top:0;
+  border-right:0;
+  transform:rotate(-45deg);
+  margin-top:-2px;
+}
+html[data-theme="dark"] .team-permission-choice input[type="checkbox"]:checked{
+  border-color:#2563EB!important;
+  background:#2563EB!important;
+}
