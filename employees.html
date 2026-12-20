@@ -912,7 +912,7 @@
         const features=data?.features||{};
         const permissionKeys=new Set((permissionResult.data||[]).map(item=>item.permission_key));
         employeePermissionKeys=permissionKeys;
-        canCreateEmployees=selectedBusiness.member_role==="owner"||permissionKeys.has("employees.create")||permissionKeys.has("employees.manage");
+        canCreateEmployees=selectedBusiness.member_role==="owner"||permissionKeys.has("employees.create");
         canManageEmployeeRecords=selectedBusiness.member_role==="owner"||
           (permissionKeys.has("employees.manage")&&permissionKeys.has("salary.manage")&&permissionKeys.has("salary.view"));
         addEmployeeButton.hidden=!canCreateEmployees;
