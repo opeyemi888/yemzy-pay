@@ -190,3 +190,18 @@ html[data-theme="dark"] .team-member-display-name,html[data-theme="dark"] .team-
 
 @media(min-width:901px){.team-member-card:nth-child(n+4):before{display:none}}
 @media(min-width:681px) and (max-width:900px){.team-member-card:nth-child(n+3):before{display:none}}
+
+/* Clear, blue permission selection controls */
+.team-permission-choice input{appearance:none;-webkit-appearance:none;flex:0 0 18px;width:18px;height:18px;min-height:18px;margin:0;padding:0;box-sizing:border-box;border:1.5px solid #94A3B8;border-radius:5px;background:#fff;display:grid;place-content:center;cursor:pointer}
+.team-permission-choice input:checked{border-color:#2563EB;background:#2563EB}
+.team-permission-choice input:checked:after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg);margin-top:-2px}
+.team-permission-choice input:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
+html[data-theme="dark"] .team-permission-choice input{background:#0E1B2D;border-color:#71839A}
+html[data-theme="dark"] .team-permission-choice input:checked{background:#2563EB;border-color:#2563EB}
+.team-permission-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.team-permission-tool{border:1px solid #CBD5E1;border-radius:7px;background:#F8FAFC;color:#1E40AF;padding:6px 9px;font-size:10px;font-weight:750;cursor:pointer}
+.team-permission-count{margin-left:auto;color:var(--settings-muted,#64748B);font-size:10px;font-weight:750}
+.team-custom-note-field{display:grid;gap:6px;grid-column:1/-1;color:var(--settings-navy);font-size:11px;font-weight:800}
+.team-custom-note-field textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--settings-border,#CBD5E1);border-radius:9px;background:#fff;color:var(--settings-text,#263445);font:inherit;font-size:12px;resize:vertical}
+.team-custom-note-field small{font-size:10px;font-weight:500;color:var(--settings-muted,#64748B);line-height:1.5}
+.team-member-custom-note{display:block;margin-top:5px;padding:7px 9px;border-left:3px solid #2563EB;border-radius:4px;background:#EFF6FF;color:#1E3A8A;font-size:10px;line-height:1.45}
