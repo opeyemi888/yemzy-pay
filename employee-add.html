@@ -391,7 +391,7 @@
           canManageSalary = permissionKeys.has("salary.manage");
           canManageBankDetails = permissionKeys.has("employees.bank_details.manage");
           canViewEmployees = permissionKeys.has("employees.view") || permissionKeys.has("employees.manage");
-          canAssignBranch = permissionKeys.has("employees.move") || permissionKeys.has("employees.manage");
+          canAssignBranch = permissionKeys.has("employees.move");
         }
         if (!canRegister) {
           setError(businessSelect, "businessError", "Your business owner must grant you employee registration permission before you can add employees.");
