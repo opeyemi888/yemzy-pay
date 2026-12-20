@@ -182,3 +182,8 @@ html[data-theme="dark"] .team-member-display-name,html[data-theme="dark"] .team-
  .team-access-actions{align-items:stretch;flex-direction:column}
  .team-access-actions .team-primary{width:100%}
 }
+
+.team-member-card[role="button"]{cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.team-member-card[role="button"]:hover,.team-member-card[role="button"]:focus-visible{border-color:#8BC8AF;box-shadow:0 7px 20px rgba(20,43,74,.08);outline:none}
+.team-member-card[role="button"]:focus-visible{outline:3px solid rgba(15,157,117,.2);outline-offset:2px}
+.team-member-open-label{display:block;margin-top:5px;color:var(--yp-text-accent,#0F8064);font-size:10px;font-weight:850}
