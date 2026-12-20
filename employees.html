@@ -637,6 +637,8 @@
       let advancedFiltersEnabled = false;
       let departmentDirectoryEnabled = false;
       let canManageEmployeeRecords = false;
+      let canCreateEmployees = false;
+      let employeePermissionKeys = new Set();
       let branchDirectoryEnabled = false;
       let directoryPlan = "";
       let visibleEmployeeCount = 5;
@@ -711,12 +713,14 @@
       function createEmployeeCard(employee) {
         const name = escapeHtml(employee.full_name || "Unnamed employee");
         const role = escapeHtml(employee.job_title || "No job title");
-        const department = escapeHtml(employee.department || "No department");
+        const department = escapeHtml([employee.department || "No department",employee.branch_name||""].filter(Boolean).join(" · "));
         const initials = escapeHtml(getInitials(employee.full_name));
         const salary = employee.salary_kobo == null ? "Salary private" : escapeHtml(formatMoney(employee.salary_kobo));
         const frequency = escapeHtml(getFrequencyLabel(employee));
         const status = showingArchived ? "archived" : (employee.status === "active" ? "active" : "inactive");
         const statusLabel = showingArchived ? "Archived" : (status === "active" ? "Active" : "Inactive");
+        const bankStatus = employee.can_manage_bank_details && employee.bank_details_status
+          ? `<p class="employee-frequency">${employee.bank_details_status === "pending" ? "Bank details needed" : employee.bank_details_status === "completed_by_you" ? "Bank details completed by you" : "Bank details already completed"}</p>` : "";
         const profileLink = `<div class="employee-actions"><a class="employee-action primary" href="employee-profile.html?id=${encodeURIComponent(employee.id)}${showingArchived ? "&archived=1" : ""}">View profile</a></div>`;
         return `
           <article class="employee-card">
@@ -738,6 +742,7 @@
                 <div class="employee-frequency">${frequency}</div>
               </div>
             </div>
+            ${bankStatus}
             ${profileLink}
           </article>
         `;
@@ -837,6 +842,11 @@
       }
       async function refreshEmployeeSummary() {
         if(!selectedBusiness?.business_id){employeeSummary=null;updateStatistics();return;}
+        const limitedMember=selectedBusiness.member_role!=="owner"&&!employeePermissionKeys.has("employees.view")&&!employeePermissionKeys.has("employees.manage");
+        if(limitedMember){
+          employeeSummary={total_count:employees.length,active_count:employees.filter(x=>x.status==="active").length,inactive_count:employees.filter(x=>x.status!=="active").length,archived_count:0};
+          updateStatistics();return;
+        }
         const requestId=++employeeSummaryRequestId;
         const {data,error}=await supabase.rpc("get_employee_summary",{p_business_id:selectedBusiness.business_id});
         if(requestId!==employeeSummaryRequestId)return;
@@ -881,11 +891,15 @@
         const data=entitlementResult.data,error=entitlementResult.error;
         const features=data?.features||{};
         const permissionKeys=new Set((permissionResult.data||[]).map(item=>item.permission_key));
+        employeePermissionKeys=permissionKeys;
+        canCreateEmployees=selectedBusiness.member_role==="owner"||permissionKeys.has("employees.create")||permissionKeys.has("employees.manage");
         canManageEmployeeRecords=selectedBusiness.member_role==="owner"||
           (permissionKeys.has("employees.manage")&&permissionKeys.has("salary.manage")&&permissionKeys.has("salary.view"));
+        addEmployeeButton.hidden=!canCreateEmployees;
         const previousDirectoryPlan=directoryPlan,previousBranchDirectoryEnabled=branchDirectoryEnabled;
         directoryPlan=data?.plan_code||data?.plan?.code||"";
-        departmentDirectoryEnabled=!error&&["professional","business"].includes(directoryPlan)&&features["business.departments"]?.enabled===true;
+        departmentDirectoryEnabled=!error&&["professional","business"].includes(directoryPlan)&&features["business.departments"]?.enabled===true&&
+          (selectedBusiness.member_role==="owner"||permissionKeys.has("employees.view")||permissionKeys.has("employees.manage"));
         branchDirectoryEnabled=departmentDirectoryEnabled&&directoryPlan==="business"&&features["business.branches"]?.enabled===true;
         if((previousDirectoryPlan!==directoryPlan||previousBranchDirectoryEnabled!==branchDirectoryEnabled)&&window.YemzyEmployeeDirectory?.invalidate)window.YemzyEmployeeDirectory.invalidate();
         if(departmentDirectoryEnabled&&(selectedBusiness.member_role==="owner"||permissionKeys.has("departments.manage"))){
@@ -902,8 +916,9 @@
           employeeSort.value="newest";
           currentSort="newest";
         }
-        const bulkEnabled=canManageEmployeeRecords&&advancedFiltersEnabled;
+        const bulkEnabled=canCreateEmployees&&advancedFiltersEnabled;
         if(bulkTools)bulkTools.hidden=!bulkEnabled;
+        [exportEmployeesButton,downloadEmployeeTemplateButton,importEmployeesButton].forEach(button=>{if(button)button.hidden=!canManageEmployeeRecords;});
         if(error)console.warn("Employee plan entitlements could not be checked:",error);
         if(permissionResult.error)console.warn("Employee permissions could not be checked:",permissionResult.error);
       }
@@ -1044,8 +1059,9 @@
         updateStatistics();
         setLoading("Loading employees...");
         enableDirectoryControls(false);
-        const employeeRpc = departmentDirectoryEnabled ? "list_employee_directory" : (selectedBusiness?.member_role === "owner" ? "list_employees_owner_with_schedule" : "list_employees_safe");
-        const { data, error } = departmentDirectoryEnabled
+        const isOwner=selectedBusiness?.member_role==="owner";
+        const employeeRpc=!isOwner?"list_employee_work_workspace":(departmentDirectoryEnabled?"list_employee_directory":"list_employees_owner_with_schedule");
+        const { data, error } = employeeRpc==="list_employee_directory"
           ? await supabase.rpc(employeeRpc, { p_business_id: businessId, p_include_archived: false })
           : await supabase.rpc(employeeRpc, { p_business_id: businessId });
         if (requestId !== loadRequest) return;
@@ -1094,7 +1110,7 @@
 
         // Repair a missing or stale selection only after checking it against authorised businesses.
         localStorage.setItem(SELECTED_BUSINESS_KEY, selectedBusiness.business_id);
-        addEmployeeButton.hidden = !canManageEmployeeRecords;
+        addEmployeeButton.hidden = !canCreateEmployees;
         archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
         showingArchived = false;
         renderBusinessContext();
@@ -1102,7 +1118,7 @@
         currentFilter = "all";
         updateFilterButtons();
         await refreshBulkToolsAccess();
-        addEmployeeButton.hidden = !canManageEmployeeRecords;
+        addEmployeeButton.hidden = !canCreateEmployees;
         await loadEmployees(selectedBusiness.business_id);
       }
 
@@ -1119,7 +1135,7 @@
         employeeSummaryRequestId++;
         updateStatistics();
         await refreshBulkToolsAccess();
-        addEmployeeButton.hidden = !canManageEmployeeRecords;
+        addEmployeeButton.hidden = !canCreateEmployees;
         archivedFilterButton.hidden = selectedBusiness.member_role !== "owner";
         showingArchived = false;
         archivedEmployees = [];
