@@ -53,10 +53,13 @@
     ["employees.create",["register employees","register employee","add employees","add employee","add staff","register staff","new employees","new staff","create employee profiles","onboard employees","hire employees"]],
     ["employees.view",["view employee records","view employees","employee directory","staff records","see employee records"]],
     ["employees.edit",["edit employee records","edit employees","update employee records","update employee profiles","modify employee records"]],
-    ["employees.archive",["archive employees","archive employee"]],
-    ["employees.restore",["restore employees","restore employee"]],
-    ["employees.move",["move employees","transfer employees","transfer staff","move staff"]],
+    ["employees.archive",["archive employees","archive employee","put employees into archive"]],
+    ["employees.restore",["restore employees","restore employee","bring back archived employees"]],
+    ["employees.move",["move employees","transfer employees","transfer staff","move staff","change employee department"]],
     ["employees.manage",["manage employees","full employee management"]],
+    ["employees.bulk_import.approve",["approve bulk employee imports","approve employee spreadsheet uploads","approve bulk staff registration"]],
+    ["employees.leave.manage",["manage employee leave","approve leave requests","review staff leave"]],
+    ["employees.lifecycle.manage",["manage employee promotions","record employee transfers","manage employee lifecycle"]],
     ["payroll.prepare",["prepare payroll","create payroll","make payroll","build payroll","prepare the payroll"]],
     ["payroll.view",["view payroll","see payroll","access payroll history"]],
     ["payroll.submit",["submit payroll","send payroll for approval"]],
@@ -64,11 +67,15 @@
     ["payroll.release",["release payroll","authorise payroll release"]],
     ["payroll.record_payment",["record payroll payments","record salary payments","mark payroll paid"]],
     ["payroll.edit_amounts",["edit payroll amounts","change payroll amounts","adjust salary amounts"]],
+    ["payroll.guardian.manage",["run payroll anomaly checks","review payroll anomalies","manage payroll guardian checks"]],
+    ["payroll.intelligence.view",["view payroll intelligence","view payroll insights","use payroll intelligence insights"]],
     ["salary.view",["view salaries","view salary","see employee salaries","view compensation","view bank details"]],
     ["salary.manage",["change salaries","manage salaries","edit salary settings"]],
+    ["salary.components.manage",["manage salary components","manage allowances and deductions","edit recurring allowances"]],
     ["reports.view",["view reports","see business reports","access reports"]],
     ["team.view",["view team members","see the team"]],
     ["team.manage",["invite team members","manage team invitations","invite staff"]],
+    ["roles.manage",["manage permissions","assign permissions","manage access permissions"]],
     ["business.view",["view business information","see business information"]],
     ["business.manage",["edit business information","manage business details"]],
     ["departments.view",["view departments","see departments"]],
@@ -77,7 +84,13 @@
     ["branches.manage",["create branches","manage branches"]],
     ["documents.view",["view business documents","view employee documents"]],
     ["documents.manage",["upload documents","manage business documents"]],
-    ["settings.manage",["manage business settings"]]
+    ["settings.manage",["manage business settings"]],
+    ["api_keys.manage",["manage api keys","create api credentials","revoke api credentials"]],
+    ["webhooks.manage",["manage webhooks","create webhook endpoints","revoke webhook endpoints"]],
+    ["institutional.manage",["manage institutional staff periods","manage workload assignments","manage institutional workforce"]],
+    ["institutional.view",["view institutional workforce","view staff workload summaries"]],
+    ["workforce.shifts.manage",["create employee shifts","assign employee shifts","manage shift schedules"]],
+    ["workforce.shifts.view",["view shift schedules","view employee shifts","see shift assignments"]]
   ];
   function analyseResponsibility(value){
     const text=normalizeResponsibilityText(value);
@@ -104,16 +117,22 @@
     const selectedDepartment=el("teamAccessDepartment").value;
     const selectedBranch=el("teamAccessBranch").value;
     let mismatch="";
-    if(mentionedDepartments.length&&(scope!=="department"||mentionedDepartments.some(item=>item.id!==selectedDepartment))){
+    const selectedDepartmentItem=state.departments.find(item=>item.id===selectedDepartment);
+    const selectedDepartmentName=selectedDepartmentItem?normalizeResponsibilityText(selectedDepartmentItem.name).trim():"";
+    if(mentionedDepartments.length&&(scope!=="department"||mentionedDepartments.some(item=>normalizeResponsibilityText(item.name).trim()!==selectedDepartmentName))){
       mismatch="Your written responsibility names "+mentionedDepartments.map(item=>item.name).join(", ")+", but the selected department coverage does not match. Choose the same department or correct the wording.";
     }
     if(!mismatch&&mentionedBranches.length){
-      let expectedBranch=scope==="branch"?selectedBranch:"";
-      if(scope==="department"){
-        const department=state.departments.find(item=>item.id===selectedDepartment);
-        expectedBranch=department&&department.branch_id||"";
+      let expectedBranchName="";
+      if(scope==="branch"){
+        const branch=state.branches.find(item=>item.id===selectedBranch);
+        expectedBranchName=branch?normalizeResponsibilityText(branch.name).trim():"";
       }
-      if(!expectedBranch||mentionedBranches.some(item=>item.id!==expectedBranch)){
+      if(scope==="department"&&selectedDepartmentItem&&selectedDepartmentItem.branch_id){
+        const branch=state.branches.find(item=>item.id===selectedDepartmentItem.branch_id);
+        expectedBranchName=branch?normalizeResponsibilityText(branch.name).trim():"";
+      }
+      if(!expectedBranchName||mentionedBranches.some(item=>normalizeResponsibilityText(item.name).trim()!==expectedBranchName)){
         mismatch="Your written responsibility names "+mentionedBranches.map(item=>item.name).join(", ")+", but the selected branch coverage does not match. Correct the branch or the wording.";
       }
     }
@@ -227,7 +246,7 @@
     const updateCount=()=>{counter.textContent=host.querySelectorAll('input[name="teamAccessPermission"]:checked').length+" of "+state.permissions.length+" selected";};
     selectAll.addEventListener("click",()=>{host.querySelectorAll('input[name="teamAccessPermission"]').forEach(input=>{input.checked=true;});updateCount();});
     clearAll.addEventListener("click",()=>{host.querySelectorAll('input[name="teamAccessPermission"]').forEach(input=>{input.checked=false;});updateCount();});
-    host.onchange=event=>{if(event.target&&event.target.name==="teamAccessPermission")updateCount();};
+    host.onchange=event=>{if(event.target&&event.target.name==="teamAccessPermission"){updateCount();renderResponsibilityAnalysis();}};
     toolbar.append(selectAll,clearAll,counter);host.prepend(toolbar);updateCount();
     const note=document.createElement("p");note.className="team-permission-note";
     note.textContent="There is no artificial selection limit. Select only the access this person needs. Owner-written responsibilities below are guidance, not extra system permissions.";
@@ -543,7 +562,7 @@
       el("teamCopyInvite").addEventListener("click",copyInvitation);
       el("teamRefresh").addEventListener("click",()=>refresh().catch(error=>message(error.message,"error")));
       el("teamAccessBack").addEventListener("click",closeAccessEditor);
-      el("teamAccessScope").addEventListener("change",updateScopeFields);
+      el("teamAccessScope").addEventListener("change",()=>{updateScopeFields();renderResponsibilityAnalysis();});
       el("teamAccessForm").addEventListener("submit",saveMemberAccess);
       el("teamAccessCustomNote").addEventListener("input",renderResponsibilityAnalysis);
       el("teamAccessDepartment").addEventListener("change",renderResponsibilityAnalysis);
