@@ -142,3 +142,43 @@ html[data-theme="dark"] .team-permission-choice input{background:#0E1B2D;border-
 html[data-theme="dark"] .team-permission-choice input:checked{background:#0F9D75;border-color:#0F9D75}
 html[data-theme="dark"] .team-permission-note{background:#142238;border-color:#344961;color:#C7D3E1}
 @media(max-width:680px){.team-permission-groups{grid-template-columns:1fr}.team-permission-group{padding:11px}.team-permission-choice{min-height:40px}}
+
+
+/* Individual member access workspace */
+.team-heading-actions,.team-invite-actions,.team-access-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.team-invite-panel{margin-bottom:14px}
+.team-invite-actions{grid-column:1/-1}
+.team-member-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding-top:18px}
+.team-member-card{min-width:0;align-items:flex-start;gap:7px;padding:17px;background:var(--settings-surface);border:1px solid var(--settings-border);border-radius:14px}
+.team-member-card:before{top:-19px}
+.team-member-display-name{display:block;width:100%;color:var(--yp-heading,#142B4A);font-size:14px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+.team-member-full-name{display:block;color:var(--yp-muted,#64748B);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.team-member-permission-summary{color:var(--yp-text-accent,#0F8064);font-size:10px;font-weight:800}
+.team-member-meta{color:var(--yp-muted,#64748B);font-size:10px}
+.team-member-open{width:100%;margin-top:6px}
+.team-access-panel{margin-top:14px}
+.team-access-kicker{color:var(--yp-accent-strong,#0F8064);font-size:9px;font-weight:900;letter-spacing:.12em}
+.team-access-panel .team-panel-heading h3{margin-top:5px;font-size:17px}
+.team-contact-summary{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px;padding:12px;border:1px solid var(--settings-border);border-radius:10px;background:var(--settings-surface);color:var(--settings-muted);font-size:10px;overflow-wrap:anywhere}
+.team-access-actions{grid-column:1/-1;justify-content:space-between;padding-top:8px}
+.team-access-actions p{max-width:480px;margin:0;color:var(--settings-muted);font-size:10px;line-height:1.5}
+.team-invitations-details{margin-top:14px;padding:13px 15px;border:1px solid var(--settings-border);border-radius:12px;background:var(--settings-surface)}
+.team-invitations-details summary{display:flex;align-items:center;gap:10px;color:var(--yp-heading,#142B4A);font-size:12px;font-weight:850;cursor:pointer}
+.team-invitations-details summary span{color:var(--yp-muted,#64748B);font-size:10px;font-weight:500}
+.team-invitations-details .team-list{margin-top:12px}
+.team-invitation-card{display:grid;gap:5px;padding:12px;border:1px solid var(--settings-border);border-radius:10px;background:var(--settings-surface)}
+.team-invitation-card strong{color:var(--yp-heading,#142B4A);font-size:12px}
+.team-invitation-card p,.team-invitation-card small{margin:0;color:var(--yp-muted,#64748B);font-size:10px;overflow-wrap:anywhere}
+.team-invitation-card .team-danger{justify-self:start;margin-top:5px}
+html[data-theme="dark"] .team-member-card,html[data-theme="dark"] .team-contact-summary,html[data-theme="dark"] .team-invitations-details,html[data-theme="dark"] .team-invitation-card{background:#101E30;border-color:#344961}
+html[data-theme="dark"] .team-member-display-name,html[data-theme="dark"] .team-invitations-details summary,html[data-theme="dark"] .team-invitation-card strong{color:#E5EDF6}
+@media(max-width:900px){.team-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .team-member-grid{grid-template-columns:1fr;gap:12px;padding-top:0}
+ .team-member-grid:before,.team-member-card:before{display:none}
+ .team-panel-heading{align-items:flex-start}
+ .team-heading-actions{justify-content:flex-end}
+ .team-invitations-details summary{align-items:flex-start;flex-direction:column;gap:3px}
+ .team-access-actions{align-items:stretch;flex-direction:column}
+ .team-access-actions .team-primary{width:100%}
+}
