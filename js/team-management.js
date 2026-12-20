@@ -6,8 +6,8 @@
   const el = id => document.getElementById(id);
   const state = {
     supabase:null,businessId:null,userId:null,isOwner:false,canManage:false,
-    canManagePermissions:false,branches:[],departments:[],permissions:[],
-    seatLimit:null,usedSeats:0,activeMember:null
+    canManagePermissions:false,canUseBranches:false,canUseDepartments:false,
+    branches:[],departments:[],permissions:[],seatLimit:null,usedSeats:0,activeMember:null
   };
 
   function message(text,type){
@@ -290,6 +290,11 @@
       const selected=currentBusiness(state.userId,businesses);
       if(!selected)throw new Error("No business is selected for this account.");
       state.businessId=selected.business_id;state.isOwner=selected.member_role==="owner";
+      const {data:entitlementData,error:entitlementError}=await state.supabase.rpc("get_business_entitlements",{p_business_id:state.businessId});
+      if(entitlementError)throw entitlementError;
+      const features=(entitlementData&&entitlementData.features)||{};
+      state.canUseBranches=!!features["business.branches"]?.enabled;
+      state.canUseDepartments=!!features["business.departments"]?.enabled;
       const {data:permissionRows,error:permissionError}=await state.supabase.rpc("get_my_business_permissions",{p_business_id:state.businessId});
       if(permissionError&&!state.isOwner)throw permissionError;
       const keys=new Set((permissionRows||[]).map(item=>item.permission_key));
@@ -305,8 +310,8 @@
         state.departments=options.departments||[];
         const branchScopeOption=el("teamAccessScope").querySelector('option[value="branch"]');
         const departmentScopeOption=el("teamAccessScope").querySelector('option[value="department"]');
-        if(branchScopeOption)branchScopeOption.disabled=state.branches.length===0;
-        if(departmentScopeOption)departmentScopeOption.disabled=state.departments.length===0;
+        if(branchScopeOption)branchScopeOption.disabled=!state.canUseBranches||state.branches.length===0;
+        if(departmentScopeOption)departmentScopeOption.disabled=!state.canUseDepartments||state.departments.length===0;
       }
       el("teamInvitePanel").hidden=!state.canManage;
       el("teamInvitationsPanel").hidden=!state.canManage;
