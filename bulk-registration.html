@@ -46,7 +46,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:9px;fle
   $("business").textContent="Business: "+business.business_name;
   const {data:permissions,error:pe}=await supabase.rpc("get_my_business_permissions",{p_business_id:business.business_id});if(pe)throw pe;
   const keys=new Set((permissions||[]).map(p=>p.permission_key));
-  if(business.member_role!=="owner"&&(!keys.has("employees.manage")||!keys.has("salary.manage")||!keys.has("salary.view")))throw Error("Your team role does not have the permissions required for bulk employee registration.");
+  if(business.member_role!=="owner"&&!keys.has("employees.create"))throw Error("Your team permissions do not include employee registration.");
   const {data:e,error}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(error)throw error;
   const plan=e?.plan_code,allowed=e?.features?.["employees.bulk_import_export"]?.enabled===true;
   if(!allowed||!["professional","business"].includes(plan))throw Error("This workspace is available on Professional and Business/Enterprise plans.");
