@@ -822,11 +822,12 @@
 
         const bankOnlyWorkspace=employeePermissionKeys.has("employees.bank_details.manage")&&!employeePermissionKeys.has("employees.view")&&!employeePermissionKeys.has("employees.manage");
         if(bankOnlyWorkspace){
+          const shownEmployees=filteredEmployees.slice(0,visibleEmployeeCount);
           const groups=new Map();
-          filteredEmployees.forEach(employee=>{
-            const branch=String(employee.branch_name||"Unassigned").replace(/\\s+branch$/i,"").trim()||"Unassigned";
-            const department=String(employee.department||"Unassigned").replace(/\\s+department$/i,"").trim()||"Unassigned";
-            const key=branch+"\\u0000"+department;
+          shownEmployees.forEach(employee=>{
+            const branch=String(employee.branch_name||"Unassigned").replace(/\s+branch$/i,"").trim()||"Unassigned";
+            const department=String(employee.department||"Unassigned").replace(/\s+department$/i,"").trim()||"Unassigned";
+            const key=branch+"|"+department;
             if(!groups.has(key))groups.set(key,{branch,department,employees:[]});
             groups.get(key).employees.push(employee);
           });
@@ -836,8 +837,12 @@
             '<h4 style="margin:0 0 12px;font-size:12px;color:var(--yp-muted)">'+escapeHtml(group.department)+' Department</h4>'+
             group.employees.map(createEmployeeCard).join('')+'</section>'
           ).join("");
-          directoryCount.textContent=filteredEmployees.length.toLocaleString("en-NG")+" employees in your bank-details workspace";
-          directoryPagination.hidden=true;
+          const hasMore=shownEmployees.length<filteredEmployees.length;
+          directoryCount.textContent=filteredEmployees.length>5
+            ? "Showing "+shownEmployees.length+" of "+filteredEmployees.length+" employees in your bank-details workspace"
+            : filteredEmployees.length+" employees in your bank-details workspace";
+          directoryPagination.hidden=filteredEmployees.length<=5;
+          directoryPaginationButton.textContent=hasMore?"See More ("+(filteredEmployees.length-shownEmployees.length)+" remaining)":"Show Less";
           return;
         }
         const shownEmployees = filteredEmployees.slice(0, visibleEmployeeCount);
