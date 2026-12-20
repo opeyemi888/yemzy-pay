@@ -111,11 +111,17 @@
       joined.textContent=member.joined_at?"Joined "+new Date(member.joined_at).toLocaleDateString():"Approved team member";
       card.append(display,full,count,joined);
       if(state.canManagePermissions){
-        const open=document.createElement("button");open.type="button";open.className="team-secondary team-member-open";
-        open.textContent="Open member";
-        open.addEventListener("click",()=>openAccessEditor(member));
-        card.appendChild(open);
-        card.tabIndex=0;card.setAttribute("role","group");
+        const openHint=document.createElement("span");openHint.className="team-member-open-label";
+        openHint.textContent="Manage individual access  →";
+        card.appendChild(openHint);
+        card.tabIndex=0;card.setAttribute("role","button");
+        card.setAttribute("aria-label","Open "+(member.display_name||"team member")+" access settings");
+        card.addEventListener("click",()=>openAccessEditor(member));
+        card.addEventListener("keydown",event=>{
+          if(event.target===card&&(event.key==="Enter"||event.key===" ")){
+            event.preventDefault();openAccessEditor(member);
+          }
+        });
       }
       list.appendChild(card);
     });
