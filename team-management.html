@@ -9,7 +9,7 @@
   <script>(function(){try{var id=localStorage.getItem("yemzy_pay_last_user_id");var value=id?localStorage.getItem("yemzy_pay_appearance:"+id):null;var theme=value==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);document.documentElement.style.colorScheme=theme;}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
   <link rel="stylesheet" href="./assets/appearance.css">
   <link rel="stylesheet" href="./assets/settings.css">
-  <link rel="stylesheet" href="./assets/team-management.css?v=20261220-role-title-permissions-2">
+  <link rel="stylesheet" href="./assets/team-management.css?v=20261220-individual-team-access-1">
   <link rel="stylesheet" href="./assets/plan-themes.css">
   <link rel="stylesheet" href="./assets/plan-experience.css">
   <link rel="stylesheet" href="./assets/responsive-foundation.css">
@@ -48,57 +48,47 @@
   <a class="settings-back" href="settings.html">← Back to Settings</a>
 </div>
 <section class="settings-section team-workspace-page team-content" id="team-section">
-
-    <div class="team-message" id="teamMessage" role="status" aria-live="polite">Checking your team access…</div>
-    <section class="team-seat-card" id="teamSeatCard" hidden aria-label="Team seat allowance">
-      <div class="team-seat-top">
-        <div><span class="team-seat-kicker">TEAM SEATS · OWNER INCLUDED</span><strong id="teamSeatCount">—</strong></div>
-        <span class="team-seat-availability" id="teamSeatAvailability">—</span>
-      </div>
-      <div class="team-seat-track"><span id="teamSeatProgress" role="progressbar" aria-label="Team seats used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
-      <p id="teamSeatNote">The owner counts as one seat. Pending invitations reserve seats; employees do not use team seats.</p>
-    </section>
-    <section class="team-panel" id="teamInvitePanel" hidden>
-      <div class="team-panel-heading"><div><h3>Create a team invitation</h3><p>Create a single-use invitation link for a verified email address. Email delivery is not connected yet, so you will share the link yourself.</p></div></div>
-      <form id="teamInviteForm" class="team-form">
-        <label>Team display name / Position<input id="teamInviteDisplayName" type="text" minlength="2" maxlength="80" autocomplete="off" placeholder="e.g. Sports Manager" required></label>
-        <label>Invitation email<input id="teamInviteEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></label>
-        <p class="team-invite-note">The person will receive access only after accepting the invitation and the owner assigns a role.</p>
-        <button class="team-primary" id="teamInviteSubmit" type="submit">Create invitation</button>
-      </form>
-      <div class="team-invite-link" id="teamInviteLink" hidden>
-        <strong>Invitation link created</strong>
-        <p>This link contains a private, single-use invitation token. Share it only with the invited person.</p>
-        <input id="teamInviteUrl" type="text" readonly aria-label="Invitation link">
-        <button class="team-secondary" id="teamCopyInvite" type="button">Copy invitation link</button>
-        <small id="teamInviteExpiry"></small>
-      </div>
-    </section>
-    <section class="team-panel" id="teamMembersPanel" hidden>
-      <div class="team-panel-heading"><div><h3>Leadership &amp; team</h3><p>Your owner-led workspace. Approved members are organised beneath the business owner by their assigned position.</p></div><button class="team-secondary" id="teamRefresh" type="button">Refresh workspace</button></div>
-      <div class="team-org-chart"><div class="team-owner-card" id="teamOwnerCard"><span class="team-owner-mark">OWNER</span><strong>Loading business owner…</strong><small>Business owner · Full administrative authority</small></div><div class="team-org-connector" aria-hidden="true"></div><div class="team-list team-member-grid" id="teamMembersList"><p>Loading approved team members…</p></div></div>
-    </section>
-    <section class="team-panel" id="teamInvitationsPanel" hidden>
-      <div class="team-panel-heading"><div><h3>Invitations</h3><p>Pending, accepted, expired and revoked invitations.</p></div></div>
-      <div class="team-list" id="teamInvitationsList"><p>Loading invitations…</p></div>
-    </section>
-    <div class="team-plan-note" id="teamCustomRolesNotice" hidden><strong>Custom roles are included on every plan</strong><p>Create roles around the real responsibilities in your business. Higher plans unlock broader team capacity, advanced permission controls and wider organisational scopes.</p><a href="subscription.html">Compare plan capabilities</a></div>
-    <section class="team-panel" id="teamRolesPanel" hidden>
-      <div class="team-panel-heading"><div><h3>Roles &amp; permissions</h3><p>Give each role the title that fits your business. Titles are labels only; selected permissions decide what each person can do. You can only delegate permissions you personally hold unless you are the business owner.</p></div></div>
-      <div class="team-role-library" id="teamRoleLibrary" aria-live="polite"><p>Loading your saved roles…</p></div>
-      <form id="teamRoleForm" class="team-form">
-        <label>Role title (set by owner)<input id="teamRoleName" type="text" minlength="2" maxlength="80" required placeholder="e.g. Cleaning Supervisor"></label>
-        <label>Scope<select id="teamRoleScope"><option value="business">Entire business</option><option value="branch">One branch</option><option value="department">One department</option></select></label>
-        <label class="team-role-description">Role description<textarea id="teamRoleDescription" maxlength="500" rows="3" placeholder="Describe what this role should be responsible for"></textarea><small>Descriptions explain responsibilities. They never grant access by themselves.</small><button class="team-secondary" id="teamRoleSuggest" type="button">Suggest matching permissions</button><div id="teamRoleSuggestions" class="team-role-suggestions" aria-live="polite"></div></label>
-        <fieldset class="team-permission-fieldset"><legend>Permissions</legend><div id="teamPermissionChoices" class="team-permission-groups">Loading permissions…</div></fieldset>
-        <div class="team-role-form-actions"><button class="team-primary" id="teamRoleSubmit" type="submit">Create custom role</button><button class="team-secondary" id="teamRoleCancel" type="button" hidden>Cancel editing</button></div>
-      </form>
-    </section>
-  
+  <div class="team-message" id="teamMessage" role="status" aria-live="polite">Checking your team access…</div>
+  <section class="team-seat-card" id="teamSeatCard" hidden aria-label="Team seat allowance">
+    <div class="team-seat-top"><div><span class="team-seat-kicker">TEAM SEATS · OWNER INCLUDED</span><strong id="teamSeatCount">—</strong></div><span class="team-seat-availability" id="teamSeatAvailability">—</span></div>
+    <div class="team-seat-track"><span id="teamSeatProgress" role="progressbar" aria-label="Team seats used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
+    <p id="teamSeatNote">Pending invitations reserve seats. Employees do not use team seats.</p>
+  </section>
+  <section class="team-panel team-invite-panel" id="teamInvitePanel" hidden>
+    <div class="team-panel-heading"><div><h3>Invite a team member</h3><p>Enter the person's name and contact details. Their individual permissions are configured after they accept.</p></div></div>
+    <form id="teamInviteForm" class="team-form">
+      <label>Full name<input id="teamInviteFullName" type="text" minlength="2" maxlength="120" autocomplete="name" placeholder="Person's full name" required></label>
+      <label>Team name / Position<input id="teamInviteDisplayName" type="text" minlength="2" maxlength="80" autocomplete="off" placeholder="e.g. Cleaning Supervisor" required></label>
+      <label>Invitation email<input id="teamInviteEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></label>
+      <label>Phone number<input id="teamInvitePhone" type="tel" minlength="8" maxlength="24" autocomplete="tel" placeholder="+234 801 234 5678" required></label>
+      <p class="team-invite-note">The team name must be unique in this business. Phone numbers are stored privately and are not used as login credentials.</p>
+      <div class="team-invite-actions"><button class="team-primary" id="teamInviteSubmit" type="submit">Create invitation</button><button class="team-secondary" id="teamInviteCancel" type="button">Close</button></div>
+    </form>
+    <div class="team-invite-link" id="teamInviteLink" hidden><strong>Invitation link created</strong><p>This link is private and single-use. Share it only with the invited person.</p><input id="teamInviteUrl" type="text" readonly aria-label="Invitation link"><button class="team-secondary" id="teamCopyInvite" type="button">Copy invitation link</button><small id="teamInviteExpiry"></small></div>
+  </section>
+  <section class="team-panel" id="teamMembersPanel" hidden>
+    <div class="team-panel-heading"><div><h3>Your leadership team</h3><p>The owner is at the top. Each team member has their own independently managed access.</p></div><div class="team-heading-actions"><button class="team-secondary" id="teamRefresh" type="button">Refresh</button><button class="team-primary" id="teamOpenInvite" type="button" hidden>Invite member</button></div></div>
+    <div class="team-org-chart"><div class="team-owner-card" id="teamOwnerCard"><span class="team-owner-mark">OWNER</span><strong>Loading business owner…</strong><small>Full administrative authority</small></div><div class="team-org-connector" aria-hidden="true"></div><div class="team-list team-member-grid" id="teamMembersList"><p>Loading approved team members…</p></div></div>
+  </section>
+  <section class="team-panel team-access-panel" id="teamAccessPanel" hidden>
+    <div class="team-panel-heading"><div><span class="team-access-kicker">INDIVIDUAL TEAM ACCESS</span><h3 id="teamAccessDisplayName">Team member</h3><p id="teamAccessFullName"></p></div><button class="team-secondary" id="teamAccessBack" type="button">← Back to team</button></div>
+    <div class="team-contact-summary"><span id="teamAccessEmail"></span><span id="teamAccessPhone"></span><span id="teamAccessJoined"></span></div>
+    <form id="teamAccessForm" class="team-form">
+      <label>Access coverage<select id="teamAccessScope"><option value="business">Entire business</option><option value="branch">One branch</option><option value="department">One department</option></select></label>
+      <label id="teamAccessBranchField" hidden>Branch<select id="teamAccessBranch"></select></label>
+      <label id="teamAccessDepartmentField" hidden>Department<select id="teamAccessDepartment"></select></label>
+      <fieldset class="team-permission-fieldset"><legend>Choose this person's permissions</legend><div id="teamAccessPermissionChoices" class="team-permission-groups"></div></fieldset>
+      <div class="team-access-actions"><p>Only selected permissions are granted. You can update them whenever responsibilities change.</p><button class="team-primary" id="teamAccessSave" type="submit">Save permissions</button></div>
+    </form>
+  </section>
+  <details class="team-invitations-details" id="teamInvitationsPanel" hidden>
+    <summary>Invitation history <span>View pending, expired and revoked invitations</span></summary>
+    <div class="team-list" id="teamInvitationsList"><p>Loading invitations…</p></div>
+  </details>
 </section>
 </main>
 <script src="./js/auth.js"></script>
-<script src="./js/team-management.js?v=20261220-role-title-permissions-2"></script>
+<script src="./js/team-management.js?v=20261220-individual-team-access-1"></script>
 <script src="./js/plan-appearance.js" defer></script>
 </body>
 </html>
