@@ -9,7 +9,7 @@
   <script>(function(){try{var id=localStorage.getItem("yemzy_pay_last_user_id");var value=id?localStorage.getItem("yemzy_pay_appearance:"+id):null;var theme=value==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);document.documentElement.style.colorScheme=theme;}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
   <link rel="stylesheet" href="./assets/appearance.css">
   <link rel="stylesheet" href="./assets/settings.css">
-  <link rel="stylesheet" href="./assets/team-management.css?v=20261220-blue-permissions-clean-cards-1">
+  <link rel="stylesheet" href="./assets/team-management.css?v=20261220-responsibility-builder-1">
   <link rel="stylesheet" href="./assets/plan-themes.css">
   <link rel="stylesheet" href="./assets/plan-experience.css">
   <link rel="stylesheet" href="./assets/responsive-foundation.css">
@@ -78,13 +78,28 @@
       <label id="teamAccessBranchField" hidden>Branch<select id="teamAccessBranch"></select></label>
       <label id="teamAccessDepartmentField" hidden>Department<select id="teamAccessDepartment"></select></label>
       <fieldset class="team-permission-fieldset"><legend>Choose this person's permissions</legend><div id="teamAccessPermissionChoices" class="team-permission-groups"></div></fieldset>
-      <label id="teamAccessCustomNoteField" class="team-custom-note-field">Owner-written responsibility / custom instruction
-        <textarea id="teamAccessCustomNote" maxlength="500" rows="3" placeholder="Example: Register new employees in the Cleaning department only. Do not edit existing employee records."></textarea>
-        <small>This note explains the owner's instructions. It does not grant extra app access beyond the checked permissions.</small>
-      </label>
+      <div id="teamAccessCustomNoteField" class="team-custom-note-field">
+        <label for="teamResponsibilityPreset">Choose a ready-made responsibility</label>
+        <div class="team-responsibility-preset-row">
+          <select id="teamResponsibilityPreset"><option value="">Choose a YEMZY PAY responsibility</option></select>
+          <button class="team-secondary" id="teamResponsibilityAddPreset" type="button">Add &amp; select</button>
+        </div>
+        <label for="teamAccessCustomNote">Write or refine the responsibility in your own words</label>
+        <textarea id="teamAccessCustomNote" maxlength="500" rows="3" placeholder="Example: This person should register employees and prepare payroll only in the Sales department."></textarea>
+        <div class="team-responsibility-warning" role="note"><strong>Important security notice</strong><span>Written responsibilities explain the job but do not independently grant or restrict access. Only the permissions selected above are enforced by YEMZY PAY.</span></div>
+        <div id="teamResponsibilityAnalysis" class="team-responsibility-analysis" aria-live="polite"></div>
+      </div>
       <div class="team-access-actions"><p>Only selected permissions are granted. You can update them whenever responsibilities change.</p><button class="team-primary" id="teamAccessSave" type="submit">Save permissions</button></div>
     </form>
   </section>
+  <dialog id="teamAccessConfirmDialog" class="team-access-confirm-dialog" aria-labelledby="teamAccessConfirmTitle">
+    <div class="team-access-confirm-content">
+      <div class="team-access-confirm-heading"><span aria-hidden="true">!</span><div><h3 id="teamAccessConfirmTitle">Confirm team member access</h3><p>Final security confirmation</p></div></div>
+      <p class="team-access-confirm-warning">Are you sure you want to grant this team member the access shown below? By confirming, you acknowledge that you are authorising these actions within the selected limits and accept responsibility for granting this access.</p>
+      <div id="teamAccessConfirmSummary" class="team-access-confirm-summary"></div>
+      <div class="team-access-confirm-actions"><button class="team-secondary" id="teamAccessConfirmCancel" type="button">Go back</button><button class="team-danger-confirm" id="teamAccessConfirmSave" type="button">Yes, confirm access</button></div>
+    </div>
+  </dialog>
   <details class="team-invitations-details" id="teamInvitationsPanel" hidden>
     <summary>Invitation history <span>View pending, expired and revoked invitations</span></summary>
     <div class="team-list" id="teamInvitationsList"><p>Loading invitations…</p></div>
@@ -92,7 +107,7 @@
 </section>
 </main>
 <script src="./js/auth.js"></script>
-<script src="./js/team-management.js?v=20261220-individual-team-access-7"></script>
+<script src="./js/team-management.js?v=20261220-responsibility-builder-1"></script>
 <script src="./js/plan-appearance.js" defer></script>
 </body>
 </html>
