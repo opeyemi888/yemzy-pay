@@ -327,6 +327,7 @@
       let lockedUncertain = false;
       let isAuthed = false;
       let canManageSalary = false;
+      let canManageBankDetails = false;
       let canViewEmployees = false;
       function showToast(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove("show"), 5000); }
       function setError(input, errorId, message) { const error = document.getElementById(errorId); if (!error) return; input.setAttribute("aria-invalid", "true"); error.textContent = message; error.classList.add("visible"); }
