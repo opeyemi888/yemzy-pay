@@ -20,8 +20,9 @@
       ["Business", data.business_name],
       ["Invited by", data.inviter_name],
       ["Invited email", data.invited_email],
+      ["Full name", data.full_name || "Not provided"],
       ["Team position", data.display_name || "Team member"],
-      ["Access role", data.role_name ? data.role_name + " · " + (data.scope || "business") : "Role assigned by the business owner after acceptance"],
+      ["Phone", data.phone_number || "Not provided"],
       ["Expires", new Date(data.expires_at).toLocaleString()]
     ];
     rows.forEach(([label, value]) => {
@@ -106,7 +107,7 @@
         return;
       }
 
-      show("This invitation is for your signed-in email. Review the business and role above, then accept to join.", "success");
+      show("This invitation is for your signed-in email. Review the business and team details above, then accept to join.", "success");
       button.disabled = false;
     } catch (error) {
       show(error.message || "We couldn't verify this invitation.", "error");
@@ -121,7 +122,7 @@
     try {
       const auth = window.YemzyAuth;
       const client = auth.getSupabaseClient();
-      const { data, error } = await client.rpc("accept_business_invitation", { p_invitation_token: token });
+      const { data, error } = await client.rpc("accept_business_invitation_v2", { p_invitation_token: token });
       if (error) throw error;
       if (!data || data.status !== "accepted" || !data.business_id) {
         throw new Error(data && data.status === "expired"
