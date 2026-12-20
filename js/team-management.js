@@ -297,6 +297,10 @@
         state.permissions=options.permissions||[];
         state.branches=options.branches||[];
         state.departments=options.departments||[];
+        const branchScopeOption=el("teamAccessScope").querySelector('option[value="branch"]');
+        const departmentScopeOption=el("teamAccessScope").querySelector('option[value="department"]');
+        if(branchScopeOption)branchScopeOption.disabled=state.branches.length===0;
+        if(departmentScopeOption)departmentScopeOption.disabled=state.departments.length===0;
       }
       el("teamInvitePanel").hidden=!state.canManage;
       el("teamInvitationsPanel").hidden=!state.canManage;
