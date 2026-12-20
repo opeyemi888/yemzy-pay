@@ -72,7 +72,41 @@
         input.name = "teamPermission";
         input.value = permission.permission_key;
         const copy = document.createElement("span");
-        copy.textContent = permission.description || permission.permission_key;
+        const keyLabels = {
+          "employees.create": "Register employees",
+          "employees.view": "View employee directory",
+          "employees.edit": "Edit employee records",
+          "employees.archive": "Archive employees",
+          "employees.restore": "Restore archived employees",
+          "employees.move": "Move employees between departments or branches",
+          "employees.manage": "Manage employee records",
+          "salary.view": "View salary and compensation",
+          "salary.manage": "Manage salary and compensation",
+          "payroll.view": "View payroll",
+          "payroll.prepare": "Prepare payroll",
+          "payroll.submit": "Submit payroll for review",
+          "payroll.approve": "Approve payroll",
+          "payroll.release": "Release payroll",
+          "payroll.record_payment": "Record payroll payments",
+          "reports.view": "View business reports",
+          "business.view": "View business overview",
+          "business.manage": "Manage business information",
+          "team.view": "View team members",
+          "team.manage": "Manage team invitations",
+          "roles.manage": "Create and manage roles",
+          "settings.manage": "Manage business settings",
+          "departments.view": "View departments",
+          "departments.manage": "Manage departments",
+          "branches.view": "View branches",
+          "branches.manage": "Manage branches",
+          "documents.view": "View business documents",
+          "documents.manage": "Manage business documents"
+        };
+        const rawDescription = String(permission.description || "").trim();
+        const looksLikeKey = /^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$/.test(rawDescription);
+        copy.textContent = (!rawDescription || rawDescription === permission.permission_key || looksLikeKey)
+          ? (keyLabels[permission.permission_key] || permission.permission_key.split(".").map(part => part.replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())).join(" · "))
+          : rawDescription;
         label.append(input, copy);
         group.appendChild(label);
       });
