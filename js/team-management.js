@@ -47,7 +47,7 @@
   }
 
   function normalizeResponsibilityText(value){
-    return " "+String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")+" ";
+    return " "+String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean).join(" ")+" ";
   }
   const responsibilityMatchers=[
     ["employees.create",["register employees","register employee","add employees","add employee","add staff","register staff","new employees","new staff","create employee profiles","onboard employees","hire employees"]],
@@ -101,7 +101,7 @@
         const at=text.indexOf(phraseText);
         if(at<0)return false;
         const before=text.slice(Math.max(0,at-38),at);
-        return !/(?:\\bno\\b|\\bnot\\b|\\bnever\\b|\\bwithout\\b|\\bcannot\\b|\\bcan t\\b|\\bdo not\\b|\\bdon t\\b)[^.!?]{0,32}$/.test(before);
+        return !/(?:no|not|never|without|cannot|can t|do not|don t)[^.!?]{0,32}$/.test(before);
       });
       if(found&&state.permissions.some(item=>item.permission_key===key))keys.push(key);
     });
@@ -412,7 +412,7 @@
         if(error)throw error;
       }
       const dialog=el("teamAccessConfirmDialog");
-      if(dialog.open&&typeof dialog.close==="function")dialog.close();
+      if(dialog.open&&typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");
       await refresh();closeAccessEditor();
       message(ownerConfirmed?"Access confirmed and saved. The owner's approval was recorded.":"Permissions saved securely.","success");
     }catch(error){
@@ -568,7 +568,7 @@
       el("teamAccessDepartment").addEventListener("change",renderResponsibilityAnalysis);
       el("teamAccessBranch").addEventListener("change",renderResponsibilityAnalysis);
       el("teamResponsibilityAddPreset").addEventListener("click",addReadyMadeResponsibility);
-      el("teamAccessConfirmCancel").addEventListener("click",()=>el("teamAccessConfirmDialog").close());
+      el("teamAccessConfirmCancel").addEventListener("click",()=>{const dialog=el("teamAccessConfirmDialog");if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");});
       el("teamAccessConfirmSave").addEventListener("click",()=>{
         const validation=validateAccessValues(accessFormValues());
         if(validation){el("teamAccessConfirmDialog").close();message(validation,"error");return;}
