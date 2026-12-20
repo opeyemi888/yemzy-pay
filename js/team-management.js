@@ -45,6 +45,145 @@
     if(raw&&raw!==item.permission_key&&!/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/.test(raw))return raw;
     return item.permission_key.split(".").map(part=>part.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase())).join(" · ");
   }
+
+  function normalizeResponsibilityText(value){
+    return " "+String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")+" ";
+  }
+  const responsibilityMatchers=[
+    ["employees.create",["register employees","register employee","add employees","add employee","add staff","register staff","new employees","new staff","create employee profiles","onboard employees","hire employees"]],
+    ["employees.view",["view employee records","view employees","employee directory","staff records","see employee records"]],
+    ["employees.edit",["edit employee records","edit employees","update employee records","update employee profiles","modify employee records"]],
+    ["employees.archive",["archive employees","archive employee"]],
+    ["employees.restore",["restore employees","restore employee"]],
+    ["employees.move",["move employees","transfer employees","transfer staff","move staff"]],
+    ["employees.manage",["manage employees","full employee management"]],
+    ["payroll.prepare",["prepare payroll","create payroll","make payroll","build payroll","prepare the payroll"]],
+    ["payroll.view",["view payroll","see payroll","access payroll history"]],
+    ["payroll.submit",["submit payroll","send payroll for approval"]],
+    ["payroll.approve",["approve payroll","reject payroll"]],
+    ["payroll.release",["release payroll","authorise payroll release"]],
+    ["payroll.record_payment",["record payroll payments","record salary payments","mark payroll paid"]],
+    ["payroll.edit_amounts",["edit payroll amounts","change payroll amounts","adjust salary amounts"]],
+    ["salary.view",["view salaries","view salary","see employee salaries","view compensation","view bank details"]],
+    ["salary.manage",["change salaries","manage salaries","edit salary settings"]],
+    ["reports.view",["view reports","see business reports","access reports"]],
+    ["team.view",["view team members","see the team"]],
+    ["team.manage",["invite team members","manage team invitations","invite staff"]],
+    ["business.view",["view business information","see business information"]],
+    ["business.manage",["edit business information","manage business details"]],
+    ["departments.view",["view departments","see departments"]],
+    ["departments.manage",["create departments","manage departments"]],
+    ["branches.view",["view branches","see branches"]],
+    ["branches.manage",["create branches","manage branches"]],
+    ["documents.view",["view business documents","view employee documents"]],
+    ["documents.manage",["upload documents","manage business documents"]],
+    ["settings.manage",["manage business settings"]]
+  ];
+  function analyseResponsibility(value){
+    const text=normalizeResponsibilityText(value);
+    const keys=[];
+    responsibilityMatchers.forEach(([key,phrases])=>{
+      const found=phrases.some(phrase=>{
+        const phraseText=normalizeResponsibilityText(phrase);
+        const at=text.indexOf(phraseText);
+        if(at<0)return false;
+        const before=text.slice(Math.max(0,at-38),at);
+        return !/(?:\\bno\\b|\\bnot\\b|\\bnever\\b|\\bwithout\\b|\\bcannot\\b|\\bcan t\\b|\\bdo not\\b|\\bdon t\\b)[^.!?]{0,32}$/.test(before);
+      });
+      if(found&&state.permissions.some(item=>item.permission_key===key))keys.push(key);
+    });
+    const mentionedDepartments=state.departments.filter(item=>{
+      const name=normalizeResponsibilityText(item.name).trim();
+      return name.length>=3&&text.includes(" "+name+" ");
+    });
+    const mentionedBranches=state.branches.filter(item=>{
+      const name=normalizeResponsibilityText(item.name).trim();
+      return name.length>=3&&text.includes(" "+name+" ");
+    });
+    const scope=el("teamAccessScope").value;
+    const selectedDepartment=el("teamAccessDepartment").value;
+    const selectedBranch=el("teamAccessBranch").value;
+    let mismatch="";
+    if(mentionedDepartments.length&&(scope!=="department"||mentionedDepartments.some(item=>item.id!==selectedDepartment))){
+      mismatch="Your written responsibility names "+mentionedDepartments.map(item=>item.name).join(", ")+", but the selected department coverage does not match. Choose the same department or correct the wording.";
+    }
+    if(!mismatch&&mentionedBranches.length){
+      let expectedBranch=scope==="branch"?selectedBranch:"";
+      if(scope==="department"){
+        const department=state.departments.find(item=>item.id===selectedDepartment);
+        expectedBranch=department&&department.branch_id||"";
+      }
+      if(!expectedBranch||mentionedBranches.some(item=>item.id!==expectedBranch)){
+        mismatch="Your written responsibility names "+mentionedBranches.map(item=>item.name).join(", ")+", but the selected branch coverage does not match. Correct the branch or the wording.";
+      }
+    }
+    return {keys,mentionedDepartments,mentionedBranches,mismatch};
+  }
+  function showPermissionSuggestion(permissionKey){
+    const input=Array.from(document.querySelectorAll('input[name="teamAccessPermission"]')).find(item=>item.value===permissionKey);
+    if(!input)return;
+    const row=input.closest(".team-permission-choice");
+    if(row){
+      row.classList.add("team-permission-suggested");
+      row.scrollIntoView({behavior:"smooth",block:"center"});
+      input.focus({preventScroll:true});
+      window.setTimeout(()=>row.classList.remove("team-permission-suggested"),3500);
+    }
+  }
+  function renderResponsibilityPresets(){
+    const select=el("teamResponsibilityPreset");
+    if(!select)return;
+    select.replaceChildren();
+    addOption(select,"","Choose a YEMZY PAY responsibility");
+    state.permissions.forEach(item=>addOption(select,item.permission_key,permissionLabel(item)));
+  }
+  function renderResponsibilityAnalysis(){
+    const host=el("teamResponsibilityAnalysis");
+    if(!host||!state.isOwner)return;
+    host.replaceChildren();
+    const note=el("teamAccessCustomNote").value.trim();
+    if(!note){
+      const hint=document.createElement("p");
+      hint.textContent="You can write naturally. YEMZY PAY will suggest matching permissions and check named department or branch limits.";
+      host.appendChild(hint);return;
+    }
+    const result=analyseResponsibility(note);
+    if(result.mismatch){
+      const error=document.createElement("p");error.className="team-responsibility-error";error.textContent=result.mismatch;host.appendChild(error);
+    }
+    if(result.keys.length){
+      const heading=document.createElement("strong");heading.textContent="Possible matching permissions — review and select them above:";
+      host.appendChild(heading);
+      result.keys.forEach(key=>{
+        const item=state.permissions.find(permission=>permission.permission_key===key);
+        const checked=!!document.querySelector('input[name="teamAccessPermission"][value="'+key+'"]:checked');
+        const row=document.createElement("div");row.className="team-responsibility-match";
+        const label=document.createElement("span");label.textContent=permissionLabel(item||{permission_key:key});
+        const action=document.createElement("button");action.type="button";action.className="team-permission-tool";
+        action.textContent=checked?"Selected":"Find permission";
+        action.disabled=checked;action.addEventListener("click",()=>showPermissionSuggestion(key));
+        row.append(label,action);host.appendChild(row);
+      });
+    }else{
+      const hint=document.createElement("p");hint.textContent="No direct permission match was identified. This wording will remain guidance only; select any required permissions manually above.";
+      host.appendChild(hint);
+    }
+  }
+  function addReadyMadeResponsibility(){
+    const key=el("teamResponsibilityPreset").value;
+    const item=state.permissions.find(permission=>permission.permission_key===key);
+    if(!item)return;
+    const checkbox=Array.from(document.querySelectorAll('input[name="teamAccessPermission"]')).find(input=>input.value===key);
+    if(checkbox&&!checkbox.checked){checkbox.checked=true;checkbox.dispatchEvent(new Event("change",{bubbles:true}));}
+    const textarea=el("teamAccessCustomNote");
+    const sentence=String(item.description||permissionLabel(item)).trim();
+    if(sentence&&!textarea.value.toLowerCase().includes(sentence.toLowerCase())){
+      textarea.value=(textarea.value.trim()?textarea.value.trim().replace(/[.;,\\s]+$/,"")+". ":"")+sentence;
+    }
+    renderResponsibilityAnalysis();
+    if(checkbox)showPermissionSuggestion(key);
+  }
+
   function renderPermissionChoices(selected){
     const host=el("teamAccessPermissionChoices");
     host.replaceChildren();
@@ -158,6 +297,8 @@
     if(member.department_id)el("teamAccessDepartment").value=member.department_id;
     updateScopeFields();
     renderPermissionChoices(member.permission_keys||[]);
+    renderResponsibilityPresets();
+    renderResponsibilityAnalysis();
     el("teamMembersPanel").hidden=true;
     el("teamInvitationsPanel").hidden=true;
     el("teamInvitePanel").hidden=true;
@@ -179,30 +320,87 @@
     el("teamInvitePanel").hidden=!state.canManage;
     window.scrollTo({top:0,behavior:"smooth"});
   }
+
+  function accessFormValues(){
+    const scope=el("teamAccessScope").value;
+    const branchId=scope==="branch"?(el("teamAccessBranch").value||null):null;
+    const departmentId=scope==="department"?(el("teamAccessDepartment").value||null):null;
+    const keys=Array.from(document.querySelectorAll('input[name="teamAccessPermission"]:checked')).map(input=>input.value);
+    return {scope,branchId,departmentId,keys,note:el("teamAccessCustomNote").value.trim()};
+  }
+  function validateAccessValues(values){
+    if(values.scope==="branch"&&!values.branchId)return "Choose the branch this member can access.";
+    if(values.scope==="department"&&!values.departmentId)return "Choose the department this member can access.";
+    const analysis=analyseResponsibility(values.note);
+    if(analysis.mismatch)return analysis.mismatch;
+    const missing=analysis.keys.filter(key=>!values.keys.includes(key));
+    if(missing.length){
+      const labels=missing.map(key=>permissionLabel(state.permissions.find(item=>item.permission_key===key)||{permission_key:key}));
+      return "Your written responsibility requests "+labels.join(", ")+". Select the matching permission checkbox above or revise the wording before saving.";
+    }
+    return "";
+  }
+  function showAccessConfirmation(values){
+    const host=el("teamAccessConfirmSummary");host.replaceChildren();
+    const addLine=(label,value)=>{
+      const row=document.createElement("div");row.className="team-confirm-summary-row";
+      const strong=document.createElement("strong");strong.textContent=label;
+      const span=document.createElement("span");span.textContent=value||"None selected";
+      row.append(strong,span);host.appendChild(row);
+    };
+    const coverage=values.scope==="department"
+      ? "Department: "+(state.departments.find(item=>item.id===values.departmentId)?.name||"Selected department")
+      : values.scope==="branch"
+        ? "Branch: "+(state.branches.find(item=>item.id===values.branchId)?.name||"Selected branch")
+        : "Entire business";
+    addLine("Team member",state.activeMember.display_name||state.activeMember.full_name||"Team member");
+    addLine("Access coverage",coverage);
+    const labels=values.keys.map(key=>permissionLabel(state.permissions.find(item=>item.permission_key===key)||{permission_key:key}));
+    addLine("Selected permissions",labels.join(", ")||"No permissions selected");
+    if(values.note)addLine("Owner-written responsibility",values.note);
+    const dialog=el("teamAccessConfirmDialog");
+    if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+  }
   async function saveMemberAccess(event){
     event.preventDefault();
     if(!state.activeMember||!state.canManagePermissions)return;
-    const scope=el("teamAccessScope").value;
-    const branchId=scope==="business"?null:(el("teamAccessBranch").value||null);
-    const departmentId=scope==="department"?(el("teamAccessDepartment").value||null):null;
-    if(scope==="branch"&&!branchId)return message("Choose the branch this member can access.","error");
-    if(scope==="department"&&!departmentId)return message("Choose the department this member can access.","error");
-    const keys=Array.from(document.querySelectorAll('input[name="teamAccessPermission"]:checked')).map(input=>input.value);
-    const button=el("teamAccessSave");button.disabled=true;button.textContent="Saving permissions…";
+    const values=accessFormValues();
+    const validation=validateAccessValues(values);
+    if(validation){message(validation,"error");renderResponsibilityAnalysis();return;}
+    if(state.isOwner){
+      showAccessConfirmation(values);
+      return;
+    }
+    await persistMemberAccess(values,false);
+  }
+  async function persistMemberAccess(values,ownerConfirmed){
+    const button=ownerConfirmed?el("teamAccessConfirmSave"):el("teamAccessSave");
+    button.disabled=true;button.textContent=ownerConfirmed?"Confirming and saving…":"Saving permissions…";
     try{
-      const {error}=await state.supabase.rpc("set_business_member_access_v2",{
-        p_business_id:state.businessId,p_user_id:state.activeMember.user_id,
-        p_permission_keys:keys,p_scope:scope,p_branch_id:branchId,p_department_id:departmentId
-      });
-      if(error)throw error;
-      const {error:noteError}=await state.supabase.rpc("set_business_member_access_note_v1",{
-        p_business_id:state.businessId,p_user_id:state.activeMember.user_id,
-        p_note:el("teamAccessCustomNote").value.trim()
-      });
-      if(noteError)throw noteError;
-      await refresh();closeAccessEditor();message("Permissions and owner-written responsibility saved securely.","success");
-    }catch(error){message(error.message||"We couldn't save these permissions.","error");}
-    finally{button.disabled=false;button.textContent="Save permissions";}
+      if(ownerConfirmed){
+        const {error}=await state.supabase.rpc("set_business_member_access_confirmed_v1",{
+          p_business_id:state.businessId,p_user_id:state.activeMember.user_id,
+          p_permission_keys:values.keys,p_scope:values.scope,p_branch_id:values.branchId,
+          p_department_id:values.departmentId,p_note:values.note,p_owner_confirmed:true
+        });
+        if(error)throw error;
+      }else{
+        const {error}=await state.supabase.rpc("set_business_member_access_v2",{
+          p_business_id:state.businessId,p_user_id:state.activeMember.user_id,
+          p_permission_keys:values.keys,p_scope:values.scope,p_branch_id:values.branchId,
+          p_department_id:values.departmentId
+        });
+        if(error)throw error;
+      }
+      const dialog=el("teamAccessConfirmDialog");
+      if(dialog.open&&typeof dialog.close==="function")dialog.close();
+      await refresh();closeAccessEditor();
+      message(ownerConfirmed?"Access confirmed and saved. The owner's approval was recorded.":"Permissions saved securely.","success");
+    }catch(error){
+      message(error.message||"We couldn't save these permissions.","error");
+    }finally{
+      button.disabled=false;button.textContent=ownerConfirmed?"Yes, confirm access":"Save permissions";
+    }
   }
   function renderInvitations(rows){
     const host=el("teamInvitationsList");host.replaceChildren();
@@ -347,6 +545,16 @@
       el("teamAccessBack").addEventListener("click",closeAccessEditor);
       el("teamAccessScope").addEventListener("change",updateScopeFields);
       el("teamAccessForm").addEventListener("submit",saveMemberAccess);
+      el("teamAccessCustomNote").addEventListener("input",renderResponsibilityAnalysis);
+      el("teamAccessDepartment").addEventListener("change",renderResponsibilityAnalysis);
+      el("teamAccessBranch").addEventListener("change",renderResponsibilityAnalysis);
+      el("teamResponsibilityAddPreset").addEventListener("click",addReadyMadeResponsibility);
+      el("teamAccessConfirmCancel").addEventListener("click",()=>el("teamAccessConfirmDialog").close());
+      el("teamAccessConfirmSave").addEventListener("click",()=>{
+        const validation=validateAccessValues(accessFormValues());
+        if(validation){el("teamAccessConfirmDialog").close();message(validation,"error");return;}
+        persistMemberAccess(accessFormValues(),true);
+      });
       await refresh();
     }catch(error){
       console.error("YEMZY PAY team management failed:",error);
