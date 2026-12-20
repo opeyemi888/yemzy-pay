@@ -41,7 +41,7 @@
    if(canManageBankDetails){
     const bank=r.bank_details;
     const hasBank=!!(bank.bank_name||bank.account_name||bank.account_number);
-    if(hasBank&&(!/^\\d{10}$/.test(bank.account_number||"")||!bank.bank_name||!bank.account_name))throw Error("Row "+(i+1)+": complete all bank fields and enter a 10-digit account number.");
+    if(hasBank&&(!/^\d{10}$/.test(bank.account_number||"")||!bank.bank_name||!bank.account_name))throw Error("Row "+(i+1)+": complete all bank fields and enter a 10-digit account number.");
    }
   }
  }
