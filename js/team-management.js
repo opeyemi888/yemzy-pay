@@ -118,16 +118,9 @@
         full.textContent=member.full_name;
         card.appendChild(full);
       }
-      const count=document.createElement("small");count.className="team-member-permission-summary";
-      const permissions=Array.isArray(member.permission_keys)?member.permission_keys:[];
-      count.textContent=permissions.length?permissions.length+" individual permissions":"Access not assigned yet";
       const joined=document.createElement("small");joined.className="team-member-meta";
       joined.textContent=member.joined_at?"Joined "+new Date(member.joined_at).toLocaleDateString():"Approved team member";
-      card.append(display,count,joined);
-      if(member.custom_access_note){
-        const custom=document.createElement("small");custom.className="team-member-custom-note";
-        custom.textContent=member.custom_access_note;card.appendChild(custom);
-      }
+      card.append(display,joined);
       if(state.canManagePermissions){
         const openHint=document.createElement("span");openHint.className="team-member-open-label";
         openHint.textContent="Manage individual access  →";
