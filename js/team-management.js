@@ -360,6 +360,7 @@
     return "";
   }
   function showAccessConfirmation(values){
+    const errorBox=el("teamAccessConfirmError");errorBox.hidden=true;errorBox.textContent="";
     const host=el("teamAccessConfirmSummary");host.replaceChildren();
     const addLine=(label,value)=>{
       const row=document.createElement("div");row.className="team-confirm-summary-row";
@@ -416,7 +417,13 @@
       await refresh();closeAccessEditor();
       message(ownerConfirmed?"Access confirmed and saved. The owner's approval was recorded.":"Permissions saved securely.","success");
     }catch(error){
-      message(error.message||"We couldn't save these permissions.","error");
+      const errorText=error.message||"We couldn't save these permissions.";
+      message(errorText,"error");
+      if(ownerConfirmed){
+        const errorBox=el("teamAccessConfirmError");
+        errorBox.textContent=errorText;
+        errorBox.hidden=false;
+      }
     }finally{
       button.disabled=false;button.textContent=ownerConfirmed?"Yes, confirm access":"Save permissions";
     }
