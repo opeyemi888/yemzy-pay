@@ -1061,13 +1061,13 @@
         if (selectedBusiness?.member_role !== "owner") { showToast("Only the business owner can restore employees."); return; }
         const employee = archivedEmployees.find(item => item.id === employeeId);
         if (!employee) return;
-        if (!window.confirm(`Restore ${employee.full_name || "this employee"}? They will return as inactive.`)) return;
+        if (!window.confirm(`Restore ${employee.full_name || "this employee"}? They will return as active.`)) return;
         const { error } = await supabase.rpc("restore_employee", {
           p_business_id: selectedBusiness.business_id,
           p_employee_id: employeeId
         });
         if (error) { console.error("Employee restore error:", error); showToast(error.message || "Could not restore employee."); return; }
-        showToast("Employee restored as inactive. You can activate them when ready.");
+        showToast("Employee restored as active and returned to the active directory.");
         await loadEmployees(selectedBusiness.business_id);
         
         currentFilter = "all";
