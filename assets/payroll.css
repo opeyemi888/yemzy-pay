@@ -426,3 +426,40 @@ html[data-theme="dark"] .payroll-trend-track{background:#30445b}
   border-radius:8px;
   background:var(--pay-white,#fff);
 }
+
+/* Modern payroll filter controls */
+.payroll-filter{position:relative;min-width:0}
+.payroll-filter-trigger{width:100%;min-height:48px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--pay-border,#dbe4ee);border-radius:12px;background:var(--pay-surface,#fff);color:var(--pay-text,#142b4a);text-align:left;box-shadow:0 2px 8px rgba(20,43,74,.04)}
+.payroll-filter-label{font-size:10px;color:var(--pay-muted,#64748b);white-space:nowrap}
+.payroll-filter-value{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.payroll-filter-chevron{font-size:17px;color:var(--pay-muted,#64748b);transition:transform .18s ease}
+.payroll-filter-trigger[aria-expanded="true"] .payroll-filter-chevron{transform:rotate(180deg)}
+.payroll-filter-menu{position:absolute;z-index:80;top:calc(100% + 7px);left:0;right:0;max-height:260px;overflow:auto;padding:6px;border:1px solid var(--pay-border,#dbe4ee);border-radius:13px;background:var(--pay-surface,#fff);box-shadow:0 16px 38px rgba(15,35,60,.16)}
+.payroll-filter-menu[hidden]{display:none}
+.payroll-filter-option{display:block;width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:var(--pay-text,#263445);text-align:left;font-size:12px}
+.payroll-filter-option:hover,.payroll-filter-option.active{background:rgba(15,157,117,.10);color:var(--pay-green,#0f9d75);font-weight:700}
+.schedule-employee-selection{display:flex;align-items:center;justify-content:center;flex:0 0 30px}
+.schedule-employee-selection input{width:19px;height:19px;cursor:pointer;accent-color:#0f9d75}
+.schedule-employee-open{display:inline-block;color:var(--pay-text,#142b4a);font-size:13px;font-weight:750;text-decoration:none}
+.schedule-employee-open:hover{color:var(--pay-green,#0f9d75);text-decoration:underline}
+.schedule-view-employee{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 11px;border:1px solid var(--pay-border,#dbe4ee);border-radius:9px;color:var(--pay-green,#0f9d75);font-size:11px;font-weight:700;white-space:nowrap}
+.schedule-employee{cursor:default}
+.schedule-select-row{justify-content:flex-start!important;gap:12px}
+.detail-item-open{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.detail-item-open:focus-visible,.payroll-filter-trigger:focus-visible,.payroll-filter-option:focus-visible{outline:3px solid rgba(15,157,117,.24);outline-offset:2px}
+.detail-item-heading-info{display:block;min-width:0;flex:1}
+.detail-item-open-label{flex:0 0 auto;padding:7px 10px;border-radius:9px;background:rgba(15,157,117,.09);color:var(--pay-green,#0f9d75);font-size:10px;font-weight:750;white-space:nowrap}
+.detail-item-card:not(.is-expanded) .detail-amount-grid,
+.detail-item-card:not(.is-expanded) .detail-period-editor,
+.detail-item-card:not(.is-expanded) .detail-save-item,
+.detail-item-card:not(.is-expanded) .payment-progress,
+.detail-item-card:not(.is-expanded) .payment-history,
+.detail-item-card:not(.is-expanded) .payment-entry{display:none}
+.detail-item-card.is-expanded .detail-item-head{padding-bottom:12px}
+@media(max-width:600px){
+ .payroll-filter-trigger{min-height:46px}
+ .schedule-employee-selection{flex-basis:26px}
+ .schedule-view-employee{padding:0 8px;font-size:10px}
+ .detail-item-head{gap:8px}
+ .detail-item-open-label{font-size:9px;padding:6px 8px}
+}
