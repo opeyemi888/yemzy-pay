@@ -139,7 +139,6 @@ async function loadCandidates(){
  candidatePage=0;candidateSearch="";candidateBranch="";candidateDepartment="";
  render();updateTotal();
 }
-const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>Loading active employees…</h2><p>Checking the payroll rules for this subscription.</p></div>';const {data,error:e}=await supabase.rpc("get_unified_payroll_candidates",{p_business_id:business.business_id,p_window_start:start,p_window_end:end});if(e)throw e;candidates=Array.isArray(data)?data:[];selectedEmployeeIds=new Set(candidates.filter(e=>!e.already_in_open_payroll).map(e=>e.employee_id));candidatePage=0;candidateSearch="";candidateBranch="";candidateDepartment="";render();updateTotal();}
 async function init(){
  const auth=window.YemzyAuth;if(!auth){error("Authentication is unavailable. Reload the page.");return;}const session=await auth.requireAuth();if(!session)return;
  supabase=auth.getSupabaseClient();const {data:businesses,error:e}=await supabase.rpc("get_my_businesses");if(e)throw e;if(!Array.isArray(businesses)||!businesses.length)throw new Error("No business is linked to this account. Register a business first.");
