@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
-let supabase=null,business=null,candidates=[],candidatePageData=null,eligibleEmployeeIds=[],eligibleCount=0,selectedSalaryTotal=0,busy=false,planCode="",draftMode="combined",selectedEmployeeIds=new Set(),candidatePage=0,candidatePageSize=100,candidateSearch="",candidateBranch="",candidateDepartment="";
+let supabase=null,business=null,candidates=[],candidatePageData=null,eligibleEmployeeIds=[],eligibleCount=0,selectedSalaryTotal=0,busy=false,planCode="",draftMode="combined",selectedEmployeeIds=new Set(),candidatePage=0,candidatePageSize=100,candidateSearch="",candidateBranch="",candidateDepartment="",payrollAdjustments=new Map();
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -25,13 +25,28 @@ function error(m){$("scheduleError").textContent=m||"";}
 function empty(title,description){$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div>';}
 function scheduleText(e){if(e.pay_frequency==="custom")return "every "+String(e.custom_interval_value||1)+" "+String(e.custom_interval_unit||"interval");return String(e.pay_frequency||"pay").replaceAll("_"," ")+" schedule";}
 function renderPlanNote(){const note=$("payrollPlanNote");if(!note)return;if(draftMode==="per_employee")note.textContent="Free creates a separate editable payroll draft for each employee. Create each employee's draft individually; no combined payroll draft is created.";else note.textContent="One combined editable payroll draft is prepared for all eligible active employees by default. You may deselect employees and provide one reason for the exclusions. Saved pay schedules and pay periods are preserved where configured. No money moves automatically.";}
+function toKobo(v){const n=Number(v);if(!Number.isFinite(n)||n<0||n>90000000000000)throw new Error("Enter a valid non-negative amount.");return Math.round(n*100);}
+function payValues(e){return payrollAdjustments.get(e.employee_id)||{base_salary_kobo:Number(e.salary_kobo||0),allowances_kobo:0,deductions_kobo:0,reason:null};}
+function netFor(e){const v=payValues(e);return v.base_salary_kobo+v.allowances_kobo-v.deductions_kobo;}
+function openPayEditor(e){
+ let m=document.getElementById("payrollAdjustmentModal");
+ if(!m){m=document.createElement("div");m.id="payrollAdjustmentModal";m.className="payroll-adjustment-backdrop";m.innerHTML='<section class="payroll-adjustment-dialog" role="dialog" aria-modal="true"><button type="button" class="payroll-adjustment-close" aria-label="Close">×</button><span class="eyebrow">PAYROLL PREPARATION</span><h2>Review employee pay</h2><p class="payroll-adjustment-person"></p><div class="payroll-adjustment-fields"><label>Basic salary (₦)<input id="adjBase" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Allowances (₦)<input id="adjAllow" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Deductions (₦)<input id="adjDeduct" type="number" min="0" step="0.01" inputmode="decimal"></label></div><p class="payroll-adjustment-note">Changes apply to this payroll only. Your employee’s permanent compensation profile will not be changed.</p><div class="payroll-adjustment-totals"><div><span>Gross pay</span><strong id="adjGross">—</strong></div><div><span>Net pay</span><strong id="adjNet">—</strong></div></div><p class="payroll-adjustment-error" role="alert"></p><div class="payroll-adjustment-actions"><button type="button" class="secondary-button adjCancel">Cancel</button><button type="button" class="adjSave">Save for this payroll</button></div></section>';document.body.append(m);
+  const close=()=>m.hidden=true;m.querySelector(".payroll-adjustment-close").onclick=close;m.querySelector(".adjCancel").onclick=close;m.addEventListener("click",ev=>{if(ev.target===m)close();});
+ }
+ const v=payValues(e),b=m.querySelector("#adjBase"),a=m.querySelector("#adjAllow"),d=m.querySelector("#adjDeduct"),g=m.querySelector("#adjGross"),n=m.querySelector("#adjNet"),err=m.querySelector(".payroll-adjustment-error");
+ m.querySelector(".payroll-adjustment-person").textContent=e.full_name+" · "+(e.job_title||"Employee")+(e.department_name?" · "+e.department_name:"");
+ b.value=(v.base_salary_kobo/100).toFixed(2);a.value=(v.allowances_kobo/100).toFixed(2);d.value=(v.deductions_kobo/100).toFixed(2);err.textContent="";
+ const preview=()=>{try{const x=toKobo(b.value),y=toKobo(a.value),z=toKobo(d.value);g.textContent=money(x+y);n.textContent=money(x+y-z);}catch(_){g.textContent=n.textContent="—";}};
+ [b,a,d].forEach(x=>x.oninput=preview);preview();
+ m.querySelector(".adjSave").onclick=()=>{try{const next={base_salary_kobo:toKobo(b.value),allowances_kobo:toKobo(a.value),deductions_kobo:toKobo(d.value),reason:null};if(next.deductions_kobo>next.base_salary_kobo+next.allowances_kobo)throw new Error("Deductions cannot exceed gross pay.");const old=Number(e.salary_kobo||0),pct=old===0?(next.base_salary_kobo?100:0):Math.abs(next.base_salary_kobo-old)/old*100;if(pct>=20){const reason=prompt("A 20% or greater basic-salary change needs a reason (at least 10 characters).");if(reason===null)return;if(reason.trim().length<10)throw new Error("Enter a reason of at least 10 characters.");next.reason=reason.trim();}const before=netFor(e);payrollAdjustments.set(e.employee_id,next);const after=netFor(e);if(selectedEmployeeIds.has(e.employee_id))selectedSalaryTotal+=after-before;const row=Array.from(document.querySelectorAll(".schedule-employee")).find(x=>x.querySelector(".schedule-view-employee")?.dataset.employeeId===e.employee_id);if(row){row.querySelector(".schedule-amount").textContent=money(after);row.querySelector(".schedule-view-employee").textContent="Edit pay";}updateTotal();m.hidden=true;}catch(ex){err.textContent=ex.message||"Could not save the adjustment.";}};m.hidden=false;
+}
 function createEmployeeRow(e,individual){
  const row=document.createElement("article");row.className="schedule-employee"+(individual?" schedule-individual-row":" schedule-select-row");
  let check=null;
  if(!individual){
   const selection=document.createElement("div");selection.className="schedule-employee-selection";
   check=document.createElement("input");check.type="checkbox";check.checked=selectedEmployeeIds.has(e.employee_id);check.disabled=!!e.already_in_open_payroll;check.dataset.employeeId=e.employee_id;check.setAttribute("aria-label","Select "+e.full_name+" for this payroll");
-  check.addEventListener("change",()=>{const salary=Number(e.salary_kobo||0);if(check.checked){if(!selectedEmployeeIds.has(e.employee_id)){selectedEmployeeIds.add(e.employee_id);selectedSalaryTotal+=salary;}}else if(selectedEmployeeIds.delete(e.employee_id)){selectedSalaryTotal=Math.max(0,selectedSalaryTotal-salary);}updateTotal();});
+  check.addEventListener("change",()=>{const amount=netFor(e);if(check.checked){if(!selectedEmployeeIds.has(e.employee_id)){selectedEmployeeIds.add(e.employee_id);selectedSalaryTotal+=amount;}}else if(selectedEmployeeIds.delete(e.employee_id)){selectedSalaryTotal=Math.max(0,selectedSalaryTotal-amount);}updateTotal();});
   selection.append(check);row.append(selection);
  }
  const info=document.createElement("div");info.className="schedule-employee-info";const period=dateLabel(e.suggested_period_start)+" – "+dateLabel(e.suggested_period_end);
@@ -39,17 +54,17 @@ function createEmployeeRow(e,individual){
  const meta=document.createElement("small");meta.textContent=(e.schedule_configured?scheduleText(e):"Pay schedule not configured")+" · "+period+" · "+(e.suggested_payday_date?"Payday "+dateLabel(e.suggested_payday_date):"Payday not set");
  info.append(open,meta);
  if(e.already_in_open_payroll){const warning=document.createElement("small");warning.className="schedule-warning";warning.textContent="Already included in an open payroll — finish or cancel that draft first.";info.append(warning);}
- const amount=document.createElement("strong");amount.className="schedule-amount";amount.textContent=money(e.salary_kobo);
+ const amount=document.createElement("strong");amount.className="schedule-amount";amount.textContent=money(netFor(e));
  row.append(info,amount);
  if(individual){const create=document.createElement("button");create.type="button";create.className="schedule-individual-button";create.textContent=e.already_in_open_payroll?"Draft already exists":"Create individual draft";create.disabled=!!e.already_in_open_payroll;create.addEventListener("click",()=>createIndividualDraft(e,create));row.append(create);}
- else {const view=document.createElement("a");view.className="schedule-view-employee";view.href=open.href;view.textContent="View details";row.append(view);}
+ else {const view=document.createElement("button");view.type="button";view.className="schedule-view-employee";view.dataset.employeeId=e.employee_id;view.textContent=payrollAdjustments.has(e.employee_id)?"Edit pay":"Adjust pay";view.onclick=()=>openPayEditor(e);row.append(view);}
  return row;
 }
 function selectedIds(){return Array.from(selectedEmployeeIds);}
 function updateTotal(){
  const excluded=Math.max(0,eligibleCount-selectedEmployeeIds.size);
  const total=$("selectionTotal");if(!total)return;
- total.innerHTML="Employees in draft<strong>"+selectedEmployeeIds.size+" of "+eligibleCount+" eligible · "+esc(money(selectedSalaryTotal))+"</strong>"+(excluded?"<small>"+excluded+" excluded · reason required</small>":"");
+ total.innerHTML="Estimated net payroll<strong>"+selectedEmployeeIds.size+" of "+eligibleCount+" eligible · "+esc(money(selectedSalaryTotal))+"</strong>"+(excluded?"<small>"+excluded+" excluded · reason required</small>":"");
  const create=$("createCombinedPayroll");if(create)create.disabled=selectedEmployeeIds.size===0;
 }
 function render(){
@@ -129,7 +144,7 @@ async function createDraft(button){
    p_window_end:end,
    p_employee_ids:ids,
    p_excluded_employee_ids:excluded,
-   p_exclusion_reason:reason
+   p_exclusion_reason:reason,\n   p_item_adjustments:Object.fromEntries(ids.filter(id=>payrollAdjustments.has(id)).map(id=>{const v=payrollAdjustments.get(id);return [id,{base_salary_kobo:v.base_salary_kobo,allowances_kobo:v.allowances_kobo,deductions_kobo:v.deductions_kobo,reason:v.reason}];}))
   });
   if(e)throw e;
   if(!data)throw new Error("The combined payroll draft was not created.");
@@ -154,7 +169,7 @@ async function loadCandidates(){
  eligibleEmployeeIds=Array.isArray(summary.eligible_employee_ids)?summary.eligible_employee_ids:[];
  eligibleCount=Number(summary.eligible_count||0);
  selectedSalaryTotal=Number(summary.eligible_salary_total_kobo||0);
- selectedEmployeeIds=new Set(eligibleEmployeeIds);
+ selectedEmployeeIds=new Set(eligibleEmployeeIds);payrollAdjustments=new Map();
  candidatePageData=pageResult.data||{rows:[],total_count:0,eligible_count:0,branch_options:[],department_options:[]};
  candidates=Array.isArray(candidatePageData.rows)?candidatePageData.rows:[];
  candidatePage=0;candidateSearch="";candidateBranch="";candidateDepartment="";
