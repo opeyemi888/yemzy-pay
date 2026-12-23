@@ -87,14 +87,8 @@ function renderEmployeePicker(data,r){
  const search=document.createElement("input");search.type="search";search.placeholder="Search employee, department or branch";search.value=scheduleSearch;search.setAttribute("aria-label","Search scheduled employees");
  const searchButton=button("Search","secondary-button",()=>{scheduleSearch=search.value.trim();loadSchedulePage(0,r).catch(e=>error(e.message||"Could not search scheduled employees."));});
  search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();scheduleSearch=search.value.trim();loadSchedulePage(0,r).catch(err=>error(err.message||"Could not search scheduled employees."));}});
- const branch=document.createElement("select");branch.setAttribute("aria-label","Filter scheduled employees by branch");
- const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);
- (data.branch_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;branch.append(o);});
- branch.value=scheduleBranchFilter;branch.addEventListener("change",()=>{scheduleBranchFilter=branch.value;loadSchedulePage(0,r).catch(e=>error(e.message||"Could not filter scheduled employees."));});
- const dept=document.createElement("select");dept.setAttribute("aria-label","Filter scheduled employees by department");
- const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);
- (data.department_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;dept.append(o);});
- dept.value=scheduleDepartmentFilter;dept.addEventListener("change",()=>{scheduleDepartmentFilter=dept.value;loadSchedulePage(0,r).catch(e=>error(e.message||"Could not filter scheduled employees."));});
+ const branch=createModernFilter("Branch",[{value:"",label:"All branches"},...(data.branch_options||[]).map(x=>({value:x.id,label:x.name}))],scheduleBranchFilter,value=>{scheduleBranchFilter=value;loadSchedulePage(0,r).catch(e=>error(e.message||"Could not filter scheduled employees."));});
+ const dept=createModernFilter("Department",[{value:"",label:"All departments"},...(data.department_options||[]).map(x=>({value:x.id,label:x.name}))],scheduleDepartmentFilter,value=>{scheduleDepartmentFilter=value;loadSchedulePage(0,r).catch(e=>error(e.message||"Could not filter scheduled employees."));});
  toolbar.append(search,searchButton,branch,dept);list.append(toolbar);
  const count=document.createElement("p");count.className="employee-picker-count";
  const updateCount=()=>{count.textContent=selectedEmployeeIds.size+" selected · "+Number(data.total_count||0)+" eligible in this payroll period";save.disabled=selectedEmployeeIds.size===0;};
