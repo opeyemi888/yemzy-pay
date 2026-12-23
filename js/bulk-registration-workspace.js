@@ -167,7 +167,7 @@
  async function refreshRemaining(){
   if(!isOwner){$("remaining").textContent="Managed by business owner";return null;}
   const {data,error}=await supabase.rpc("get_employee_summary",{p_business_id:business.business_id});if(error)throw error;
-  const total=Number(data?.total_count||0),left=employeeLimit==null?null:Math.max(0,employeeLimit-total);
+  const total=Number(data?.active_count||0)+Number(data?.inactive_count||0),left=employeeLimit==null?null:Math.max(0,employeeLimit-total);
   $("remaining").textContent=left===null?"Not limited":left;
   return left;
  }
