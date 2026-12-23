@@ -35,7 +35,7 @@ function createEmployeeRow(e,individual){
   selection.append(check);row.append(selection);
  }
  const info=document.createElement("div");info.className="schedule-employee-info";const period=dateLabel(e.suggested_period_start)+" – "+dateLabel(e.suggested_period_end);
- const open=document.createElement("a");open.className="schedule-employee-open";open.href="employee-profile.html?id="+encodeURIComponent(e.employee_id);open.textContent=e.full_name;
+ const open=document.createElement("a");open.className="schedule-employee-open";open.href="employee-profile.html?id="+encodeURIComponent(e.employee_id)+"&returnTo=payroll";open.textContent=e.full_name;
  const meta=document.createElement("small");meta.textContent=(e.schedule_configured?scheduleText(e):"Pay schedule not configured")+" · "+period+" · "+(e.suggested_payday_date?"Payday "+dateLabel(e.suggested_payday_date):"Payday not set");
  info.append(open,meta);
  if(e.already_in_open_payroll){const warning=document.createElement("small");warning.className="schedule-warning";warning.textContent="Already included in an open payroll — finish or cancel that draft first.";info.append(warning);}
