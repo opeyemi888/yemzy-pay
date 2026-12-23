@@ -543,9 +543,9 @@ The Development Supabase project received the following applied migrations for t
 - Public RPC entry points revoke anonymous execution; authenticated calls validate user identity, business permissions and plan entitlements.
 - The new frontend is committed to `yemzy-development` only. Pages deployment run #745 succeeded for commit `0f1f43d84befbec6b6e17d94c400e30f13510674`. Production/main was not modified.
 
-### Migration source reconciliation warning
+### Historical migration source reconciliation warning
 
-The live Development database currently reports 139 applied migration ledger rows, while the Development repository contains 124 SQL migration files. The current version comparison identifies 22 applied versions without a matching filename and 7 tracked files whose timestamp does not match a live ledger version. Some of this mismatch predates this workspace build. The newly applied migration records above are documented here, but their executable SQL source files have not all been reconstructed into the repository yet. A clean empty-database rebuild therefore remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
+The counts in the earlier migration checkpoint above are historical and have been superseded by the 2026-12-23 reconciliation update at the end of this file. The remaining historical gap is 22 applied ledger versions without a matching tracked source filename and 7 tracked SQL files without a matching applied ledger version. A clean empty-database rebuild remains uncertified; do not reset or replay the project until the missing source is recovered or a reviewed forward baseline is produced and tested.
 
 
 ### Follow-up integrity and spreadsheet supply-chain hardening
@@ -582,5 +582,27 @@ The following Development migrations were applied and their matching SQL source 
 - 20261223165512_constrain_employee_status_and_document_archive_marker
 - 20261223165610_add_explicit_auth_checks_to_versioned_payroll_edit_rpcs
 - 20261223165639_optimize_business_employee_rls_auth_uid_initplans
+- 20261223170144_support_reapproval_rounds_after_plan_revalidation
+- 20261223170251_align_payroll_history_cutoff_to_lagos_calendar_midnight
+- 20261223170336_use_lagos_calendar_date_for_payroll_history_gates
+- 20261223170526_bump_payroll_version_when_approval_is_reset
+- 20261223170544_include_approval_round_in_payroll_approval_status
+- 20261223170632_revalidate_payroll_before_grace_and_workflow_execution_gates
+- 20261223171457_require_reason_and_audit_each_payroll_employee_exclusion
+- 20261223171825_add_server_paginated_payroll_detail_and_schedule_queries
+- 20261223171929_filter_paginated_payroll_schedule_to_current_run_frequency
+- 20261223172335_cap_legacy_payroll_detail_rpc_to_first_page
+- 20261223172424_add_server_paginated_combined_payroll_candidate_selection
+- 20261223172544_optimize_server_paginated_payroll_candidate_query
 
-These changes are Development-only. The pre-existing migration-source reconciliation gap remains unresolved; do not reset or replay the project. A verified backup-restore test has not been completed.
+These changes are Development-only and forward-only. All 29 new Stage 1A migration versions have matching tracked SQL source files. The remaining historical migration-source gap is 22 applied ledger versions without matching tracked source files and 7 tracked SQL files without matching applied ledger versions; do not reset or replay the project. A verified backup-restore test has not been completed.
+
+### Current Development migration inventory — 2026-12-23
+
+- Applied Supabase migration ledger rows: **227**
+- Tracked SQL migration files: **212**
+- Remaining applied versions without matching tracked filenames: **22**
+- Remaining tracked SQL files without matching applied versions: **7**
+- All 29 Stage 1A migrations applied today have exact matching source filenames.
+- The 17 older timestamp-only filename mismatches were reconciled by renaming files to the applied ledger version; their SQL contents were preserved.
+- A verified backup restore remains outstanding. Never reset/replay Development or promote to Production while the historical source/recovery gap remains unresolved.
