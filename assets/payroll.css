@@ -590,3 +590,10 @@ html[data-theme="dark"] .schedule-group-foot{background:linear-gradient(100deg,#
 html[data-theme="dark"] .schedule-group>.schedule-period[style*="justify-content: space-between"] button,html[data-theme="dark"] .schedule-intro>.secondary-button,html[data-theme="dark"] .schedule-window button{background:#203b52;border-color:#38516a;color:#edf4ff}
 html[data-theme="dark"] .schedule-empty{background:#172b40;border-color:#38516a}
 html[data-theme="dark"] .schedule-empty h2{color:#edf4ff}
+
+.schedule-group>.schedule-period[style*="display: grid"]>button{min-height:46px;padding:0 16px;border:0;border-radius:11px;background:#eaf5f0;color:#087b59;font-size:11px;font-weight:800;box-shadow:inset 0 0 0 1px #cfe6dc;transition:all .18s}
+.schedule-group>.schedule-period[style*="display: grid"]>button:hover{background:#dff1e8;box-shadow:inset 0 0 0 1px #a8d8c6}
+.schedule-individual-button{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:linear-gradient(110deg,#0b8f69,#10a77b);color:#fff;font-size:11px;font-weight:800;box-shadow:0 5px 13px rgba(15,157,117,.17)}
+.schedule-individual-button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+@media(max-width:760px){.schedule-individual-button{min-height:38px;padding:0 10px;font-size:10px}}
+html[data-theme="dark"] .schedule-group>.schedule-period[style*="display: grid"]>button{background:#1c4a40;color:#a9efd2;box-shadow:inset 0 0 0 1px #326b59}
