@@ -196,3 +196,40 @@ html[data-theme="dark"] .mobile-bottom-nav a{color:var(--yp-muted,#9bb5ce)}
  .schedule-group-foot .schedule-total small{display:none}
  .schedule-group-foot button{width:100%;min-height:45px;margin:0}
 }
+
+
+/* Pin the payroll action dock and mobile navigation to the viewport while scrolling */
+@media(max-width:900px){
+ .page-content:has(.schedule-intro){padding-bottom:250px!important}
+ .schedule-group-foot{
+  position:fixed!important;
+  left:12px!important;
+  right:12px!important;
+  bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  z-index:1001!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:auto!important;
+  max-width:720px!important;
+  margin:0 auto!important;
+  padding:11px 13px!important;
+  border:1px solid var(--yp-line,#dce5ed)!important;
+  border-radius:16px!important;
+  background:color-mix(in srgb,var(--yp-surface,#fff) 97%,transparent)!important;
+  box-shadow:0 8px 28px rgba(10,30,52,.18)!important;
+  backdrop-filter:blur(18px);
+ }
+ .schedule-group-foot .schedule-total{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;font-size:10px!important}
+ .schedule-group-foot .schedule-total strong{margin:0!important;font-size:18px!important;white-space:nowrap!important}
+ .schedule-group-foot .schedule-total small{display:none!important}
+ .schedule-group-foot button{width:100%!important;min-height:46px!important;margin:0!important}
+ .mobile-bottom-nav{
+  position:fixed!important;
+  left:10px!important;
+  right:10px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  z-index:1002!important;
+ }
+}
