@@ -6,6 +6,20 @@ const can=key=>isOwner||permissionKeys.has(key);
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
 const parseKobo=v=>{const s=String(v).trim().replace(/,/g,"");if(!/^\d+(\.\d{1,2})?$/.test(s))throw new Error("Enter a valid amount.");const [a,b=""]=s.split(".");const n=BigInt(a)*100n+BigInt((b+"00").slice(0,2));if(n>9007199254740991n)throw new Error("Amount is too large.");return Number(n);};
+function createModernFilter(label,options,current,onChange){
+ const wrap=document.createElement("div");wrap.className="payroll-filter";
+ const trigger=document.createElement("button");trigger.type="button";trigger.className="payroll-filter-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+ const value=options.find(x=>String(x.value)===String(current))||options[0];
+ trigger.innerHTML='<span class="payroll-filter-label">'+esc(label)+'</span><strong class="payroll-filter-value">'+esc(value?.label||"All")+'</strong><span class="payroll-filter-chevron" aria-hidden="true">⌄</span>';
+ const menu=document.createElement("div");menu.className="payroll-filter-menu";menu.hidden=true;menu.setAttribute("role","listbox");menu.setAttribute("aria-label",label);
+ options.forEach(option=>{
+  const item=document.createElement("button");item.type="button";item.className="payroll-filter-option"+(String(option.value)===String(current)?" active":"");item.setAttribute("role","option");item.setAttribute("aria-selected",String(String(option.value)===String(current)));item.textContent=option.label;
+  item.addEventListener("click",()=>{menu.hidden=true;trigger.setAttribute("aria-expanded","false");onChange(option.value);});
+  menu.append(item);
+ });
+ trigger.addEventListener("click",()=>{const open=menu.hidden;document.querySelectorAll(".payroll-filter-menu").forEach(x=>{x.hidden=true;x.parentElement?.querySelector(".payroll-filter-trigger")?.setAttribute("aria-expanded","false");});menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));});
+ wrap.append(trigger,menu);return wrap;
+}
 function error(m){$("detailError").textContent=m||"";}
 function button(label,cls,fn){const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",fn);return b;}
 async function rpc(name,args){const {data,error:e}=await supabase.rpc(name,args);if(e)throw e;return data;}
@@ -155,21 +169,20 @@ function renderItems(pageData,r){
  const search=document.createElement("input");search.type="search";search.placeholder="Search employee, department or role";search.value=itemSearch;search.setAttribute("aria-label","Search payroll items");
  const searchButton=button("Search","secondary-button",()=>{itemSearch=search.value.trim();loadItemsPage(0).catch(e=>error(e.message||"Could not search payroll items."));});
  search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();itemSearch=search.value.trim();loadItemsPage(0).catch(err=>error(err.message||"Could not search payroll items."));}});
- const branch=document.createElement("select");branch.setAttribute("aria-label","Filter payroll by branch");const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);
- (pageData.branch_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;branch.append(o);});branch.value=itemBranchFilter;
- branch.addEventListener("change",()=>{itemBranchFilter=branch.value;loadItemsPage(0).catch(e=>error(e.message||"Could not filter payroll items."));});
- const dept=document.createElement("select");dept.setAttribute("aria-label","Filter payroll by department");const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);
- (pageData.department_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;dept.append(o);});dept.value=itemDepartmentFilter;
- dept.addEventListener("change",()=>{itemDepartmentFilter=dept.value;loadItemsPage(0).catch(e=>error(e.message||"Could not filter payroll items."));});
+ const branch=createModernFilter("Branch",[{value:"",label:"All branches"},...(pageData.branch_options||[]).map(x=>({value:x.id,label:x.name}))],itemBranchFilter,value=>{itemBranchFilter=value;loadItemsPage(0).catch(e=>error(e.message||"Could not filter payroll items."));});
+ const dept=createModernFilter("Department",[{value:"",label:"All departments"},...(pageData.department_options||[]).map(x=>({value:x.id,label:x.name}))],itemDepartmentFilter,value=>{itemDepartmentFilter=value;loadItemsPage(0).catch(e=>error(e.message||"Could not filter payroll items."));});
  toolbar.append(search,searchButton,branch,dept);box.append(toolbar);
  if(!items.length){const empty=document.createElement("p");empty.className="employee-picker-empty";empty.textContent=total?"No employees match these filters.":"No employee snapshots were found.";box.append(empty);}
  items.forEach(item=>{
 
   const card=document.createElement("article");card.className="detail-item-card";
-  const head=document.createElement("div");head.className="detail-item-head";
-  const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.employee_name;
+  const head=document.createElement("button");head.type="button";head.className="detail-item-head detail-item-open";head.setAttribute("aria-expanded","false");
+  const info=document.createElement("span");info.className="detail-item-heading-info";const name=document.createElement("strong");name.textContent=item.employee_name;
   const meta=document.createElement("small");const payday=item.payday_date?("Payday "+dateLabel(item.payday_date)+(item.payday_time?" · "+String(item.payday_time).slice(0,5)+" WAT":"")):"Payday not configured";meta.textContent=[item.job_title,item.department,item.pay_frequency,payday].filter(Boolean).join(" · ");
-  info.append(name,meta);const total=document.createElement("strong");total.className="detail-item-total";total.textContent=money(item.net_pay_kobo);head.append(info,total);card.append(head);
+  info.append(name,meta);const total=document.createElement("strong");total.className="detail-item-total";total.textContent=money(item.net_pay_kobo);
+  const openLabel=document.createElement("span");openLabel.className="detail-item-open-label";openLabel.textContent="View / edit";
+  head.append(info,total,openLabel);card.append(head);
+  head.addEventListener("click",()=>{const expanded=card.classList.toggle("is-expanded");head.setAttribute("aria-expanded",String(expanded));openLabel.textContent=expanded?"Close details":"View / edit";});
   if(r.pay_frequency==="mixed"){
    const period=document.createElement("div");period.className="detail-period-editor";
    const start=field("Employee pay period starts","date");start.input.value=item.pay_period_start||r.period_start;start.input.disabled=r.status!=="draft";
