@@ -166,3 +166,33 @@ html[data-theme="dark"] .schedule-group>.schedule-period[style*="justify-content
 html[data-theme="dark"] .schedule-empty{background:var(--yp-surface-alt,#102945);border-color:var(--yp-line,#244563)}
 html[data-theme="dark"] .mobile-bottom-nav{background:color-mix(in srgb,var(--yp-surface,#0c1e33) 94%,transparent);border-color:var(--yp-line,#244563)}
 html[data-theme="dark"] .mobile-bottom-nav a{color:var(--yp-muted,#9bb5ce)}
+
+
+/* Keep payroll total + draft action pinned above the mobile navigation */
+@media(max-width:760px){
+ .page-content:has(.schedule-intro){padding-bottom:260px!important}
+ .schedule-group-foot{
+  position:fixed!important;
+  left:10px!important;
+  right:10px!important;
+  bottom:calc(76px + env(safe-area-inset-bottom))!important;
+  z-index:34!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  width:auto!important;
+  max-width:720px;
+  margin:0 auto!important;
+  padding:12px 14px!important;
+  border:1px solid var(--yp-line,#dce5ed)!important;
+  border-radius:16px!important;
+  background:color-mix(in srgb,var(--yp-surface,#fff) 96%,transparent)!important;
+  box-shadow:0 8px 28px rgba(10,30,52,.16),0 -5px 18px rgba(10,30,52,.05)!important;
+  backdrop-filter:blur(18px);
+ }
+ .schedule-group-foot .schedule-total{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px}
+ .schedule-group-foot .schedule-total strong{margin:0;font-size:18px;white-space:nowrap}
+ .schedule-group-foot .schedule-total small{display:none}
+ .schedule-group-foot button{width:100%;min-height:45px;margin:0}
+}
