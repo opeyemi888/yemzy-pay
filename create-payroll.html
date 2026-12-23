@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142B4A">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
 <script>(function(){try{var id=localStorage.getItem("yemzy_pay_last_user_id");var value=id?localStorage.getItem("yemzy_pay_appearance:"+id):null;var theme=value==="dark"?"dark":"light";var root=document.documentElement;root.setAttribute("data-theme",theme);root.style.colorScheme=theme;}catch(e){document.documentElement.setAttribute("data-theme","light");document.documentElement.style.colorScheme="light";}})();</script>
-<link rel="stylesheet" href="./assets/appearance.css"><link rel="stylesheet" href="./assets/payroll.css">
+<link rel="stylesheet" href="./assets/appearance.css"><link rel="stylesheet" href="./assets/payroll.css?v=20261223-modern-filters-1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./js/auth.js"></script><script src="./js/appearance.js" defer></script><title>Create Payroll | YEMZY PAY</title>
 <style>
 .schedule-group{color:#263445!important}.schedule-group h2,.schedule-employee strong,.schedule-total strong{color:#263445!important}.schedule-period,.schedule-employee small,.schedule-total{color:#64748b!important}.schedule-tag{color:#34516e!important}.schedule-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.schedule-intro h1{margin:5px 0}
@@ -37,5 +37,5 @@
 <div id="previewBanner" class="create-preview-banner" hidden><strong>Business verification pending</strong><span>You can prepare and revise drafts. Approval, release and payment recording remain locked until verification succeeds.</span></div>
 <div id="scheduleGroups" class="schedule-groups"><div class="schedule-empty"><h2>Loading employee schedules…</h2><p>Checking which employees are due for payroll.</p></div></div><p id="scheduleError" class="schedule-error" role="alert"></p></div></main></div>
 <div class="mobile-overlay" id="mobileOverlay" hidden></div><nav class="mobile-bottom-nav" aria-label="Main navigation"><a href="dashboard.html"><span>⌂</span>Home</a><a href="employees.html"><span>♙</span>Employees</a><a href="payroll.html" class="active"><span>▣</span>Payroll</a><a href="settings.html"><span>⚙</span>Settings</a></nav>
-<script src="./js/create-payroll.js?v=20261219-role-access-2" defer></script>  <script src="./js/plan-appearance.js" defer></script>
+<script src="./js/create-payroll.js?v=20261223-employee-open-1" defer></script>  <script src="./js/plan-appearance.js" defer></script>
 </body></html>
