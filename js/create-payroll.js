@@ -170,7 +170,7 @@ async function loadCandidates(){
  eligibleEmployeeIds=Array.isArray(summary.eligible_employee_ids)?summary.eligible_employee_ids:[];
  eligibleCount=Number(summary.eligible_count||0);
  selectedSalaryTotal=Number(summary.eligible_salary_total_kobo||0);
- selectedEmployeeIds=new Set(eligibleEmployeeIds);payrollAdjustments=new Map();
+ selectedEmployeeIds=new Set(eligibleEmployeeIds);
  candidatePageData=pageResult.data||{rows:[],total_count:0,eligible_count:0,branch_options:[],department_options:[]};
  candidates=Array.isArray(candidatePageData.rows)?candidatePageData.rows:[];
  candidatePage=0;candidateSearch="";candidateBranch="";candidateDepartment="";
