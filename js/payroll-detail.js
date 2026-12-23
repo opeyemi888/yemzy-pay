@@ -10,7 +10,10 @@ function createModernFilter(label,options,current,onChange){
  const wrap=document.createElement("div");wrap.className="payroll-filter";
  const trigger=document.createElement("button");trigger.type="button";trigger.className="payroll-filter-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
  const value=options.find(x=>String(x.value)===String(current))||options[0];
- trigger.innerHTML='<span class="payroll-filter-label">'+esc(label)+'</span><strong class="payroll-filter-value">'+esc(value?.label||"All")+'</strong><span class="payroll-filter-chevron" aria-hidden="true">⌄</span>';
+ const labelNode=document.createElement("span");labelNode.className="payroll-filter-label";labelNode.textContent=label;
+ const valueNode=document.createElement("strong");valueNode.className="payroll-filter-value";valueNode.textContent=value?.label||"All";
+ const chevron=document.createElement("span");chevron.className="payroll-filter-chevron";chevron.setAttribute("aria-hidden","true");chevron.textContent="⌄";
+ trigger.append(labelNode,valueNode,chevron);
  const menu=document.createElement("div");menu.className="payroll-filter-menu";menu.hidden=true;menu.setAttribute("role","listbox");menu.setAttribute("aria-label",label);
  options.forEach(option=>{
   const item=document.createElement("button");item.type="button";item.className="payroll-filter-option"+(String(option.value)===String(current)?" active":"");item.setAttribute("role","option");item.setAttribute("aria-selected",String(String(option.value)===String(current)));item.textContent=option.label;
