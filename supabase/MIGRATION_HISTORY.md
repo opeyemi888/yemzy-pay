@@ -560,3 +560,27 @@ The live Development database currently reports 139 applied migration ledger row
 - The Business audit feed now resolves the responsible user's profile name/email so the audit timeline identifies who performed each recorded action.
 
 - Spreadsheet save, resume, submission, approval and final registration RPCs require salary-view permission in addition to their relevant employee/salary-management permissions. This prevents a manager with limited salary visibility from bypassing the UI and reading or registering protected salary/bank data.
+
+## 2026-12-23 — Stage 1A implementation follow-up
+
+The following Development migrations were applied and their matching SQL source files are tracked in supabase/migrations:
+
+- 20261223163347_centralize_employee_capacity_and_restore_active
+- 20261223163433_align_entitlements_and_calendar_history
+- 20261223163510_enable_audited_employee_selection_for_all_combined_payroll
+- 20261223163631_enforce_salary_view_on_payroll_history_and_workspace_totals
+- 20261223163934_enforce_subscription_grace_and_schedule_expiry_reminders
+- 20261223164132_centralize_subscription_grace_boundary
+- 20261223164155_expose_subscription_grace_state_to_workspace
+- 20261223164257_require_complete_audited_payroll_selection
+- 20261223164350_include_past_due_subscriptions_in_expiry_reminders
+- 20261223164547_reject_existing_and_duplicate_bulk_employee_emails
+- 20261223164741_allow_audited_payroll_employee_exclusions
+- 20261223164931_revalidate_payroll_drafts_at_submit_approval_and_release
+- 20261223165018_reset_approved_payroll_when_current_plan_no_longer_allows_it
+- 20261223165413_add_optimistic_payroll_edit_versioning
+- 20261223165512_constrain_employee_status_and_document_archive_marker
+- 20261223165610_add_explicit_auth_checks_to_versioned_payroll_edit_rpcs
+- 20261223165639_optimize_business_employee_rls_auth_uid_initplans
+
+These changes are Development-only. The pre-existing migration-source reconciliation gap remains unresolved; do not reset or replay the project. A verified backup-restore test has not been completed.
