@@ -65,3 +65,25 @@
 
 
 **Important:** Enforcement is already ON in Development. These are validation tasks, not a request to turn it on again. Production remains untouched.
+
+## Superseding Development entitlement status — 2026-12-23
+
+The earlier matrix and validation checklist in this 2026-12-17 readiness snapshot are historical. The current founder-approved Development values are:
+
+| Plan | Employee capacity | Additional team seats | Payroll-run employee limit | Detailed payroll history |
+|---|---:|---:|---:|---|
+| Free | 10 | 0 | 10 | Current calendar month |
+| Starter | 30 | 2 | 30 | Current month + 5 previous months |
+| Professional | 500 | 7 | 500 | Current month + 23 previous months |
+| Business/Enterprise | 5,000 | 25 | 5,000 | Full available history |
+
+- Capacity counts all employees with `archived_at IS NULL`; Active and Inactive count, archived employees do not.
+- Free is owner-only. Paid team-seat counts exclude the owner; pending invitations reserve seats.
+- Combined payroll drafts default to all eligible employees selected. An owner may deselect employees with one batch reason; the backend audits each excluded employee separately.
+- History windows include the current calendar month. Cutoffs are calculated at Africa/Lagos calendar-month boundaries.
+- Monthly grace is 5 days; yearly grace is 14 days. Payroll execution is blocked from expiry throughout grace. Reminder notifications run 7, 3 and 1 Lagos calendar days before expiry with idempotent event keys.
+- Salary totals and salary detail require `salary.view`; `payroll.view` alone is insufficient.
+- Payroll detail, payroll schedule and combined payroll candidate selection are server-paginated (maximum 100 rows per request), with search and branch/department filtering.
+- YEMZY PAY imposes no payroll monetary value ceiling.
+
+These are Development-only changes. Production/main was not modified. A verified backup-restore rehearsal and the remaining historical migration-source reconciliation are still outstanding; do not reset/replay Development or promote Production until those recovery gates are resolved.
