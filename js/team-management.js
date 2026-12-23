@@ -463,7 +463,7 @@
     setText("teamSeatNote",Number(data.pending_invitation_count||0)+" pending invitations reserve seats. Employees do not use team seats.");
     const progress=el("teamSeatProgress");
     if(progress){const percent=state.seatLimit?Math.min(100,Math.round(used/state.seatLimit*100)):0;progress.style.width=percent+"%";progress.setAttribute("aria-valuenow",String(percent));}
-    const invite=el("teamOpenInvite");if(invite)invite.disabled=state.seatLimit!==null&&used>=state.seatLimit;
+    const invite=el("teamOpenInvite");if(invite)invite.disabled=state.seatLimit!==null&&used>=state.seatLimit;const freeUpgrade=el("teamFreeUpgrade");if(freeUpgrade)freeUpgrade.hidden=!(state.isOwner&&state.seatLimit===1&&used>=1);
   }
   async function refresh(){
     message("Refreshing team information…");
