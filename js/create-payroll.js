@@ -21,7 +21,7 @@ function createEmployeeRow(e,individual){
  else{if(check)row.append(check);row.append(info,amount);}return row;
 }
 function selectedIds(){return Array.from(document.querySelectorAll("#scheduleGroups input[type=checkbox]:checked")).map(x=>x.dataset.employeeId);}
-function updateTotal(){const selected=candidates.filter(e=>selectedIds().includes(e.employee_id));const total=$("selectionTotal");if(!total)return;total.innerHTML="Employees in draft<strong>"+selected.length+" · "+esc(money(selected.reduce((n,e)=>n+Number(e.salary_kobo||0),0)))+"</strong>";}
+function updateTotal(){const selected=candidates.filter(e=>selectedIds().includes(e.employee_id));const eligible=candidates.filter(e=>!e.already_in_open_payroll).length;const excluded=Math.max(0,eligible-selected.length);const total=$("selectionTotal");if(!total)return;total.innerHTML="Employees in draft<strong>"+selected.length+" of "+eligible+" eligible · "+esc(money(selected.reduce((n,e)=>n+Number(e.salary_kobo||0),0)))+"</strong>"+(excluded?"<small>"+excluded+" excluded · reason required</small>":"");}
 function render(){
  const root=$("scheduleGroups");root.replaceChildren();if(!candidates.length){empty("No active employees","Add an active employee before preparing payroll.");return;}
  const card=document.createElement("section");card.className="schedule-group";const head=document.createElement("div");head.className="schedule-group-head";const title=document.createElement("div");
