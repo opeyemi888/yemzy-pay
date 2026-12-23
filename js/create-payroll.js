@@ -144,7 +144,8 @@ async function createDraft(button){
    p_window_end:end,
    p_employee_ids:ids,
    p_excluded_employee_ids:excluded,
-   p_exclusion_reason:reason,\n   p_item_adjustments:Object.fromEntries(ids.filter(id=>payrollAdjustments.has(id)).map(id=>{const v=payrollAdjustments.get(id);return [id,{base_salary_kobo:v.base_salary_kobo,allowances_kobo:v.allowances_kobo,deductions_kobo:v.deductions_kobo,reason:v.reason}];}))
+   p_exclusion_reason:reason,
+   p_item_adjustments:Object.fromEntries(ids.filter(id=>payrollAdjustments.has(id)).map(id=>{const v=payrollAdjustments.get(id);return [id,{base_salary_kobo:v.base_salary_kobo,allowances_kobo:v.allowances_kobo,deductions_kobo:v.deductions_kobo,reason:v.reason}];}))
   });
   if(e)throw e;
   if(!data)throw new Error("The combined payroll draft was not created.");
