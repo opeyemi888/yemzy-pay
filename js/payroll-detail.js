@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
-let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set();
+let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set(),itemPage=0,itemPageSize=100,itemSearch="",itemBranchFilter="",itemDepartmentFilter="";
 const can=key=>isOwner||permissionKeys.has(key);
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
@@ -37,26 +37,51 @@ function renderEmployeePicker(scheduled,items,r){
  scheduled.filter(s=>s.period_start===r.period_start&&s.period_end===r.period_end&&s.pay_frequency===r.pay_frequency
   &&(s.custom_interval_value??null)===(r.custom_interval_value??null)&&(s.custom_interval_unit??null)===(r.custom_interval_unit??null))
   .forEach(s=>byId.set(s.employee_id,s));
- const selected=new Set(items.map(i=>i.employee_id));
  const available=Array.from(byId.values());
  if(!available.length){const p=document.createElement("p");p.className="employee-picker-empty";p.textContent="No other employees are scheduled for this payroll period.";list.append(p);save.hidden=true;return;}
- save.hidden=false;
- available.forEach(e=>{
-  const row=document.createElement("label");row.className="employee-picker-row";
-  const check=document.createElement("input");check.type="checkbox";check.value=e.employee_id;check.checked=selected.has(e.employee_id);
-  const info=document.createElement("span");const name=document.createElement("strong");name.textContent=e.employee_name;
-  const meta=document.createElement("small");meta.textContent="Payday "+dateLabel(e.payday_date)+" · "+(e.payday_time?String(e.payday_time).slice(0,5)+" WAT":"Time not set");
-  info.append(name,meta);const amount=document.createElement("strong");amount.textContent=money(e.salary_kobo);
-  row.append(check,info,amount);list.append(row);
- });
- save.disabled=false;save.onclick=async()=>{
-  const ids=Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(x=>x.value);
+ const selected=new Set(items.map(i=>i.employee_id));
+ let page=0,searchTerm="",branchFilter="",departmentFilter="";
+ save.hidden=false;save.disabled=selected.size===0;
+ function draw(){
+  list.replaceChildren();
+  const toolbar=document.createElement("div");toolbar.className="schedule-period";toolbar.style.display="grid";toolbar.style.gridTemplateColumns="repeat(auto-fit,minmax(170px,1fr))";toolbar.style.gap="8px";
+  const search=document.createElement("input");search.type="search";search.placeholder="Search employees";search.value=searchTerm;search.setAttribute("aria-label","Search scheduled employees");
+  const searchButton=button("Search","secondary-button",()=>{searchTerm=search.value.trim().toLowerCase();page=0;draw();});
+  search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchTerm=search.value.trim().toLowerCase();page=0;draw();}});
+  const branches=Array.from(new Set(available.map(e=>e.branch_name).filter(Boolean))).sort();
+  const branch=document.createElement("select");branch.setAttribute("aria-label","Filter by branch");const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);
+  branches.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;branch.append(o);});branch.value=branchFilter;branch.addEventListener("change",()=>{branchFilter=branch.value;page=0;draw();});
+  const departments=Array.from(new Set(available.map(e=>e.department_name).filter(Boolean))).sort();
+  const dept=document.createElement("select");dept.setAttribute("aria-label","Filter by department");const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);
+  departments.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;dept.append(o);});dept.value=departmentFilter;dept.addEventListener("change",()=>{departmentFilter=dept.value;page=0;draw();});
+  toolbar.append(search,searchButton,branch,dept);list.append(toolbar);
+  const filtered=available.filter(e=>{const hay=[e.employee_name,e.employee_email,e.employee_phone,e.branch_name,e.department_name].join(" ").toLowerCase();return (!searchTerm||hay.includes(searchTerm))&&(!branchFilter||String(e.branch_name||"")===branchFilter)&&(!departmentFilter||String(e.department_name||"")===departmentFilter);});
+  const pages=Math.max(1,Math.ceil(filtered.length/100));page=Math.min(page,pages-1);
+  const pageRows=filtered.slice(page*100,(page+1)*100);
+  pageRows.forEach(e=>{
+   const row=document.createElement("label");row.className="employee-picker-row";
+   const check=document.createElement("input");check.type="checkbox";check.value=e.employee_id;check.checked=selected.has(e.employee_id);
+   check.addEventListener("change",()=>{if(check.checked)selected.add(e.employee_id);else selected.delete(e.employee_id);save.disabled=selected.size===0;});
+   const info=document.createElement("span");const name=document.createElement("strong");name.textContent=e.employee_name;
+   const meta=document.createElement("small");meta.textContent=[e.department_name,e.branch_name,"Payday "+dateLabel(e.payday_date),e.payday_time?String(e.payday_time).slice(0,5)+" WAT":"Time not set"].filter(Boolean).join(" · ");
+   info.append(name,meta);const amount=document.createElement("strong");amount.textContent=money(e.salary_kobo);row.append(check,info,amount);list.append(row);
+  });
+  const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.justifyContent="space-between";pager.style.alignItems="center";pager.style.gap="8px";
+  const prev=button("Previous","secondary-button",()=>{page--;draw();});prev.disabled=page===0;
+  const label=document.createElement("span");label.textContent=filtered.length?"Showing "+(page*100+1)+"–"+Math.min((page+1)*100,filtered.length)+" of "+filtered.length:"No matching employees";
+  const next=button("Next","secondary-button",()=>{page++;draw();});next.disabled=page>=pages-1;
+  pager.append(prev,label,next);list.append(pager);
+ }
+ draw();
+ save.onclick=async()=>{
+  const ids=Array.from(selected);
   if(!ids.length){error("A payroll draft must contain at least one employee.");return;}
   save.disabled=true;save.textContent="Saving selection…";
   try{error("");await rpc("update_payroll_draft_employees",{p_business_id:business.business_id,p_payroll_run_id:runId,p_employee_ids:ids});save.textContent="Save employee selection";await load();}
   catch(e){error(e.message||"Could not update the employee selection.");save.disabled=false;save.textContent="Save employee selection";}
  };
 }
+
 function renderActions(r){
  const box=$("runActions");box.replaceChildren();
  const desc=$("actionDescription");
@@ -89,7 +114,15 @@ function renderActions(r){
 function renderItems(items,r){
  const box=$("itemsList");box.replaceChildren();
  if(!items.length){box.textContent="No employee snapshots were found.";return;}
- items.forEach(item=>{
+   const toolbar=document.createElement("div");toolbar.className="schedule-period";toolbar.style.display="grid";toolbar.style.gridTemplateColumns="repeat(auto-fit,minmax(170px,1fr))";toolbar.style.gap="8px";
+  const search=document.createElement("input");search.type="search";search.placeholder="Search employee, department or role";search.value=itemSearch;search.setAttribute("aria-label","Search payroll items");
+  const searchButton=button("Search","secondary-button",()=>{itemSearch=search.value.trim().toLowerCase();itemPage=0;renderItems(items,r);});search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();itemSearch=search.value.trim().toLowerCase();itemPage=0;renderItems(items,r);}});
+  const branches=Array.from(new Set(items.map(i=>i.branch_name).filter(Boolean))).sort();const branch=document.createElement("select");branch.setAttribute("aria-label","Filter payroll by branch");const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);branches.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;branch.append(o);});branch.value=itemBranchFilter;branch.addEventListener("change",()=>{itemBranchFilter=branch.value;itemPage=0;renderItems(items,r);});
+  const departments=Array.from(new Set(items.map(i=>i.department||i.department_name).filter(Boolean))).sort();const dept=document.createElement("select");dept.setAttribute("aria-label","Filter payroll by department");const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);departments.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;dept.append(o);});dept.value=itemDepartmentFilter;dept.addEventListener("change",()=>{itemDepartmentFilter=dept.value;itemPage=0;renderItems(items,r);});
+  toolbar.append(search,searchButton,branch,dept);box.append(toolbar);
+  const filtered=items.filter(i=>{const hay=[i.employee_name,i.department,i.department_name,i.job_title,i.branch_name].join(" ").toLowerCase();return (!itemSearch||hay.includes(itemSearch))&&(!itemBranchFilter||String(i.branch_name||"")===itemBranchFilter)&&(!itemDepartmentFilter||String(i.department||i.department_name||"")===itemDepartmentFilter);});
+  const pages=Math.max(1,Math.ceil(filtered.length/itemPageSize));itemPage=Math.min(itemPage,pages-1);const pageItems=filtered.slice(itemPage*itemPageSize,(itemPage+1)*itemPageSize);
+pageItems.forEach(item=>{
   const card=document.createElement("article");card.className="detail-item-card";
   const head=document.createElement("div");head.className="detail-item-head";
   const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.employee_name;
@@ -159,6 +192,11 @@ function renderItems(items,r){
   }
   box.append(card);
  });
+  const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.justifyContent="space-between";pager.style.alignItems="center";pager.style.gap="8px";
+  const prev=button("Previous","secondary-button",()=>{itemPage--;renderItems(items,r);});prev.disabled=itemPage===0;
+  const label=document.createElement("span");label.textContent=filtered.length?"Showing "+(itemPage*itemPageSize+1)+"–"+Math.min((itemPage+1)*itemPageSize,filtered.length)+" of "+filtered.length:"No matching employees";
+  const next=button("Next","secondary-button",()=>{itemPage++;renderItems(items,r);});next.disabled=itemPage>=pages-1;
+  pager.append(prev,label,next);box.append(pager);
 }
 function field(label,type){const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;wrap.append(input);return {wrap,input};}
 function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
