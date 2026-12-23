@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
-let supabase=null,business=null,candidates=[],busy=false,planCode="",draftMode="combined",selectedEmployeeIds=new Set(),candidatePage=0,candidatePageSize=100,candidateSearch="",candidateBranch="",candidateDepartment="";
+let supabase=null,business=null,candidates=[],candidatePageData=null,eligibleEmployeeIds=[],eligibleCount=0,selectedSalaryTotal=0,busy=false,planCode="",draftMode="combined",selectedEmployeeIds=new Set(),candidatePage=0,candidatePageSize=100,candidateSearch="",candidateBranch="",candidateDepartment="";
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -13,7 +13,7 @@ function scheduleText(e){if(e.pay_frequency==="custom")return "every "+String(e.
 function renderPlanNote(){const note=$("payrollPlanNote");if(!note)return;if(draftMode==="per_employee")note.textContent="Free creates a separate editable payroll draft for each employee. Create each employee's draft individually; no combined payroll draft is created.";else note.textContent="One combined editable payroll draft is prepared for all eligible active employees by default. You may deselect employees and provide one reason for the exclusions. Saved pay schedules and pay periods are preserved where configured. No money moves automatically.";}
 function createEmployeeRow(e,individual){
  const row=document.createElement(individual?"div":"label");row.className="schedule-employee"+(individual?" schedule-individual-row":" schedule-select-row");
- let check=null;if(!individual){check=document.createElement("input");check.type="checkbox";check.checked=selectedEmployeeIds.has(e.employee_id);check.disabled=!!e.already_in_open_payroll;check.dataset.employeeId=e.employee_id;check.addEventListener("change",()=>{if(check.checked)selectedEmployeeIds.add(e.employee_id);else selectedEmployeeIds.delete(e.employee_id);updateTotal();});}
+ let check=null;if(!individual){check=document.createElement("input");check.type="checkbox";check.checked=selectedEmployeeIds.has(e.employee_id);check.disabled=!!e.already_in_open_payroll;check.dataset.employeeId=e.employee_id;check.addEventListener("change",()=>{const salary=Number(e.salary_kobo||0);if(check.checked){if(!selectedEmployeeIds.has(e.employee_id)){selectedEmployeeIds.add(e.employee_id);selectedSalaryTotal+=salary;}}else if(selectedEmployeeIds.delete(e.employee_id)){selectedSalaryTotal=Math.max(0,selectedSalaryTotal-salary);}updateTotal();});}
  const info=document.createElement("span");info.className="schedule-employee-info";const period=dateLabel(e.suggested_period_start)+" – "+dateLabel(e.suggested_period_end);
  info.innerHTML="<strong>"+esc(e.full_name)+"</strong><small>"+esc(e.schedule_configured?scheduleText(e):"Pay schedule not configured")+" · "+esc(period)+" · "+(e.suggested_payday_date?"Payday "+esc(dateLabel(e.suggested_payday_date)):"Payday not set")+"</small>"+(e.already_in_open_payroll?'<small class="schedule-warning">Already included in an open payroll — finish or cancel that draft first.</small>':"");
  const amount=document.createElement("strong");amount.className="schedule-amount";amount.textContent=money(e.salary_kobo);
@@ -22,51 +22,62 @@ function createEmployeeRow(e,individual){
 }
 function selectedIds(){return Array.from(selectedEmployeeIds);}
 function updateTotal(){
- const selected=candidates.filter(e=>selectedEmployeeIds.has(e.employee_id));
- const eligible=candidates.filter(e=>!e.already_in_open_payroll).length;
- const excluded=Math.max(0,eligible-selectedEmployeeIds.size);
+ const excluded=Math.max(0,eligibleCount-selectedEmployeeIds.size);
  const total=$("selectionTotal");if(!total)return;
- total.innerHTML="Employees in draft<strong>"+selectedEmployeeIds.size+" of "+eligible+" eligible · "+esc(money(selected.reduce((n,e)=>n+Number(e.salary_kobo||0),0)))+"</strong>"+(excluded?"<small>"+excluded+" excluded · reason required</small>":"");
+ total.innerHTML="Employees in draft<strong>"+selectedEmployeeIds.size+" of "+eligibleCount+" eligible · "+esc(money(selectedSalaryTotal))+"</strong>"+(excluded?"<small>"+excluded+" excluded · reason required</small>":"");
  const create=$("createCombinedPayroll");if(create)create.disabled=selectedEmployeeIds.size===0;
 }
 function render(){
  const root=$("scheduleGroups");root.replaceChildren();
- if(!candidates.length){empty("No active employees","Add an active employee before preparing payroll.");return;}
- const filtered=candidates.filter(e=>{
-  const hay=[e.full_name,e.employee_email,e.employee_phone,e.branch_name,e.department_name].join(" ").toLowerCase();
-  return (!candidateSearch||hay.includes(candidateSearch))
-   &&(!candidateBranch||String(e.branch_name||"")===candidateBranch)
-   &&(!candidateDepartment||String(e.department_name||"")===candidateDepartment);
- });
- const pageCount=Math.max(1,Math.ceil(filtered.length/candidatePageSize));
+ if(!candidatePageData){empty("Loading active employees","Checking the payroll rules for this subscription.");return;}
+ const rows=Array.isArray(candidatePageData.rows)?candidatePageData.rows:[];
+ const totalCount=Number(candidatePageData.total_count||0);
+ const pageCount=Math.max(1,Math.ceil(totalCount/candidatePageSize));
  candidatePage=Math.min(candidatePage,pageCount-1);
- const pageRows=filtered.slice(candidatePage*candidatePageSize,(candidatePage+1)*candidatePageSize);
+ if(totalCount===0&&!candidateSearch&&!candidateBranch&&!candidateDepartment){empty("No active employees","Add an active employee before preparing payroll.");return;}
  const card=document.createElement("section");card.className="schedule-group";
  const head=document.createElement("div");head.className="schedule-group-head";const title=document.createElement("div");
  title.innerHTML=draftMode==="per_employee"?"<h2>Individual employee drafts</h2><p>Each employee receives a separate payroll draft.</p>":"<h2>One combined payroll draft</h2><p>All eligible employees are selected by default. Your selection is preserved while you search and move between pages.</p>";
- const count=document.createElement("span");count.className="schedule-tag ready";count.textContent=candidates.filter(e=>!e.already_in_open_payroll).length+" eligible";head.append(title,count);card.append(head);
+ const count=document.createElement("span");count.className="schedule-tag ready";count.textContent=eligibleCount+" eligible";head.append(title,count);card.append(head);
  const hint=document.createElement("p");hint.className="schedule-period";hint.textContent=draftMode==="per_employee"?"Create a separate draft for each employee. An employee already included in an open draft cannot receive another overlapping draft.":"Search and filter by employee, branch or department. All eligible employees start selected; deselections are recorded with one shared reason.";card.append(hint);
  if(draftMode==="combined"){
   const filters=document.createElement("div");filters.className="schedule-period";filters.style.display="grid";filters.style.gridTemplateColumns="repeat(auto-fit,minmax(180px,1fr))";filters.style.gap="8px";
   const search=document.createElement("input");search.type="search";search.placeholder="Search name, email or phone";search.value=candidateSearch;search.setAttribute("aria-label","Search employees");
-  const searchButton=document.createElement("button");searchButton.type="button";searchButton.className="secondary-button";searchButton.textContent="Search";const applySearch=()=>{candidateSearch=search.value.trim().toLowerCase();candidatePage=0;render();};searchButton.addEventListener("click",applySearch);search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applySearch();}});
+  const searchButton=document.createElement("button");searchButton.type="button";searchButton.className="secondary-button";searchButton.textContent="Search";
+  const applySearch=()=>{candidateSearch=search.value.trim();loadCandidatePage(0).catch(e=>error(e.message||"Could not search employees."));};
+  searchButton.addEventListener("click",applySearch);search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applySearch();}});
   const branch=document.createElement("select");branch.setAttribute("aria-label","Filter by branch");const allBranches=document.createElement("option");allBranches.value="";allBranches.textContent="All branches";branch.append(allBranches);
-  Array.from(new Set(candidates.map(e=>e.branch_name).filter(Boolean))).sort().forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;branch.append(o);});branch.value=candidateBranch;branch.addEventListener("change",()=>{candidateBranch=branch.value;candidatePage=0;render();});
+  (candidatePageData.branch_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;branch.append(o);});
+  branch.value=candidateBranch;branch.addEventListener("change",()=>{candidateBranch=branch.value;loadCandidatePage(0).catch(e=>error(e.message||"Could not filter by branch."));});
   const dept=document.createElement("select");dept.setAttribute("aria-label","Filter by department");const allDepartments=document.createElement("option");allDepartments.value="";allDepartments.textContent="All departments";dept.append(allDepartments);
-  Array.from(new Set(candidates.map(e=>e.department_name).filter(Boolean))).sort().forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;dept.append(o);});dept.value=candidateDepartment;dept.addEventListener("change",()=>{candidateDepartment=dept.value;candidatePage=0;render();});
+  (candidatePageData.department_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;dept.append(o);});
+  dept.value=candidateDepartment;dept.addEventListener("change",()=>{candidateDepartment=dept.value;loadCandidatePage(0).catch(e=>error(e.message||"Could not filter by department."));});
   filters.append(search,searchButton,branch,dept);card.append(filters);
  }
- pageRows.forEach(e=>card.append(createEmployeeRow(e,draftMode==="per_employee")));
+ if(!rows.length){const noRows=document.createElement("p");noRows.className="schedule-empty";noRows.textContent="No employees match these filters.";card.append(noRows);}
+ rows.forEach(e=>card.append(createEmployeeRow(e,draftMode==="per_employee")));
  const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.alignItems="center";pager.style.justifyContent="space-between";pager.style.gap="8px";
- const prev=document.createElement("button");prev.type="button";prev.className="secondary-button";prev.textContent="Previous";prev.disabled=candidatePage===0;prev.addEventListener("click",()=>{candidatePage--;render();});
- const pageLabel=document.createElement("span");pageLabel.textContent=filtered.length?"Showing "+(candidatePage*candidatePageSize+1)+"–"+Math.min((candidatePage+1)*candidatePageSize,filtered.length)+" of "+filtered.length:"No matching employees";
- const next=document.createElement("button");next.type="button";next.className="secondary-button";next.textContent="Next";next.disabled=candidatePage>=pageCount-1;next.addEventListener("click",()=>{candidatePage++;render();});
+ const prev=document.createElement("button");prev.type="button";prev.className="secondary-button";prev.textContent="Previous";prev.disabled=candidatePage===0;prev.addEventListener("click",()=>loadCandidatePage(candidatePage-1).catch(e=>error(e.message||"Could not load previous employee page.")));
+ const pageLabel=document.createElement("span");pageLabel.textContent=totalCount?"Showing "+(candidatePage*candidatePageSize+1)+"–"+Math.min((candidatePage+1)*candidatePageSize,totalCount)+" of "+totalCount:"No matching employees";
+ const next=document.createElement("button");next.type="button";next.className="secondary-button";next.textContent="Next";next.disabled=candidatePage>=pageCount-1;next.addEventListener("click",()=>loadCandidatePage(candidatePage+1).catch(e=>error(e.message||"Could not load next employee page.")));
  pager.append(prev,pageLabel,next);card.append(pager);
  if(draftMode==="combined"){
   const foot=document.createElement("div");foot.className="schedule-group-foot";const total=document.createElement("div");total.className="schedule-total";total.id="selectionTotal";
   const create=document.createElement("button");create.id="createCombinedPayroll";create.type="button";create.textContent="Create combined payroll draft";create.disabled=selectedEmployeeIds.size===0;create.addEventListener("click",()=>createDraft(create));
   foot.append(total,create);card.append(foot);root.append(card);updateTotal();
  }else root.append(card);
+}
+async function loadCandidatePage(page){
+ const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;
+ const {data,error:e}=await supabase.rpc("get_unified_payroll_candidates_page",{
+  p_business_id:business.business_id,p_window_start:start,p_window_end:end,
+  p_page:page,p_page_size:candidatePageSize,p_search:candidateSearch||null,
+  p_branch_id:candidateBranch||null,p_department_id:candidateDepartment||null
+ });
+ if(e)throw e;
+ candidatePageData=data||{rows:[],total_count:0,eligible_count:0,branch_options:[],department_options:[]};
+ candidates=Array.isArray(candidatePageData.rows)?candidatePageData.rows:[];
+ candidatePage=page;render();updateTotal();
 }
 async function createIndividualDraft(employee,button){
  if(busy)return;const start=employee.suggested_period_start||$("payrollWindowStart").value,end=employee.suggested_period_end||$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}
@@ -79,7 +90,7 @@ async function createDraft(button){
  const ids=selectedIds();
  if(!ids.length){error("Select at least one eligible employee.");return;}
  const selected=new Set(ids);
- const excluded=candidates.filter(e=>!e.already_in_open_payroll&&!selected.has(e.employee_id)).map(e=>e.employee_id);
+ const excluded=eligibleEmployeeIds.filter(id=>!selected.has(id));
  let reason=null;
  if(excluded.length){
   reason=window.prompt("You are excluding "+excluded.length+" eligible employee(s) from this payroll. Enter one reason that applies to all of them (at least 10 characters).");
@@ -104,11 +115,31 @@ async function createDraft(button){
   location.href="payroll-detail.html?run="+encodeURIComponent(data);
  }catch(e){
   error(e.message||"Could not create the combined payroll draft.");
-  busy=false;button.disabled=!candidates.some(x=>!x.already_in_open_payroll);
+  busy=false;button.disabled=selectedEmployeeIds.size===0;
   button.textContent="Create combined payroll draft";
  }
 }
-async function loadCandidates(){const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>Loading active employees…</h2><p>Checking the payroll rules for this subscription.</p></div>';const {data,error:e}=await supabase.rpc("get_unified_payroll_candidates",{p_business_id:business.business_id,p_window_start:start,p_window_end:end});if(e)throw e;candidates=Array.isArray(data)?data:[];selectedEmployeeIds=new Set(candidates.filter(e=>!e.already_in_open_payroll).map(e=>e.employee_id));candidatePage=0;candidateSearch="";candidateBranch="";candidateDepartment="";render();updateTotal();}
+async function loadCandidates(){
+ const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;
+ if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}
+ $("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>Loading active employees…</h2><p>Checking the payroll rules for this subscription.</p></div>';
+ const [summaryResult,pageResult]=await Promise.all([
+  supabase.rpc("get_unified_payroll_candidate_summary",{p_business_id:business.business_id,p_window_start:start,p_window_end:end}),
+  supabase.rpc("get_unified_payroll_candidates_page",{p_business_id:business.business_id,p_window_start:start,p_window_end:end,p_page:0,p_page_size:candidatePageSize,p_search:null,p_branch_id:null,p_department_id:null})
+ ]);
+ if(summaryResult.error)throw summaryResult.error;
+ if(pageResult.error)throw pageResult.error;
+ const summary=summaryResult.data||{};
+ eligibleEmployeeIds=Array.isArray(summary.eligible_employee_ids)?summary.eligible_employee_ids:[];
+ eligibleCount=Number(summary.eligible_count||0);
+ selectedSalaryTotal=Number(summary.eligible_salary_total_kobo||0);
+ selectedEmployeeIds=new Set(eligibleEmployeeIds);
+ candidatePageData=pageResult.data||{rows:[],total_count:0,eligible_count:0,branch_options:[],department_options:[]};
+ candidates=Array.isArray(candidatePageData.rows)?candidatePageData.rows:[];
+ candidatePage=0;candidateSearch="";candidateBranch="";candidateDepartment="";
+ render();updateTotal();
+}
+const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>Loading active employees…</h2><p>Checking the payroll rules for this subscription.</p></div>';const {data,error:e}=await supabase.rpc("get_unified_payroll_candidates",{p_business_id:business.business_id,p_window_start:start,p_window_end:end});if(e)throw e;candidates=Array.isArray(data)?data:[];selectedEmployeeIds=new Set(candidates.filter(e=>!e.already_in_open_payroll).map(e=>e.employee_id));candidatePage=0;candidateSearch="";candidateBranch="";candidateDepartment="";render();updateTotal();}
 async function init(){
  const auth=window.YemzyAuth;if(!auth){error("Authentication is unavailable. Reload the page.");return;}const session=await auth.requireAuth();if(!session)return;
  supabase=auth.getSupabaseClient();const {data:businesses,error:e}=await supabase.rpc("get_my_businesses");if(e)throw e;if(!Array.isArray(businesses)||!businesses.length)throw new Error("No business is linked to this account. Register a business first.");
