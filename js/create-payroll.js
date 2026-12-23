@@ -57,7 +57,7 @@ function createEmployeeRow(e,individual){
  const amount=document.createElement("strong");amount.className="schedule-amount";amount.textContent=money(netFor(e));
  row.append(info,amount);
  if(individual){const create=document.createElement("button");create.type="button";create.className="schedule-individual-button";create.textContent=e.already_in_open_payroll?"Draft already exists":"Create individual draft";create.disabled=!!e.already_in_open_payroll;create.addEventListener("click",()=>createIndividualDraft(e,create));row.append(create);}
- else {const view=document.createElement("button");view.type="button";view.className="schedule-view-employee";view.dataset.employeeId=e.employee_id;view.textContent=payrollAdjustments.has(e.employee_id)?"Edit pay":"Adjust pay";view.onclick=()=>openPayEditor(e);row.append(view);}
+ else {const view=document.createElement("button");view.type="button";view.className="schedule-view-employee";view.dataset.employeeId=e.employee_id;view.textContent=e.already_in_open_payroll?"In existing draft":(payrollAdjustments.has(e.employee_id)?"Edit pay":"Adjust pay");view.disabled=!!e.already_in_open_payroll;if(!e.already_in_open_payroll)view.onclick=()=>openPayEditor(e);row.append(view);}
  return row;
 }
 function selectedIds(){return Array.from(selectedEmployeeIds);}
@@ -78,7 +78,7 @@ function render(){
  const card=document.createElement("section");card.className="schedule-group";
  const head=document.createElement("div");head.className="schedule-group-head";const title=document.createElement("div");
  title.innerHTML=draftMode==="per_employee"?"<h2>Individual employee drafts</h2><p>Each employee receives a separate payroll draft.</p>":"<h2>One combined payroll draft</h2><p>All eligible employees are selected by default. Your selection is preserved while you search and move between pages.</p>";
- const count=document.createElement("span");count.className="schedule-tag ready";count.textContent=eligibleCount+" eligible";head.append(title,count);card.append(head);
+ const count=document.createElement("span");count.className="schedule-tag ready";count.textContent=eligibleCount+" eligible"+(totalCount>eligibleCount?" · "+(totalCount-eligibleCount)+" already in open drafts":"");head.append(title,count);card.append(head);
  const hint=document.createElement("p");hint.className="schedule-period";hint.textContent=draftMode==="per_employee"?"Create a separate draft for each employee. An employee already included in an open draft cannot receive another overlapping draft.":"Search and filter by employee, branch or department. All eligible employees start selected; deselections are recorded with one shared reason.";card.append(hint);
  if(draftMode==="combined"){
   const filters=document.createElement("div");filters.className="schedule-period";filters.style.display="grid";filters.style.gridTemplateColumns="repeat(auto-fit,minmax(180px,1fr))";filters.style.gap="8px";
