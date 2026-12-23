@@ -196,7 +196,11 @@ function renderItems(pageData,r){
   if(r.status==="draft"&&can("payroll.edit_amounts")){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
    try{error("");const payload={p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
     p_base_salary_kobo:parseKobo(inputs["Base salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
-    await rpc("update_payroll_draft_item_amounts_with_version",{...payload,p_expected_version:Number(detail.run.version)});await load();
+    const oldBase=Number(item.base_salary_kobo||0),newBase=payload.p_base_salary_kobo;
+    const requiresReason=oldBase===0?newBase>0:Math.abs(newBase-oldBase)/oldBase>=0.20;
+    let reason=null;
+    if(requiresReason){reason=prompt("This changes the employee's base salary by 20% or more. Enter the reason for this payroll-only adjustment (at least 10 characters).");if(reason===null)return;reason=reason.trim();if(reason.length<10)throw new Error("A reason of at least 10 characters is required for a salary change of 20% or more.");}
+    await rpc("update_payroll_draft_item_amounts_with_version",{...payload,p_expected_version:Number(detail.run.version),p_reason:reason});await load();
    }catch(e){error(e.message||"Could not save salary changes.");}
   }));}
   const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+item.payment_status;card.append(paid);
