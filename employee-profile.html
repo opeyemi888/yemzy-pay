@@ -304,7 +304,7 @@ render();
  await Promise.all([loadSalaryHistory(),loadBankDetails()]);
 }catch(e){console.error("Employee profile load failed:",e);content.className="error";content.textContent=e.message||"We couldn't load this employee profile. Please try again.";}
 }
-const returnTo=new URLSearchParams(location.search).get("returnTo");const safeReturn=returnTo==="payroll"?"create-payroll.html":returnTo==="payroll-detail"&&new URLSearchParams(location.search).get("run")?"payroll-detail.html?run="+encodeURIComponent(new URLSearchParams(location.search).get("run")):"employees.html";document.getElementById("backButton").onclick=()=>location.href=safeReturn;
+const returnTo=new URLSearchParams(location.search).get("returnTo");const safeReturn=returnTo==="payroll"?"create-payroll.html":returnTo==="payroll-detail"&&new URLSearchParams(location.search).get("run")?"payroll-detail.html?run="+encodeURIComponent(new URLSearchParams(location.search).get("run")):"employees.html";const backButton=document.getElementById("backButton");backButton.textContent=returnTo==="payroll"||returnTo==="payroll-detail"?"← Back to Payroll":"← Back to Employees";backButton.onclick=()=>location.href=safeReturn;
 window.addEventListener("storage",e=>{if(e.key===businessKey&&e.newValue!==business?.business_id)location.href="employees.html";});
 init();
 })();
