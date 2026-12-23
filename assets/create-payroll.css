@@ -45,3 +45,124 @@ html[data-theme="dark"] .summary-note{background:#203d57;color:#d5e4f4}
 html[data-theme="dark"] .create-preview-banner{background:#392f1c;border-color:#725b2c;color:#f6d995}
 @media(max-width:900px){.create-layout{grid-template-columns:1fr}.payroll-summary-panel{position:static}}
 @media(max-width:560px){.create-panel,.payroll-summary-panel{padding:16px}.create-form-grid{grid-template-columns:1fr}.full-field{grid-column:auto}.payroll-employee-option{align-items:flex-start}.payroll-employee-salary{font-size:12px}.page-intro{align-items:flex-start;gap:12px;flex-direction:column}}
+
+
+/* Create Payroll premium responsive workspace — dedicated overrides */
+.page-content:has(.schedule-intro){width:100%;max-width:1500px;padding:34px clamp(20px,3vw,48px) 130px}
+.schedule-intro.page-intro{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 32px;margin:0 0 22px;border:1px solid var(--yp-line,var(--pay-border));border-radius:22px;background:radial-gradient(circle at 90% 5%,color-mix(in srgb,var(--yp-accent,#0f9d75) 18%,transparent),transparent 34%),linear-gradient(120deg,var(--yp-surface,#fff),var(--yp-surface-alt,#f4f8fb));box-shadow:var(--yp-shadow,0 12px 34px rgba(20,43,74,.07))}
+.schedule-intro:after{content:"";position:absolute;z-index:-1;right:-45px;bottom:-115px;width:270px;height:270px;border:1px solid color-mix(in srgb,var(--yp-accent,#0f9d75) 16%,transparent);border-radius:50%;box-shadow:0 0 0 24px color-mix(in srgb,var(--yp-accent,#0f9d75) 4%,transparent),0 0 0 50px color-mix(in srgb,var(--yp-accent,#0f9d75) 3%,transparent)}
+.schedule-intro .eyebrow{color:var(--yp-text-accent,var(--pay-emerald));font-size:10px;font-weight:850;letter-spacing:2px}
+.schedule-intro h1{margin:4px 0 8px;color:var(--yp-heading,var(--pay-navy));font-size:clamp(28px,3vw,38px);font-weight:850;letter-spacing:-1.4px}
+.schedule-intro p{max-width:620px;margin:0;color:var(--yp-muted,var(--pay-muted));font-size:13px;line-height:1.7}
+.schedule-intro>.secondary-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 17px;border:1px solid var(--yp-line,#dce5ed);border-radius:12px;background:var(--yp-surface,#fff);color:var(--yp-ink,#263445);font-size:12px;font-weight:750;box-shadow:0 4px 12px rgba(20,43,74,.05)}
+.schedule-note{display:flex;align-items:flex-start;gap:11px;padding:14px 17px;margin:0 0 18px;border:1px solid color-mix(in srgb,var(--yp-accent,#0f9d75) 23%,var(--yp-line,#e2e8f0));border-radius:14px;background:color-mix(in srgb,var(--yp-accent,#0f9d75) 7%,var(--yp-surface,#fff));color:var(--yp-ink,#315c50);font-size:12px;line-height:1.65}
+.schedule-note:before{content:"i";flex:0 0 21px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:var(--yp-accent-soft,#e8f6f0);color:var(--yp-text-accent,#087b59);font-weight:900}
+.schedule-window{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:13px;padding:18px;margin:0 0 20px;border:1px solid var(--yp-line,var(--pay-border));border-radius:17px;background:var(--yp-surface,#fff);box-shadow:var(--yp-shadow,0 6px 20px rgba(20,43,74,.04))}
+.schedule-window label{display:grid;gap:7px;min-width:0;color:var(--yp-muted,var(--pay-muted));font-size:11px;font-weight:750}
+.schedule-window input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--yp-line,#dce5ed);border-radius:11px;background:var(--yp-surface-alt,#fbfcfe);color:var(--yp-ink,#1b3550);font-size:13px;font-weight:650}
+.schedule-window button{min-height:46px;padding:0 17px;border:1px solid var(--yp-line,#d7e4e9);border-radius:11px;background:var(--yp-surface,#fff);color:var(--yp-ink,#24415d);font-size:12px;font-weight:750}
+.create-preview-banner{display:flex;gap:10px;align-items:center;padding:14px 17px;margin:0 0 18px;border:1px solid #e6c98f;border-radius:13px;background:#fff8e9;color:#805817;font-size:12px}
+.create-preview-banner[hidden]{display:none}
+.schedule-groups{display:grid;gap:16px;margin:0}
+.schedule-group{overflow:visible;padding:24px;border:1px solid var(--yp-line,var(--pay-border));border-radius:20px;background:var(--yp-surface,#fff);box-shadow:var(--yp-shadow,0 10px 28px rgba(20,43,74,.05));color:var(--yp-ink,var(--pay-text))}
+.schedule-group-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.schedule-group-head h2{margin:0;color:var(--yp-heading,var(--pay-navy));font-size:18px;font-weight:850;letter-spacing:-.45px}
+.schedule-group-head p{margin:5px 0 0;color:var(--yp-muted,var(--pay-muted));font-size:11px;line-height:1.55}
+.schedule-tag{flex:0 0 auto;padding:8px 12px;border:1px solid var(--yp-line,#d9e8e1);border-radius:30px;background:var(--yp-accent-soft,#e8f6f0);color:var(--yp-text-accent,#087b59);font-size:10px;font-weight:850;white-space:nowrap}
+.schedule-period{margin:9px 0 16px;color:var(--yp-muted,var(--pay-muted));font-size:11px;line-height:1.65}
+.schedule-group>.schedule-period[style*="display: grid"]{display:grid!important;grid-template-columns:minmax(180px,1.4fr) auto repeat(2,minmax(155px,.8fr))!important;align-items:center;gap:9px!important;margin:17px 0 10px}
+.schedule-group>.schedule-period input[type="search"]{width:100%;min-width:0;min-height:46px;padding:0 14px;border:1px solid var(--yp-line,#dce5ed);border-radius:11px;background:var(--yp-surface-alt,#fbfcfe);color:var(--yp-ink,#263445);font-size:12px}
+.schedule-group>.schedule-period>button{min-height:46px;padding:0 16px;border:1px solid var(--yp-line,#cfe6dc);border-radius:11px;background:var(--yp-accent-soft,#eaf5f0);color:var(--yp-text-accent,#087b59);font-size:11px;font-weight:800}
+.payroll-filter-trigger{min-height:46px;border-radius:11px;background:var(--yp-surface,#fff);color:var(--yp-ink,#142b4a);box-shadow:none}
+.schedule-employee{display:flex;align-items:center;gap:14px;min-height:78px;padding:13px 10px;margin:0;border-top:1px solid color-mix(in srgb,var(--yp-line,#e2e8f0) 75%,transparent);transition:background .16s}
+.schedule-employee:hover{background:color-mix(in srgb,var(--yp-accent,#0f9d75) 3%,var(--yp-surface,#fff))}
+.schedule-employee-selection{flex:0 0 26px;display:flex;align-items:center;justify-content:center}
+.schedule-employee-selection input{width:18px;height:18px;accent-color:var(--yp-accent,#0f9d75)}
+.schedule-employee-info{flex:1;min-width:0}
+.schedule-employee-open{display:inline-block;color:var(--yp-heading,var(--pay-navy));font-size:13px;font-weight:800;text-decoration:none}
+.schedule-employee-info small{display:block;margin-top:5px;color:var(--yp-muted,var(--pay-muted));font-size:10px;line-height:1.5}
+.schedule-employee-info .schedule-warning{color:#b36b21!important;font-size:10px;font-weight:700}
+.schedule-amount{min-width:115px;color:var(--yp-heading,var(--pay-navy))!important;font-size:13px;font-weight:850;text-align:right;white-space:nowrap}
+.schedule-view-employee,.schedule-individual-button{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:0 14px;border:1px solid color-mix(in srgb,var(--yp-accent,#0f9d75) 24%,var(--yp-line,#dce5ed));border-radius:11px;background:var(--yp-accent-soft,#eff8f5);color:var(--yp-text-accent,#087b59);font-family:inherit;font-size:11px;font-weight:850;white-space:nowrap;cursor:pointer}
+.schedule-view-employee:before{content:"✎";margin-right:7px}
+.schedule-view-employee:disabled{opacity:.55;cursor:not-allowed}
+.schedule-view-employee:disabled:before{content:"✓"}
+.schedule-individual-button{border:0;background:linear-gradient(110deg,var(--yp-button-accent-strong,var(--yp-accent-strong,#0c7f5e)),var(--yp-button-accent,var(--yp-accent,#0f9d75)));color:var(--yp-button-text,#fff)}
+.schedule-group>.schedule-period[style*="justify-content: space-between"]{display:flex!important;align-items:center!important;gap:10px;padding:14px 0 3px;margin:14px 0 0;border-top:1px solid var(--yp-line,#edf1f5);color:var(--yp-muted,var(--pay-muted))}
+.schedule-group>.schedule-period[style*="justify-content: space-between"] button{min-height:38px;padding:0 14px;border:1px solid var(--yp-line,#dce5ed);border-radius:10px;background:var(--yp-surface,#fff);color:var(--yp-ink,#31506b);font-size:11px;font-weight:750}
+.schedule-group-foot{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px -24px -24px;padding:19px 24px;border-top:1px solid var(--yp-line,#e8eef2);border-radius:0 0 20px 20px;background:linear-gradient(100deg,var(--yp-surface-alt,#f8fbfa),color-mix(in srgb,var(--yp-accent,#0f9d75) 5%,var(--yp-surface,#fff)))}
+.schedule-total{color:var(--yp-muted,var(--pay-muted));font-size:11px;font-weight:700}
+.schedule-total strong{display:block;margin-top:5px;color:var(--yp-heading,var(--pay-navy));font-size:21px;font-weight:850;letter-spacing:-.5px}
+.schedule-total small{display:block;margin-top:4px;color:#b16b24;font-size:10px}
+.schedule-group-foot button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 23px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--yp-button-accent-strong,var(--yp-accent-strong,#0c7f5e)),var(--yp-button-accent,var(--yp-accent,#0f9d75)));box-shadow:0 8px 20px color-mix(in srgb,var(--yp-accent,#0f9d75) 22%,transparent);color:var(--yp-button-text,#fff);font-size:12px;font-weight:850}
+.schedule-group-foot button:after{content:"→";font-size:17px}
+.schedule-group-foot button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.schedule-empty{padding:38px 22px;text-align:center;border:1px dashed var(--yp-line,#d6e2e9);border-radius:15px;background:var(--yp-surface-alt,#fbfdfd)}
+.schedule-empty h2{margin:0 0 7px;color:var(--yp-heading,var(--pay-navy));font-size:16px}
+.schedule-empty p{max-width:430px;margin:0 auto;color:var(--yp-muted,var(--pay-muted));font-size:12px;line-height:1.6}
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+ .page-content:has(.schedule-intro){padding:17px 13px 150px}
+ .schedule-intro.page-intro{display:flex;flex-direction:column;align-items:stretch;gap:15px;padding:22px 19px;border-radius:18px}
+ .schedule-intro h1{font-size:28px}
+ .schedule-intro p{font-size:12px;line-height:1.65}
+ .schedule-intro>.secondary-button{width:100%}
+ .schedule-note{font-size:11px;padding:12px 13px}
+ .schedule-window{grid-template-columns:1fr 1fr;gap:10px;padding:13px;border-radius:15px}
+ .schedule-window label{font-size:10px}
+ .schedule-window input{min-height:43px;font-size:12px}
+ .schedule-window button{grid-column:1/-1;width:100%}
+ .schedule-group{padding:17px 14px;border-radius:17px}
+ .schedule-group-head{align-items:flex-start}
+ .schedule-group-head h2{font-size:16px}
+ .schedule-tag{max-width:48%;white-space:normal;text-align:center;line-height:1.35;padding:7px 9px}
+ .schedule-group>.schedule-period[style*="display: grid"]{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ .schedule-group>.schedule-period input[type="search"]{grid-column:1/-1}
+ .schedule-group>.schedule-period>button{min-height:43px;padding:0 9px}
+ .payroll-filter-trigger{min-height:43px;padding:7px 9px}
+ .payroll-filter-label{font-size:9px}.payroll-filter-value{font-size:11px}
+ .schedule-employee{gap:9px;min-height:76px;padding:12px 1px}
+ .schedule-employee-selection{flex-basis:22px}
+ .schedule-employee-open{font-size:12px}
+ .schedule-employee-info small{font-size:9px}
+ .schedule-amount{min-width:0;font-size:11px}
+ .schedule-view-employee,.schedule-individual-button{min-height:36px;padding:0 9px;font-size:10px}
+ .schedule-group>.schedule-period[style*="justify-content: space-between"]{flex-wrap:wrap}
+ .schedule-group-foot{position:sticky;bottom:calc(67px + env(safe-area-inset-bottom));z-index:12;display:flex;flex-direction:column;align-items:stretch;gap:11px;margin:16px -14px -17px;padding:14px 14px 15px;border-radius:0 0 17px 17px;background:color-mix(in srgb,var(--yp-surface,#fff) 95%,transparent);backdrop-filter:blur(16px);box-shadow:0 -8px 22px rgba(20,43,74,.07)}
+ .schedule-total strong{font-size:19px}
+ .schedule-group-foot button{width:100%;min-height:49px}
+ .mobile-bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:35;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px;border:1px solid var(--yp-line,var(--pay-border));border-radius:18px;background:color-mix(in srgb,var(--yp-surface,#fff) 94%,transparent);box-shadow:0 10px 32px rgba(10,30,52,.16);backdrop-filter:blur(18px)}
+ .mobile-bottom-nav a{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;color:var(--yp-muted,#64748b);font-size:10px;font-weight:700;text-decoration:none}
+ .mobile-bottom-nav a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mobile-bottom-nav a.active{background:var(--yp-accent-soft,#e6f7f0);color:var(--yp-text-accent,var(--pay-emerald))}
+}
+@media(max-width:390px){
+ .page-content:has(.schedule-intro){padding-left:10px;padding-right:10px}
+ .schedule-intro.page-intro{padding:19px 15px}
+ .schedule-window{grid-template-columns:1fr}
+ .schedule-window button{grid-column:auto}
+ .schedule-group>.schedule-period[style*="display: grid"]{grid-template-columns:1fr!important}
+ .schedule-group>.schedule-period input[type="search"]{grid-column:auto}
+ .schedule-employee{flex-wrap:wrap;gap:8px}
+ .schedule-employee-info{min-width:calc(100% - 34px)}
+ .schedule-amount{margin-left:30px;text-align:left}
+ .schedule-view-employee,.schedule-individual-button{margin-left:auto}
+}
+html[data-plan="professional"] .schedule-intro{background:radial-gradient(circle at 90% 5%,rgba(40,169,232,.17),transparent 34%),linear-gradient(120deg,#fff,#f0f7fc)}
+html[data-plan="professional"] .schedule-tag.ready,html[data-plan="professional"] .mobile-bottom-nav a.active{background:#dff2fc;color:#075b8a}
+html[data-plan="professional"] .schedule-view-employee{background:#e8f5fc;color:#075b8a;border-color:#c5e5f5}
+html[data-plan="professional"] .schedule-group-foot button,html[data-plan="professional"] .schedule-individual-button{background:linear-gradient(110deg,#075b8a,#0a75a8);box-shadow:0 8px 20px rgba(10,117,168,.2)}
+html[data-plan="business"] .schedule-intro{background:radial-gradient(circle at 90% 5%,rgba(185,148,78,.16),transparent 34%),linear-gradient(120deg,#fff,#faf7ef)}
+html[data-plan="business"] .schedule-tag.ready,html[data-plan="business"] .mobile-bottom-nav a.active{background:#f3ebd9;color:#77591f}
+html[data-plan="business"] .schedule-view-employee{background:#f8f3e8;color:#77591f;border-color:#e8dcc1}
+html[data-plan="business"] .schedule-group-foot button,html[data-plan="business"] .schedule-individual-button{background:linear-gradient(110deg,#a7833f,#c5a45f);color:#101b2b;box-shadow:0 8px 20px rgba(145,111,50,.18)}
+html[data-theme="dark"] .schedule-intro{background:radial-gradient(circle at 90% 5%,color-mix(in srgb,var(--yp-accent,#0f9d75) 18%,transparent),transparent 34%),linear-gradient(120deg,var(--yp-surface,#0c1e33),var(--yp-surface-alt,#102945))}
+html[data-theme="dark"] .schedule-window,html[data-theme="dark"] .schedule-group{background:var(--yp-surface,#0c1e33);border-color:var(--yp-line,#244563)}
+html[data-theme="dark"] .schedule-window input,html[data-theme="dark"] .schedule-group>.schedule-period input[type="search"]{background:var(--yp-surface-alt,#102945);border-color:var(--yp-line,#244563);color:var(--yp-ink,#dceafa)}
+html[data-theme="dark"] .schedule-employee{border-color:var(--yp-line,#244563)}
+html[data-theme="dark"] .schedule-employee-open,html[data-theme="dark"] .schedule-amount{color:var(--yp-heading,#f0f7ff)!important}
+html[data-theme="dark"] .schedule-group-foot{background:linear-gradient(100deg,var(--yp-surface-alt,#102945),var(--yp-surface,#0c1e33));border-color:var(--yp-line,#244563)}
+html[data-theme="dark"] .schedule-group>.schedule-period[style*="justify-content: space-between"] button,html[data-theme="dark"] .schedule-intro>.secondary-button,html[data-theme="dark"] .schedule-window button{background:var(--yp-surface-alt,#102945);border-color:var(--yp-line,#244563);color:var(--yp-ink,#dceafa)}
+html[data-theme="dark"] .schedule-empty{background:var(--yp-surface-alt,#102945);border-color:var(--yp-line,#244563)}
+html[data-theme="dark"] .mobile-bottom-nav{background:color-mix(in srgb,var(--yp-surface,#0c1e33) 94%,transparent);border-color:var(--yp-line,#244563)}
+html[data-theme="dark"] .mobile-bottom-nav a{color:var(--yp-muted,#9bb5ce)}
