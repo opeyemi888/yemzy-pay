@@ -49,12 +49,12 @@ function render(){
  if(draftMode==="combined"){
   const filters=document.createElement("div");filters.className="schedule-period";filters.style.display="grid";filters.style.gridTemplateColumns="repeat(auto-fit,minmax(180px,1fr))";filters.style.gap="8px";
   const search=document.createElement("input");search.type="search";search.placeholder="Search name, email or phone";search.value=candidateSearch;search.setAttribute("aria-label","Search employees");
-  search.addEventListener("input",()=>{candidateSearch=search.value.trim().toLowerCase();candidatePage=0;render();});
+  const searchButton=document.createElement("button");searchButton.type="button";searchButton.className="secondary-button";searchButton.textContent="Search";const applySearch=()=>{candidateSearch=search.value.trim().toLowerCase();candidatePage=0;render();};searchButton.addEventListener("click",applySearch);search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applySearch();}});
   const branch=document.createElement("select");branch.setAttribute("aria-label","Filter by branch");const allBranches=document.createElement("option");allBranches.value="";allBranches.textContent="All branches";branch.append(allBranches);
   Array.from(new Set(candidates.map(e=>e.branch_name).filter(Boolean))).sort().forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;branch.append(o);});branch.value=candidateBranch;branch.addEventListener("change",()=>{candidateBranch=branch.value;candidatePage=0;render();});
   const dept=document.createElement("select");dept.setAttribute("aria-label","Filter by department");const allDepartments=document.createElement("option");allDepartments.value="";allDepartments.textContent="All departments";dept.append(allDepartments);
   Array.from(new Set(candidates.map(e=>e.department_name).filter(Boolean))).sort().forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;dept.append(o);});dept.value=candidateDepartment;dept.addEventListener("change",()=>{candidateDepartment=dept.value;candidatePage=0;render();});
-  filters.append(search,branch,dept);card.append(filters);
+  filters.append(search,searchButton,branch,dept);card.append(filters);
  }
  pageRows.forEach(e=>card.append(createEmployeeRow(e,draftMode==="per_employee")));
  const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.alignItems="center";pager.style.justifyContent="space-between";pager.style.gap="8px";
