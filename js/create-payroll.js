@@ -7,18 +7,43 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMo
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"Not configured";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function createModernFilter(label,options,current,onChange){
+ const wrap=document.createElement("div");wrap.className="payroll-filter";
+ const trigger=document.createElement("button");trigger.type="button";trigger.className="payroll-filter-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+ const value=options.find(x=>String(x.value)===String(current))||options[0];
+ trigger.innerHTML='<span class="payroll-filter-label">'+esc(label)+'</span><strong class="payroll-filter-value">'+esc(value?.label||"All")+'</strong><span class="payroll-filter-chevron" aria-hidden="true">⌄</span>';
+ const menu=document.createElement("div");menu.className="payroll-filter-menu";menu.hidden=true;menu.setAttribute("role","listbox");menu.setAttribute("aria-label",label);
+ options.forEach(option=>{
+  const item=document.createElement("button");item.type="button";item.className="payroll-filter-option"+(String(option.value)===String(current)?" active":"");item.setAttribute("role","option");item.setAttribute("aria-selected",String(String(option.value)===String(current)));item.textContent=option.label;
+  item.addEventListener("click",()=>{menu.hidden=true;trigger.setAttribute("aria-expanded","false");onChange(option.value);});
+  menu.append(item);
+ });
+ trigger.addEventListener("click",()=>{const open=menu.hidden;document.querySelectorAll(".payroll-filter-menu").forEach(x=>{x.hidden=true;x.parentElement?.querySelector(".payroll-filter-trigger")?.setAttribute("aria-expanded","false");});menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));});
+ wrap.append(trigger,menu);return wrap;
+}
 function error(m){$("scheduleError").textContent=m||"";}
 function empty(title,description){$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div>';}
 function scheduleText(e){if(e.pay_frequency==="custom")return "every "+String(e.custom_interval_value||1)+" "+String(e.custom_interval_unit||"interval");return String(e.pay_frequency||"pay").replaceAll("_"," ")+" schedule";}
 function renderPlanNote(){const note=$("payrollPlanNote");if(!note)return;if(draftMode==="per_employee")note.textContent="Free creates a separate editable payroll draft for each employee. Create each employee's draft individually; no combined payroll draft is created.";else note.textContent="One combined editable payroll draft is prepared for all eligible active employees by default. You may deselect employees and provide one reason for the exclusions. Saved pay schedules and pay periods are preserved where configured. No money moves automatically.";}
 function createEmployeeRow(e,individual){
- const row=document.createElement(individual?"div":"label");row.className="schedule-employee"+(individual?" schedule-individual-row":" schedule-select-row");
- let check=null;if(!individual){check=document.createElement("input");check.type="checkbox";check.checked=selectedEmployeeIds.has(e.employee_id);check.disabled=!!e.already_in_open_payroll;check.dataset.employeeId=e.employee_id;check.addEventListener("change",()=>{const salary=Number(e.salary_kobo||0);if(check.checked){if(!selectedEmployeeIds.has(e.employee_id)){selectedEmployeeIds.add(e.employee_id);selectedSalaryTotal+=salary;}}else if(selectedEmployeeIds.delete(e.employee_id)){selectedSalaryTotal=Math.max(0,selectedSalaryTotal-salary);}updateTotal();});}
- const info=document.createElement("span");info.className="schedule-employee-info";const period=dateLabel(e.suggested_period_start)+" – "+dateLabel(e.suggested_period_end);
- info.innerHTML="<strong>"+esc(e.full_name)+"</strong><small>"+esc(e.schedule_configured?scheduleText(e):"Pay schedule not configured")+" · "+esc(period)+" · "+(e.suggested_payday_date?"Payday "+esc(dateLabel(e.suggested_payday_date)):"Payday not set")+"</small>"+(e.already_in_open_payroll?'<small class="schedule-warning">Already included in an open payroll — finish or cancel that draft first.</small>':"");
+ const row=document.createElement("article");row.className="schedule-employee"+(individual?" schedule-individual-row":" schedule-select-row");
+ let check=null;
+ if(!individual){
+  const selection=document.createElement("div");selection.className="schedule-employee-selection";
+  check=document.createElement("input");check.type="checkbox";check.checked=selectedEmployeeIds.has(e.employee_id);check.disabled=!!e.already_in_open_payroll;check.dataset.employeeId=e.employee_id;check.setAttribute("aria-label","Select "+e.full_name+" for this payroll");
+  check.addEventListener("change",()=>{const salary=Number(e.salary_kobo||0);if(check.checked){if(!selectedEmployeeIds.has(e.employee_id)){selectedEmployeeIds.add(e.employee_id);selectedSalaryTotal+=salary;}}else if(selectedEmployeeIds.delete(e.employee_id)){selectedSalaryTotal=Math.max(0,selectedSalaryTotal-salary);}updateTotal();});
+  selection.append(check);row.append(selection);
+ }
+ const info=document.createElement("div");info.className="schedule-employee-info";const period=dateLabel(e.suggested_period_start)+" – "+dateLabel(e.suggested_period_end);
+ const open=document.createElement("a");open.className="schedule-employee-open";open.href="employee-profile.html?id="+encodeURIComponent(e.employee_id);open.textContent=e.full_name;
+ const meta=document.createElement("small");meta.textContent=(e.schedule_configured?scheduleText(e):"Pay schedule not configured")+" · "+period+" · "+(e.suggested_payday_date?"Payday "+dateLabel(e.suggested_payday_date):"Payday not set");
+ info.append(open,meta);
+ if(e.already_in_open_payroll){const warning=document.createElement("small");warning.className="schedule-warning";warning.textContent="Already included in an open payroll — finish or cancel that draft first.";info.append(warning);}
  const amount=document.createElement("strong");amount.className="schedule-amount";amount.textContent=money(e.salary_kobo);
- if(individual){const button=document.createElement("button");button.type="button";button.className="schedule-individual-button";button.textContent=e.already_in_open_payroll?"Draft already exists":"Create individual draft";button.disabled=!!e.already_in_open_payroll;button.addEventListener("click",()=>createIndividualDraft(e,button));row.append(info,amount,button);}
- else{if(check)row.append(check);row.append(info,amount);}return row;
+ row.append(info,amount);
+ if(individual){const create=document.createElement("button");create.type="button";create.className="schedule-individual-button";create.textContent=e.already_in_open_payroll?"Draft already exists":"Create individual draft";create.disabled=!!e.already_in_open_payroll;create.addEventListener("click",()=>createIndividualDraft(e,create));row.append(create);}
+ else {const view=document.createElement("a");view.className="schedule-view-employee";view.href=open.href;view.textContent="View details";row.append(view);}
+ return row;
 }
 function selectedIds(){return Array.from(selectedEmployeeIds);}
 function updateTotal(){
@@ -46,12 +71,8 @@ function render(){
   const searchButton=document.createElement("button");searchButton.type="button";searchButton.className="secondary-button";searchButton.textContent="Search";
   const applySearch=()=>{candidateSearch=search.value.trim();loadCandidatePage(0).catch(e=>error(e.message||"Could not search employees."));};
   searchButton.addEventListener("click",applySearch);search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applySearch();}});
-  const branch=document.createElement("select");branch.setAttribute("aria-label","Filter by branch");const allBranches=document.createElement("option");allBranches.value="";allBranches.textContent="All branches";branch.append(allBranches);
-  (candidatePageData.branch_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;branch.append(o);});
-  branch.value=candidateBranch;branch.addEventListener("change",()=>{candidateBranch=branch.value;loadCandidatePage(0).catch(e=>error(e.message||"Could not filter by branch."));});
-  const dept=document.createElement("select");dept.setAttribute("aria-label","Filter by department");const allDepartments=document.createElement("option");allDepartments.value="";allDepartments.textContent="All departments";dept.append(allDepartments);
-  (candidatePageData.department_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;dept.append(o);});
-  dept.value=candidateDepartment;dept.addEventListener("change",()=>{candidateDepartment=dept.value;loadCandidatePage(0).catch(e=>error(e.message||"Could not filter by department."));});
+  const branch=createModernFilter("Branch",[{value:"",label:"All branches"},...(candidatePageData.branch_options||[]).map(x=>({value:x.id,label:x.name}))],candidateBranch,value=>{candidateBranch=value;loadCandidatePage(0).catch(e=>error(e.message||"Could not filter by branch."));});
+  const dept=createModernFilter("Department",[{value:"",label:"All departments"},...(candidatePageData.department_options||[]).map(x=>({value:x.id,label:x.name}))],candidateDepartment,value=>{candidateDepartment=value;loadCandidatePage(0).catch(e=>error(e.message||"Could not filter by department."));});
   filters.append(search,searchButton,branch,dept);card.append(filters);
  }
  if(!rows.length){const noRows=document.createElement("p");noRows.className="schedule-empty";noRows.textContent="No employees match these filters.";card.append(noRows);}
