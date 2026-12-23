@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
-let supabase=null,business=null,candidates=[],candidatePageData=null,eligibleEmployeeIds=[],eligibleCount=0,selectedSalaryTotal=0,busy=false,planCode="",draftMode="combined",selectedEmployeeIds=new Set(),candidatePage=0,candidatePageSize=100,candidateSearch="",candidateBranch="",candidateDepartment="",payrollAdjustments=new Map();
+let supabase=null,business=null,candidates=[],candidatePageData=null,eligibleEmployeeIds=[],eligibleCount=0,selectedSalaryTotal=0,busy=false,planCode="",draftMode="combined",selectedEmployeeIds=new Set(),candidatePage=0,candidatePageSize=100,candidateSearch="",candidateBranch="",candidateDepartment="",payrollAdjustments=new Map(),adjustmentWindowKey="";
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -38,7 +38,7 @@ function openPayEditor(e){
  b.value=(v.base_salary_kobo/100).toFixed(2);a.value=(v.allowances_kobo/100).toFixed(2);d.value=(v.deductions_kobo/100).toFixed(2);err.textContent="";
  const preview=()=>{try{const x=toKobo(b.value),y=toKobo(a.value),z=toKobo(d.value);g.textContent=money(x+y);n.textContent=money(x+y-z);}catch(_){g.textContent=n.textContent="—";}};
  [b,a,d].forEach(x=>x.oninput=preview);preview();
- m.querySelector(".adjSave").onclick=()=>{try{const next={base_salary_kobo:toKobo(b.value),allowances_kobo:toKobo(a.value),deductions_kobo:toKobo(d.value),reason:null};if(next.deductions_kobo>next.base_salary_kobo+next.allowances_kobo)throw new Error("Deductions cannot exceed gross pay.");const old=Number(e.salary_kobo||0),pct=old===0?(next.base_salary_kobo?100:0):Math.abs(next.base_salary_kobo-old)/old*100;if(pct>=20){const reason=prompt("A 20% or greater basic-salary change needs a reason (at least 10 characters).");if(reason===null)return;if(reason.trim().length<10)throw new Error("Enter a reason of at least 10 characters.");next.reason=reason.trim();}const before=netFor(e);payrollAdjustments.set(e.employee_id,next);const after=netFor(e);if(selectedEmployeeIds.has(e.employee_id))selectedSalaryTotal+=after-before;const row=Array.from(document.querySelectorAll(".schedule-employee")).find(x=>x.querySelector(".schedule-view-employee")?.dataset.employeeId===e.employee_id);if(row){row.querySelector(".schedule-amount").textContent=money(after);row.querySelector(".schedule-view-employee").textContent="Edit pay";}updateTotal();m.hidden=true;}catch(ex){err.textContent=ex.message||"Could not save the adjustment.";}};m.hidden=false;
+ m.querySelector(".adjSave").onclick=()=>{try{const next={base_salary_kobo:toKobo(b.value),allowances_kobo:toKobo(a.value),deductions_kobo:toKobo(d.value),reason:null,original_salary_kobo:Number(e.salary_kobo||0)};if(next.deductions_kobo>next.base_salary_kobo+next.allowances_kobo)throw new Error("Deductions cannot exceed gross pay.");const old=Number(e.salary_kobo||0),pct=old===0?(next.base_salary_kobo?100:0):Math.abs(next.base_salary_kobo-old)/old*100;if(pct>=20){const reason=prompt("A 20% or greater basic-salary change needs a reason (at least 10 characters).");if(reason===null)return;if(reason.trim().length<10)throw new Error("Enter a reason of at least 10 characters.");next.reason=reason.trim();}const before=netFor(e);payrollAdjustments.set(e.employee_id,next);const after=netFor(e);if(selectedEmployeeIds.has(e.employee_id))selectedSalaryTotal+=after-before;const row=Array.from(document.querySelectorAll(".schedule-employee")).find(x=>x.querySelector(".schedule-view-employee")?.dataset.employeeId===e.employee_id);if(row){row.querySelector(".schedule-amount").textContent=money(after);row.querySelector(".schedule-view-employee").textContent="Edit pay";}updateTotal();m.hidden=true;}catch(ex){err.textContent=ex.message||"Could not save the adjustment.";}};m.hidden=false;
 }
 function createEmployeeRow(e,individual){
  const row=document.createElement("article");row.className="schedule-employee"+(individual?" schedule-individual-row":" schedule-select-row");
@@ -170,6 +170,8 @@ async function loadCandidates(){
  eligibleEmployeeIds=Array.isArray(summary.eligible_employee_ids)?summary.eligible_employee_ids:[];
  eligibleCount=Number(summary.eligible_count||0);
  selectedSalaryTotal=Number(summary.eligible_salary_total_kobo||0);
+ const windowKey=start+"|"+end;if(adjustmentWindowKey&&adjustmentWindowKey!==windowKey)payrollAdjustments.clear();adjustmentWindowKey=windowKey;
+ selectedSalaryTotal+=eligibleEmployeeIds.reduce((sum,id)=>{const v=payrollAdjustments.get(id);return sum+(v?(v.base_salary_kobo+v.allowances_kobo-v.deductions_kobo-Number(v.original_salary_kobo||0)):0);},0);
  selectedEmployeeIds=new Set(eligibleEmployeeIds);
  candidatePageData=pageResult.data||{rows:[],total_count:0,eligible_count:0,branch_options:[],department_options:[]};
  candidates=Array.isArray(candidatePageData.rows)?candidatePageData.rows:[];
