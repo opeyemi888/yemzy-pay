@@ -76,8 +76,16 @@ function renderEmployeePicker(scheduled,items,r){
  save.onclick=async()=>{
   const ids=Array.from(selected);
   if(!ids.length){error("A payroll draft must contain at least one employee.");return;}
+  const excluded=items.filter(item=>!selected.has(item.employee_id));
+  let exclusionReason=null;
+  if(excluded.length){
+   exclusionReason=prompt("You are excluding "+excluded.length+" employee(s) from this payroll. Give one reason for this batch (at least 10 characters). The reason will be recorded against each excluded employee.");
+   if(exclusionReason===null)return;
+   exclusionReason=exclusionReason.trim();
+   if(exclusionReason.length<10){error("Please provide a clear exclusion reason of at least 10 characters.");return;}
+  }
   save.disabled=true;save.textContent="Saving selection…";
-  try{error("");await rpc("update_payroll_draft_employees_with_version",{p_business_id:business.business_id,p_payroll_run_id:runId,p_employee_ids:ids,p_expected_version:Number(detail.run.version)});save.textContent="Save employee selection";await load();}
+  try{error("");await rpc("update_payroll_draft_employees_with_version",{p_business_id:business.business_id,p_payroll_run_id:runId,p_employee_ids:ids,p_expected_version:Number(detail.run.version),p_exclusion_reason:exclusionReason});save.textContent="Save employee selection";await load();}
   catch(e){error(e.message||"Could not update the employee selection.");save.disabled=false;save.textContent="Save employee selection";}
  };
 }
