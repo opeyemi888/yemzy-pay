@@ -44,19 +44,21 @@ These are **missing historical source files**, not unapplied migrations. Their o
 
 The Supabase migration application tool records the actual application timestamp in `schema_migrations.version` and preserves the supplied migration name separately. The repository filenames have been reconciled to the actual ledger version prefixes so a future Supabase CLI run will not treat these applied migrations as new work.
 
-## Current Development subscription state
+## Current Development subscription state (supersedes earlier snapshot; 2026-12-23)
 
 - Four active plans: Free, Starter, Professional, Business/Enterprise.
-- Active feature catalogue: 35 entries.
-- Active plan entitlement rows: 140.
-- Plan enforcement: **enabled for all four plans**, with founder approval recorded in the Development audit log on 2026-12-17.
-- Employee limits: Free 10, Starter 30, Professional 200, Business/Enterprise no configured cap. Archived and inactive records count toward the cap.
-- Additional team seats: Free 0, Starter 2, Professional 7, Business/Enterprise unlimited.
-- Payroll-run employee limits: 10, 30, 200, unlimited respectively.
-- Payroll history: 1, 6, 24, 24 months respectively.
-- Payroll draft modes: Free per-employee; all paid plans combined. Draft preparation/editing is allowed before business verification. Approval, review, release and payment recording remain verification-gated. Free/Starter use direct owner confirmation after verification; Professional/Business use approval workflows.
+- Plan enforcement: **enabled for all four plans**.
+- Employee capacity is every employee with `archived_at IS NULL`: Active and Inactive records both count; archived records are excluded. Archive status is represented by `archived_at`, not a separate `status='archived'` value.
+- Employee limits: Free 10, Starter 30, Professional 500, Business/Enterprise 5,000.
+- Additional team seats (owner excluded): Free 0, Starter 2, Professional 7, Business/Enterprise 25. Pending invitations reserve seats. Free remains owner-only.
+- Payroll-run employee limits: Free 10, Starter 30, Professional 500, Business/Enterprise 5,000.
+- Payroll history: Free 1 calendar month, Starter 6, Professional 24, Business/Enterprise full available history. The window includes the current calendar month; boundary timestamps use Africa/Lagos midnight while stored values remain timestamptz.
+- Payroll draft modes: Free per-employee; all paid plans combined. Combined drafts start with all eligible active employees selected. Owners may deselect employees with one batch reason; each excluded employee receives an individual audit record. Downgrades revalidate existing drafts and reset approval where the current plan no longer permits the run.
+- Payroll item detail and payroll schedule/candidate selection are server-paginated at up to 100 rows per request, with search and branch/department filters. The legacy payroll-detail RPC is capped to its first page.
+- Salary totals and salary details require `salary.view`; `payroll.view` alone does not grant salary access.
+- Monthly subscription grace: 5 days; yearly: 14 days. Payroll execution is blocked from expiry throughout grace. Expiry reminders are scheduled 7, 3 and 1 Lagos calendar days before expiry and use an idempotent business/subscription-period/reminder key.
 - No YEMZY-imposed payroll monetary value ceiling on any plan.
-- Webhook delivery worker: active, scheduled every minute through `pg_cron`.
+- Webhook delivery worker and subscription-expiry reminder worker are active through `pg_cron`.
 
 ## Historical source gaps
 
@@ -79,10 +81,12 @@ Production project `uvyqlzttkakqjxhilwfi`, branch `main`, Production subscriptio
 
 ## 2026-12-23 Stage 1A forward-migration status
 
-Seventeen Stage 1A migrations were applied to Development and all seventeen matching SQL files are now tracked in the Development branch. The current inventory is **215 applied migration records and 200 tracked SQL migration files**. Older source-name/timestamp mismatches and the historical missing-source entries remain; this is not a one-to-one reconciled ledger.
+Twenty-nine Stage 1A migrations were applied to Development and all 29 matching SQL source files are tracked in the Development branch. Current inventory: **227 applied migration records and 212 tracked SQL migration files**. The 29 new Stage 1A migration versions match their tracked filenames exactly.
 
-No old migration was edited, no migration history was manually rewritten, and no data rows were deleted as part of this Stage 1A work. The new changes were applied forward-only to the existing Development project.
+The earlier 17 timestamp-only filename mismatches were reconciled by renaming their source files to the exact applied ledger versions; their SQL contents were preserved. The remaining historical reconciliation gap is **22 applied ledger versions without a matching tracked source filename and 7 tracked SQL files without a matching applied ledger version**. Do not invent those historical migration bodies or reset/replay the database.
 
-A verified backup restore was **not** performed. The available connected Supabase actions did not provide a backup-restore workflow, so this remains a required recovery gate before any reset, replay, or Production promotion. Do not reset or replay Development to try to repair the historical ledger.
+No old migration body was edited, no migration history was manually rewritten, and no persistent customer/business rows were deleted as part of this Stage 1A work. All new schema changes were applied forward-only to the existing Development project.
 
-The 17 new migration files are listed in supabase/MIGRATION_HISTORY.md. Production and main remain untouched.
+A verified backup restore was **not** performed. The available connected Supabase actions did not provide a backup-restore workflow, so this remains a required recovery gate before any reset, replay, or Production promotion. Do not reset or replay Development to try to repair the remaining historical ledger gap.
+
+All 29 new migration files are listed in supabase/MIGRATION_HISTORY.md. No code or migration was committed to the Production/main branch.
