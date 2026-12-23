@@ -61,9 +61,8 @@ function renderEmployeePicker(data,r){
  panel.hidden=r.status!=="draft"||r.pay_frequency==="mixed"||!can("payroll.prepare");
  list.replaceChildren();
  if(panel.hidden)return;
- if(!data||!Array.isArray(data.rows)||!data.rows.length){
-  const p=document.createElement("p");p.className="employee-picker-empty";
-  p.textContent=data&&Number(data.total_count)===0?"No other employees are scheduled for this payroll period.":"No scheduled employees could be loaded.";
+ if(!data||!Array.isArray(data.rows)){
+  const p=document.createElement("p");p.className="employee-picker-empty";p.textContent="Scheduled employees could not be loaded.";
   list.append(p);save.hidden=true;return;
  }
  save.hidden=false;
@@ -83,6 +82,11 @@ function renderEmployeePicker(data,r){
  const count=document.createElement("p");count.className="employee-picker-count";
  const updateCount=()=>{count.textContent=selectedEmployeeIds.size+" selected · "+Number(data.total_count||0)+" eligible in this payroll period";save.disabled=selectedEmployeeIds.size===0;};
  updateCount();list.append(count);
+ if(!data.rows.length){
+  const empty=document.createElement("p");empty.className="employee-picker-empty";
+  empty.textContent=Number(data.total_count)===0?"No employees match these filters or are scheduled for this payroll period.":"No scheduled employees found on this page.";
+  list.append(empty);
+ }
  data.rows.forEach(e=>{
   const row=document.createElement("label");row.className="employee-picker-row";
   const check=document.createElement("input");check.type="checkbox";check.value=e.employee_id;check.checked=selectedEmployeeIds.has(e.employee_id);
