@@ -489,3 +489,5 @@ html[data-theme="dark"] .payroll-trend-track{background:#30445b}
 .payroll-adjustment-actions .adjSave{border:0;background:#0f9d75;color:white}
 @media(min-width:560px){.payroll-adjustment-fields{grid-template-columns:1fr 1fr}.payroll-adjustment-fields label:first-child{grid-column:1/-1}}
 @media(max-width:480px){.payroll-adjustment-dialog{padding:22px 17px;border-radius:17px}.payroll-adjustment-actions{display:grid;grid-template-columns:1fr}.payroll-adjustment-actions button{width:100%}}
+
+.schedule-view-employee{font-family:inherit;font-size:12px;font-weight:600}
