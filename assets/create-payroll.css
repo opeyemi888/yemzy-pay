@@ -233,3 +233,29 @@ html[data-theme="dark"] .mobile-bottom-nav a{color:var(--yp-muted,#9bb5ce)}
   z-index:1002!important;
  }
 }
+
+
+/* Opaque fixed payroll dock: scrolling content must never show through it */
+@media(max-width:900px){
+ .schedule-group-foot{
+  background:#ffffff!important;
+  opacity:1!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  isolation:isolate!important;
+  box-shadow:0 10px 30px rgba(10,30,52,.2)!important;
+ }
+ html[data-theme="dark"] .schedule-group-foot{
+  background:#10243a!important;
+ }
+ .mobile-bottom-nav{
+  background:#ffffff!important;
+  opacity:1!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  isolation:isolate!important;
+ }
+ html[data-theme="dark"] .mobile-bottom-nav{
+  background:#10243a!important;
+ }
+}
