@@ -248,7 +248,23 @@ async function submit(){if(busy)return;try{error("");busy=true;const result=awai
 async function review(decision){let reason=null;if(decision==="reject"){reason=prompt("Why are you rejecting this payroll? Please provide at least 10 characters.");if(reason===null)return;}if(!confirm(decision==="approve"?"Approve this payroll?":"Reject this payroll?"))return;try{error("");const result=await rpc("review_payroll",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not review payroll.");}}
 async function release(){if(!confirm("Release this approved payroll for manual payment recording? YEMZY PAY will not transfer funds."))return;try{error("");const result=await rpc("release_payroll_for_payment",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not release payroll.");}}
 async function cancelDraft(){const reason=prompt("Why are you cancelling this draft? Please provide at least 10 characters.");if(reason===null)return;try{error("");await rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:runId,p_reason:reason});await load();}catch(e){error(e.message||"Could not cancel payroll.");}}
-function renderAudit(rows){const box=$("auditList");box.replaceChildren();if(!rows.length){box.textContent="No activity recorded.";return;}rows.forEach(row=>{const line=document.createElement("div");line.className="detail-audit-row";const left=document.createElement("strong");left.textContent=String(row.action).replaceAll("_"," ");const right=document.createElement("span");right.textContent=new Date(row.created_at).toLocaleString("en-NG");line.append(left,right);box.append(line);});}
+function renderAudit(rows){
+ const box=$("auditList");box.replaceChildren();
+ if(!rows.length){box.textContent="No activity recorded.";return;}
+ rows.forEach(row=>{
+  const line=document.createElement("div");line.className="detail-audit-row";
+  const left=document.createElement("strong");left.textContent=String(row.action).replaceAll("_"," ");
+  const right=document.createElement("span");right.textContent=new Date(row.created_at).toLocaleString("en-NG");
+  line.append(left,right);box.append(line);
+  if(row.reason){const reason=document.createElement("small");reason.className="detail-audit-reason";reason.textContent="Reason: "+row.reason;box.append(reason);}
+  const snap=row.before_data?.payroll_item_snapshot;
+  if(snap){
+   const detail=document.createElement("small");detail.className="detail-audit-snapshot";
+   detail.textContent=[snap.employee_name_snapshot||"Employee","Base "+money(snap.base_salary_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)].join(" · ");
+   box.append(detail);
+  }
+ });
+}
 async function init(){
  const auth=window.YemzyAuth;if(!auth){location.replace("login.html");return;}const session=await auth.requireAuth();if(!session)return;
  supabase=auth.getSupabaseClient();const {data:businesses,error:e}=await supabase.rpc("get_my_businesses");if(e||!Array.isArray(businesses)||!businesses.length)throw new Error("Business access could not be confirmed.");
