@@ -39,7 +39,7 @@ h1{font-size:21px;color:var(--navy);margin:0}.sub{font-size:12px;color:var(--mut
 </head>
 <body>
 <header><div class="profile-brand"><img class="profile-brand-mark" data-theme-logo data-light-src="assets/yemzy-logo.svg" data-dark-src="assets/yemzy-logo-dark.svg" data-theme-fixed="dark" src="assets/yemzy-logo-dark.svg" alt=""><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></div><span style="font-size:11px;color:#D8E1EB">Employee record</span></header>
-<main><button class="back" type="button" id="backButton">← Back to Employees</button>
+<main><button class="back" type="button" id="backButton">← Back to Payroll</button>
 <div id="content" class="loading">Loading employee profile securely…</div></main><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{"use strict";
@@ -304,7 +304,7 @@ render();
  await Promise.all([loadSalaryHistory(),loadBankDetails()]);
 }catch(e){console.error("Employee profile load failed:",e);content.className="error";content.textContent=e.message||"We couldn't load this employee profile. Please try again.";}
 }
-document.getElementById("backButton").onclick=()=>location.href="employees.html";
+const returnTo=new URLSearchParams(location.search).get("returnTo");const safeReturn=returnTo==="payroll"?"create-payroll.html":returnTo==="payroll-detail"&&new URLSearchParams(location.search).get("run")?"payroll-detail.html?run="+encodeURIComponent(new URLSearchParams(location.search).get("run")):"employees.html";document.getElementById("backButton").onclick=()=>location.href=safeReturn;
 window.addEventListener("storage",e=>{if(e.key===businessKey&&e.newValue!==business?.business_id)location.href="employees.html";});
 init();
 })();
