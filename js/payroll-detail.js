@@ -77,7 +77,7 @@ function renderEmployeePicker(scheduled,items,r){
   const ids=Array.from(selected);
   if(!ids.length){error("A payroll draft must contain at least one employee.");return;}
   save.disabled=true;save.textContent="Saving selection…";
-  try{error("");await rpc("update_payroll_draft_employees",{p_business_id:business.business_id,p_payroll_run_id:runId,p_employee_ids:ids});save.textContent="Save employee selection";await load();}
+  try{error("");await rpc("update_payroll_draft_employees_with_version",{p_business_id:business.business_id,p_payroll_run_id:runId,p_employee_ids:ids,p_expected_version:Number(detail.run.version)});save.textContent="Save employee selection";await load();}
   catch(e){error(e.message||"Could not update the employee selection.");save.disabled=false;save.textContent="Save employee selection";}
  };
 }
@@ -137,7 +137,7 @@ pageItems.forEach(item=>{
     try{
      error("");
      if(!start.input.value||!end.input.value||end.input.value<start.input.value)throw new Error("Choose a valid employee pay period.");
-     await rpc("update_unified_payroll_item_period",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,p_period_start:start.input.value,p_period_end:end.input.value});
+     await rpc("update_unified_payroll_item_period_with_version",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,p_period_start:start.input.value,p_period_end:end.input.value,p_expected_version:Number(detail.run.version)});
      await load();
     }catch(e){error(e.message||"Could not save this employee pay period.");}
    }));
@@ -154,7 +154,7 @@ pageItems.forEach(item=>{
   if(r.status==="draft"&&can("payroll.edit_amounts")){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
    try{error("");const payload={p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
     p_base_salary_kobo:parseKobo(inputs["Base salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
-    await rpc("update_payroll_draft_item_amounts",payload);await load();
+    await rpc("update_payroll_draft_item_amounts_with_version",{...payload,p_expected_version:Number(detail.run.version)});await load();
    }catch(e){error(e.message||"Could not save salary changes.");}
   }));}
   const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+item.payment_status;card.append(paid);
