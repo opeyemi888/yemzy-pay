@@ -408,3 +408,21 @@ html[data-theme="dark"] .payroll-activity-row strong,html[data-theme="dark"] .pa
 .payroll-trend-row strong{text-align:right}
 html[data-theme="dark"] .payroll-trend-track{background:#30445b}
 @media(max-width:520px){.payroll-trend-row{grid-template-columns:42px minmax(0,1fr) 90px;font-size:11px}}
+
+
+/* Payroll audit details: retained snapshots and salary-change reasons */
+.detail-audit-reason,
+.detail-audit-snapshot{
+  display:block;
+  margin:5px 0 10px;
+  color:var(--pay-muted,#64748b);
+  font-size:11px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.detail-audit-snapshot{
+  padding:8px 10px;
+  border:1px solid var(--pay-border,#DCE4ED);
+  border-radius:8px;
+  background:var(--pay-white,#fff);
+}
