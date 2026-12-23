@@ -10,10 +10,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function error(m){$("scheduleError").textContent=m||"";}
 function empty(title,description){$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div>';}
 function scheduleText(e){if(e.pay_frequency==="custom")return "every "+String(e.custom_interval_value||1)+" "+String(e.custom_interval_unit||"interval");return String(e.pay_frequency||"pay").replaceAll("_"," ")+" schedule";}
-function renderPlanNote(){const note=$("payrollPlanNote");if(!note)return;if(draftMode==="per_employee")note.textContent="Free creates a separate editable payroll draft for each employee. Create each employee's draft individually; no combined payroll draft is created.";else if(planCode==="business")note.textContent="Business/Enterprise automatically includes every active employee in one combined editable draft. Review and edit the saved draft after creation. No money moves automatically.";else note.textContent="This plan creates one combined editable payroll draft for the employees you select. Their saved pay schedules and pay periods are preserved where configured. No money moves automatically.";}
+function renderPlanNote(){const note=$("payrollPlanNote");if(!note)return;if(draftMode==="per_employee")note.textContent="Free creates a separate editable payroll draft for each employee. Create each employee's draft individually; no combined payroll draft is created.";else note.textContent="One combined editable payroll draft is prepared for all eligible active employees by default. You may deselect employees and provide one reason for the exclusions. Saved pay schedules and pay periods are preserved where configured. No money moves automatically.";}
 function createEmployeeRow(e,individual){
  const row=document.createElement(individual?"div":"label");row.className="schedule-employee"+(individual?" schedule-individual-row":" schedule-select-row");
- let check=null;if(!individual&&planCode!=="business"){check=document.createElement("input");check.type="checkbox";check.checked=!e.already_in_open_payroll;check.disabled=!!e.already_in_open_payroll;check.dataset.employeeId=e.employee_id;}
+ let check=null;if(!individual){check=document.createElement("input");check.type="checkbox";check.checked=!e.already_in_open_payroll;check.disabled=!!e.already_in_open_payroll;check.dataset.employeeId=e.employee_id;}
  const info=document.createElement("span");info.className="schedule-employee-info";const period=dateLabel(e.suggested_period_start)+" – "+dateLabel(e.suggested_period_end);
  info.innerHTML="<strong>"+esc(e.full_name)+"</strong><small>"+esc(e.schedule_configured?scheduleText(e):"Pay schedule not configured")+" · "+esc(period)+" · "+(e.suggested_payday_date?"Payday "+esc(dateLabel(e.suggested_payday_date)):"Payday not set")+"</small>"+(e.already_in_open_payroll?'<small class="schedule-warning">Already included in an open payroll — finish or cancel that draft first.</small>':"");
  const amount=document.createElement("strong");amount.className="schedule-amount";amount.textContent=money(e.salary_kobo);
@@ -21,15 +21,15 @@ function createEmployeeRow(e,individual){
  else{if(check)row.append(check);row.append(info,amount);}return row;
 }
 function selectedIds(){return Array.from(document.querySelectorAll("#scheduleGroups input[type=checkbox]:checked")).map(x=>x.dataset.employeeId);}
-function updateTotal(){const selected=planCode==="business"?candidates:candidates.filter(e=>selectedIds().includes(e.employee_id));const total=$("selectionTotal");if(!total)return;total.innerHTML="Employees in draft<strong>"+selected.length+" · "+esc(money(selected.reduce((n,e)=>n+Number(e.salary_kobo||0),0)))+"</strong>";}
+function updateTotal(){const selected=candidates.filter(e=>selectedIds().includes(e.employee_id));const total=$("selectionTotal");if(!total)return;total.innerHTML="Employees in draft<strong>"+selected.length+" · "+esc(money(selected.reduce((n,e)=>n+Number(e.salary_kobo||0),0)))+"</strong>";}
 function render(){
  const root=$("scheduleGroups");root.replaceChildren();if(!candidates.length){empty("No active employees","Add an active employee before preparing payroll.");return;}
  const card=document.createElement("section");card.className="schedule-group";const head=document.createElement("div");head.className="schedule-group-head";const title=document.createElement("div");
- title.innerHTML=draftMode==="per_employee"?"<h2>Individual employee drafts</h2><p class=\"schedule-period\">Each employee receives a separate payroll draft.</p>":planCode==="business"?"<h2>Organisation-wide payroll draft</h2><p class=\"schedule-period\">Every active employee is included automatically.</p>":"<h2>One combined payroll draft</h2><p class=\"schedule-period\">Select the employees to include in this editable batch.</p>";
- const count=document.createElement("span");count.className="schedule-tag ready";count.textContent=candidates.length+" active";head.append(title,count);card.append(head);
- const hint=document.createElement("p");hint.className="schedule-period";hint.textContent=draftMode==="per_employee"?"Create a separate draft for each employee. An employee already included in an open draft cannot receive another overlapping draft.":planCode==="business"?"All active employees in this business are included automatically. If an employee already has an open payroll draft, finish or cancel it before creating another organisation-wide draft.":"Review each employee's saved schedule and suggested period. Employees already included in another open payroll cannot be selected again.";card.append(hint);
+  title.innerHTML=draftMode==="per_employee"?"<h2>Individual employee drafts</h2><p class=\\"schedule-period\\">Each employee receives a separate payroll draft.</p>":"<h2>One combined payroll draft</h2><p class=\\"schedule-period\\">All eligible employees are selected by default. You may deselect employees and record one reason for the exclusions.</p>";
+  const count=document.createElement("span");count.className="schedule-tag ready";count.textContent=candidates.filter(e=>!e.already_in_open_payroll).length+" eligible";head.append(title,count);card.append(head);
+  const hint=document.createElement("p");hint.className="schedule-period";hint.textContent=draftMode==="per_employee"?"Create a separate draft for each employee. An employee already included in an open draft cannot receive another overlapping draft.":"Review each employee's saved schedule and suggested period. All eligible employees start selected; unchecked employees are recorded with one shared exclusion reason. Employees already included in another open payroll cannot be selected again.";card.append(hint);
  candidates.forEach(e=>card.append(createEmployeeRow(e,draftMode==="per_employee")));
- if(draftMode==="combined"){const foot=document.createElement("div");foot.className="schedule-group-foot";const total=document.createElement("div");total.className="schedule-total";total.id="selectionTotal";const create=document.createElement("button");create.type="button";create.textContent=planCode==="business"?"Create organisation-wide draft":"Create combined payroll draft";create.disabled=planCode==="business"&&candidates.some(e=>e.already_in_open_payroll);create.addEventListener("click",()=>createDraft(create));foot.append(total,create);card.append(foot);root.append(card);updateTotal();}else root.append(card);
+  if(draftMode==="combined"){const foot=document.createElement("div");foot.className="schedule-group-foot";const total=document.createElement("div");total.className="schedule-total";total.id="selectionTotal";const create=document.createElement("button");create.type="button";create.textContent="Create combined payroll draft";create.disabled=!candidates.some(e=>!e.already_in_open_payroll);create.addEventListener("click",()=>createDraft(create));foot.append(total,create);card.append(foot);root.append(card);updateTotal();}else root.append(card);
 }
 async function createIndividualDraft(employee,button){
  if(busy)return;const start=employee.suggested_period_start||$("payrollWindowStart").value,end=employee.suggested_period_end||$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}
@@ -38,10 +38,38 @@ async function createIndividualDraft(employee,button){
  catch(e){error(e.message||"Could not create the individual payroll draft.");busy=false;button.disabled=!!employee.already_in_open_payroll;button.textContent="Create individual draft";}
 }
 async function createDraft(button){
- if(busy)return;const ids=selectedIds();if(planCode!=="business"&&!ids.length){error("Select at least one employee.");return;}const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}
+ if(busy)return;
+ const ids=selectedIds();
+ if(!ids.length){error("Select at least one eligible employee.");return;}
+ const selected=new Set(ids);
+ const excluded=candidates.filter(e=>!e.already_in_open_payroll&&!selected.has(e.employee_id)).map(e=>e.employee_id);
+ let reason=null;
+ if(excluded.length){
+  reason=window.prompt("You are excluding "+excluded.length+" eligible employee(s) from this payroll. Enter one reason that applies to all of them (at least 10 characters).");
+  if(reason===null)return;
+  reason=reason.trim();
+  if(reason.length<10){error("The exclusion reason must contain at least 10 characters.");return;}
+ }
+ const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;
+ if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}
  busy=true;button.disabled=true;button.textContent="Creating combined draft…";error("");
- try{const {data,error:e}=await supabase.rpc("create_unified_payroll_draft",{p_business_id:business.business_id,p_window_start:start,p_window_end:end,p_employee_ids:planCode==="business"?null:ids});if(e)throw e;if(!data)throw new Error("The combined payroll draft was not created.");location.href="payroll-detail.html?run="+encodeURIComponent(data);}
- catch(e){error(e.message||"Could not create the combined payroll draft.");busy=false;button.disabled=planCode==="business"&&candidates.some(x=>x.already_in_open_payroll);button.textContent=planCode==="business"?"Create organisation-wide draft":"Create combined payroll draft";}
+ try{
+  const {data,error:e}=await supabase.rpc("create_unified_payroll_draft_with_selection",{
+   p_business_id:business.business_id,
+   p_window_start:start,
+   p_window_end:end,
+   p_employee_ids:ids,
+   p_excluded_employee_ids:excluded,
+   p_exclusion_reason:reason
+  });
+  if(e)throw e;
+  if(!data)throw new Error("The combined payroll draft was not created.");
+  location.href="payroll-detail.html?run="+encodeURIComponent(data);
+ }catch(e){
+  error(e.message||"Could not create the combined payroll draft.");
+  busy=false;button.disabled=!candidates.some(x=>!x.already_in_open_payroll);
+  button.textContent="Create combined payroll draft";
+ }
 }
 async function loadCandidates(){const start=$("payrollWindowStart").value,end=$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}$("scheduleGroups").innerHTML='<div class="schedule-empty"><h2>Loading active employees…</h2><p>Checking the payroll rules for this subscription.</p></div>';const {data,error:e}=await supabase.rpc("get_unified_payroll_candidates",{p_business_id:business.business_id,p_window_start:start,p_window_end:end});if(e)throw e;candidates=Array.isArray(data)?data:[];render();updateTotal();}
 async function init(){
