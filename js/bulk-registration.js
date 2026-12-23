@@ -59,3 +59,5 @@
  $("history").addEventListener("click",e=>{const b=e.target.closest("[data-batch]");if(b)openDraft(b.dataset.batch).catch(x=>msg(x.message,true))});
  loadContext().then(()=>{if(!$("newBatch").disabled){tbody.replaceChildren();rows=[];addRow()}}).then(loadHistory).catch(e=>{notice(e.message,true);msg("Bulk registration could not be opened.",true);document.querySelectorAll("button").forEach(b=>b.disabled=true)});
 })();
+
+// Capacity uses active_count + inactive_count; archived_at rows are excluded from plan limits.
