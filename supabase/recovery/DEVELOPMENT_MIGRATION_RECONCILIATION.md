@@ -76,3 +76,13 @@ The six original migration bodies listed above remain missing. Their SQL cannot 
 The prior 2026-12-16 inventory of schemas, routines, triggers, indexes and RLS policies is a historical read-only checkpoint, not a complete executable schema dump. It contains no customer/business rows, secrets, tokens, encrypted payloads or live credentials. Empty-database reproducibility is therefore **not certified**.
 
 Production project `uvyqlzttkakqjxhilwfi`, branch `main`, Production subscription data and Production deployment remain untouched.
+
+## 2026-12-23 Stage 1A forward-migration status
+
+Seventeen Stage 1A migrations were applied to Development and all seventeen matching SQL files are now tracked in the Development branch. The current inventory is **215 applied migration records and 200 tracked SQL migration files**. Older source-name/timestamp mismatches and the historical missing-source entries remain; this is not a one-to-one reconciled ledger.
+
+No old migration was edited, no migration history was manually rewritten, and no data rows were deleted as part of this Stage 1A work. The new changes were applied forward-only to the existing Development project.
+
+A verified backup restore was **not** performed. The available connected Supabase actions did not provide a backup-restore workflow, so this remains a required recovery gate before any reset, replay, or Production promotion. Do not reset or replay Development to try to repair the historical ledger.
+
+The 17 new migration files are listed in supabase/MIGRATION_HISTORY.md. Production and main remain untouched.
