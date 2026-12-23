@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
-let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set(),itemPage=0,itemPageSize=100,itemSearch="",itemBranchFilter="",itemDepartmentFilter="";
+let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set(),itemPage=0,itemPageSize=100,itemSearch="",itemBranchFilter="",itemDepartmentFilter="",schedulePage=0,scheduleSearch="",scheduleBranchFilter="",scheduleDepartmentFilter="",selectedEmployeeIds=new Set(),originalSelectedEmployeeIds=[];
 const can=key=>isOwner||permissionKeys.has(key);
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
@@ -10,14 +10,10 @@ function error(m){$("detailError").textContent=m||"";}
 function button(label,cls,fn){const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",fn);return b;}
 async function rpc(name,args){const {data,error:e}=await supabase.rpc(name,args);if(e)throw e;return data;}
 async function load(){
- detail=await rpc("get_payroll_run_detail",{p_business_id:business.business_id,p_payroll_run_id:runId});
+ detail=await rpc("get_payroll_run_overview",{p_business_id:business.business_id,p_payroll_run_id:runId});
  const r=detail.run;sandbox=!!r.is_sandbox;
- let scheduledEmployees=[];
- if(r.status==="draft"){
-  try{scheduledEmployees=await rpc("get_payroll_schedule",{p_business_id:business.business_id,p_from_date:r.period_start,p_to_date:r.period_end});}
-  catch(e){console.warn("Draft employee picker could not load eligible employees.",e);}
- }
- renderEmployeePicker(Array.isArray(scheduledEmployees)?scheduledEmployees:[],detail.items||[],r);
+ originalSelectedEmployeeIds=Array.isArray(detail.selected_employee_ids)?detail.selected_employee_ids.slice():[];
+ selectedEmployeeIds=new Set(originalSelectedEmployeeIds);
  $("runTitle").textContent=(r.pay_frequency==="custom"?"Custom":r.pay_frequency.charAt(0).toUpperCase()+r.pay_frequency.slice(1))+" payroll";
  $("runPeriod").textContent=dateLabel(r.period_start)+" – "+dateLabel(r.period_end);
  $("runTotal").textContent=money(r.total_obligation_kobo);
@@ -25,58 +21,86 @@ async function load(){
  $("runStatus").textContent=String(r.status).replaceAll("_"," ");
  $("runCreated").textContent="Created "+new Date(r.created_at).toLocaleDateString("en-NG");
  if(sandbox){$("detailBanner").hidden=false;$("detailBanner").textContent="Development sandbox draft. It is isolated from live payroll. Approval, payment release and payment recording are disabled; no funds can move.";}else if(business.verification_status!=="verified"){$("detailBanner").hidden=false;$("detailBanner").textContent="Business verification is pending. You can edit and revise this draft, but submission for approval, approval, release and payment recording remain locked until verification succeeds.";}else{$("detailBanner").hidden=true;}
- renderActions(r);renderItems(detail.items||[],r);renderAudit(detail.audit||[]);
+ renderActions(r);
+ itemPage=0;itemSearch="";itemBranchFilter="";itemDepartmentFilter="";
+ const itemData=await rpc("get_payroll_run_items_page",{p_business_id:business.business_id,p_payroll_run_id:runId,p_page:0,p_page_size:itemPageSize,p_search:null,p_branch_id:null,p_department_id:null});
+ renderItems(itemData,r);
+ renderAudit(detail.audit||[]);
+ schedulePage=0;scheduleSearch="";scheduleBranchFilter="";scheduleDepartmentFilter="";
+ if(r.status==="draft"&&r.pay_frequency!=="mixed"&&can("payroll.prepare")){
+  const scheduleData=await fetchSchedulePage(0,r);
+  renderEmployeePicker(scheduleData,r);
+ }else renderEmployeePicker(null,r);
 }
-function renderEmployeePicker(scheduled,items,r){
+async function fetchSchedulePage(page,r){
+ return rpc("get_payroll_schedule_page",{
+  p_business_id:business.business_id,p_from_date:r.period_start,p_to_date:r.period_end,
+  p_page:page,p_page_size:100,p_search:scheduleSearch||null,
+  p_branch_id:scheduleBranchFilter||null,p_department_id:scheduleDepartmentFilter||null,
+  p_pay_frequency:r.pay_frequency,p_custom_interval_value:r.custom_interval_value??null,
+  p_custom_interval_unit:r.custom_interval_unit??null
+ });
+}
+async function loadSchedulePage(page,r){
+ schedulePage=page;
+ const data=await fetchSchedulePage(page,r);
+ renderEmployeePicker(data,r);
+}
+async function loadItemsPage(page){
+ itemPage=page;
+ const data=await rpc("get_payroll_run_items_page",{
+  p_business_id:business.business_id,p_payroll_run_id:runId,
+  p_page:page,p_page_size:itemPageSize,p_search:itemSearch||null,
+  p_branch_id:itemBranchFilter||null,p_department_id:itemDepartmentFilter||null
+ });
+ renderItems(data,detail.run);
+}
+function renderEmployeePicker(data,r){
  const panel=$("employeePickerPanel"),list=$("employeePicker"),save=$("saveEmployeeSelection");
  if(!panel||!list||!save)return;
  panel.hidden=r.status!=="draft"||r.pay_frequency==="mixed"||!can("payroll.prepare");
  list.replaceChildren();
- if(r.status!=="draft")return;
- const byId=new Map();
- scheduled.filter(s=>s.period_start===r.period_start&&s.period_end===r.period_end&&s.pay_frequency===r.pay_frequency
-  &&(s.custom_interval_value??null)===(r.custom_interval_value??null)&&(s.custom_interval_unit??null)===(r.custom_interval_unit??null))
-  .forEach(s=>byId.set(s.employee_id,s));
- const available=Array.from(byId.values());
- if(!available.length){const p=document.createElement("p");p.className="employee-picker-empty";p.textContent="No other employees are scheduled for this payroll period.";list.append(p);save.hidden=true;return;}
- const selected=new Set(items.map(i=>i.employee_id));
- let page=0,searchTerm="",branchFilter="",departmentFilter="";
- save.hidden=false;save.disabled=selected.size===0;
- function draw(){
-  list.replaceChildren();
-  const toolbar=document.createElement("div");toolbar.className="schedule-period";toolbar.style.display="grid";toolbar.style.gridTemplateColumns="repeat(auto-fit,minmax(170px,1fr))";toolbar.style.gap="8px";
-  const search=document.createElement("input");search.type="search";search.placeholder="Search employees";search.value=searchTerm;search.setAttribute("aria-label","Search scheduled employees");
-  const searchButton=button("Search","secondary-button",()=>{searchTerm=search.value.trim().toLowerCase();page=0;draw();});
-  search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchTerm=search.value.trim().toLowerCase();page=0;draw();}});
-  const branches=Array.from(new Set(available.map(e=>e.branch_name).filter(Boolean))).sort();
-  const branch=document.createElement("select");branch.setAttribute("aria-label","Filter by branch");const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);
-  branches.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;branch.append(o);});branch.value=branchFilter;branch.addEventListener("change",()=>{branchFilter=branch.value;page=0;draw();});
-  const departments=Array.from(new Set(available.map(e=>e.department_name).filter(Boolean))).sort();
-  const dept=document.createElement("select");dept.setAttribute("aria-label","Filter by department");const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);
-  departments.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;dept.append(o);});dept.value=departmentFilter;dept.addEventListener("change",()=>{departmentFilter=dept.value;page=0;draw();});
-  toolbar.append(search,searchButton,branch,dept);list.append(toolbar);
-  const filtered=available.filter(e=>{const hay=[e.employee_name,e.employee_email,e.employee_phone,e.branch_name,e.department_name].join(" ").toLowerCase();return (!searchTerm||hay.includes(searchTerm))&&(!branchFilter||String(e.branch_name||"")===branchFilter)&&(!departmentFilter||String(e.department_name||"")===departmentFilter);});
-  const pages=Math.max(1,Math.ceil(filtered.length/100));page=Math.min(page,pages-1);
-  const pageRows=filtered.slice(page*100,(page+1)*100);
-  pageRows.forEach(e=>{
-   const row=document.createElement("label");row.className="employee-picker-row";
-   const check=document.createElement("input");check.type="checkbox";check.value=e.employee_id;check.checked=selected.has(e.employee_id);
-   check.addEventListener("change",()=>{if(check.checked)selected.add(e.employee_id);else selected.delete(e.employee_id);save.disabled=selected.size===0;});
-   const info=document.createElement("span");const name=document.createElement("strong");name.textContent=e.employee_name;
-   const meta=document.createElement("small");meta.textContent=[e.department_name,e.branch_name,"Payday "+dateLabel(e.payday_date),e.payday_time?String(e.payday_time).slice(0,5)+" WAT":"Time not set"].filter(Boolean).join(" · ");
-   info.append(name,meta);const amount=document.createElement("strong");amount.textContent=money(e.salary_kobo);row.append(check,info,amount);list.append(row);
-  });
-  const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.justifyContent="space-between";pager.style.alignItems="center";pager.style.gap="8px";
-  const prev=button("Previous","secondary-button",()=>{page--;draw();});prev.disabled=page===0;
-  const label=document.createElement("span");label.textContent=filtered.length?"Showing "+(page*100+1)+"–"+Math.min((page+1)*100,filtered.length)+" of "+filtered.length:"No matching employees";
-  const next=button("Next","secondary-button",()=>{page++;draw();});next.disabled=page>=pages-1;
-  pager.append(prev,label,next);list.append(pager);
+ if(panel.hidden)return;
+ if(!data||!Array.isArray(data.rows)||!data.rows.length){
+  const p=document.createElement("p");p.className="employee-picker-empty";
+  p.textContent=data&&Number(data.total_count)===0?"No other employees are scheduled for this payroll period.":"No scheduled employees could be loaded.";
+  list.append(p);save.hidden=true;return;
  }
- draw();
+ save.hidden=false;
+ const toolbar=document.createElement("div");toolbar.className="schedule-period";toolbar.style.display="grid";toolbar.style.gridTemplateColumns="repeat(auto-fit,minmax(170px,1fr))";toolbar.style.gap="8px";
+ const search=document.createElement("input");search.type="search";search.placeholder="Search employee, department or branch";search.value=scheduleSearch;search.setAttribute("aria-label","Search scheduled employees");
+ const searchButton=button("Search","secondary-button",()=>{scheduleSearch=search.value.trim();loadSchedulePage(0,r).catch(e=>error(e.message||"Could not search scheduled employees."));});
+ search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();scheduleSearch=search.value.trim();loadSchedulePage(0,r).catch(err=>error(err.message||"Could not search scheduled employees."));}});
+ const branch=document.createElement("select");branch.setAttribute("aria-label","Filter scheduled employees by branch");
+ const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);
+ (data.branch_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;branch.append(o);});
+ branch.value=scheduleBranchFilter;branch.addEventListener("change",()=>{scheduleBranchFilter=branch.value;loadSchedulePage(0,r).catch(e=>error(e.message||"Could not filter scheduled employees."));});
+ const dept=document.createElement("select");dept.setAttribute("aria-label","Filter scheduled employees by department");
+ const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);
+ (data.department_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;dept.append(o);});
+ dept.value=scheduleDepartmentFilter;dept.addEventListener("change",()=>{scheduleDepartmentFilter=dept.value;loadSchedulePage(0,r).catch(e=>error(e.message||"Could not filter scheduled employees."));});
+ toolbar.append(search,searchButton,branch,dept);list.append(toolbar);
+ const count=document.createElement("p");count.className="employee-picker-count";
+ const updateCount=()=>{count.textContent=selectedEmployeeIds.size+" selected · "+Number(data.total_count||0)+" eligible in this payroll period";save.disabled=selectedEmployeeIds.size===0;};
+ updateCount();list.append(count);
+ data.rows.forEach(e=>{
+  const row=document.createElement("label");row.className="employee-picker-row";
+  const check=document.createElement("input");check.type="checkbox";check.value=e.employee_id;check.checked=selectedEmployeeIds.has(e.employee_id);
+  check.addEventListener("change",()=>{if(check.checked)selectedEmployeeIds.add(e.employee_id);else selectedEmployeeIds.delete(e.employee_id);updateCount();});
+  const info=document.createElement("span");const name=document.createElement("strong");name.textContent=e.employee_name;
+  const meta=document.createElement("small");meta.textContent=[e.department_name,e.branch_name,"Payday "+dateLabel(e.payday_date),e.payday_time?String(e.payday_time).slice(0,5)+" WAT":"Time not set"].filter(Boolean).join(" · ");
+  info.append(name,meta);const amount=document.createElement("strong");amount.textContent=money(e.salary_kobo);row.append(check,info,amount);list.append(row);
+ });
+ const pages=Math.max(1,Math.ceil(Number(data.total_count||0)/100));
+ const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.justifyContent="space-between";pager.style.alignItems="center";pager.style.gap="8px";
+ const prev=button("Previous","secondary-button",()=>loadSchedulePage(schedulePage-1,r).catch(e=>error(e.message||"Could not load previous page.")));prev.disabled=schedulePage===0;
+ const label=document.createElement("span");const total=Number(data.total_count||0);label.textContent=total?"Showing "+(schedulePage*100+1)+"–"+Math.min((schedulePage+1)*100,total)+" of "+total+" eligible employees":"No matching employees";
+ const next=button("Next","secondary-button",()=>loadSchedulePage(schedulePage+1,r).catch(e=>error(e.message||"Could not load next page.")));next.disabled=schedulePage>=pages-1;
+ pager.append(prev,label,next);list.append(pager);
  save.onclick=async()=>{
-  const ids=Array.from(selected);
+  const ids=Array.from(selectedEmployeeIds);
   if(!ids.length){error("A payroll draft must contain at least one employee.");return;}
-  const excluded=items.filter(item=>!selected.has(item.employee_id));
+  const excluded=originalSelectedEmployeeIds.filter(id=>!selectedEmployeeIds.has(id));
   let exclusionReason=null;
   if(excluded.length){
    exclusionReason=prompt("You are excluding "+excluded.length+" employee(s) from this payroll. Give one reason for this batch (at least 10 characters). The reason will be recorded against each excluded employee.");
@@ -89,7 +113,6 @@ function renderEmployeePicker(scheduled,items,r){
   catch(e){error(e.message||"Could not update the employee selection.");save.disabled=false;save.textContent="Save employee selection";}
  };
 }
-
 function renderActions(r){
  const box=$("runActions");box.replaceChildren();
  const desc=$("actionDescription");
@@ -119,18 +142,25 @@ function renderActions(r){
  else if(r.status==="rejected"){desc.textContent=can("payroll.prepare")?"This payroll was rejected. You may cancel it and prepare a revised draft.":"This payroll was rejected. Your role does not include permission to revise it.";}
  else {desc.textContent="No further actions are available for this payroll.";}
 }
-function renderItems(items,r){
+function renderItems(pageData,r){
  const box=$("itemsList");box.replaceChildren();
- if(!items.length){box.textContent="No employee snapshots were found.";return;}
-   const toolbar=document.createElement("div");toolbar.className="schedule-period";toolbar.style.display="grid";toolbar.style.gridTemplateColumns="repeat(auto-fit,minmax(170px,1fr))";toolbar.style.gap="8px";
-  const search=document.createElement("input");search.type="search";search.placeholder="Search employee, department or role";search.value=itemSearch;search.setAttribute("aria-label","Search payroll items");
-  const searchButton=button("Search","secondary-button",()=>{itemSearch=search.value.trim().toLowerCase();itemPage=0;renderItems(items,r);});search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();itemSearch=search.value.trim().toLowerCase();itemPage=0;renderItems(items,r);}});
-  const branches=Array.from(new Set(items.map(i=>i.branch_name).filter(Boolean))).sort();const branch=document.createElement("select");branch.setAttribute("aria-label","Filter payroll by branch");const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);branches.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;branch.append(o);});branch.value=itemBranchFilter;branch.addEventListener("change",()=>{itemBranchFilter=branch.value;itemPage=0;renderItems(items,r);});
-  const departments=Array.from(new Set(items.map(i=>i.department||i.department_name).filter(Boolean))).sort();const dept=document.createElement("select");dept.setAttribute("aria-label","Filter payroll by department");const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);departments.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;dept.append(o);});dept.value=itemDepartmentFilter;dept.addEventListener("change",()=>{itemDepartmentFilter=dept.value;itemPage=0;renderItems(items,r);});
-  toolbar.append(search,searchButton,branch,dept);box.append(toolbar);
-  const filtered=items.filter(i=>{const hay=[i.employee_name,i.department,i.department_name,i.job_title,i.branch_name].join(" ").toLowerCase();return (!itemSearch||hay.includes(itemSearch))&&(!itemBranchFilter||String(i.branch_name||"")===itemBranchFilter)&&(!itemDepartmentFilter||String(i.department||i.department_name||"")===itemDepartmentFilter);});
-  const pages=Math.max(1,Math.ceil(filtered.length/itemPageSize));itemPage=Math.min(itemPage,pages-1);const pageItems=filtered.slice(itemPage*itemPageSize,(itemPage+1)*itemPageSize);
-pageItems.forEach(item=>{
+ const items=Array.isArray(pageData.items)?pageData.items:[];
+ itemPage=Number(pageData.page||0);
+ const total=Number(pageData.total_count||0);
+ const toolbar=document.createElement("div");toolbar.className="schedule-period";toolbar.style.display="grid";toolbar.style.gridTemplateColumns="repeat(auto-fit,minmax(170px,1fr))";toolbar.style.gap="8px";
+ const search=document.createElement("input");search.type="search";search.placeholder="Search employee, department or role";search.value=itemSearch;search.setAttribute("aria-label","Search payroll items");
+ const searchButton=button("Search","secondary-button",()=>{itemSearch=search.value.trim();loadItemsPage(0).catch(e=>error(e.message||"Could not search payroll items."));});
+ search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();itemSearch=search.value.trim();loadItemsPage(0).catch(err=>error(err.message||"Could not search payroll items."));}});
+ const branch=document.createElement("select");branch.setAttribute("aria-label","Filter payroll by branch");const allB=document.createElement("option");allB.value="";allB.textContent="All branches";branch.append(allB);
+ (pageData.branch_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;branch.append(o);});branch.value=itemBranchFilter;
+ branch.addEventListener("change",()=>{itemBranchFilter=branch.value;loadItemsPage(0).catch(e=>error(e.message||"Could not filter payroll items."));});
+ const dept=document.createElement("select");dept.setAttribute("aria-label","Filter payroll by department");const allD=document.createElement("option");allD.value="";allD.textContent="All departments";dept.append(allD);
+ (pageData.department_options||[]).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;dept.append(o);});dept.value=itemDepartmentFilter;
+ dept.addEventListener("change",()=>{itemDepartmentFilter=dept.value;loadItemsPage(0).catch(e=>error(e.message||"Could not filter payroll items."));});
+ toolbar.append(search,searchButton,branch,dept);box.append(toolbar);
+ if(!items.length){const empty=document.createElement("p");empty.className="employee-picker-empty";empty.textContent=total?"No employees match these filters.":"No employee snapshots were found.";box.append(empty);}
+ items.forEach(item=>{
+
   const card=document.createElement("article");card.className="detail-item-card";
   const head=document.createElement("div");head.className="detail-item-head";
   const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.employee_name;
@@ -200,11 +230,12 @@ pageItems.forEach(item=>{
   }
   box.append(card);
  });
-  const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.justifyContent="space-between";pager.style.alignItems="center";pager.style.gap="8px";
-  const prev=button("Previous","secondary-button",()=>{itemPage--;renderItems(items,r);});prev.disabled=itemPage===0;
-  const label=document.createElement("span");label.textContent=filtered.length?"Showing "+(itemPage*itemPageSize+1)+"–"+Math.min((itemPage+1)*itemPageSize,filtered.length)+" of "+filtered.length:"No matching employees";
-  const next=button("Next","secondary-button",()=>{itemPage++;renderItems(items,r);});next.disabled=itemPage>=pages-1;
-  pager.append(prev,label,next);box.append(pager);
+ const pages=Math.max(1,Math.ceil(total/itemPageSize));
+ const pager=document.createElement("div");pager.className="schedule-period";pager.style.display="flex";pager.style.justifyContent="space-between";pager.style.alignItems="center";pager.style.gap="8px";
+ const prev=button("Previous","secondary-button",()=>loadItemsPage(itemPage-1).catch(e=>error(e.message||"Could not load previous payroll page.")));prev.disabled=itemPage===0;
+ const label=document.createElement("span");label.textContent=total?"Showing "+(itemPage*itemPageSize+1)+"–"+Math.min((itemPage+1)*itemPageSize,total)+" of "+total+" employees":"No matching employees";
+ const next=button("Next","secondary-button",()=>loadItemsPage(itemPage+1).catch(e=>error(e.message||"Could not load next payroll page.")));next.disabled=itemPage>=pages-1;
+ pager.append(prev,label,next);box.append(pager);
 }
 function field(label,type){const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;wrap.append(input);return {wrap,input};}
 function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
