@@ -4,13 +4,13 @@
 *{box-sizing:border-box}body{margin:0;padding:18px;background:#F4F7FA;color:#263445;font:15px Arial,sans-serif}.card{max-width:760px;margin:20px auto;background:white;border:1px solid #E2E8F0;border-radius:16px;padding:22px}h1{color:#142B4A;font-size:23px}p{line-height:1.5;color:#64748B}.status{padding:12px;border-radius:8px;background:#F1F5F9;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.ok{background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}.warn{background:#FFFBEB;color:#92400E}.btn{width:100%;padding:14px;border:0;border-radius:9px;background:#0F9D75;color:white;font-weight:700;font-size:16px}.btn:disabled{opacity:.5}.bar{height:8px;background:#E2E8F0;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#0F9D75}
 </style></head><body><main class="card">
 <h1>YEMZY PAY — Development Plan Entitlements</h1>
-<p><b>Page version:</b> DEV-ENTITLEMENTS-2026.12.16.3 — if you do not see this exact version, do not save.</p>
-<p>Restricted Development-only tool. Saves the founder-approved matrix using the audited Supabase admin RPC. It does not connect to Production.</p>
+<p><b>Page version:</b> DEV-ENTITLEMENTS-2026.12.23.1 — if you do not see this exact version, do not save.</p>
+<p>Restricted Development-only entitlement reference. Displays the founder-approved matrix and current Development values. This page is read-only and cannot change plan settings.</p>
 <div id="account" class="status">Checking signed-in admin session…</div>
 <div id="preview" class="status">Preparing entitlement matrix…</div>
-<div class="status warn"><b>Safety hold:</b> This legacy entitlement editor is read-only. Its saved matrix is outdated and must not be submitted. Approved plan limits are being reconciled against the live Development database. Do not use this page to change entitlements.</div>
+<div class="status warn"><b>Safety hold:</b> Read-only safety mode. Entitlements are now corrected in the Development database. This legacy editor is disabled until rebuilt against the current matrix. Do not use this page to write plan settings.</div>
 <div class="bar"><span id="progress"></span></div>
-<button id="save" class="btn" disabled aria-disabled="true">Saving temporarily disabled — entitlement matrix under correction</button>
+<button id="save" class="btn" disabled aria-disabled="true">Entitlement editor disabled — view only</button>
 <div id="result" class="status" aria-live="polite">Waiting for verification.</div>
 </main><script>
 "use strict";
@@ -70,15 +70,15 @@ const enabled={
 "workforce.multi_branch_assignment":["business"]
 };
 const limits={
-"team.user_seats":{free:0,starter:2,professional:7,business:null},
-"workforce.employee_limit":{free:10,starter:30,professional:200,business:null},
+"team.user_seats":{free:0,starter:2,professional:7,business:25},
+"workforce.employee_limit":{free:10,starter:30,professional:500,business:5000},
 "business.branches":{free:null,starter:null,professional:null,business:null}
 };
 const sharedConfig={
 free:{draft_mode:"per_employee",payroll_history_months:1,payroll_run_employee_limit:10,dashboard_tier:"standard",business_overview:"none",financial_reports:"none",support_level:"standard"},
 starter:{draft_mode:"combined",payroll_history_months:6,payroll_run_employee_limit:30,dashboard_tier:"standard",business_overview:"basic",financial_reports:"basic",support_level:"standard"},
-professional:{draft_mode:"combined",payroll_history_months:24,payroll_run_employee_limit:200,dashboard_tier:"premium",business_overview:"full",financial_reports:"detailed_payroll_employee_salary_monthly_annual_pdf_excel_custom_dates",support_level:"high_priority"},
-business:{draft_mode:"combined",payroll_history_months:24,payroll_run_employee_limit:null,dashboard_tier:"premium",business_overview:"advanced",financial_reports:"executive_business_intelligence",support_level:"dedicated_account_management"}
+professional:{draft_mode:"combined",payroll_history_months:24,payroll_run_employee_limit:500,dashboard_tier:"premium",business_overview:"full",financial_reports:"detailed_payroll_employee_salary_monthly_annual_pdf_excel_custom_dates",support_level:"high_priority"},
+business:{draft_mode:"combined",payroll_history_months:null,payroll_run_employee_limit:5000,dashboard_tier:"premium",business_overview:"advanced",financial_reports:"executive_business_intelligence",support_level:"dedicated_account_management"}
 };
 const reason="Founder-approved Development subscription plan feature matrix.";
 function status(id,msg,kind){$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"");}
@@ -105,7 +105,7 @@ async function verifySavedMatrix(){
    if(row.is_enabled!==expectedEnabled)problems.push(plan+" / "+key+": enabled flag mismatch");
    if(row.limit_value!==expectedLimit)problems.push(plan+" / "+key+": limit mismatch (expected "+expectedLimit+", received "+row.limit_value+")");
    if(stableJson(row.config||{})!==stableJson(expectedConfig))problems.push(plan+" / "+key+": configuration mismatch");
-   if(row.entitlements_enforced!==false)problems.push(plan+": enforcement is not OFF");
+   if(row.entitlements_enforced!==true)problems.push(plan+": entitlement enforcement is not ON");
   }
  }
  if(byKey.size!==expectedTotal)problems.push("Unexpected duplicate or extra entitlement rows detected.");
@@ -128,8 +128,8 @@ async function init(){
   // Do not query protected plan/catalogue tables from the browser.
   // The audited SECURITY DEFINER admin RPC validates admin authority,
   // active plan and feature keys on every individual write.
-  status("preview","Ready: "+(plans.length*keys.length)+" entitlement rows across Free, Starter, Professional and Business/Enterprise.\nPayroll value cap: none for every plan.\nFree payroll drafts: separate per employee.\nPaid-plan drafts: one combined editable draft.\nEmployee caps: 10 / 30 / 200 / unlimited. Archived and inactive employee counting still requires enforcement review.\nHistory: 1 / 6 / 24 / 24 months.\nPlan enforcement: OFF for all four plans.\nLegacy Enterprise: excluded.","ok");
-  $("save").disabled=false;
+  status("preview","Read-only reference: employee caps 10 / 30 / 500 / 5,000; additional team seats 0 / 2 / 7 / 25; payroll-run limits 10 / 30 / 500 / 5,000; history 1 / 6 / 24 / full available. Enforcement is ON for all four active plans. Archived employees do not consume capacity. No settings can be saved from this page.","ok");
+  $("save").disabled=true; document.querySelectorAll("input,select,textarea").forEach(el=>el.disabled=true);
  }catch(e){status("preview","Pre-check failed: "+(e.message||String(e)),"err");}
 }
 $("save").disabled=true;
