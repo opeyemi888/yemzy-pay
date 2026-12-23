@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.update_payroll_draft_item_amounts(uuid,uuid,uuid,bigint,bigint,bigint) FROM PUBLIC, anon, authenticated;
