@@ -8,9 +8,9 @@
 <p>Restricted Development-only tool. Saves the founder-approved matrix using the audited Supabase admin RPC. It does not connect to Production.</p>
 <div id="account" class="status">Checking signed-in admin session…</div>
 <div id="preview" class="status">Preparing entitlement matrix…</div>
-<div class="status warn"><b>Important:</b> Enforcement stays OFF. Deferred integrations, AI assistant, backups and dedicated account services remain disabled until their services are ready.</div>
+<div class="status warn"><b>Safety hold:</b> This legacy entitlement editor is read-only. Its saved matrix is outdated and must not be submitted. Approved plan limits are being reconciled against the live Development database. Do not use this page to change entitlements.</div>
 <div class="bar"><span id="progress"></span></div>
-<button id="save" class="btn" disabled>Save approved Development plan settings</button>
+<button id="save" class="btn" disabled aria-disabled="true">Saving temporarily disabled — entitlement matrix under correction</button>
 <div id="result" class="status" aria-live="polite">Waiting for verification.</div>
 </main><script>
 "use strict";
@@ -132,40 +132,7 @@ async function init(){
   $("save").disabled=false;
  }catch(e){status("preview","Pre-check failed: "+(e.message||String(e)),"err");}
 }
-$("save").addEventListener("click",async()=>{
- $("save").disabled=true;let done=0,errors=[];
- const total=plans.length*keys.length;
- status("result","Saving entitlement rows through the protected admin RPC…");
- for(const plan of plans){
-  for(const key of keys){
-   const on=(enabled[key]||[]).includes(plan) || key==="team.user_seats" || key==="workforce.employee_limit";
-   let limit=null;
-   if(limits[key])limit=limits[key][plan];
-   const config=key==="payroll.bulk_workspace"?sharedConfig[plan]:{};
-   const args={p_plan_code:plan,p_feature_key:key,p_is_enabled:on,p_limit_value:limit,p_config:config,p_reason:reason};
-   const {data,error}=await db.rpc("platform_admin_set_plan_entitlement",args);
-   done++;$("progress").style.width=Math.round(done/total*100)+"%";
-   if(error)errors.push(plan+" / "+key+": "+error.message);
-   else if(!data||data.plan_code!==plan||data.feature_key!==key||typeof data.revision!=="number")errors.push(plan+" / "+key+": RPC response did not confirm the expected plan, feature and revision.");
-   status("result","Processed "+done+" / "+total+" rows.\nLatest: "+plan+" / "+key+(error?" — FAILED":" — saved"));
-  }
- }
- if(errors.length){
-  status("result","Saved with "+errors.length+" error(s). Do NOT enable enforcement.\n"+errors.join("\n"),"err");
-  $("save").textContent="Retry configuration";$("save").disabled=false;
- }else{
-  try{
-   status("result","All write requests acknowledged. Reading the saved database values back for independent verification…");
-   const verifiedRows=await verifySavedMatrix();
-   status("result","SUCCESS — DATABASE VERIFIED. All "+verifiedRows+" entitlement rows match the approved matrix. Free payroll is enabled; employee/team limits are enabled; payroll value caps are unlimited; history and draft settings match; deferred features remain disabled. Enforcement is OFF for all four plans. (Page "+PAGE_VERSION+").","ok");
-   $("save").textContent="Database verification successful";
-  }catch(verificationError){
-   status("result","VERIFICATION FAILED — do not treat this save as complete and do NOT enable enforcement.\n"+(verificationError.message||String(verificationError)),"err");
-   $("save").textContent="Retry configuration";
-   $("save").disabled=false;
-  }
- }
-});
+$("save").disabled=true;
 window.addEventListener("error",e=>status("account","Page error: "+(e.message||"JavaScript failed to load."),"err"));
 init().catch(e=>{status("account","Setup could not start: "+(e.message||String(e)),"err");status("preview","No entitlement settings were saved. Fix the issue and reload this page.","err");});
 </script></body></html>
