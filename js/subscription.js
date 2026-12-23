@@ -64,6 +64,10 @@ async function init(){
    return;
   }
   const {data:ent,error:entError}=await client.rpc("get_business_entitlements",{p_business_id:businessId});if(entError)throw entError;currentPlan=ent.plan_code||"free";
+   const lagosDate=value=>value?new Date(value).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lagos"}):"";
+   if(ent.in_grace_period){message("Your "+String(ent.plan_code||"paid").toUpperCase()+" subscription expired on "+lagosDate(ent.current_period_end)+". Your grace period ends "+lagosDate(ent.grace_period_ends_at)+". You can still view, export and prepare payroll drafts, but payroll execution is paused until renewal.","error");}
+   else if(ent.subscription_expired){message("Your paid subscription and grace period ended on "+lagosDate(ent.grace_period_ends_at)+". Your workspace is now using Free entitlements. Existing records are preserved; renew to restore paid features.","error");}
+   else if(ent.cancel_at_period_end&&ent.current_period_end){message("Your subscription is scheduled to end on "+lagosDate(ent.current_period_end)+". You can continue using the plan until that exact time.","error");}
   const {data:cat,error:catError}=await client.rpc("get_subscription_catalog");if(catError)throw catError;catalog=Array.isArray(cat)?cat:[];
   render();
  }catch(e){grid.innerHTML="";const el=document.createElement("div");el.className="loading";el.textContent=e.message||"We couldn't load subscription details.";grid.append(el)}
