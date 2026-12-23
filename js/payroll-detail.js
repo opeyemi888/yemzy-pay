@@ -267,6 +267,12 @@ function renderAudit(rows){
    detail.textContent=[snap.employee_name_snapshot||"Employee","Base "+money(snap.base_salary_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)].join(" · ");
    box.append(detail);
   }
+  if(row.action==="salary_change_reason"&&row.before_data&&row.after_data){
+   const change=document.createElement("small");change.className="detail-audit-snapshot";
+   const pct=row.after_data.change_percent==null?"new salary":Number(row.after_data.change_percent).toFixed(2)+"% change";
+   change.textContent="Base salary: "+money(row.before_data.base_salary_kobo)+" → "+money(row.after_data.base_salary_kobo)+" · "+pct;
+   box.append(change);
+  }
  });
 }
 async function init(){
