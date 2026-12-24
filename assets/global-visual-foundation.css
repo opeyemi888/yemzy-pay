@@ -1,0 +1,83 @@
+/* YEMZY PAY shared visual foundation. Presentation only; no entitlement or data logic. */
+:root{
+  --yp-radius-card:16px;
+  --yp-radius-control:10px;
+  --yp-focus-ring:0 0 0 3px var(--yp-focus,rgba(15,157,117,.22));
+  --yp-content-max:1440px;
+}
+html[data-plan] body:not(.subscription-page){
+  color:var(--yp-ink,#263445);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+html[data-plan] body:not(.subscription-page) :is(
+  .page-heading h1,.page-intro h1,.settings-hero h1,.section-title,
+  .panel-title,.card-title,.form-title,.table-title
+){color:var(--yp-heading)!important}
+html[data-plan] body:not(.subscription-page) :is(
+  .muted,.subtitle,.sub,.hint,.description,.field-hint,.field-help,
+  .form-hint,.helper-text,.meta-text,.panel-subtitle,.section-description,
+  .empty-description,.updated,.copyright,.auth-footer-text
+){color:var(--yp-muted)!important;opacity:1!important}
+html[data-plan] body:not(.subscription-page) :is(label,.field-label,.form-label,legend,th){
+  color:var(--yp-ink)!important;opacity:1!important
+}
+html[data-plan] body:not(.subscription-page) :is(input,select,textarea){
+  color:var(--yp-ink)!important;background-color:var(--yp-surface)!important;
+  border-color:var(--yp-line)!important;caret-color:var(--yp-accent)
+}
+html[data-plan] body:not(.subscription-page) :is(input,textarea)::placeholder{
+  color:var(--yp-muted)!important;opacity:1!important
+}
+html[data-plan][data-theme="dark"] body:not(.subscription-page) :is(input,select,textarea){
+  color:var(--yp-ink)!important;background-color:var(--yp-surface-alt)!important;
+  border-color:var(--yp-line)!important
+}
+html[data-plan][data-theme="dark"] body:not(.subscription-page) :is(input,textarea)::placeholder{
+  color:var(--yp-muted)!important
+}
+html[data-plan] body:not(.subscription-page) :is(
+  .card,.panel,.content-card,.settings-section,.settings-card,.team-panel,
+  .history-panel,.report-chart-panel,.report-runs-panel,.auth-card,.setup-card
+){color:var(--yp-ink);border-color:var(--yp-line)}
+html[data-plan] body:not(.subscription-page) :is(table td,.data-table td,.control-table td){
+  color:var(--yp-ink);border-color:var(--yp-line)
+}
+html[data-plan] body:not(.subscription-page) :is(a,button,[role="button"],input,select,textarea):focus-visible{
+  outline:3px solid var(--yp-focus)!important;outline-offset:2px
+}
+html[data-plan] body:not(.subscription-page) :is(button:disabled,[role="button"][aria-disabled="true"]){
+  cursor:not-allowed
+}
+html[data-plan] body:not(.subscription-page) :is(.status,.status-badge,.badge,.pill,.notification-count,.drawer-count){
+  opacity:1
+}
+html[data-plan] body:not(.subscription-page) :is(.card,.panel,.content-card,.settings-section,.settings-card){
+  border-radius:var(--yp-radius-card)
+}
+html[data-plan] body:not(.subscription-page) :is(input,select,textarea,.search-input){
+  border-radius:var(--yp-radius-control)
+}
+html[data-plan] body:not(.subscription-page) :is(button,.button,.btn,[role="button"]){
+  touch-action:manipulation
+}
+@media(max-width:600px){
+  html[data-plan] body:not(.subscription-page) :is(
+    .page-heading p,.page-intro p,.settings-hero p,.panel-subtitle,.field-help,.form-hint,.helper-text
+  ){line-height:1.55}
+  html[data-plan] body:not(.subscription-page) :is(.locked-feature,.locked-feature-row,[data-locked-feature]){
+    min-height:48px
+  }
+}
+@media(min-width:1440px){
+  html[data-plan] body:not(.subscription-page) :is(.page,.page-content,.main-content,.settings-page,.report-content){
+    max-width:var(--yp-content-max)
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-plan] body:not(.subscription-page) *,
+  html[data-plan] body:not(.subscription-page) *::before,
+  html[data-plan] body:not(.subscription-page) *::after{
+    animation:none!important;transition:none!important;scroll-behavior:auto!important
+  }
+}
