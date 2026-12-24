@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142B4A">
+<script>(function(){try{var id=localStorage.getItem("yemzy_pay_last_user_id");var v=id?localStorage.getItem("yemzy_pay_appearance:"+id):null;var t=v==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<link rel="stylesheet" href="./assets/appearance.css"><link rel="stylesheet" href="./assets/payroll.css"><link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/plan-experience.css"><link rel="stylesheet" href="./assets/responsive-foundation.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./js/auth.js"></script>
+<title>Payroll approvals | YEMZY PAY</title>
+<style>
+.approval-page{width:min(1040px,calc(100% - 32px));margin:28px auto 110px}.approval-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}.approval-head h1{margin:5px 0 6px;color:var(--navy);font-size:clamp(24px,4vw,32px)}.approval-head p{margin:0;color:var(--muted)}.approval-count{border:1px solid var(--border);border-radius:14px;padding:14px 18px;background:var(--surface);min-width:110px}.approval-count strong{display:block;font-size:24px;color:var(--navy)}.approval-list{display:grid;gap:12px}.approval-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;display:grid;gap:14px}.approval-card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.approval-card h2{margin:0;color:var(--navy);font-size:17px}.approval-card p{margin:5px 0 0;color:var(--muted);font-size:13px}.approval-meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:12px}.approval-amount{font-size:20px;font-weight:800;color:var(--navy)}.approval-open{display:inline-flex;justify-content:center;align-items:center;min-height:42px;padding:0 16px;border-radius:10px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;width:max-content}.approval-state{padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--muted)}@media(max-width:560px){.approval-head{display:grid}.approval-count{display:flex;align-items:center;justify-content:space-between}.approval-count strong{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="payroll-app"><aside class="sidebar" aria-label="Main navigation"><a class="sidebar-brand" href="dashboard.html"><span class="brand-mark"><img src="./assets/yemzy-logo-dark.svg" alt="YEMZY"></span><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a><nav class="sidebar-nav"><a class="nav-link" href="dashboard.html"><span>Dashboard</span></a><a class="nav-link" href="employees.html"><span>Employees</span></a><a class="nav-link active" href="payroll.html"><span>Payroll</span></a><a class="nav-link" href="settings.html"><span>Settings</span></a></nav></aside>
+<main class="main-area"><header class="topbar"><a class="mobile-brand" href="dashboard.html"><strong>YEMZY PAY</strong></a><div class="topbar-actions"><a class="profile-chip" href="notifications.html">Notifications</a></div></header>
+<main class="approval-page"><div class="approval-head"><div><span class="eyebrow">PAYROLL CONTROL</span><h1>Pending approvals</h1><p>Review payrolls submitted by your authorised team members.</p></div><div class="approval-count"><span>Awaiting you</span><strong id="pendingCount">—</strong></div></div>
+<div id="approvalState" class="approval-state" role="status">Loading pending payroll approvals…</div><div id="approvalList" class="approval-list"></div></main></main></div>
+<nav class="mobile-bottom-nav" aria-label="Main navigation"><a href="dashboard.html">Home</a><a href="employees.html">Employees</a><a class="active" href="payroll.html">Payroll</a><a href="settings.html">Settings</a></nav>
+<script src="./js/payroll-approvals.js?v=20261224-1" defer></script><script src="./js/plan-appearance.js" defer></script>
+</body></html>
