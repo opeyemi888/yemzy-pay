@@ -638,6 +638,13 @@
       href:"payroll.html",
       icon:"₦"
     });
+    const activeBusiness = businesses.find(item => item.business_id === selectedBusinessId);
+    if (activeBusiness?.member_role === "owner" && has("payroll.view")) tasks.push({
+      title:"Pending payroll approvals",
+      detail:"Review payrolls your team has submitted and approve or return them.",
+      href:"payroll-approvals.html",
+      icon:"✓"
+    });
     if (has("payroll.prepare") && has("salary.view")) tasks.push({
       title:"Prepare payroll",
       detail:"Create and revise payroll drafts. Approval and payment actions require separate permissions.",
