@@ -63,6 +63,19 @@
     });
   }
 
+  function loadSharedVisualFoundation() {
+    const page = location.pathname.split("/").pop() || "";
+    // The billing page and bulk-import workspace are deliberately protected
+    // from this shared presentation rollout.
+    if (/^(subscription|bulk-registration|bulk-registration-workspace|bulk-import-reports|dev-admin-bootstrap|dev-business-plan-assignment|dev-plan-entitlements)\\.html$/i.test(page)) return;
+    if (document.querySelector('link[data-yp-visual-foundation]')) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "./assets/global-visual-foundation.css?v=20261225-foundation-1";
+    link.dataset.ypVisualFoundation = "1";
+    document.head.appendChild(link);
+  }
+
   function loadPremiumStylesForActivePlan() {
     const plan = document.documentElement.dataset.plan;
     if (plan === "professional" || plan === "business") loadPremiumUiStyles();
@@ -85,6 +98,7 @@
           loadPremiumStylesForActivePlan();
         }
       } catch (_) {}
+      loadSharedVisualFoundation();
       return;
     }
     if (!window.YemzyAuth || typeof window.YemzyAuth.getSession !== "function") return;
@@ -117,6 +131,7 @@
         localStorage.setItem("yemzy_pay_last_plan:" + user.id, String(entitlements.plan_code).toLowerCase());
       } catch (_) {}
       loadPremiumStylesForActivePlan();
+      loadSharedVisualFoundation();
       addMenuLinks();
 
       const drawer = document.getElementById("sideMenu");
