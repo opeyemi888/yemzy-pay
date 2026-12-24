@@ -259,3 +259,22 @@ html[data-theme="dark"] .mobile-bottom-nav a{color:var(--yp-muted,#9bb5ce)}
   background:#10243a!important;
  }
 }
+
+
+/* Keep the payroll summary/action in document flow so it never covers employee rows. */
+@media(max-width:900px){
+ .page-content:has(.schedule-intro){padding-bottom:115px!important}
+ .schedule-group-foot{
+  position:static!important;inset:auto!important;z-index:auto!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:auto!important;max-width:none!important;margin:18px 0 0!important;
+  padding:14px!important;border:1px solid var(--yp-line,#dce5ed)!important;
+  border-radius:14px!important;background:var(--yp-surface,#fff)!important;
+  opacity:1!important;box-shadow:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;isolation:auto!important;
+ }
+ .schedule-group-foot .schedule-total{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+ .schedule-group-foot .schedule-total strong{margin:0!important;font-size:18px!important;white-space:nowrap!important}
+ .schedule-group-foot .schedule-total small{display:block!important}
+ .schedule-group-foot button{width:100%!important;min-height:46px!important;margin:0!important}
+}
