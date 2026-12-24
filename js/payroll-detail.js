@@ -293,13 +293,22 @@ async function review(decision){
    if(!pinStatus?.configured)await rpc("set_payroll_approval_pin",{p_business_id:business.business_id,p_pin:credentials.pin,p_confirm_pin:credentials.confirm});
   }catch(e){error(e.message||"Could not verify your payroll approval PIN setup.");return;}
  }
- if(!confirm(decision==="approve"?"Approve and lock this payroll?":"Return this payroll to the preparer for changes?"))return;
+ if(busy)return;
+ busy=true;
+ const actionButtons=Array.from($("runActions").querySelectorAll("button"));
+ actionButtons.forEach(b=>b.disabled=true);
  try{
-  error("");
+  error(decision==="approve"?"Verifying PIN and approving payroll…":"Returning payroll to the preparer…");
   const result=await rpc("review_payroll",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason,p_pin:pin});
   if(result?.status==="pin_invalid"||result?.status==="pin_locked"||result?.status==="pin_setup_required")throw new Error(result.message||"Payroll PIN verification failed.");
-  await load();if(result?.message)error(result.message);
- }catch(e){error(e.message||"Could not review payroll.");}
+  const expected=decision==="approve"?"approved":"draft";
+  if(result?.status!==expected)throw new Error(result?.message||"The payroll review did not complete. Current status: "+String(result?.status||"unknown")+".");
+  await load();
+  error(result.message||(decision==="approve"?"Payroll approved and locked successfully. The preparer has been notified.":"Payroll returned to the preparer. They have been notified."));
+ }catch(e){
+  error(e.message||"Could not review payroll. No approval was recorded.");
+  actionButtons.forEach(b=>b.disabled=false);
+ }finally{busy=false;}
 }
 async function release(){if(!confirm("Release this approved payroll for manual payment recording? YEMZY PAY will not transfer funds."))return;try{error("");const result=await rpc("release_payroll_for_payment",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not release payroll.");}}
 async function cancelDraft(){const reason=prompt("Why are you cancelling this draft? Please provide at least 10 characters.");if(reason===null)return;try{error("");await rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:runId,p_reason:reason});await load();}catch(e){error(e.message||"Could not cancel payroll.");}}
