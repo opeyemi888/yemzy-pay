@@ -4,17 +4,41 @@ const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
 let supabase,business,rows=[],offset=0,canCancelDrafts=false;const limit=25;
 function date(s){return new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"});}
 function money(k){return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);}
+function askCancelReason(run){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.className="payroll-cancel-overlay";
+  const panel=document.createElement("section");panel.className="payroll-cancel-modal";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","cancelPayrollTitle");
+  const icon=document.createElement("div");icon.className="payroll-cancel-icon";icon.textContent="!";
+  const title=document.createElement("h2");title.id="cancelPayrollTitle";title.textContent="Cancel payroll draft?";
+  const intro=document.createElement("p");intro.className="payroll-cancel-intro";intro.textContent="This will cancel the entire payroll run and release its employees for a new payroll. The cancelled record will remain in payroll history for audit purposes.";
+  const period=document.createElement("div");period.className="payroll-cancel-period";period.textContent=(run.pay_frequency||"Payroll")+" · "+date(run.period_start)+" – "+date(run.period_end);
+  const label=document.createElement("label");label.className="payroll-cancel-label";label.textContent="Reason for cancellation";
+  const area=document.createElement("textarea");area.className="payroll-cancel-reason";area.rows=3;area.maxLength=500;area.placeholder="Tell us why this payroll is being cancelled…";area.setAttribute("aria-describedby","cancelReasonHint");
+  const hint=document.createElement("small");hint.id="cancelReasonHint";hint.className="payroll-cancel-hint";hint.textContent="At least 10 characters. This reason will be saved in the audit log.";
+  const count=document.createElement("small");count.className="payroll-cancel-count";count.textContent="0 / 500";
+  const field=document.createElement("div");field.className="payroll-cancel-field";field.append(label,area,hint,count);
+  const error=document.createElement("p");error.className="payroll-cancel-error";error.setAttribute("role","alert");error.hidden=true;
+  const actions=document.createElement("div");actions.className="payroll-cancel-actions";
+  const back=document.createElement("button");back.type="button";back.className="payroll-cancel-back";back.textContent="Keep draft";
+  const confirm=document.createElement("button");confirm.type="button";confirm.className="payroll-cancel-confirm";confirm.textContent="Cancel entire payroll";confirm.disabled=true;
+  actions.append(back,confirm);panel.append(icon,title,intro,period,field,error,actions);overlay.append(panel);document.body.append(overlay);
+  let settled=false;const finish=value=>{if(settled)return;settled=true;document.removeEventListener("keydown",onKey);overlay.remove();resolve(value);};
+  const onKey=e=>{if(e.key==="Escape")finish(null);};
+  area.addEventListener("input",()=>{count.textContent=area.value.length+" / 500";confirm.disabled=area.value.trim().length<10;error.hidden=true;});
+  back.addEventListener("click",()=>finish(null));
+  overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null);});
+  confirm.addEventListener("click",()=>{const value=area.value.trim();if(value.length<10){error.textContent="Please enter at least 10 characters.";error.hidden=false;return;}finish(value);});
+  document.addEventListener("keydown",onKey);requestAnimationFrame(()=>area.focus());
+ });
+}
 async function cancelDraft(run,button){
- const reason=prompt("Why are you cancelling this payroll draft? Please provide at least 10 characters. This action will be recorded in the payroll activity log.");
- if(reason===null)return;
- if(reason.trim().length<10){$("historyMessage").textContent="Please provide a cancellation reason of at least 10 characters.";return;}
- if(!confirm("Cancel this payroll draft? Its employees will become available for a new payroll. The payroll record and audit history will be retained."))return;
+ const reason=await askCancelReason(run);if(reason===null)return;
  button.disabled=true;button.textContent="Cancelling…";$("historyMessage").textContent="";
  try{
-  const {error}=await supabase.rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:run.id,p_reason:reason.trim()});
+  const {error}=await supabase.rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:run.id,p_reason:reason});
   if(error)throw error;
   rows=[];offset=0;await loadMore();
-  $("historyMessage").textContent="Payroll draft cancelled. Its employees are now available for a new payroll.";
+  $("historyMessage").textContent="Entire payroll draft cancelled. Its employees are now available for a new payroll.";
  }catch(e){$("historyMessage").textContent=e.message||"Could not cancel this payroll draft.";button.disabled=false;button.textContent="Cancel draft";}
 }
 function render(){
