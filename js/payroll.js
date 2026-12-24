@@ -11,6 +11,7 @@
   let client = null;
   let business = null;
   let isSandboxPreview = false;
+  let isDevWorkflowTest = false;
   let isOwnPayrollWorkspace = false;
   let canPreparePayroll = false;
   let visibleRuns = [];
@@ -118,6 +119,7 @@
           return false;
         }
         isSandboxPreview = false;
+        isDevWorkflowTest = true;
       }
       return true;
     } catch (error) {
@@ -229,8 +231,10 @@
     const banner = document.querySelector(".verification-banner small");
     if (banner && isSandboxPreview) {
       banner.textContent = "Development sandbox access is active. You can prepare test drafts, but approval, payment release and payment recording remain locked. No funds can move.";
+    } else if (banner && isDevWorkflowTest) {
+      banner.textContent = "Development workflow test is active for this workspace. Team payroll preparation and owner approval can be tested; verification remains pending and no real payment can be made.";
     } else if (banner && business?.verification_status !== "verified") {
-      banner.textContent = "Business verification is pending. You can prepare and revise payroll drafts; submission for approval, approval, release and payment recording remain locked until verification succeeds.";
+      banner.textContent = "Business verification is pending. Payroll access is locked until the owner completes verification.";
     } else if (banner) {
       banner.textContent = "Your business is verified. Payroll actions remain subject to business permissions and server-side checks.";
     }
