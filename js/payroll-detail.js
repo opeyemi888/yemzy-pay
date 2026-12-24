@@ -197,7 +197,7 @@ function renderItems(pageData,r){
   }
   const grid=document.createElement("div");grid.className="detail-amount-grid";
   const inputs={};
-  [["Base salary",item.base_salary_kobo],["Allowances",item.allowances_kobo],["Deductions",item.deductions_kobo],["Net pay",item.net_pay_kobo]].forEach(([label,val])=>{
+  [["Fixed salary",item.base_salary_kobo],["Allowances",item.allowances_kobo],["Deductions",item.deductions_kobo],["Net pay",item.net_pay_kobo]].forEach(([label,val])=>{
    const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.value=(Number(val)/100).toFixed(2);
    if(label==="Net pay")input.disabled=true;else if(r.status!=="draft")input.disabled=true;
    inputs[label]=input;wrap.append(input);grid.append(wrap);
@@ -205,11 +205,11 @@ function renderItems(pageData,r){
   card.append(grid);
   if(r.status==="draft"&&can("payroll.edit_amounts")){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
    try{error("");const payload={p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
-    p_base_salary_kobo:parseKobo(inputs["Base salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
+    p_base_salary_kobo:parseKobo(inputs["Fixed salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
     const oldBase=Number(item.base_salary_kobo||0),newBase=payload.p_base_salary_kobo;
     const requiresReason=oldBase===0?newBase>0:Math.abs(newBase-oldBase)/oldBase>=0.20;
     let reason=null;
-    if(requiresReason){reason=prompt("This changes the employee's base salary by 20% or more. Enter the reason for this payroll-only adjustment (at least 10 characters).");if(reason===null)return;reason=reason.trim();if(reason.length<10)throw new Error("A reason of at least 10 characters is required for a salary change of 20% or more.");}
+    if(requiresReason){reason=prompt("This changes the employee's fixed salary by 20% or more. Enter the reason for this payroll-only adjustment (at least 10 characters).");if(reason===null)return;reason=reason.trim();if(reason.length<10)throw new Error("A reason of at least 10 characters is required for a salary change of 20% or more.");}
     await rpc("update_payroll_draft_item_amounts_with_version",{...payload,p_expected_version:Number(detail.run.version),p_reason:reason});await load();
    }catch(e){error(e.message||"Could not save salary changes.");}
   }));}
@@ -274,7 +274,7 @@ function renderAudit(rows){
   const snap=row.before_data?.payroll_item_snapshot;
   if(snap){
    const detail=document.createElement("small");detail.className="detail-audit-snapshot";
-   detail.textContent=[snap.employee_name_snapshot||"Employee","Base "+money(snap.base_salary_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)].join(" · ");
+   detail.textContent=[snap.employee_name_snapshot||"Employee", "Fixed "+money(snap.base_salary_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)].join(" · ");
    box.append(detail);
   }
   if(row.action==="salary_change_reason"&&row.before_data&&row.after_data){
