@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
-let supabase,business,runId,detail,sandbox=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set(),itemPage=0,itemPageSize=100,itemSearch="",itemBranchFilter="",itemDepartmentFilter="",schedulePage=0,scheduleSearch="",scheduleBranchFilter="",scheduleDepartmentFilter="",selectedEmployeeIds=new Set(),originalSelectedEmployeeIds=[];
+let supabase,business,runId,detail,sandbox=false,devWorkflowTest=false,busy=false,hasApprovalWorkflows=false,isOwner=false,permissionKeys=new Set(),itemPage=0,itemPageSize=100,itemSearch="",itemBranchFilter="",itemDepartmentFilter="",schedulePage=0,scheduleSearch="",scheduleBranchFilter="",scheduleDepartmentFilter="",selectedEmployeeIds=new Set(),originalSelectedEmployeeIds=[];
 const can=key=>isOwner||permissionKeys.has(key);
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k||0)/100);
 const dateLabel=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"—";
@@ -37,7 +37,7 @@ async function load(){
  $("runFrequency").textContent=r.pay_frequency==="custom"?r.custom_interval_value+" "+r.custom_interval_unit:r.pay_frequency;
  $("runStatus").textContent=String(r.status).replaceAll("_"," ");
  $("runCreated").textContent="Created "+new Date(r.created_at).toLocaleDateString("en-NG");
- if(sandbox){$("detailBanner").hidden=false;$("detailBanner").textContent="Development sandbox draft. It is isolated from live payroll. Approval, payment release and payment recording are disabled; no funds can move.";}else if(business.verification_status!=="verified"){$("detailBanner").hidden=false;$("detailBanner").textContent="Business verification is pending. You can edit and revise this draft, but submission for approval, approval, release and payment recording remain locked until verification succeeds.";}else{$("detailBanner").hidden=true;}
+ if(sandbox){$("detailBanner").hidden=false;$("detailBanner").textContent="Development sandbox draft. It is isolated from live payroll. Approval, payment release and payment recording are disabled; no funds can move.";}else if(business.verification_status!=="verified"&&!devWorkflowTest){$("detailBanner").hidden=false;$("detailBanner").textContent="Business verification is pending. Payroll actions remain locked until the owner completes verification.";}else if(devWorkflowTest){$("detailBanner").hidden=false;$("detailBanner").textContent="Development workflow test: this workspace can test team submission and owner approval. Business verification remains pending; payment execution is not enabled.";}else{$("detailBanner").hidden=true;}
  renderActions(r);
  itemPage=0;itemSearch="";itemBranchFilter="";itemDepartmentFilter="";
  const itemData=await rpc("get_payroll_run_items_page",{p_business_id:business.business_id,p_payroll_run_id:runId,p_page:0,p_page_size:itemPageSize,p_search:null,p_branch_id:null,p_department_id:null});
@@ -132,7 +132,7 @@ function renderActions(r){
  const box=$("runActions");box.replaceChildren();
  const desc=$("actionDescription");
  if(sandbox){desc.textContent="Development sandbox mode is read-only for team members. Owners may cancel sandbox drafts.";if(isOwner&&["draft","rejected"].includes(r.status))box.append(button("Cancel sandbox draft","danger-button",cancelDraft));return;}
- if(business.verification_status!=="verified"){desc.textContent=["draft","rejected"].includes(r.status)?"Business verification is required before payroll actions can proceed.":"Business verification is required before payroll approval, release or payment recording.";if(can("payroll.prepare")&&["draft","rejected"].includes(r.status))box.append(button("Cancel draft","danger-button",cancelDraft));return;}
+ if(business.verification_status!=="verified"&&!devWorkflowTest){desc.textContent=["draft","rejected"].includes(r.status)?"Business verification is required before payroll actions can proceed.":"Business verification is required before payroll approval, release or payment recording.";if(can("payroll.prepare")&&["draft","rejected"].includes(r.status))box.append(button("Cancel draft","danger-button",cancelDraft));return;}
  if(r.status==="draft"){
   if(hasApprovalWorkflows){
    desc.textContent="Review the salary snapshots. Your available actions depend on your assigned payroll permissions.";
@@ -331,7 +331,7 @@ async function init(){
  supabase=auth.getSupabaseClient();const {data:businesses,error:e}=await supabase.rpc("get_my_businesses");if(e||!Array.isArray(businesses)||!businesses.length)throw new Error("Business access could not be confirmed.");
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
  business=businesses.find(b=>b.business_id===saved)||businesses[0];if(scoped)localStorage.setItem(scoped,business.business_id);
- if(business.verification_status!=="verified"){const {data:preview,error:previewError}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(previewError||preview!==true){location.replace("dashboard.html#payroll-locked");return;}}
+ if(business.verification_status!=="verified"){const {data:testAccess,error:testAccessError}=await supabase.rpc("is_dev_payroll_workflow_test",{p_business_id:business.business_id});devWorkflowTest=!testAccessError&&testAccess===true;if(!devWorkflowTest){location.replace("dashboard.html#payroll-locked");return;}}
  isOwner=business.member_role==="owner";if(!isOwner){const rows=await rpc("get_my_business_permissions",{p_business_id:business.business_id});permissionKeys=new Set((rows||[]).map(x=>x.permission_key));if(!permissionKeys.has("payroll.view"))throw new Error("Your role does not include permission to view payroll details.");}const {data:entitlements,error:entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:business.business_id});if(entitlementError||!entitlements?.features)throw new Error("Payroll plan permissions could not be loaded.");hasApprovalWorkflows=entitlements.features["payroll.approval_workflows"]?.enabled===true;
  
  runId=new URLSearchParams(location.search).get("run");if(!runId)throw new Error("No payroll record was selected.");
