@@ -259,7 +259,33 @@ function field(label,type){const wrap=document.createElement("label");wrap.textC
 function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
 async function confirmForRelease(){if(busy)return;busy=true;error("");try{const result=await rpc("confirm_payroll_for_release",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not confirm payroll for release.");}finally{busy=false;}}
 async function submit(){if(busy)return;try{error("");busy=true;const result=await rpc("submit_payroll_for_approval",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not submit payroll.");}finally{busy=false;}}
-async function review(decision){let reason=null;if(decision==="reject"){reason=prompt("Why are you rejecting this payroll? Please provide at least 10 characters.");if(reason===null)return;}if(!confirm(decision==="approve"?"Approve this payroll?":"Reject this payroll?"))return;try{error("");const result=await rpc("review_payroll",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not review payroll.");}}
+async function review(decision){
+ let reason=null,pin=null;
+ if(decision==="reject"){reason=prompt("Why are you returning this payroll? Please provide at least 10 characters.");if(reason===null)return;if(reason.trim().length<10){error("Please provide a rejection reason of at least 10 characters.");return;}}
+ if(decision==="approve"){
+  try{
+   const pinStatus=await rpc("get_payroll_approval_pin_status",{p_business_id:business.business_id});
+   if(!pinStatus?.configured){
+    const first=prompt("Create your six-digit private payroll approval PIN. Do not share it with anyone.");
+    if(first===null)return;
+    const second=prompt("Confirm your six-digit payroll approval PIN.");
+    if(second===null)return;
+    await rpc("set_payroll_approval_pin",{p_business_id:business.business_id,p_pin:first,p_confirm_pin:second});
+    pin=first;
+   }else{
+    pin=prompt("Enter your six-digit owner payroll approval PIN.");
+    if(pin===null)return;
+   }
+  }catch(e){error(e.message||"Could not verify your payroll approval PIN setup.");return;}
+ }
+ if(!confirm(decision==="approve"?"Approve and lock this payroll?":"Return this payroll to the preparer for changes?"))return;
+ try{
+  error("");
+  const result=await rpc("review_payroll",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason,p_pin:pin});
+  if(result?.status==="pin_invalid"||result?.status==="pin_locked"||result?.status==="pin_setup_required")throw new Error(result.message||"Payroll PIN verification failed.");
+  await load();if(result?.message)error(result.message);
+ }catch(e){error(e.message||"Could not review payroll.");}
+}
 async function release(){if(!confirm("Release this approved payroll for manual payment recording? YEMZY PAY will not transfer funds."))return;try{error("");const result=await rpc("release_payroll_for_payment",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not release payroll.");}}
 async function cancelDraft(){const reason=prompt("Why are you cancelling this draft? Please provide at least 10 characters.");if(reason===null)return;try{error("");await rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:runId,p_reason:reason});await load();}catch(e){error(e.message||"Could not cancel payroll.");}}
 function renderAudit(rows){
