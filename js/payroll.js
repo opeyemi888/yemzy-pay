@@ -107,17 +107,17 @@
 
       isSandboxPreview = false;
       if (business.verification_status !== "verified") {
-        // Unverified Payroll access is allowed only when the Development backend
-        // explicitly confirms the authenticated developer-owner sandbox.
-        const { data: previewAllowed, error: previewError } = await client.rpc("is_dev_payroll_preview", {
+        // Unverified Payroll access is allowed only for the exact Development
+        // workflow-test workspace. The backend checks membership and workspace ID.
+        const { data: workflowTestAllowed, error: workflowTestError } = await client.rpc("is_dev_payroll_workflow_test", {
           p_business_id: business.business_id
         });
-        if (previewError) throw previewError;
-        if (previewAllowed !== true) {
+        if (workflowTestError) throw workflowTestError;
+        if (workflowTestAllowed !== true) {
           window.location.replace("dashboard.html#payroll-locked");
           return false;
         }
-        isSandboxPreview = true;
+        isSandboxPreview = false;
       }
       return true;
     } catch (error) {
