@@ -276,7 +276,7 @@ function requestPayrollPin(setup){
   actions.append(cancel,submit);form.append(actions);dialog.append(form);document.body.append(dialog);
   const finish=value=>{if(dialog.open)dialog.close();dialog.remove();resolve(value);};
   cancel.addEventListener("click",()=>finish(null));
-  form.addEventListener("submit",event=>{event.preventDefault();if(!/^[0-9]{6}$/.test(first.value)){errorText.textContent="Enter exactly six digits.";first.focus();return;}if(second&&second.value!==first.value){errorText.textContent="The PINs do not match.";second.focus();return;}finish({pin:first.value,confirm:second?.value||null});});
+  form.addEventListener("submit",event=>{event.preventDefault();if(!/^[0-9]{6}$/.test(first.value)){errorText.textContent="Enter exactly six digits.";first.focus();return;}const weakPins=new Set(["000000","111111","123456","654321","121212","112233"]);if(weakPins.has(first.value)){errorText.textContent="Choose a less predictable six-digit PIN. Avoid repeated or obvious sequences.";first.focus();return;}if(second&&second.value!==first.value){errorText.textContent="The PINs do not match.";second.focus();return;}finish({pin:first.value,confirm:second?.value||null});});
   dialog.addEventListener("cancel",event=>{event.preventDefault();finish(null);});
   dialog.showModal();first.focus();
  });
