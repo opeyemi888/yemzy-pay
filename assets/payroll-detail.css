@@ -39,3 +39,15 @@ html[data-theme="dark"] .danger-button{background:#44252b;color:#ffb9b9}
 
 .payment-failure-history{background:#fff0f0;color:#9f2d2d}
 html[data-theme="dark"] .payment-failure-history{background:#44252b;color:#ffc0c0}
+
+/* Secure owner payroll PIN dialog */
+.payroll-pin-dialog{width:min(420px,calc(100% - 28px));border:1px solid var(--border);border-radius:18px;padding:22px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px rgba(15,23,42,.28)}
+.payroll-pin-dialog::backdrop{background:rgba(10,20,35,.58)}
+.payroll-pin-dialog form{display:grid;gap:13px}
+.payroll-pin-dialog h2{margin:0;color:var(--navy);font-size:20px}
+.payroll-pin-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.payroll-pin-dialog input{width:100%;min-height:48px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface);color:var(--text);font:inherit;font-size:18px;letter-spacing:.24em}
+.payroll-pin-dialog input:focus{outline:2px solid var(--green);outline-offset:2px}
+.payroll-pin-dialog .payroll-pin-error{color:#C62828;min-height:16px}
+.payroll-pin-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:520px){.payroll-pin-dialog{padding:18px}.payroll-pin-actions>*{flex:1}}
