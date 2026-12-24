@@ -249,12 +249,12 @@
           <p class="field-error" id="paydayTimeError"></p>
         </div>
         <div class="field">
-          <label for="salaryAmount">Salary Amount<span class="required">*</span><span class="salary-frequency" id="salaryFrequencyBadge">Monthly</span></label>
+          <label for="salaryAmount">Fixed Salary<span class="required">*</span><span class="salary-frequency" id="salaryFrequencyBadge">Monthly</span></label>
           <div class="salary-input-wrap">
             <span class="currency-symbol" aria-hidden="true">₦</span>
             <input type="text" id="salaryAmount" name="salary_amount" inputmode="decimal" autocomplete="off" placeholder="150,000" maxlength="15" required aria-describedby="salaryHint salaryError">
           </div>
-          <p class="field-hint" id="salaryHint">Enter the employee's monthly salary in Nigerian Naira (₦).</p>
+          <p class="field-hint" id="salaryHint">Enter the employee's fixed salary for the selected pay frequency in Nigerian Naira (₦).</p>
           <p class="field-error" id="salaryError"></p>
         </div>
       </section>
@@ -458,11 +458,11 @@
         paydayMonthEnd.disabled = !["monthly","quarterly"].includes(selected);
         salaryFrequencyBadge.textContent = frequencyLabels[selected] || "Custom";
         const salaryDescriptions = {
-          daily: "Enter the employee's salary for each day in Nigerian Naira (₦).",
-          weekly: "Enter the employee's salary for each week in Nigerian Naira (₦).",
-          monthly: "Enter the employee's salary for each month in Nigerian Naira (₦).",
-          quarterly: "Enter the employee's salary for each 3-month period in Nigerian Naira (₦).",
-          custom: "Enter the employee's salary for each selected custom interval in Nigerian Naira (₦)."
+          daily: "Enter the employee's fixed salary for each day in Nigerian Naira (₦).",
+          weekly: "Enter the employee's fixed salary for each week in Nigerian Naira (₦).",
+          monthly: "Enter the employee's fixed salary for each month in Nigerian Naira (₦).",
+          quarterly: "Enter the employee's fixed salary for each 3-month period in Nigerian Naira (₦).",
+          custom: "Enter the employee's fixed salary for each selected custom interval in Nigerian Naira (₦)."
         };
         salaryHint.textContent = salaryDescriptions[selected] || salaryDescriptions.monthly;
         updateCustomIntervalLimits();
