@@ -259,23 +259,38 @@ function field(label,type){const wrap=document.createElement("label");wrap.textC
 function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
 async function confirmForRelease(){if(busy)return;busy=true;error("");try{const result=await rpc("confirm_payroll_for_release",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not confirm payroll for release.");}finally{busy=false;}}
 async function submit(){if(busy)return;try{error("");busy=true;const result=await rpc("submit_payroll_for_approval",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not submit payroll.");}finally{busy=false;}}
+function requestPayrollPin(setup){
+ return new Promise(resolve=>{
+  const dialog=document.createElement("dialog");dialog.className="payroll-pin-dialog";
+  const form=document.createElement("form");form.method="dialog";
+  const title=document.createElement("h2");title.textContent=setup?"Create payroll approval PIN":"Confirm payroll approval";
+  const copy=document.createElement("p");copy.textContent=setup?"Create a private six-digit PIN. It will be securely hashed and cannot be viewed by team members.":"Enter your private six-digit owner PIN to approve and lock this payroll.";
+  const first=document.createElement("input");first.type="password";first.inputMode="numeric";first.pattern="[0-9]{6}";first.maxLength=6;first.minLength=6;first.autocomplete=setup?"new-password":"current-password";first.placeholder="6-digit PIN";first.required=true;first.setAttribute("aria-label","Six-digit payroll approval PIN");
+  form.append(title,copy,first);
+  let second=null;
+  if(setup){second=document.createElement("input");second.type="password";second.inputMode="numeric";second.pattern="[0-9]{6}";second.maxLength=6;second.minLength=6;second.autocomplete="new-password";second.placeholder="Confirm PIN";second.required=true;second.setAttribute("aria-label","Confirm six-digit payroll approval PIN");form.append(second);}
+  const errorText=document.createElement("p");errorText.className="payroll-pin-error";errorText.setAttribute("role","alert");form.append(errorText);
+  const actions=document.createElement("div");actions.className="payroll-pin-actions";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary-button";cancel.textContent="Cancel";
+  const submit=document.createElement("button");submit.type="submit";submit.className="primary-button";submit.textContent=setup?"Create PIN":"Confirm approval";
+  actions.append(cancel,submit);form.append(actions);dialog.append(form);document.body.append(dialog);
+  const finish=value=>{if(dialog.open)dialog.close();dialog.remove();resolve(value);};
+  cancel.addEventListener("click",()=>finish(null));
+  form.addEventListener("submit",event=>{event.preventDefault();if(!/^[0-9]{6}$/.test(first.value)){errorText.textContent="Enter exactly six digits.";first.focus();return;}if(second&&second.value!==first.value){errorText.textContent="The PINs do not match.";second.focus();return;}finish({pin:first.value,confirm:second?.value||null});});
+  dialog.addEventListener("cancel",event=>{event.preventDefault();finish(null);});
+  dialog.showModal();first.focus();
+ });
+}
 async function review(decision){
  let reason=null,pin=null;
  if(decision==="reject"){reason=prompt("Why are you returning this payroll? Please provide at least 10 characters.");if(reason===null)return;if(reason.trim().length<10){error("Please provide a rejection reason of at least 10 characters.");return;}}
  if(decision==="approve"){
   try{
    const pinStatus=await rpc("get_payroll_approval_pin_status",{p_business_id:business.business_id});
-   if(!pinStatus?.configured){
-    const first=prompt("Create your six-digit private payroll approval PIN. Do not share it with anyone.");
-    if(first===null)return;
-    const second=prompt("Confirm your six-digit payroll approval PIN.");
-    if(second===null)return;
-    await rpc("set_payroll_approval_pin",{p_business_id:business.business_id,p_pin:first,p_confirm_pin:second});
-    pin=first;
-   }else{
-    pin=prompt("Enter your six-digit owner payroll approval PIN.");
-    if(pin===null)return;
-   }
+   const credentials=await requestPayrollPin(!pinStatus?.configured);
+   if(!credentials)return;
+   pin=credentials.pin;
+   if(!pinStatus?.configured)await rpc("set_payroll_approval_pin",{p_business_id:business.business_id,p_pin:credentials.pin,p_confirm_pin:credentials.confirm});
   }catch(e){error(e.message||"Could not verify your payroll approval PIN setup.");return;}
  }
  if(!confirm(decision==="approve"?"Approve and lock this payroll?":"Return this payroll to the preparer for changes?"))return;
