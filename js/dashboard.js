@@ -809,24 +809,14 @@
     }
   }
 
-  function renderTierDashboard(plan, selectedBusiness, employees, summary) {
+  function renderTierDashboard(plan, selectedBusiness, employees, summary, entitlements) {
     const root = document.getElementById("dashboard-content");
     if (!root) return;
     let workspace = document.getElementById("tierWorkspace");
-    if (plan !== "professional" && plan !== "business") {
-      workspace?.remove();
-      root.classList.remove("tier-dashboard-active");
-      ["#businessOverviewCard", ".stats-grid", ".main-grid"].forEach(selector => {
-        const node = root.querySelector(selector);
-        if (node) node.hidden = false;
-      });
-      return;
-    }
     if (!workspace) {
       workspace = document.createElement("section");
       workspace.id = "tierWorkspace";
-      workspace.className = "tier-workspace";
-      workspace.setAttribute("aria-label", plan === "business" ? "Business executive dashboard" : "Professional workforce dashboard");
+      workspace.className = "tier-workspace dashboard-shell";
       root.appendChild(workspace);
     }
     root.classList.add("tier-dashboard-active");
@@ -835,59 +825,118 @@
       if (node) node.hidden = true;
     });
 
-    const isBusiness = plan === "business";
-    const total = summary && Number.isFinite(Number(summary.total_count)) ? Number(summary.total_count) : null;
-    const active = summary && Number.isFinite(Number(summary.active_count)) ? Number(summary.active_count) : null;
-    const inactive = summary && Number.isFinite(Number(summary.inactive_count)) ? Number(summary.inactive_count) + Number(summary.archived_count || 0) : null;
-    const salary = summary && summary.monthly_salary_kobo !== undefined ? formatNairaFromKobo(summary.monthly_salary_kobo) : "—";
-    const ratio = total && active !== null ? Math.max(0, Math.min(100, Math.round(active / total * 100))) : 0;
-    const verification = selectedBusiness?.verification_status === "verified" ? "Verified" : (selectedBusiness?.verification_status || "Unverified").replaceAll("_", " ");
-    workspace.innerHTML = isBusiness ? `
-      <header class="tier-head"><div><div class="tier-kicker">YEMZY PAY · BUSINESS EXECUTIVE</div><h1>Executive workspace</h1><p>Oversight of your selected business, workforce and payroll commitments — using authorised business records.</p></div><span class="tier-date">BUSINESS PLAN</span></header>
-      <section class="tier-executive"><div class="tier-kicker">EXECUTIVE OVERVIEW</div><h2></h2><p>One considered view of your workforce, payroll commitments and business controls.</p><div class="tier-executive-meta"><span>Business verification</span><span class="tier-status-pill" id="tierVerification"></span></div></section>
-      <div class="tier-kpis"><article class="tier-kpi"><div class="tier-kpi-label">Workforce</div><div class="tier-kpi-value" id="tierTotal">—</div><div class="tier-kpi-note">Employee records in this business</div></article><article class="tier-kpi"><div class="tier-kpi-label">Active employees</div><div class="tier-kpi-value" id="tierActive">—</div><div class="tier-kpi-note">Currently active workforce</div></article><article class="tier-kpi"><div class="tier-kpi-label">Monthly salary commitment</div><div class="tier-kpi-value" id="tierSalary">—</div><div class="tier-kpi-note">Based on current salary records, not payments made</div></article></div>
-      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce composition</h2><span>Current records</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>People in your business</h2><a href="employees.html" class="see-all">Open directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Business controls</h2><span>Current status</span></div><div class="tier-control"><strong>Verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll preparation</strong><span>Subject to access checks</span></div><div class="tier-control"><strong>Payroll approval &amp; release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" data-payroll-link href="#payroll-locked">Payroll workspace</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="settings.html">Administration</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>` : `
-      <header class="tier-head"><div><div class="tier-kicker">YEMZY PAY · PROFESSIONAL</div><h1>Workforce performance</h1><p>A focused view of employee strength and monthly salary commitments, designed to support day-to-day management.</p></div><span class="tier-date">PROFESSIONAL</span></header>
-      <div class="tier-kpis"><article class="tier-kpi"><div class="tier-kpi-label">Total employees</div><div class="tier-kpi-value" id="tierTotal">—</div><div class="tier-kpi-note">Employee records in this business</div></article><article class="tier-kpi"><div class="tier-kpi-label">Active workforce</div><div class="tier-kpi-value" id="tierActive">—</div><div class="tier-kpi-note">Currently active employees</div></article><article class="tier-kpi"><div class="tier-kpi-label">Monthly salary commitment</div><div class="tier-kpi-value" id="tierSalary">—</div><div class="tier-kpi-note">Current salary records, not payments made</div></article></div>
-      <div class="tier-layout"><div><section class="tier-panel"><div class="tier-panel-head"><h2>Workforce distribution</h2><span>Live employee summary</span></div><div class="tier-workforce-total"><strong id="tierRatio">—</strong><span>of recorded employees active</span></div><div class="tier-bar-track"><span class="tier-bar-active" id="tierActiveBar"></span><span class="tier-bar-inactive" id="tierInactiveBar"></span></div><div class="tier-legend"><span class="tier-legend-item"><i class="tier-dot"></i>Active <b id="tierActiveLegend">—</b></span><span class="tier-legend-item"><i class="tier-dot inactive"></i>Inactive / archived <b id="tierInactiveLegend">—</b></span></div></section><section class="tier-panel"><div class="tier-panel-head"><h2>Recent team members</h2><a href="employees.html" class="see-all">View directory →</a></div><div class="tier-people" id="tierPeople"></div></section></div><aside><section class="tier-panel"><div class="tier-panel-head"><h2>Payroll &amp; reporting</h2><span>Workspace</span></div><div class="tier-control"><strong>Monthly salary commitment</strong><span id="tierSalaryAside"></span></div><div class="tier-control"><strong>Business verification</strong><span id="tierVerificationText"></span></div><div class="tier-control"><strong>Payroll release</strong><span id="tierReleaseText"></span></div><div class="tier-links"><a class="tier-link primary" data-payroll-link href="#payroll-locked">Open payroll</a><a class="tier-link" href="business-overview.html">Business overview</a><a class="tier-link" href="employees.html">Employees</a><a class="tier-link" href="subscription.html">Plan details</a></div></section></aside></div>`;
-    const set = (id, value) => { const node = workspace.querySelector("#" + id); if (node) node.textContent = value; };
-    set("tierTotal", total === null ? "—" : total.toLocaleString("en-NG"));
-    set("tierActive", active === null ? "—" : active.toLocaleString("en-NG"));
-    set("tierSalary", salary);
-    set("tierSalaryAside", salary);
-    set("tierRatio", total && active !== null ? ratio + "%" : "—");
-    set("tierActiveLegend", active === null ? "—" : active.toLocaleString("en-NG"));
-    set("tierInactiveLegend", inactive === null ? "—" : inactive.toLocaleString("en-NG"));
-    set("tierVerification", verification.toUpperCase());
-    set("tierVerificationText", verification);
-    set("tierReleaseText", selectedBusiness?.verification_status === "verified" ? "Verification complete" : "Locked pending verification");
-    const title = workspace.querySelector(".tier-executive h2");
-    if (title) title.textContent = selectedBusiness?.business_name || "Your business";
-    const activeBar = workspace.querySelector("#tierActiveBar");
-    const inactiveBar = workspace.querySelector("#tierInactiveBar");
-    if (activeBar) activeBar.style.width = ratio + "%";
-    if (inactiveBar) inactiveBar.style.width = total && inactive !== null ? Math.max(0, Math.min(100, 100 - ratio)) + "%" : "0%";
-    const people = workspace.querySelector("#tierPeople");
-    if (people) {
-      people.replaceChildren();
-      const visible = employees.slice(0, 5);
-      if (!visible.length) {
+    const planName = plan === "business" ? "Business / Enterprise" :
+      plan.charAt(0).toUpperCase() + plan.slice(1);
+    const total = summary && Number.isFinite(Number(summary.total_count)) ? Number(summary.total_count) : employees.length;
+    const active = summary && Number.isFinite(Number(summary.active_count))
+      ? Number(summary.active_count) : employees.filter(item => item.status === "active").length;
+    const salary = summary && summary.monthly_salary_kobo !== undefined
+      ? formatNairaFromKobo(summary.monthly_salary_kobo) : "Not available";
+    const verification = selectedBusiness?.verification_status === "verified"
+      ? "Verified" : (selectedBusiness?.verification_status || "Unverified").replaceAll("_", " ");
+    const features = entitlements?.features || {};
+    const overviewConfig = features["payroll.bulk_workspace"]?.config || {};
+    const hasOverview = Boolean(
+      overviewConfig.business_overview && overviewConfig.business_overview !== "none"
+    );
+    const overviewMarkup = hasOverview
+      ? '<a class="dashboard-overview-link" href="business-overview.html"><span><strong>Business Overview</strong><small>Open your business summary and dedicated analytics.</small></span><span class="dashboard-overview-action">View overview →</span></a>'
+      : '<a class="dashboard-overview-link is-locked" href="subscription.html?source=locked-feature&amp;feature=business-overview" aria-label="Business Overview locked. View subscription plans."><span><strong>Business Overview <span class="dashboard-lock" aria-hidden="true">🔒</span></strong><small>Available on an eligible plan. View plans to unlock this area.</small></span><span class="dashboard-overview-action">View plans →</span></a>';
+
+    workspace.innerHTML = `
+      <header class="dashboard-shell-heading">
+        <div><span class="dashboard-eyebrow">${planName} WORKSPACE</span>
+        <h1>Dashboard</h1>
+        <p>Your payroll actions, current status and the information that needs your attention.</p></div>
+        <span class="dashboard-plan-label">${planName}</span>
+      </header>
+      <section class="dashboard-actions-panel" aria-label="Quick actions">
+        <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">QUICK ACTIONS</span><h2>What would you like to do?</h2></div></div>
+        <div class="dashboard-action-list">
+          <a class="dashboard-action primary" href="employee-add.html"><span class="dashboard-action-icon" aria-hidden="true">＋</span><span><strong>Add employee</strong><small>Register a new employee</small></span></a>
+          <a class="dashboard-action" data-payroll-link href="payroll.html"><span class="dashboard-action-icon" aria-hidden="true">₦</span><span><strong>Open payroll</strong><small>Prepare and manage payroll</small></span></a>
+        </div>
+      </section>
+      <div class="dashboard-status-grid">
+        <section class="dashboard-status-panel attention-panel" aria-labelledby="dashboardAttentionTitle">
+          <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">NEEDS ATTENTION</span><h2 id="dashboardAttentionTitle">${verification === "Verified" ? "Business verification complete" : "Complete business verification"}</h2></div><span class="dashboard-status-indicator ${verification === "Verified" ? "is-good" : "is-warning"}"></span></div>
+          <p>${verification === "Verified" ? "Your business verification is complete. Payroll actions remain subject to your role and plan permissions." : "Your business is currently " + verification.toLowerCase() + ". Approval and release remain restricted until verification is complete."}</p>
+          <a href="settings.html#business-verification">Review business status →</a>
+        </section>
+        <section class="dashboard-status-panel payroll-status-panel" aria-labelledby="dashboardPayrollTitle">
+          <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">PAYROLL STATUS</span><h2 id="dashboardPayrollTitle">Payroll workspace</h2></div><span class="dashboard-status-pill ${verification === "Verified" ? "is-good" : "is-warning"}">${verification === "Verified" ? "Ready for access checks" : "Verification required"}</span></div>
+          <p>Open the payroll workspace to prepare drafts, review payroll records and follow the approval process available to your business.</p>
+          <a data-payroll-link href="payroll.html">Go to payroll →</a>
+        </section>
+      </div>
+      <section class="dashboard-kpi-section" aria-label="Key business numbers">
+        <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">KEY NUMBERS</span><h2>Your workforce at a glance</h2></div></div>
+        <div class="dashboard-kpi-grid">
+          <article class="dashboard-kpi"><span class="dashboard-kpi-label">Active employees</span><strong>${active.toLocaleString("en-NG")}</strong><small>Currently active workforce</small></article>
+          <article class="dashboard-kpi"><span class="dashboard-kpi-label">Total employee records</span><strong>${total.toLocaleString("en-NG")}</strong><small>Including inactive records</small></article>
+          <article class="dashboard-kpi"><span class="dashboard-kpi-label">Monthly salary estimate</span><strong class="dashboard-kpi-money">${salary}</strong><small>Based on current salary records, not payments made</small></article>
+        </div>
+      </section>
+      ${overviewMarkup}
+      <section class="dashboard-recent-panel" aria-labelledby="dashboardRecentTitle">
+        <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">RECENT ACTIVITY</span><h2 id="dashboardRecentTitle">Recent payroll</h2></div><a href="payroll-history.html">View history →</a></div>
+        <div id="dashboardRecentPayroll" class="dashboard-recent-list"><p class="dashboard-empty">Loading recent payroll…</p></div>
+      </section>`;
+  }
+
+  async function loadRecentPayroll(businessId) {
+    const target = document.getElementById("dashboardRecentPayroll");
+    if (!target || !businessId) return;
+    try {
+      const { data, error } = await supabase.rpc("get_payroll_history", {
+        p_business_id: businessId, p_limit: 3, p_offset: 0
+      });
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      target.replaceChildren();
+      if (!rows.length) {
         const empty = document.createElement("p");
-        empty.className = "tier-empty";
-        empty.textContent = "No employee records are available yet. Add employees to see workforce information here.";
-        people.appendChild(empty);
-      } else {
-        visible.forEach(employee => {
-          const row = document.createElement("div"); row.className = "tier-person";
-          const avatar = document.createElement("span"); avatar.className = "tier-person-avatar"; avatar.textContent = getInitials(employee.full_name);
-          const copy = document.createElement("span"); copy.className = "tier-person-copy";
-          const name = document.createElement("strong"); name.textContent = employee.full_name;
-          const detail = document.createElement("small"); detail.textContent = employee.job_title || employee.department || employee.employment_type || "Employee";
-          copy.append(name, detail);
-          const status = document.createElement("span"); status.className = "tier-person-status"; status.textContent = employee.status === "active" ? "ACTIVE" : "INACTIVE";
-          row.append(avatar, copy, status); people.appendChild(row);
-        });
+        empty.className = "dashboard-empty";
+        empty.textContent = "No payroll runs have been recorded yet.";
+        target.appendChild(empty);
+        return;
       }
+      rows.forEach(run => {
+        const row = document.createElement("article");
+        row.className = "dashboard-recent-row";
+        const copy = document.createElement("div");
+        copy.className = "dashboard-recent-copy";
+        const title = document.createElement("strong");
+        const dateLabel = value => {
+          if (!value) return "—";
+          const date = new Date(value + (String(value).length === 10 ? "T00:00:00" : ""));
+          return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("en-NG",{day:"numeric",month:"short",year:"numeric"}).format(date);
+        };
+        title.textContent = (run.pay_frequency || "Payroll") + " · " + dateLabel(run.period_start) + " – " + dateLabel(run.period_end);
+        const meta = document.createElement("small");
+        meta.textContent = "Created " + dateLabel(run.created_at);
+        copy.append(title,meta);
+        const amount = document.createElement("strong");
+        amount.className = "dashboard-recent-amount";
+        amount.textContent = run.is_sandbox ? "Development sandbox" :
+          run.total_obligation_kobo == null ? "Salary details restricted" : formatNairaFromKobo(run.total_obligation_kobo);
+        const status = document.createElement("span");
+        status.className = "dashboard-recent-status";
+        status.textContent = run.is_sandbox ? "Sandbox" : String(run.status || "Unknown").replaceAll("_"," ");
+        const link = document.createElement("a");
+        link.href = "payroll-detail.html?run=" + encodeURIComponent(run.id);
+        link.textContent = "Open →";
+        link.className = "dashboard-recent-open";
+        row.append(copy,amount,status,link);
+        target.appendChild(row);
+      });
+    } catch (error) {
+      console.warn("YEMZY PAY: Recent payroll could not be loaded.", error);
+      target.replaceChildren();
+      const fallback = document.createElement("p");
+      fallback.className = "dashboard-empty";
+      fallback.textContent = "Recent payroll is temporarily unavailable. Open Payroll History to check your records.";
+      target.appendChild(fallback);
     }
   }
 
@@ -932,7 +981,7 @@
         document.documentElement.dataset.plan = activePlan;
         document.documentElement.dataset.planSource = "server";
       }
-      renderTierDashboard(activePlan, selectedBusiness, employees, summary);
+      renderTierDashboard(activePlan, selectedBusiness, employees, summary, entitlementResult.data);\n      await loadRecentPayroll(businessId);
       const features=entitlementResult.data?.features||{};
       const overviewConfig=features["payroll.bulk_workspace"]?.config||{};
       const hasOverview=!entitlementResult.error&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
