@@ -20,7 +20,7 @@
     const strong=document.createElement("strong"),p=document.createElement("p");
     strong.textContent=title;p.textContent=body;target.append(strong,p);
   }
-  function field(label,name,type,required,placeholder,options){
+  function field(label,name,type,required,placeholder,options,helpText){
     const wrap=document.createElement("label");wrap.className="verification-field";
     const caption=document.createElement("span");caption.className="verification-field-label";caption.textContent=label;wrap.append(caption);
     let input;
@@ -60,7 +60,7 @@
     }
     input=document.createElement("input");input.type=type||"text";input.name=name;input.maxLength=type==="date"?10:250;input.required=!!required;
     if(placeholder)input.placeholder=placeholder;
-    wrap.append(input);return wrap;
+    wrap.append(input);if(helpText){const help=document.createElement("small");help.className="verification-field-hint";help.textContent=helpText;wrap.append(help);}return wrap;
   }
   function enhanceExistingSelect(input){
     if(!input||input.dataset.modernized==="true")return;
@@ -95,7 +95,7 @@
         field("Registered business name","registered_name","text",true),
         field("CAC registration number","registration_number","text",true),
         field("Registration date","registration_date","date",true),
-        field("Principal business activity","business_activity","text",true),
+        field("Principal business activity","business_activity","text",true,"e.g. Retail sale of skincare products",null,"Example: Retail sale of skincare products or catering services."),
         field("Registered office address","registered_address","text",true)
       );
       addDocument("CAC certificate","cac_certificate",true,"Required · The certificate issued by CAC.");
@@ -106,7 +106,7 @@
       businessFields.append(
         field("Trading / business name","trading_name","text",true),
         field("Business type","business_type","select",true,"",["Sole proprietor","Partnership","Small business","Freelancer / Independent operator","Online business","Other"]),
-        field("Nature of business / description","business_description","text",true,"Briefly describe what the business does"),
+        field("Nature of business / description","business_description","text",true,"Briefly describe what the business does",null,"Example: We sell skincare products online and in-store."),
         field("Date business commenced","commenced_on","date",true),
         field("Operating business address","operating_address","text",true),
         field("City","operating_city","text",true),
