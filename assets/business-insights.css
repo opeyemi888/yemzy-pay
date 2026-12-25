@@ -103,3 +103,17 @@ body:has(.page) .intro .business-name {
   color:var(--biz-muted)!important;
   -webkit-text-fill-color:var(--biz-muted)!important;
 }
+
+/* Branch-level financial comparison surfaces. */
+.branch-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.branch-finance-row{min-width:0;padding:14px;border:1px solid var(--biz-line);border-radius:12px;background:var(--biz-soft)}
+.branch-finance-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.branch-finance-head strong{color:var(--biz-heading);font-size:13px;overflow-wrap:anywhere}
+.branch-finance-head b{font-size:13px;white-space:nowrap}
+.branch-finance-head b.positive{color:#087F60}
+.branch-finance-head b.negative{color:#B42332}
+html[data-theme="dark"] .branch-finance-head b.positive{color:#64E0B5}
+html[data-theme="dark"] .branch-finance-head b.negative{color:#FF8D98}
+.branch-finance-row p,.branch-empty{margin-top:7px;color:var(--biz-muted);font-size:11px;line-height:1.5}
+.branch-empty{padding:14px;border:1px dashed var(--biz-line);border-radius:11px;background:var(--biz-soft)}
+@media(max-width:600px){.branch-breakdown{grid-template-columns:1fr}}
