@@ -119,3 +119,19 @@ html[data-theme="dark"] .branch-finance-head b.negative{color:#FF8D98}
 @media(max-width:600px){.branch-breakdown{grid-template-columns:1fr}}
 
 .branch-setup-link{display:inline-block;margin-top:9px;color:var(--biz-accent);font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Business plan: make the Business Overview performance chip readable in both themes. */
+html[data-plan="business"] body:has(#analytics) .hero .hero-filter {
+  background:rgba(255,255,255,.13)!important;
+  border:1px solid rgba(215,186,124,.72)!important;
+  color:#F7E8C4!important;
+  -webkit-text-fill-color:#F7E8C4!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.16)!important;
+}
+html[data-plan="business"][data-theme="dark"] body:has(#analytics) .hero .hero-filter {
+  background:rgba(215,186,124,.16)!important;
+  border-color:rgba(230,204,145,.78)!important;
+  color:#FFEBC0!important;
+  -webkit-text-fill-color:#FFEBC0!important;
+}
