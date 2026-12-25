@@ -840,11 +840,17 @@
     const hasOverview = Boolean(
       overviewConfig.business_overview && overviewConfig.business_overview !== "none"
     );
+    const companyIdentityMarkup = ["professional","business"].includes(plan) ? `
+      <div class="dashboard-company-identity" id="dashboardCompanyIdentity">
+        <span class="dashboard-company-logo-frame"><img id="dashboardCompanyLogo" alt="" hidden><span id="dashboardCompanyInitials" aria-hidden="true">B</span></span>
+        <span class="dashboard-company-copy"><strong id="dashboardCompanyName"></strong><small>Business workspace</small></span>
+      </div>` : "";
     const overviewMarkup = hasOverview
       ? '<a class="dashboard-overview-link" href="business-overview.html"><span><strong>Business Overview</strong><small>Open your business summary and dedicated analytics.</small></span><span class="dashboard-overview-action">View overview →</span></a>'
       : '<a class="dashboard-overview-link is-locked" href="subscription.html?source=locked-feature&amp;feature=business-overview" aria-label="Business Overview locked. View subscription plans."><span><strong>Business Overview <span class="dashboard-lock" aria-hidden="true">🔒</span></strong><small>Available on an eligible plan. View plans to unlock this area.</small></span><span class="dashboard-overview-action">View plans →</span></a>';
 
     workspace.innerHTML = `
+      ${companyIdentityMarkup}
       <header class="dashboard-shell-heading">
         <div><span class="dashboard-eyebrow">${planName} WORKSPACE</span>
         <h1>Dashboard</h1>
@@ -883,6 +889,31 @@
         <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">RECENT ACTIVITY</span><h2 id="dashboardRecentTitle">Recent payroll</h2></div><a href="payroll-history.html">View history →</a></div>
         <div id="dashboardRecentPayroll" class="dashboard-recent-list"><p class="dashboard-empty">Loading recent payroll…</p></div>
       </section>`;
+  }
+
+  async function loadDashboardBranding(businessId, selectedBusiness) {
+    const identity = document.getElementById("dashboardCompanyIdentity");
+    if (!identity || !businessId) return;
+    const name = selectedBusiness?.business_name || selectedBusiness?.name || "Business";
+    const nameNode = document.getElementById("dashboardCompanyName");
+    const initialsNode = document.getElementById("dashboardCompanyInitials");
+    const logoNode = document.getElementById("dashboardCompanyLogo");
+    if (nameNode) nameNode.textContent = name;
+    if (initialsNode) initialsNode.textContent = getInitials(name) || "B";
+    try {
+      const { data, error } = await supabase.from("business_branding")
+        .select("logo_path").eq("business_id", businessId).maybeSingle();
+      if (error) throw error;
+      if (data?.logo_path && logoNode) {
+        const { data: publicData } = supabase.storage.from("yemzy-business-logos").getPublicUrl(data.logo_path);
+        logoNode.src = publicData.publicUrl;
+        logoNode.hidden = false;
+        if (initialsNode) initialsNode.hidden = true;
+      }
+    } catch (error) {
+      console.warn("YEMZY PAY: Company dashboard branding could not be loaded.", error);
+      // Keep the business-name and initials fallback visible.
+    }
   }
 
   async function loadRecentPayroll(businessId) {
@@ -983,6 +1014,7 @@
         document.documentElement.dataset.planSource = "server";
       }
       renderTierDashboard(activePlan, selectedBusiness, employees, summary, entitlementResult.data);
+      await loadDashboardBranding(businessId, selectedBusiness);
       await loadRecentPayroll(businessId);
       const features=entitlementResult.data?.features||{};
       const overviewConfig=features["payroll.bulk_workspace"]?.config||{};
