@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "yemzy-pay-pwa-v131";
+const CACHE_NAME = "yemzy-pay-pwa-v132";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const CORE_ASSETS = [
   "./employees.html",
   "./employee-add.html",
   "./employee-profile.html",
+  "./branches.html",
   "./employee-pay-settings.html",
   "./payroll.html",
   "./payroll-approvals.html",
