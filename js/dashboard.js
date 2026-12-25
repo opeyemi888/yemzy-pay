@@ -894,6 +894,7 @@
         <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">RECENT ACTIVITY</span><h2 id="dashboardRecentTitle">Recent payroll</h2></div><a href="payroll-history.html">View history →</a></div>
         <div id="dashboardRecentPayroll" class="dashboard-recent-list"><p class="dashboard-empty">Loading recent payroll…</p></div>
       </section>`;
+    renderDashboardDailyQuote();
   }
 
   async function loadDashboardBranding(businessId, selectedBusiness) {
