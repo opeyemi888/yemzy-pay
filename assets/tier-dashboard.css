@@ -157,3 +157,15 @@ html[data-theme="dark"] .dashboard-verify{background:#352719;border-color:#79502
 @media(max-width:700px){.dashboard-status-grid{grid-template-columns:1fr}.dashboard-summary-section .tier-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-overview-metrics{grid-template-columns:1fr}.dashboard-recent-row{grid-template-columns:minmax(0,1fr)}.dashboard-recent-row>a{justify-self:start}.dashboard-lock-card{align-items:flex-start}.dashboard-unlock-button{width:100%}}
 @media(prefers-reduced-motion:no-preference){#dashboard-content>.tier-panel,#dashboard-content>.dashboard-status-grid,#dashboard-content>.dashboard-summary-section{animation:dashboard-in .18s ease-out both}@keyframes dashboard-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){#dashboard-content *{animation:none!important;transition:none!important}}
+
+/* Readable labels, calm accent use, and balanced wide-screen dashboard. */
+#dashboard-content{max-width:1440px;margin-inline:auto}
+.tier-kpi-label{font-size:11px;letter-spacing:.045em}
+.tier-kpi-note{font-size:12px;line-height:1.5}
+.dashboard-payroll-change{margin:8px 3px 0;color:var(--yp-muted);font-size:12px;line-height:1.5}
+.dashboard-quick-panel .tier-panel-head span,.dashboard-panel-heading span{font-size:11px}
+.dashboard-pipeline>div{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+.tier-action,.dashboard-unlock-button{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+.tier-action:active,.dashboard-unlock-button:active{transform:scale(.985);filter:brightness(.97)}
+@media(max-width:700px){.tier-kpi-note{font-size:11.5px}.dashboard-shell-heading{flex-wrap:wrap}.dashboard-company-identity{flex:1 0 100%}}
+@media(prefers-reduced-motion:reduce){.dashboard-pipeline>div,.tier-action,.dashboard-unlock-button{transition:none!important}}
