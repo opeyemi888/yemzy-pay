@@ -65,7 +65,7 @@ async function init(){
  const auth=window.YemzyAuth,session=await auth.requireAuth();if(!session)return;
  supabase=auth.getSupabaseClient();const {data:bs,error}=await supabase.rpc("get_my_businesses");if(error||!Array.isArray(bs)||!bs.length)throw new Error("Business access could not be confirmed.");
  const scoped=KEY+":"+session.user.id,saved=localStorage.getItem(scoped)||localStorage.getItem(KEY);business=bs.find(b=>b.business_id===saved)||bs[0];localStorage.setItem(scoped,business.business_id);
- if(business.verification_status!=="verified"){const {data:preview,error:previewError}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});if(previewError||preview!==true){location.replace("dashboard.html#payroll-locked");return;}}
+ if(business.verification_status!=="verified"){const {data:preview,error:previewError}=await supabase.rpc("is_dev_payroll_preview",{p_business_id:business.business_id});let allowed=!previewError&&preview===true;if(!allowed){const {data:workflowTest,error:workflowTestError}=await supabase.rpc("is_dev_payroll_workflow_test",{p_business_id:business.business_id});allowed=!workflowTestError&&workflowTest===true;}if(!allowed){location.replace("dashboard.html#payroll-locked");return;}}
  if(business.member_role==="owner")canCancelDrafts=true;
  else{
   const {data:permissionRows,error:permissionError}=await supabase.rpc("get_my_business_permissions",{p_business_id:business.business_id});if(permissionError)throw permissionError;
