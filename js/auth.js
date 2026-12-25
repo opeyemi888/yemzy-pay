@@ -23,10 +23,12 @@
   const SELECTED_BUSINESS_KEY = "yemzy_pay_selected_business_id";
   const REAUTH_LOCK_KEY = "yemzy_pay_reauth_required";
   const RETURN_PATH_KEY = "yemzy_pay_auth_return_path";
+  const BACKGROUND_AT_KEY = "yemzy_pay_backgrounded_at";
+  const BACKGROUND_TIMEOUT_MS = 10 * 60 * 1000;
 
   let supabaseClient = null;
-  let backgroundLockTimer = null;
   let redirectInProgress = false;
+  let expiryCheckInProgress = false;
 
   function getSupabaseClient() {
     if (supabaseClient) return supabaseClient;
@@ -41,10 +43,15 @@
     return supabaseClient;
   }
 
-  // Background re-authentication has been retired. A valid Supabase session
-  // remains active while the user navigates normally inside YEMZY PAY.
   function isReauthRequired() {
-    return false;
+    try {
+      const backgroundedAt = Number(localStorage.getItem(BACKGROUND_AT_KEY));
+      return Number.isFinite(backgroundedAt) &&
+        backgroundedAt > 0 &&
+        Date.now() - backgroundedAt >= BACKGROUND_TIMEOUT_MS;
+    } catch (_) {
+      return false;
+    }
   }
 
   function setReauthRequired(value) {
@@ -56,28 +63,33 @@
 
   function clearReauthLock() {
     setReauthRequired(false);
-    try { sessionStorage.removeItem(RETURN_PATH_KEY); } catch (_) {}
+    try {
+      sessionStorage.removeItem(RETURN_PATH_KEY);
+      localStorage.removeItem(BACKGROUND_AT_KEY);
+    } catch (_) {}
   }
 
-  async function getSession() {
-    const client = getSupabaseClient();
-    let lastError = null;
-
-    // A brief storage/lock hiccup must not be mistaken for a signed-out user.
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        const { data, error } = await client.auth.getSession();
-        if (error) throw error;
-        return data.session || null;
-      } catch (error) {
-        lastError = error;
-        if (attempt === 0) {
-          await new Promise(resolve => setTimeout(resolve, 250));
-        }
-      }
+  async function expireBackgroundSession() {
+    if (expiryCheckInProgress) return;
+    expiryCheckInProgress = true;
+    setReauthRequired(true);
+    clearUserScopedCache();
+    try {
+      await getSupabaseClient().auth.signOut({ scope: "local" });
+    } catch (error) {
+      console.warn("Expired local session could not be cleared immediately:", error);
     }
+    try { localStorage.removeItem(BACKGROUND_AT_KEY); } catch (_) {}
+    redirectToLoginPreservingReturn();
+  }
 
-    throw lastError || new Error("Unable to read the current session.");
+  async function checkBackgroundSession() {
+    if (!isReauthRequired()) {
+      try { localStorage.removeItem(BACKGROUND_AT_KEY); } catch (_) {}
+      return true;
+    }
+    await expireBackgroundSession();
+    return false;
   }
 
   function appBasePath() {
@@ -135,6 +147,7 @@
 
   async function requireAuth() {
     try {
+      if (!(await checkBackgroundSession())) return null;
       const session = await getSession();
       if (!session) {
         redirectToPublicLanding();
@@ -152,8 +165,8 @@
   async function logout() {
     const { error } = await getSupabaseClient().auth.signOut();
     if (error) throw error;
-    setReauthRequired(false);
-    try { sessionStorage.removeItem(RETURN_PATH_KEY); } catch (_) {}
+    clearReauthLock();
+    clearUserScopedCache();
     window.location.replace("./login.html");
   }
 
@@ -209,9 +222,6 @@
     clearReauthLock();
   }
 
-  // No visibilitychange/freeze lock: page navigation and app backgrounding
-  // must not invalidate an otherwise valid signed-in session.
-
   function enforceProtectedPage() {
     if (isPublicAuthPage()) return;
     // Every page that loads this central module gets the same session gate,
@@ -219,9 +229,32 @@
     requireAuth();
   }
 
-  // Re-check protected pages restored from the browser back/forward cache.
-  window.addEventListener("pageshow", event => {
-    if (event.persisted && !isPublicAuthPage()) requireAuth();
+  // A backgrounded/closed app gets a 10-minute grace period. Ordinary
+  // navigation inside YEMZY PAY does not start the timer; the document must
+  // actually become hidden (for example, app switch or app close).
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      try {
+        if (!localStorage.getItem(BACKGROUND_AT_KEY)) {
+          localStorage.setItem(BACKGROUND_AT_KEY, String(Date.now()));
+        }
+      } catch (_) {}
+      return;
+    }
+    if (document.visibilityState === "visible") {
+      checkBackgroundSession().then(valid => {
+        if (valid && !isPublicAuthPage()) requireAuth();
+      }).catch(error => console.warn("Background session check failed:", error));
+    }
+  });
+
+  // Re-check protected pages when the app is resumed or restored from bfcache.
+  window.addEventListener("pageshow", () => {
+    if (!isPublicAuthPage()) {
+      checkBackgroundSession().then(valid => {
+        if (valid) requireAuth();
+      }).catch(error => console.warn("Resume session check failed:", error));
+    }
   });
 
   function isDeveloperEmail(email) {
