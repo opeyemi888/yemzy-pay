@@ -104,39 +104,10 @@
     </div>
   </div>
 </details>
-<details class="settings-feature" id="business-verification" data-search="verification status verify CAC registered non CAC documents review payroll access">
-  <summary><span><strong>Business Verification</strong><small>Choose your business registration category and submit supporting information for review.</small></span><span class="detail-state" id="businessVerificationState">Loading…</span></summary>
-  <div class="detail-content">
-    <div class="info-banner" id="businessVerificationMessage" role="status"><strong>Verification status</strong><p>Loading your business verification status…</p></div>
-    <div id="businessVerificationApp" class="business-verification-app">
-      <div class="verification-intro"><h3>Verify your business</h3><p>Choose the option that accurately describes your business. Your existing business profile details will be reused where possible.</p></div>
-      <div class="verification-choice-grid" role="group" aria-label="Business registration category">
-        <button class="verification-choice" type="button" data-verification-type="cac_registered" aria-pressed="false"><strong>CAC Registered Business</strong><span>For businesses registered with Nigeria's Corporate Affairs Commission. Submit your CAC registration details and certificate for review.</span><small>Examples: Business Name, Limited Company, LLP and other CAC registration types.</small></button>
-        <button class="verification-choice" type="button" data-verification-type="non_cac" aria-pressed="false"><strong>Non-CAC Business</strong><span>For a genuinely operating business that has not registered with CAC. Submit owner identity and at least two types of supporting business evidence.</span><small>CAC registration is not required for this application category.</small></button>
-      </div>
-      <button id="submitBusinessVerification" type="button" hidden disabled aria-hidden="true" tabindex="-1"></button>\n      <form id="businessVerificationForm" class="verification-form" hidden>
-        <input type="hidden" id="verificationType" name="application_type">
-        <div class="verification-profile-note" id="verificationProfileNote"></div>
-        <div id="verificationBusinessFields" class="verification-field-grid"></div>
-        <h4>Owner / authorised representative</h4>
-        <div class="verification-field-grid">
-          <label>Full legal name<input name="representative_name" maxlength="120" autocomplete="name" required></label>
-          <label>Role in the business<select name="representative_role" required><option value="">Select role</option><option>Owner</option><option>Director</option><option>Partner</option><option>Authorised Representative</option></select></label>
-          <label>Phone number<input name="representative_phone" type="tel" maxlength="30" autocomplete="tel" required></label>
-          <label>Email address<input name="representative_email" type="email" maxlength="254" autocomplete="email" required></label>
-        </div>
-        <h4>Supporting documents</h4>
-        <p class="verification-help" id="verificationDocumentHelp">Upload clear, readable documents. PDF, JPG and PNG files up to 10 MB each.</p>
-        <div id="verificationDocumentFields" class="verification-doc-grid"></div>
-        <label class="verification-declaration"><input type="checkbox" name="declaration_accepted" required><span>I confirm that the information and documents submitted are accurate, that I am authorised to apply for this business, and that YEMZY PAY may review this information in accordance with its privacy policy.</span></label>
-        <div class="verification-form-actions"><button class="settings-secondary-action" id="cancelBusinessVerification" type="button">Back</button><button class="settings-primary-action" id="sendBusinessVerification" type="submit">Submit for review</button></div>
-        <div class="info-banner" id="verificationFormMessage" role="status" hidden></div>
-      </form>
-      <div id="verificationSubmittedNote" class="verification-submitted-note" hidden></div>
-    </div>
-  </div>
-</details>
-
+<a class="settings-feature verification-page-entry" href="business-verification.html" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;border:1px solid var(--settings-border);border-radius:14px;text-decoration:none;color:inherit;background:var(--settings-surface);margin:12px 0">
+  <span><strong>Business Verification</strong><small style="display:block;margin-top:5px;color:var(--settings-muted)">Open the dedicated verification workspace to choose CAC or Non-CAC and submit your application.</small></span>
+  <span class="detail-state">Open page →</span>
+</a>
 <details class="settings-feature" id="business-management" data-search="business management deactivate archive delete permanently danger zone">
         <summary><span><strong>Business Management</strong><small>Manage the lifecycle of this business.</small></span><span class="detail-state danger-state">Danger zone</span></summary>
         <div class="detail-content">
