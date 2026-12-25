@@ -66,9 +66,11 @@ const CORE_ASSETS = [
   "./assets/yemzy-logo.svg",
   "./assets/yemzy-logo-dark.svg",
   "./settings.html",
-  "./assets/settings.css",\n  "./assets/business-verification.css",
+  "./assets/settings.css",
+  "./assets/business-verification.css",
   "./assets/team-management.css",
-  "./js/settings.js",\n  "./js/business-verification.js",
+  "./js/settings.js",
+  "./js/business-verification.js",
   "./js/team-management.js",
   "./team-invitation.html",
   "./js/team-invitation.js"
