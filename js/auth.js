@@ -43,6 +43,27 @@
     return supabaseClient;
   }
 
+  async function getSession() {
+    const client = getSupabaseClient();
+    let lastError = null;
+
+    // Retry once for brief browser storage/lock contention.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        return data.session || null;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 0) {
+          await new Promise(resolve => setTimeout(resolve, 250));
+        }
+      }
+    }
+
+    throw lastError || new Error("Unable to read the current session.");
+  }
+
   function isReauthRequired() {
     try {
       const backgroundedAt = Number(localStorage.getItem(BACKGROUND_AT_KEY));
