@@ -101,3 +101,38 @@ html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item.activ
 html[data-plan="business"][data-theme="dark"] body .side-menu .business-option[aria-current="true"] {
   color:#FFE7B0!important;-webkit-text-fill-color:#FFE7B0!important;
 }
+
+
+/* Business plan: preserve the drawer logo's correct light/dark asset and contrast. */
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-brand-tile {
+  background:#FFFFFF!important;border:1px solid #D9D1C1!important;
+  box-shadow:0 1px 3px rgba(16,35,58,.08)!important;
+}
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-brand-tile {
+  background:#1B2D45!important;border:1px solid #40536A!important;
+  box-shadow:none!important;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item .drawer-label,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item .drawer-label *,
+html[data-plan="business"][data-theme="light"] body .side-menu .business-switcher .drawer-label,
+html[data-plan="business"][data-theme="light"] body .side-menu .business-switcher .drawer-label * {
+  color:#172B43!important;-webkit-text-fill-color:#172B43!important;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item.active,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item.active .drawer-label,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item.active .drawer-label * {
+  color:#513A12!important;-webkit-text-fill-color:#513A12!important;
+}
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item,
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item .drawer-label,
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item .drawer-label *,
+html[data-plan="business"][data-theme="dark"] body .side-menu .business-switcher .drawer-label,
+html[data-plan="business"][data-theme="dark"] body .side-menu .business-switcher .drawer-label * {
+  color:#F5F1E8!important;-webkit-text-fill-color:#F5F1E8!important;
+}
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item.active,
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item.active .drawer-label,
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item.active .drawer-label * {
+  color:#FFE7B0!important;-webkit-text-fill-color:#FFE7B0!important;
+}
