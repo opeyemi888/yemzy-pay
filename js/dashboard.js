@@ -836,9 +836,10 @@
     const verification = selectedBusiness?.verification_status === "verified"
       ? "Verified" : (selectedBusiness?.verification_status || "Unverified").replaceAll("_", " ");
     const features = entitlements?.features || {};
-    const overviewConfig = features["payroll.bulk_workspace"]?.config || {};
+    const overviewFeature = features["payroll.bulk_workspace"];
+    const overviewConfig = overviewFeature?.config || {};
     const hasOverview = Boolean(
-      overviewConfig.business_overview && overviewConfig.business_overview !== "none"
+      overviewFeature?.enabled && overviewConfig.business_overview && overviewConfig.business_overview !== "none"
     );
     const companyIdentityMarkup = ["professional","business"].includes(plan) ? `
       <div class="dashboard-company-identity" id="dashboardCompanyIdentity">
@@ -1017,8 +1018,9 @@
       await loadDashboardBranding(businessId, selectedBusiness);
       await loadRecentPayroll(businessId);
       const features=entitlementResult.data?.features||{};
-      const overviewConfig=features["payroll.bulk_workspace"]?.config||{};
-      const hasOverview=!entitlementResult.error&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
+      const overviewFeature=features["payroll.bulk_workspace"];
+      const overviewConfig=overviewFeature?.config||{};
+      const hasOverview=!entitlementResult.error&&!!overviewFeature?.enabled&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
       if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!hasOverview;
       const canOpenBusinessTools=!!features["team.user_seats"]?.enabled||!!features["employees.bulk_import_export"]?.enabled||!!features["employees.bulk_approval_workflow"]?.enabled||!!features["employees.bulk_error_reports"]?.enabled||!!features["reports.executive_intelligence"]?.enabled||!!features["security.audit_trails"]?.enabled||!!features["enterprise.account_management"]?.enabled||hasOverview||!!overviewConfig.financial_reports&&overviewConfig.financial_reports!=="none";
       const businessToolsLink=document.getElementById("drawerBusinessTools");
