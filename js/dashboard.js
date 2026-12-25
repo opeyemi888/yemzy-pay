@@ -939,7 +939,8 @@ async function loadDashboardBranding(businessId, selectedBusiness) {
       await loadDashboardBranding(selectedBusinessId,selected);
       const {error:cleanup}=await supabase.storage.from("yemzy-business-logos").remove([old]);
       if(cleanup)console.warn("Logo image cleanup failed.",cleanup);
-    }catch(error){console.error("Dashboard logo removal failed:",error);}
+      showMessage("Company logo removed.");
+    }catch(error){console.error("Dashboard logo removal failed:",error);showMessage("We couldn’t remove the company logo. Please try again.",true);}
     finally{dashboardLogoBusy=false;if(button)button.disabled=false;}
   }
   async function loadRecentPayroll(businessId) {
