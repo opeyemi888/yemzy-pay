@@ -146,6 +146,8 @@
       align-items:center;justify-content:center;gap:7px;
     }
     .add-button:hover { background:var(--emerald-dark); }
+    .branch-management-link { display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 13px;text-decoration:none;font-weight:600;color:var(--navy); }
+    #branchManagementButton[hidden] { display:none !important; }
     .search-box { position:relative;width:100%;margin-bottom:13px; }
     .search-box .icon {
       position:absolute;left:12px;top:50%;
@@ -497,7 +499,7 @@
               <svg class="icon icon-sm"><use href="#i-plus"/></svg>
               Add Employee
             </button>
-            <a class="filter-button" id="branchManagementButton" href="./branches.html" hidden style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:0 13px;font-weight:600;color:var(--navy)">Manage Branches</a>
+            <a class="filter-button branch-management-link" id="branchManagementButton" href="./branches.html" hidden>Manage Branches</a>
             <div class="bulk-tools" id="bulkTools" hidden>
               <a class="filter-button" href="./bulk-registration.html" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:600;color:var(--navy)">Bulk Registration</a>
               <button class="filter-button" id="exportEmployeesButton" type="button">Export CSV</button>
