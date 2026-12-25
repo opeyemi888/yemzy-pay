@@ -23,11 +23,19 @@
   <link rel="stylesheet" href="./assets/plan-themes.css">
   <link rel="stylesheet" href="./assets/plan-experience.css">
   <link rel="stylesheet" href="./assets/responsive-foundation.css">
-  <link rel="stylesheet" href="./assets/page-transition.css?v=20261225-transition-2">\n  <script src="./assets/page-transition.js?v=20261225-transition-2"></script>\n</head>
+  <link rel="stylesheet" href="./assets/business-insights.css?v=20261225-business-insights-1">
+  <link rel="stylesheet" href="./assets/page-transition.css?v=20261225-transition-2">
+  <script src="./assets/page-transition.js?v=20261225-transition-2"></script>\n</head>
 <body><main class="page">
 <header class="top"><a class="brand" href="dashboard.html"><img class="mark" data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" src="./assets/yemzy-logo.svg" width="38" height="31" alt="YEMZY PAY">YEMZY PAY</a><a class="back" href="business-overview.html">← Business Overview</a></header>
 <section class="hero"><h1>Business Finances</h1><p>Record the money coming into and going out of your business.</p><div class="business" id="businessName">Loading selected business…</div></section>
 <div id="message" class="message" role="alert"></div>
+<section class="finance-summary" id="financeSummary" aria-label="Financial summary" aria-live="polite">
+<article class="finance-kpi income"><div class="finance-kpi-label">Recorded income</div><div class="finance-kpi-value" id="financeIncome">—</div><p class="finance-kpi-note">Completed income records</p></article>
+<article class="finance-kpi expense"><div class="finance-kpi-label">Recorded expenses</div><div class="finance-kpi-value" id="financeExpenses">—</div><p class="finance-kpi-note">Completed expense records</p></article>
+<article class="finance-kpi net" id="financeNetCard"><div class="finance-kpi-label" id="financeNetLabel">Net position</div><div class="finance-kpi-value" id="financeNet">—</div><p class="finance-kpi-note">Income minus expenses</p></article>
+<article class="finance-kpi finance-kpi-count"><div class="finance-kpi-label">Transactions</div><div class="finance-kpi-value" id="financeCount">—</div><p class="finance-kpi-note">Records in selected period</p></article>
+</section>
 <div class="grid">
 <section class="panel"><h2 id="formTitle">Record a transaction</h2><p class="sub">Add a sale or business expense. Saved records update your overview and charts automatically. For financial corrections, void the original and create a linked replacement. Editing an existing record only changes its description, category or payment method.</p>
 <form id="transactionForm">
@@ -44,7 +52,7 @@
 </form></section>
 <section class="panel"><div class="list-head"><div><h2>Transaction history</h2><p class="sub" style="margin:5px 0 0">Recent records for the selected business.</p></div><select id="range" aria-label="Transaction date range"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div><div id="transactions" class="transactions"><div class="empty">Loading your records…</div></div></section>
 </div></main>
-<script src="js/auth.js"></script><script src="js/business-finances.js"></script>
+<script src="js/auth.js"></script><script src="js/business-finances.js?v=20261225-finance-summary-1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
