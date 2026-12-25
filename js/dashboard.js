@@ -97,6 +97,8 @@
   let businesses = [];
   let selectedBusinessId = null;
   let dashboardRequestId = 0;
+  let dashboardLogoPath = null;
+  let dashboardLogoBusy = false;
 
   // Hide placeholder figures until real data has loaded.
   function showLoadingValues() {
@@ -841,11 +843,13 @@
     const hasOverview = Boolean(
       overviewFeature?.enabled && overviewConfig.business_overview && overviewConfig.business_overview !== "none"
     );
-    const companyIdentityMarkup = ["professional","business"].includes(plan) ? `
-      <div class="dashboard-company-identity" id="dashboardCompanyIdentity">
-        <span class="dashboard-company-logo-frame"><img id="dashboardCompanyLogo" alt="" hidden><span id="dashboardCompanyInitials" aria-hidden="true">B</span></span>
-        <span class="dashboard-company-copy"><strong id="dashboardCompanyName"></strong><small>Business workspace</small></span>
-      </div>` : "";
+    const canBrandDashboard = ["professional","business"].includes(plan) && selectedBusiness?.member_role === "owner";
+    const companyIdentityMarkup = ["professional","business"].includes(plan) ? (
+      '<section class="dashboard-company-identity" id="dashboardCompanyIdentity" aria-label="Company branding">'+
+      '<div class="dashboard-company-identity-main"><span class="dashboard-company-logo-frame"><img id="dashboardCompanyLogo" alt="Company logo" hidden><span id="dashboardCompanyInitials" aria-hidden="true">B</span></span><span class="dashboard-company-copy"><span class="dashboard-company-kicker">YOUR BUSINESS</span><strong id="dashboardCompanyName">Your business</strong><small>Company workspace identity</small></span></div>'+
+      (canBrandDashboard ? '<div class="dashboard-brand-actions"><input id="dashboardCompanyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="dashboard-brand-upload" id="dashboardChooseLogo" type="button">＋ <span>Upload logo</span></button><button class="dashboard-brand-remove" id="dashboardRemoveLogo" type="button" hidden>Remove</button><a class="dashboard-brand-settings" href="settings.html#company-branding">Brand settings ↗</a></div>' : '<a class="dashboard-brand-settings" href="settings.html#company-branding">Brand settings ↗</a>')+
+      '<p class="dashboard-brand-status" id="dashboardBrandStatus" role="status">Your company identity is shown here.</p></section>'
+    ) : "";
     const overviewMarkup = hasOverview
       ? '<a class="dashboard-overview-link" href="business-overview.html"><span><strong>Business Overview</strong><small>Open your business summary and dedicated analytics.</small></span><span class="dashboard-overview-action">View overview →</span></a>'
       : '<a class="dashboard-overview-link is-locked" href="subscription.html?source=locked-feature&amp;feature=business-overview" aria-label="Business Overview locked. View subscription plans."><span><strong>Business Overview <span class="dashboard-lock" aria-hidden="true">🔒</span></strong><small>Available on an eligible plan. View plans to unlock this area.</small></span><span class="dashboard-overview-action">View plans →</span></a>';
@@ -901,6 +905,11 @@
     const logoNode = document.getElementById("dashboardCompanyLogo");
     if (nameNode) nameNode.textContent = name;
     if (initialsNode) initialsNode.textContent = getInitials(name) || "B";
+    if (logoNode) { logoNode.hidden = true; logoNode.removeAttribute("src"); }
+    if (initialsNode) initialsNode.hidden = false;
+    dashboardLogoPath = null;
+    const removeButton = document.getElementById("dashboardRemoveLogo");
+    if (removeButton) removeButton.hidden = true;
     try {
       const { data, error } = await supabase.from("business_branding")
         .select("logo_path").eq("business_id", businessId).maybeSingle();
@@ -909,7 +918,11 @@
         const { data: publicData } = supabase.storage.from("yemzy-business-logos").getPublicUrl(data.logo_path);
         logoNode.src = publicData.publicUrl;
         logoNode.hidden = false;
+        dashboardLogoPath = data.logo_path;
         if (initialsNode) initialsNode.hidden = true;
+        if (removeButton) removeButton.hidden = false;
+        const uploadButton = document.getElementById("dashboardChooseLogo");
+        if (uploadButton) uploadButton.innerHTML = '↻ <span>Change logo</span>';
       }
     } catch (error) {
       console.warn("YEMZY PAY: Company dashboard branding could not be loaded.", error);
@@ -917,6 +930,26 @@
     }
   }
 
+  async function uploadDashboardCompanyLogo(file) {
+    const selected=businesses.find(item=>item.business_id===selectedBusinessId), status=document.getElementById("dashboardBrandStatus"), button=document.getElementById("dashboardChooseLogo"), input=document.getElementById("dashboardCompanyLogoFile");
+    if(!file||dashboardLogoBusy||selected?.member_role!=="owner")return;
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){if(status)status.textContent="Choose a JPG, PNG or WebP image.";return;}
+    if(file.size>2*1024*1024){if(status)status.textContent="Your logo must be 2 MB or smaller.";return;}
+    dashboardLogoBusy=true;if(button){button.disabled=true;button.textContent="Uploading…";}if(status)status.textContent="Uploading your company logo…";
+    const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp", path=selectedBusinessId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+ext;
+    try{const {error:uploadError}=await supabase.storage.from("yemzy-business-logos").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(uploadError)throw uploadError;
+      const {error:saveError}=await supabase.from("business_branding").upsert({business_id:selectedBusinessId,logo_path:path,updated_at:new Date().toISOString()},{onConflict:"business_id"});if(saveError){await supabase.storage.from("yemzy-business-logos").remove([path]);throw saveError;}
+      const previous=dashboardLogoPath;await loadDashboardBranding(selectedBusinessId,selected);if(previous&&previous!==path){const {error}=await supabase.storage.from("yemzy-business-logos").remove([previous]);if(error)console.warn("Previous logo cleanup failed.",error);}if(status)status.textContent="Company logo saved and displayed on your dashboard."; 
+    }catch(error){console.error("Dashboard logo upload failed:",error);if(status)status.textContent=error?.message||"We could not save your logo. Please try again.";}
+    finally{dashboardLogoBusy=false;if(button){button.disabled=false;button.innerHTML=dashboardLogoPath?'↻ <span>Change logo</span>':'＋ <span>Upload logo</span>';}if(input)input.value="";}
+  }
+  async function removeDashboardCompanyLogo(){
+    const status=document.getElementById("dashboardBrandStatus"),button=document.getElementById("dashboardRemoveLogo"),selected=businesses.find(item=>item.business_id===selectedBusinessId);
+    if(!dashboardLogoPath||dashboardLogoBusy||selected?.member_role!=="owner")return;dashboardLogoBusy=true;if(button){button.disabled=true;button.textContent="Removing…";}
+    try{const old=dashboardLogoPath;const {error}=await supabase.from("business_branding").update({logo_path:null,updated_at:new Date().toISOString()}).eq("business_id",selectedBusinessId);if(error)throw error;dashboardLogoPath=null;await loadDashboardBranding(selectedBusinessId,selected);const {error:cleanup}=await supabase.storage.from("yemzy-business-logos").remove([old]);if(cleanup)console.warn("Logo image cleanup failed.",cleanup);if(status)status.textContent="Company logo removed. Your business name remains visible."; 
+    }catch(error){console.error("Dashboard logo removal failed:",error);if(status)status.textContent=error?.message||"We could not remove your logo.";}
+    finally{dashboardLogoBusy=false;if(button){button.disabled=false;button.textContent="Remove";}}
+  }
   async function loadRecentPayroll(businessId) {
     const target = document.getElementById("dashboardRecentPayroll");
     if (!target || !businessId) return;
@@ -1156,6 +1189,8 @@
       window.location.hash = "payroll-locked";
     }, true);
 
+    document.addEventListener("click",event=>{if(event.target.closest("#dashboardChooseLogo"))document.getElementById("dashboardCompanyLogoFile")?.click();else if(event.target.closest("#dashboardRemoveLogo"))removeDashboardCompanyLogo();});
+    document.addEventListener("change",event=>{if(event.target?.id==="dashboardCompanyLogoFile")uploadDashboardCompanyLogo(event.target.files?.[0]);});
     elements.menuToggle?.addEventListener("click", () => {
       if (elements.sideMenu && !elements.sideMenu.hidden) closeDrawer();
       else openDrawer();
