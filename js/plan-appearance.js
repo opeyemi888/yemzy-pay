@@ -92,7 +92,8 @@
       // most recently signed-in account; this is presentation, never access control.
       try {
         const lastUserId = localStorage.getItem(LAST_USER_KEY);
-        const cachedPlan = lastUserId && localStorage.getItem("yemzy_pay_last_plan:" + lastUserId);
+        const cachedPlan = localStorage.getItem("yemzy_pay_last_plan_display") ||
+          (lastUserId && localStorage.getItem("yemzy_pay_last_plan:" + lastUserId));
         if (cachedPlan) {
           setPlan(cachedPlan);
           loadPremiumStylesForActivePlan();
@@ -128,7 +129,9 @@
 
       setPlan(entitlements.plan_code);
       try {
-        localStorage.setItem("yemzy_pay_last_plan:" + user.id, String(entitlements.plan_code).toLowerCase());
+        const confirmedPlan = String(entitlements.plan_code).toLowerCase();
+        localStorage.setItem("yemzy_pay_last_plan:" + user.id, confirmedPlan);
+        localStorage.setItem("yemzy_pay_last_plan_display", confirmedPlan);
       } catch (_) {}
       loadPremiumStylesForActivePlan();
       loadSharedVisualFoundation();
