@@ -811,6 +811,7 @@
     }
   }
 
+  function renderDashboardDailyQuote(){const el=document.getElementById("dashboardDailyQuote");if(!el)return;const quotes=["Consistency turns small decisions into lasting progress.","Build the kind of business people can depend on.","Clear records create room for confident decisions.","Progress is easier to sustain when the basics are done well.","Discipline is doing the important work even when it is quiet.","A strong business is built one thoughtful decision at a time.","Lead with purpose. Measure with honesty. Improve with patience.","Good systems make room for better work.","Every well-managed detail strengthens the bigger picture.","Keep your standards high and your next step clear.","Growth means little without the discipline to sustain it.","Do the work carefully today; let the results speak tomorrow."];const day=Math.floor(Date.now()/86400000);el.textContent=quotes[((day%quotes.length)+quotes.length)%quotes.length];}
   function renderTierDashboard(plan, selectedBusiness, employees, summary, entitlements) {
     const root = document.getElementById("dashboard-content");
     if (!root) return;
@@ -821,7 +822,7 @@
       workspace.className = "tier-workspace dashboard-shell";
       root.appendChild(workspace);
     }
-    root.classList.add("tier-dashboard-active");
+    root.classList.add("tier-dashboard-active");document.documentElement.dataset.plan=plan;renderDashboardDailyQuote();
     if (elements.verificationNotice) elements.verificationNotice.hidden = true;
     ["#businessOverviewCard", ".stats-grid", ".main-grid"].forEach(selector => {
       const node = root.querySelector(selector);
@@ -1188,7 +1189,7 @@
       window.location.hash = "payroll-locked";
     }, true);
 
-    document.addEventListener("click",event=>{if(event.target.closest("#dashboardChooseLogo"))document.getElementById("dashboardCompanyLogoFile")?.click();else if(event.target.closest("#dashboardRemoveLogo"))removeDashboardCompanyLogo();});
+    document.addEventListener("click",event=>{if(event.target.closest("#dashboardChooseLogo")){const menu=document.getElementById("dashboardLogoMenu");if(menu&&dashboardLogoPath)menu.hidden=!menu.hidden;else document.getElementById("dashboardCompanyLogoFile")?.click();}else if(event.target.closest("#dashboardChangeLogo")){document.getElementById("dashboardLogoMenu").hidden=true;document.getElementById("dashboardCompanyLogoFile")?.click();}else if(event.target.closest("#dashboardRemoveLogo")){document.getElementById("dashboardLogoMenu").hidden=true;removeDashboardCompanyLogo();}else if(!event.target.closest("#dashboardLogoMenu")){const menu=document.getElementById("dashboardLogoMenu");if(menu)menu.hidden=true;}});
     document.addEventListener("change",event=>{if(event.target?.id==="dashboardCompanyLogoFile")uploadDashboardCompanyLogo(event.target.files?.[0]);});
     elements.menuToggle?.addEventListener("click", () => {
       if (elements.sideMenu && !elements.sideMenu.hidden) closeDrawer();
