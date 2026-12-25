@@ -207,3 +207,14 @@ html[data-theme="dark"] .dashboard-verify{background:#352719;border-color:#79502
  .dashboard-plan-label{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-summary-section .tier-kpi{transition:none!important}}
+
+
+/* Compact live profit/loss graph inside the dashboard Business Overview card. */
+.dashboard-profit-graph{margin:14px 0 8px;padding:13px 14px 9px;border:1px solid var(--yp-line);border-radius:13px;background:var(--yp-surface)}
+.dashboard-profit-graph-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.dashboard-profit-graph-head span{font-size:11px;font-weight:700;color:var(--yp-muted)}
+.dashboard-profit-graph-head strong{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dashboard-profit-graph svg{display:block;width:100%;height:clamp(105px,16vw,150px);overflow:visible}
+.dashboard-profit-axis{display:flex;justify-content:space-between;gap:8px;color:var(--yp-muted);font-size:10px}
+.dashboard-profit-empty{margin:12px 0;padding:16px;border:1px dashed var(--yp-line);border-radius:12px;background:var(--yp-surface-alt);color:var(--yp-muted);font-size:12px;line-height:1.5}
+@media(max-width:700px){.dashboard-profit-graph{padding:11px 10px 8px}.dashboard-profit-graph svg{height:112px}.dashboard-profit-graph-head strong{font-size:13px}}
