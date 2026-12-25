@@ -197,15 +197,37 @@
     const loginUrl = new URL("./login.html", current);
     const returnTo = current.searchParams.get("returnTo");
     if (returnTo) loginUrl.searchParams.set("returnTo", returnTo);
+    loginUrl.searchParams.set("oauth_popup", "1");
 
-    return client.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: loginUrl.toString(),
-        queryParams: { prompt: "select_account" },
-        scopes: "openid email profile"
+    // Keep the OAuth callback in an auxiliary browser context. Chrome does
+    // not capture auxiliary-window navigations into an installed PWA.
+    const popup = window.open("about:blank", "yemzy-pay-google-auth", "popup,width=520,height=680");
+    if (!popup) {
+      const error = new Error("Allow pop-ups for YEMZY PAY to continue Google sign-in in Chrome.");
+      error.code = "popup_blocked";
+      return { data: null, error };
+    }
+
+    try {
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: loginUrl.toString(),
+          queryParams: { prompt: "select_account" },
+          scopes: "openid email profile",
+          skipBrowserRedirect: true
+        }
+      });
+      if (error || !data || !data.url) {
+        try { popup.close(); } catch (_) {}
+        return { data: null, error: error || new Error("Google did not return an authorization URL.") };
       }
-    });
+      popup.location.replace(data.url);
+      return { data: { popup }, error: null };
+    } catch (error) {
+      try { popup.close(); } catch (_) {}
+      return { data: null, error };
+    }
   }
 
   function clearUserScopedCache() {
@@ -295,6 +317,9 @@
     if (!error) return "Something went wrong. Please try again.";
     const code = String(error.code || "").toLowerCase();
     const message = String(error.message || "").toLowerCase();
+    if (code === "popup_blocked") {
+      return "Allow pop-ups for YEMZY PAY in Chrome to continue Google sign-in without opening the installed app.";
+    }
     if (code === "over_email_send_rate_limit" ||
         message.includes("email rate limit exceeded") ||
         message.includes("over_email_send_rate_limit")) {
