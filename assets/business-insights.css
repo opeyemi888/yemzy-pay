@@ -117,3 +117,5 @@ html[data-theme="dark"] .branch-finance-head b.negative{color:#FF8D98}
 .branch-finance-row p,.branch-empty{margin-top:7px;color:var(--biz-muted);font-size:11px;line-height:1.5}
 .branch-empty{padding:14px;border:1px dashed var(--biz-line);border-radius:11px;background:var(--biz-soft)}
 @media(max-width:600px){.branch-breakdown{grid-template-columns:1fr}}
+
+.branch-setup-link{display:inline-block;margin-top:9px;color:var(--biz-accent);font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
