@@ -25,6 +25,7 @@ a{color:inherit;text-decoration:none}
 .btn-primary{color:#fff;background:#0F9D75}
 .btn-primary:hover{background:#0C7F5F}
 .btn:disabled{opacity:.6;cursor:not-allowed}
+.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:12px 18px;background:#fff;color:#263445;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;cursor:pointer}.google-btn:hover{background:#F8FAFC;border-color:#94A3B8}.google-btn:disabled{opacity:.65;cursor:wait}.google-mark{font-weight:800;font-size:1.1rem;color:#4285F4}.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#94A3B8;font-size:.8rem}.auth-divider:before,.auth-divider:after{content:'';height:1px;flex:1;background:#E2E8F0}
 .site-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #E2E8F0}
 .navbar{display:flex;align-items:center;justify-content:space-between;min-height:72px}
 .nav-actions{display:flex;align-items:center;gap:18px}
@@ -97,53 +98,11 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 
       <div id="msg" class="msg" role="alert" aria-live="polite"></div>
 
-      <form id="loginForm" novalidate>
-
-        <div class="form-group">
-          <label for="email">Email address</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="you@company.com"
-            autocomplete="email"
-            inputmode="email"
-            required
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-
-          <div class="pass-wrap">
-            <input
-              type="password"
-              id="password"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            >
-
-            <button
-              type="button"
-              class="toggle-btn"
-              id="togglePass"
-              aria-label="Show password"
-              aria-pressed="false"
-            >Show</button>
-          </div>
-        </div>
-
-        <div class="forgot-row">
-          <a href="forgot-password.html">Forgot password?</a>
-        </div>
-
-        <button
-          type="submit"
-          id="loginBtn"
-          class="btn btn-primary auth-submit"
-        >Log in</button>
-
-      </form>
+      <button type="button" id="googleLoginBtn" class="google-btn">
+        <span class="google-mark" aria-hidden="true">G</span>
+        <span>Continue with Google</span>
+      </button>
+      <div class="auth-divider"><span>Secure sign-in</span></div>
 
       <p class="auth-footer-text">
         No account yet?
@@ -171,42 +130,9 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 <script>
 "use strict";
 
-// ----------------------------------------
-// 1. ACCESS SHARED AUTHENTICATION MODULE
-// ----------------------------------------
-
 const auth = window.YemzyAuth;
-
 const messageElement = document.getElementById("msg");
-const loginForm = document.getElementById("loginForm");
-const loginButton = document.getElementById("loginBtn");
-
-const GENERIC_ERROR =
-  "Invalid email or password. Please try again.";
-
-// ----------------------------------------
-// 2. PASSWORD VISIBILITY TOGGLE
-// ----------------------------------------
-
-document.getElementById("togglePass").addEventListener("click", function () {
-  const passwordInput = document.getElementById("password");
-  const isHidden = passwordInput.type === "password";
-
-  passwordInput.type = isHidden ? "text" : "password";
-
-  this.textContent = isHidden ? "Hide" : "Show";
-
-  this.setAttribute(
-    "aria-label",
-    isHidden ? "Hide password" : "Show password"
-  );
-
-  this.setAttribute("aria-pressed", String(isHidden));
-});
-
-// ----------------------------------------
-// 3. ROUTE AUTHENTICATED USER
-// ----------------------------------------
+const googleButton = document.getElementById("googleLoginBtn");
 
 function getSafeAppReturnTarget() {
   const queryTarget = new URLSearchParams(window.location.search).get("returnTo");
@@ -215,181 +141,88 @@ function getSafeAppReturnTarget() {
     try { raw = sessionStorage.getItem("yemzy_pay_auth_return_path"); } catch (_) {}
   }
   if (!raw) return null;
-
   try {
     const target = new URL(raw, window.location.origin);
-    const appBasePath = new URL("./", window.location.href).pathname;
-    const blocked = /\/(?:login|register|forgot-password|reset-password)\.html$/i;
-    if (
-      target.origin !== window.location.origin ||
-      !target.pathname.startsWith(appBasePath) ||
-      blocked.test(target.pathname)
-    ) return null;
-
-    if (/\/team-invitation\.html$/i.test(target.pathname)) {
+    const base = new URL("./", window.location.href).pathname;
+    const blocked = /\\/(?:login|register|forgot-password|reset-password)\\.html$/i;
+    if (target.origin !== window.location.origin || !target.pathname.startsWith(base) || blocked.test(target.pathname)) return null;
+    if (/\\/team-invitation\\.html$/i.test(target.pathname)) {
       const token = target.searchParams.get("token");
       if (!token || !/^[a-f0-9]{64}$/i.test(token)) return null;
     }
-
     return target.pathname + target.search + target.hash;
-  } catch (_) {
-    return null;
-  }
+  } catch (_) { return null; }
 }
 
 async function routeAuthenticatedUser() {
   const session = await auth.getSession();
-  if (session && session.user && session.user.id) {
-    try {
-      localStorage.setItem("yemzy_pay_last_user_id", session.user.id);
-    } catch (_) {}
-  }
+  if (!session || !session.user) throw new Error("SESSION_NOT_FOUND");
+  try { localStorage.setItem("yemzy_pay_last_user_id", session.user.id); } catch (_) {}
 
-  // Restore the protected page the user was trying to open before re-authentication.
   const returnTarget = getSafeAppReturnTarget();
   if (returnTarget) {
     try { sessionStorage.removeItem("yemzy_pay_auth_return_path"); } catch (_) {}
-    if (typeof auth.markInternalNavigation === "function") auth.markInternalNavigation(returnTarget);
     window.location.replace(returnTarget);
     return;
   }
 
-  const client = auth.getSupabaseClient();
+  const { data, error } = await auth.getSupabaseClient().rpc("get_my_businesses");
+  if (error || !Array.isArray(data)) throw new Error("BUSINESS_LOOKUP_FAILED");
 
-  const { data, error } = await client.rpc("get_my_businesses");
-
-  if (error) {
-    console.error("Business lookup failed.", error);
-    throw new Error("BUSINESS_LOOKUP_FAILED");
-  }
-
-  if (!Array.isArray(data)) {
-    throw new Error("INVALID_BUSINESS_RESPONSE");
-  }
-
-  // Only a brand-new account with pending onboarding is sent to setup.
-  // Users who skipped it return to the dashboard on later logins.
-  const userId = session?.user?.id;
-  const onboardingPending = session?.user?.user_metadata?.business_setup_status === "pending";
-  const skippedOnThisDevice = userId && localStorage.getItem("yemzy_pay_business_setup_skipped:" + userId) === "1";
-  const nextPage = onboardingPending && !skippedOnThisDevice ? "setup.html" : "dashboard.html";
-  if (typeof auth.markInternalNavigation === "function") auth.markInternalNavigation(nextPage);
+  const pending = session.user.user_metadata?.business_setup_status === "pending";
+  const skipped = localStorage.getItem("yemzy_pay_business_setup_skipped:" + session.user.id) === "1";
+  const nextPage = data.length === 0 || (pending && !skipped) ? "setup.html" : "dashboard.html";
   window.location.replace(nextPage);
 }
 
-// ----------------------------------------
-// 4. CHECK EXISTING SESSION
-// ----------------------------------------
+function showOAuthError() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("error_code") || params.get("error");
+  if (!code) return;
+  const description = (params.get("error_description") || "").toLowerCase();
+  const message = description.includes("access_denied") || code === "access_denied"
+    ? "Google sign-in was cancelled. You can try again whenever you're ready."
+    : "Google sign-in could not be completed. Please try again.";
+  auth.showMsg(messageElement, message, "error");
+}
 
-(async function checkExistingSession() {
+googleButton.addEventListener("click", async () => {
+  if (!auth || googleButton.disabled) return;
+  googleButton.disabled = true;
+  googleButton.innerHTML = '<span class="google-mark" aria-hidden="true">G</span><span>Connecting to Google...</span>';
+  try {
+    const { error } = await auth.signInWithGoogle();
+    if (error) throw error;
+  } catch (error) {
+    console.error("Google sign-in could not start:", error);
+    auth.showMsg(messageElement, auth.getAuthErrorMessage(error), "error");
+    googleButton.disabled = false;
+    googleButton.innerHTML = '<span class="google-mark" aria-hidden="true">G</span><span>Continue with Google</span>';
+  }
+});
+
+(async function initializeAuthPage() {
   if (!auth) {
-    console.error("Authentication module is unavailable.");
+    messageElement.textContent = "Sign-in is temporarily unavailable. Please try again later.";
+    messageElement.className = "msg msg-error";
     return;
   }
-
+  showOAuthError();
   try {
     const session = await auth.getSession();
-
     if (session) {
-      loginButton.disabled = true;
-      loginButton.textContent = "Checking account...";
-
+      googleButton.disabled = true;
+      googleButton.innerHTML = '<span>Checking your account...</span>';
       await routeAuthenticatedUser();
     }
   } catch (error) {
-    console.error("Unable to route existing session.", error);
-
-    auth.showMsg(
-      messageElement,
-      "We couldn't verify your business setup. Please try again.",
-      "error"
-    );
-
-    loginButton.disabled = false;
-    loginButton.textContent = "Log in";
+    console.error("Session or business lookup failed:", error);
+    auth.showMsg(messageElement, "We couldn't verify your account right now. Please try again.", "error");
+    googleButton.disabled = false;
+    googleButton.innerHTML = '<span class="google-mark" aria-hidden="true">G</span><span>Continue with Google</span>';
   }
 })();
-
-// ----------------------------------------
-// 5. LOGIN FORM SUBMISSION
-// ----------------------------------------
-
-loginForm.addEventListener("submit", async function (event) {
-  event.preventDefault();
-
-  if (loginButton.disabled) {
-    return;
-  }
-
-  const email = document.getElementById("email")
-    .value.trim().toLowerCase();
-
-  const password = document.getElementById("password").value;
-
-  if (
-    !auth ||
-    !auth.isValidEmail(email) ||
-    !password.trim()
-  ) {
-    if (auth) {
-      auth.showMsg(messageElement, GENERIC_ERROR, "error");
-    } else {
-      messageElement.textContent =
-        "System is temporarily unavailable. Please try again later.";
-
-      messageElement.className = "msg msg-error";
-    }
-
-    return;
-  }
-
-  loginButton.disabled = true;
-  loginButton.textContent = "Logging in...";
-
-  try {
-    const client = auth.getSupabaseClient();
-
-    const { data, error } = await client.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if (error) {
-      auth.showMsg(messageElement, GENERIC_ERROR, "error");
-
-      loginButton.disabled = false;
-      loginButton.textContent = "Log in";
-
-      return;
-    }
-
-    // A successful password login is the only way to clear the re-authentication lock.
-    if (typeof auth.clearReauthLock === "function") auth.clearReauthLock();
-
-    auth.showMsg(
-      messageElement,
-      "Login successful. Checking your business...",
-      "success"
-    );
-
-    // Route according to actual business membership.
-    await routeAuthenticatedUser();
-
-  } catch (error) {
-    console.error("Login or business lookup failed.", error);
-
-    auth.showMsg(
-      messageElement,
-      "Login succeeded, but we couldn't verify your business setup. Please try again.",
-      "error"
-    );
-
-    loginButton.disabled = false;
-    loginButton.textContent = "Log in";
-  }
-});
 </script>
-
 
 <script>
 if ("serviceWorker" in navigator) {
