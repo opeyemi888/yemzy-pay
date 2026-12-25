@@ -811,91 +811,52 @@
     }
   }
 
-  function renderTierDashboard(plan, selectedBusiness, employees, summary, entitlements) {
-    const root = document.getElementById("dashboard-content");
-    if (!root) return;
-    let workspace = document.getElementById("tierWorkspace");
-    if (!workspace) {
-      workspace = document.createElement("section");
-      workspace.id = "tierWorkspace";
-      workspace.className = "tier-workspace dashboard-shell";
-      root.appendChild(workspace);
-    }
-    root.classList.add("tier-dashboard-active");document.documentElement.dataset.plan=plan;
-    if (elements.verificationNotice) elements.verificationNotice.hidden = true;
-    ["#businessOverviewCard", ".stats-grid", ".main-grid"].forEach(selector => {
-      const node = root.querySelector(selector);
-      if (node) node.hidden = true;
-    });
-
-    const planName = plan === "business" ? "Business / Enterprise" :
-      plan.charAt(0).toUpperCase() + plan.slice(1);
-    const total = summary && Number.isFinite(Number(summary.total_count)) ? Number(summary.total_count) : employees.length;
-    const active = summary && Number.isFinite(Number(summary.active_count))
-      ? Number(summary.active_count) : employees.filter(item => item.status === "active").length;
-    const salary = summary && summary.monthly_salary_kobo !== undefined
-      ? formatNairaFromKobo(summary.monthly_salary_kobo) : "Not available";
-    const verification = selectedBusiness?.verification_status === "verified"
-      ? "Verified" : (selectedBusiness?.verification_status || "Unverified").replaceAll("_", " ");
-    const features = entitlements?.features || {};
-    const overviewFeature = features["payroll.bulk_workspace"];
-    const overviewConfig = overviewFeature?.config || {};
-    const hasOverview = Boolean(
-      overviewFeature?.enabled && overviewConfig.business_overview && overviewConfig.business_overview !== "none"
-    );
-    const canBrandDashboard = selectedBusiness?.member_role === "owner";
-    const companyIdentityMarkup = (
-      '<section class="dashboard-branding-hero" id="dashboardCompanyIdentity"><div class="dashboard-company-identity"><div class="dashboard-company-identity-main"><button class="dashboard-company-logo-frame" id="dashboardChooseLogo" type="button" aria-label="Open company logo options" aria-haspopup="menu" aria-expanded="false"><img id="dashboardCompanyLogo" alt="Company logo" hidden><span class="dashboard-logo-placeholder" id="dashboardLogoPlaceholder" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 7c-7 0-13 5.7-13 12.8 0 8.8 8.4 17.6 13 21.2 4.6-3.6 13-12.4 13-21.2C37 12.7 31 7 24 7Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M17 27c5.8-.2 10.7-4.4 13.2-11.1M17.2 27.2c.2-4.1 2.2-7.1 5.6-9.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></button><span class="dashboard-company-copy"><strong id="dashboardCompanyName">Your business</strong></span></div>'+
-      (canBrandDashboard ? '<input id="dashboardCompanyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="dashboard-logo-menu" id="dashboardLogoMenu" role="menu" hidden><button id="dashboardChangeLogo" type="button" role="menuitem">Add logo</button><button id="dashboardRemoveLogo" type="button" role="menuitem" hidden>Remove logo</button></div>' : '')+
-      '</div></section>'
-    );
-    const overviewMarkup = hasOverview
-      ? '<a class="dashboard-overview-link" href="business-overview.html"><span><strong>Business Overview</strong><small>Open your business summary and dedicated analytics.</small></span><span class="dashboard-overview-action">View overview →</span></a>'
-      : '<a class="dashboard-overview-link is-locked" href="subscription.html?source=locked-feature&amp;feature=business-overview" aria-label="Business Overview locked. View subscription plans."><span><strong>Business Overview <span class="dashboard-lock" aria-hidden="true">🔒</span></strong><small>Available on an eligible plan. View plans to unlock this area.</small></span><span class="dashboard-overview-action">View plans →</span></a>';
-
-    workspace.innerHTML = `
-      ${companyIdentityMarkup}
-      <header class="dashboard-shell-heading">
-        <div><span class="dashboard-eyebrow">${planName} WORKSPACE</span>
-        <h1>Dashboard</h1>
-        <p>Your payroll actions, current status and the information that needs your attention.</p></div>
-        <span class="dashboard-plan-label">${planName}</span>
-      </header>
-      <section class="dashboard-actions-panel" aria-label="Quick actions">
-        <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">QUICK ACTIONS</span><h2>What would you like to do?</h2></div></div>
-        <div class="dashboard-action-list">
-          <a class="dashboard-action primary" href="employee-add.html"><span class="dashboard-action-icon" aria-hidden="true">＋</span><span><strong>Add employee</strong><small>Register a new employee</small></span></a>
-          <a class="dashboard-action" data-payroll-link href="payroll.html"><span class="dashboard-action-icon" aria-hidden="true">₦</span><span><strong>Open payroll</strong><small>Prepare and manage payroll</small></span></a>
-        </div>
-      </section>
-      <div class="dashboard-status-grid">
-        <section class="dashboard-status-panel attention-panel" aria-labelledby="dashboardAttentionTitle">
-          <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">NEEDS ATTENTION</span><h2 id="dashboardAttentionTitle">${verification === "Verified" ? "Business verification complete" : "Complete business verification"}</h2></div><span class="dashboard-status-indicator ${verification === "Verified" ? "is-good" : "is-warning"}"></span></div>
-          <p>${verification === "Verified" ? "Your business verification is complete. Payroll actions remain subject to your role and plan permissions." : "Your business is currently " + verification.toLowerCase() + ". Approval and release remain restricted until verification is complete."}</p>
-          <a href="settings.html#business-verification">Review business status →</a>
-        </section>
-        <section class="dashboard-status-panel payroll-status-panel" aria-labelledby="dashboardPayrollTitle">
-          <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">PAYROLL STATUS</span><h2 id="dashboardPayrollTitle">Payroll workspace</h2></div><span class="dashboard-status-pill ${verification === "Verified" ? "is-good" : "is-warning"}">${verification === "Verified" ? "Ready for access checks" : "Verification required"}</span></div>
-          <p>Open the payroll workspace to prepare drafts, review payroll records and follow the approval process available to your business.</p>
-          <a data-payroll-link href="payroll.html">Go to payroll →</a>
-        </section>
-      </div>
-      <section class="dashboard-kpi-section" aria-label="Key business numbers">
-        <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">KEY NUMBERS</span><h2>Your workforce at a glance</h2></div></div>
-        <div class="dashboard-kpi-grid">
-          <article class="dashboard-kpi"><span class="dashboard-kpi-label">Active employees</span><strong>${active.toLocaleString("en-NG")}</strong><small>Currently active workforce</small></article>
-          <article class="dashboard-kpi"><span class="dashboard-kpi-label">Total employee records</span><strong>${total.toLocaleString("en-NG")}</strong><small>Including inactive records</small></article>
-          <article class="dashboard-kpi"><span class="dashboard-kpi-label">Monthly salary estimate</span><strong class="dashboard-kpi-money">${salary}</strong><small>Based on current salary records, not payments made</small></article>
-        </div>
-      </section>
-      ${overviewMarkup}
-      <section class="dashboard-recent-panel" aria-labelledby="dashboardRecentTitle">
-        <div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">RECENT ACTIVITY</span><h2 id="dashboardRecentTitle">Recent payroll</h2></div><a href="payroll-history.html">View history →</a></div>
-        <div id="dashboardRecentPayroll" class="dashboard-recent-list"><p class="dashboard-empty">Loading recent payroll…</p></div>
-      </section>`;
-  }
-
-  async function loadDashboardBranding(businessId, selectedBusiness) {
+  function renderTierDashboard(plan, selectedBusiness, employees, summary, entitlements, extras = {}) {
+ const root=document.getElementById("dashboard-content"); if(!root)return;
+ root.replaceChildren(); document.documentElement.dataset.plan=plan; document.documentElement.dataset.planSource="server";
+ const features=entitlements?.features||{},cfg=features["payroll.bulk_workspace"]?.config||{},tier=String(cfg.business_overview||"none");
+ const eligible=plan!=="free"&&!!features["payroll.bulk_workspace"]?.enabled&&["basic","full","advanced"].includes(tier);
+ const free=plan==="free",starter=plan==="starter",pro=plan==="professional",biz=plan==="business";
+ const planName=biz?"Business / Enterprise":plan[0].toUpperCase()+plan.slice(1);
+ const active=Number(summary?.active_count??employees.filter(e=>e.status==="active").length);
+ const limit=Number(features["workforce.employee_limit"]?.limit??({free:10,starter:30,professional:500,business:5000}[plan]||10));
+ const money=v=>v==null?"Not available":formatNairaFromKobo(v);
+ const date=v=>{if(!v)return"Date unavailable";const d=new Date(String(v).length===10?v+"T00:00:00":v);return Number.isNaN(d.getTime())?"Date unavailable":new Intl.DateTimeFormat("en-NG",{day:"numeric",month:"short",year:"numeric"}).format(d)};
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const runs=Array.isArray(extras.payrollRows)?extras.payrollRows:[];
+ const seats=extras.seatUsage||{},seatLimit=Number(seats.seat_limit??(features["team.user_seats"]?.limit!=null?Number(features["team.user_seats"].limit)+1:0)),seatUsed=Number(seats.used_seats??seats.member_count??0);
+ const branches=Array.isArray(extras.structure?.branches)?extras.structure.branches:[];
+ const depts=new Map();employees.forEach(e=>{const n=String(e.department||"").trim();if(n)depts.set(n,(depts.get(n)||0)+1)});
+ const canTeam=!!features["team.user_seats"]?.enabled,canImport=!!features["employees.bulk_import_export"]?.enabled,canBranches=!!features["business.branches"]?.enabled;
+ const actions=['<a class="tier-action primary" href="employee-add.html">＋ Add employee</a>','<a class="tier-action" href="employees.html">View employees →</a>','<a class="tier-action" data-payroll-link href="payroll.html">Continue payroll →</a>'];
+ if(canImport)actions.push('<a class="tier-action" href="bulk-registration.html">Bulk import →</a>');
+ if(starter||pro||biz)actions.push('<a class="tier-action" href="payroll-reports.html">Reports →</a>');
+ if(canTeam)actions.push('<a class="tier-action" href="team-management.html">Team & permissions →</a>');
+ if(canBranches)actions.push('<a class="tier-action" href="branches.html">Manage branches →</a>');
+ const identity='<div class="dashboard-company-identity" id="dashboardCompanyIdentity"><div class="dashboard-company-identity-main"><button class="dashboard-company-logo-frame" id="dashboardChooseLogo" type="button" aria-label="Company logo options" aria-haspopup="menu" aria-expanded="false"><img id="dashboardCompanyLogo" alt="Company logo" hidden><span class="dashboard-logo-placeholder" id="dashboardLogoPlaceholder" aria-hidden="true">Y</span></button><span class="dashboard-company-copy"><strong id="dashboardCompanyName">Your business</strong></span></div>'+(selectedBusiness?.member_role==="owner"?'<input id="dashboardCompanyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="dashboard-logo-menu" id="dashboardLogoMenu" role="menu" hidden><button id="dashboardChangeLogo" type="button" role="menuitem">Add / change logo</button><button id="dashboardRemoveLogo" type="button" role="menuitem" hidden>Remove logo</button></div>':'')+'</div>';
+ const verify=selectedBusiness?.verification_status==="verified"?"":'<section class="dashboard-verify"><strong>Business verification is incomplete</strong><p>Complete verification before payroll approval and release. Draft access follows your permissions.</p><a href="settings.html#business-verification">Review verification →</a></section>';
+ const cards=['<article class="tier-kpi"><span class="tier-kpi-label">Active employees</span><strong class="tier-kpi-value">'+active.toLocaleString("en-NG")+' <small>/ '+limit.toLocaleString("en-NG")+'</small></strong><span class="tier-kpi-note">'+Math.max(0,limit-active)+' employee spaces remaining</span></article>'];
+ if(free){cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Estimated next payroll</span><strong class="tier-kpi-value">Not scheduled</strong><span class="tier-kpi-note">Set pay schedules to see an estimate</span></article>','<article class="tier-kpi"><span class="tier-kpi-label">Payroll draft progress</span><strong class="tier-kpi-value">One employee at a time</strong><span class="tier-kpi-note">Continue individual payroll preparation</span></article>')}
+ else {cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Monthly salary estimate</span><strong class="tier-kpi-value tier-kpi-money">'+esc(money(summary?.monthly_salary_kobo))+'</strong><span class="tier-kpi-note">Active employee salary records</span></article>');if(canTeam&&seatLimit)cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Team seats used</span><strong class="tier-kpi-value">'+seatUsed+' / '+seatLimit+'</strong><span class="tier-kpi-note">Owner and additional members</span></article>')}
+ let overview='';
+ if(free)overview='<section class="dashboard-lock-card"><span class="dashboard-lock-symbol" aria-hidden="true">🔒</span><div><strong>Business Overview</strong><p>Business performance summaries and insights are included with Starter and higher plans.</p></div><span class="dashboard-starter-pill">Starter</span><a class="dashboard-unlock-button" href="subscription.html?source=locked-feature&amp;feature=business-overview">Unlock with Starter</a></section>';
+ else if(eligible){const d=extras.overviewData?.summary,has=Number(d?.transaction_count||0)>0;overview='<section class="tier-panel dashboard-overview-panel"><div class="tier-panel-head"><div><h2>Business Overview</h2><span>'+(tier==="basic"?"Basic summary":biz?"Organization summary":"Business performance summary")+'</span></div><a href="business-overview.html">View full overview →</a></div>'+(has?'<div class="dashboard-overview-metrics"><article><small>Total income</small><strong>'+esc(money(d.total_income_kobo))+'</strong></article><article><small>Total expenses</small><strong>'+esc(money(d.total_expenses_kobo))+'</strong></article><article><small>Net activity</small><strong>'+esc(money(d.net_kobo))+'</strong></article></div><p class="tier-kpi-note">'+Number(d.transaction_count).toLocaleString("en-NG")+' completed transactions in the last 30 days.</p>':'<p class="tier-kpi-note">No completed business transactions have been recorded in the last 30 days.</p>')+'</section>'}
+ else overview='<section class="dashboard-lock-card"><span class="dashboard-lock-symbol" aria-hidden="true">🔒</span><div><strong>Business Overview</strong><p>Upgrade your workspace to unlock business performance summaries.</p></div><a class="dashboard-unlock-button" href="subscription.html?source=locked-feature&amp;feature=business-overview">View plans</a></section>';
+ const approvals=Array.isArray(extras.approvalInbox)?extras.approvalInbox:[],failed=runs.filter(r=>String(r.status||"").toLowerCase().includes("fail")).length,att=[];
+ if(approvals.length)att.push('<li>'+approvals.length+' payroll approvals pending <a href="payroll-approvals.html">Review →</a></li>');
+ if(failed)att.push('<li>'+failed+' payroll items need payment attention <a href="payroll-history.html">Review →</a></li>');
+ const pipe=[["Draft",["draft"]],["Reviewed",["reviewed","pending_approval","submitted_for_approval"]],["Approved",["approved","ready_for_release","released_for_payment"]],["Paid",["paid","partially_paid"]]].map(([label,keys])=>'<div><strong>'+runs.filter(r=>keys.includes(String(r.status||"").toLowerCase())).length+'</strong><small>'+label+'</small></div>').join("");
+ const pipeline=(pro||biz)?'<div class="dashboard-pipeline">'+pipe+'</div>':'<p class="tier-kpi-note">'+(free?"Individual payroll drafts, one employee at a time.":"Combined payroll preparation for active employees.")+'</p>';
+ const departmentMarkup=(pro||biz)&&depts.size?'<div class="dashboard-compact-list"><strong>Department workforce</strong>'+[...depts.entries()].slice(0,5).map(([n,c])=>'<div><span>'+esc(n)+'</span><b>'+c+'</b></div>').join("")+'</div>':'';
+ const branchMarkup=biz&&canBranches&&branches.length?'<div class="dashboard-compact-list"><strong>Branches</strong>'+branches.slice(0,5).map(b=>'<div><span>'+esc(b.name||"Branch")+'</span><b>Active</b></div>').join("")+'</div>':'';
+ const recent=runs.slice(0,3).map(r=>{const f=String(r.pay_frequency||"").toLowerCase(),label=!f||f==="mixed"?"Payroll run":f.replaceAll("_"," ")+" payroll",amount=r.is_sandbox?"Development sandbox":r.total_obligation_kobo==null?"Salary details restricted":money(r.total_obligation_kobo);return'<article class="dashboard-recent-row"><div><strong>'+esc(label)+'</strong><small>'+esc(date(r.period_start))+' – '+esc(date(r.period_end))+' · Created '+esc(date(r.created_at))+'</small></div><strong class="dashboard-recent-amount">'+esc(amount)+'</strong><span>'+esc(String(r.status||"Unknown").replaceAll("_"," "))+'</span><a href="payroll-detail.html?run='+encodeURIComponent(r.id)+'">Open →</a></article>'}).join("")||'<p class="tier-kpi-note">No payroll runs have been recorded yet.</p>';
+ root.innerHTML=identity+'<header class="dashboard-shell-heading"><div><span class="tier-kicker">'+esc(planName)+' WORKSPACE</span><h1>Dashboard</h1><p>Business actions, payroll status and the work that needs attention.</p></div><span class="dashboard-plan-label">'+esc(planName)+'</span></header>'+verify+
+ '<section class="tier-panel dashboard-quick-panel"><div class="tier-panel-head"><h2>Quick Actions</h2><span>Common tasks</span></div><div class="dashboard-quick-actions">'+actions.join("")+'</div></section>'+
+ '<section class="dashboard-summary-section"><div class="tier-kpis">'+cards.join("")+'</div></section>'+overview+
+ '<div class="dashboard-status-grid"><section class="tier-panel"><div class="tier-panel-head"><h2>Needs Attention</h2></div>'+(att.length?'<ul class="dashboard-attention-list">'+att.join("")+'</ul>':'<p class="tier-kpi-note">No outstanding payroll attention items were returned.</p>')+'</section><section class="tier-panel"><div class="tier-panel-head"><h2>Payroll Status</h2><a href="payroll.html" data-payroll-link>Open payroll →</a></div>'+pipeline+departmentMarkup+branchMarkup+'</section></div>'+
+ '<section class="tier-panel dashboard-recent-panel"><div class="tier-panel-head"><h2>Recent Payroll</h2><a href="payroll-history.html">View history →</a></div><div class="dashboard-recent-list">'+recent+'</div></section>';
+}
+async function loadDashboardBranding(businessId, selectedBusiness) {
     const identity = document.getElementById("dashboardCompanyIdentity");
     if (!identity || !businessId) return;
     const name = selectedBusiness?.business_name || selectedBusiness?.name || "Business";
@@ -1024,92 +985,45 @@
   }
 
   async function loadBusinessDashboard(businessId) {
-    if (!businessId) {
-      return;
-    }
-    const requestId = ++dashboardRequestId;
-    showLoadingValues();
-    if (elements.employeeList) elements.employeeList.replaceChildren();
-    if (elements.employeeSection) elements.employeeSection.hidden = true;
-    showMessage("Loading your business information...");
-    try {
-      const belongsToUser = businesses.some(
-        (business) =>
-          business.business_id === businessId
-      );
-      if (!belongsToUser) {
-        throw new Error(
-          "This business is not available to your account."
-        );
-      }
-      const selectedBusiness = businesses.find((business) => business.business_id === businessId);
-      const employeeRpc = selectedBusiness?.member_role === "owner"
-        ? "list_employees_owner"
-        : "list_employees_safe";
-      const [employeeResult,summaryResult,entitlementResult,notificationResult]=await Promise.all([
-        supabase.rpc(employeeRpc,{p_business_id:businessId}),
-        supabase.rpc("get_employee_summary",{p_business_id:businessId}),
-        supabase.rpc("get_business_entitlements",{p_business_id:businessId}),
-        supabase.rpc("get_my_unread_notification_count",{p_business_id:businessId})
-      ]);
-      if(requestId!==dashboardRequestId)return;
-      if(entitlementResult.error || !entitlementResult.data || !entitlementResult.data.plan_code) {
-        throw new Error("We couldn't confirm this business subscription yet. Your dashboard is paused to avoid showing the wrong plan. Please refresh or try again.");
-      }
-      if(employeeResult.error)throw new Error("We couldn't load employees for this business. Please try again.");
-      if(!Array.isArray(employeeResult.data))throw new Error("The employee information returned was invalid.");
-      const employees=employeeResult.data.filter(employee=>employee.business_id===businessId&&typeof employee.full_name==="string"&&employee.full_name.trim().length>0&&(employee.status==="active"||employee.status==="inactive"));
-      const summary=summaryResult.error?null:summaryResult.data;
-      if(summaryResult.error)console.error("YEMZY PAY: Employee summary unavailable.",summaryResult.error);
-      updateStatistics(employees,summary);
-      const activePlan = String(entitlementResult.data?.plan_code || "free").toLowerCase();
-      if (["free","starter","professional","business"].includes(activePlan)) {
-        document.documentElement.dataset.plan = activePlan;
-        document.documentElement.dataset.planSource = "server";
-      }
-      renderTierDashboard(activePlan, selectedBusiness, employees, summary, entitlementResult.data);
-      await loadDashboardBranding(businessId, selectedBusiness);
-      await loadRecentPayroll(businessId);
-      const features=entitlementResult.data?.features||{};
-      const overviewFeature=features["payroll.bulk_workspace"];
-      const overviewConfig=overviewFeature?.config||{};
-      const hasOverview=!entitlementResult.error&&!!overviewFeature?.enabled&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
-      if(elements.businessOverviewCard)elements.businessOverviewCard.hidden=!hasOverview;
-      const canOpenBusinessTools=!!features["team.user_seats"]?.enabled||!!features["employees.bulk_import_export"]?.enabled||!!features["employees.bulk_approval_workflow"]?.enabled||!!features["employees.bulk_error_reports"]?.enabled||!!features["reports.executive_intelligence"]?.enabled||!!features["security.audit_trails"]?.enabled||!!features["enterprise.account_management"]?.enabled||hasOverview||!!overviewConfig.financial_reports&&overviewConfig.financial_reports!=="none";
-      const businessToolsLink=document.getElementById("drawerBusinessTools");
-      if(businessToolsLink)businessToolsLink.hidden=!canOpenBusinessTools;
-      if(entitlementResult.error)console.error("YEMZY PAY: Business Overview entitlement unavailable.",entitlementResult.error);
-      if(elements.notificationCountBadge){
-        const unreadCount=Number(notificationResult.data||0);
-        elements.notificationCountBadge.hidden=!!notificationResult.error||!Number.isFinite(unreadCount)||unreadCount<1;
-        elements.notificationCountBadge.textContent=unreadCount>99?"99+":String(unreadCount);
-      }
-      if(notificationResult.error)console.error("YEMZY PAY: Notification count unavailable.",notificationResult.error);
-      renderEmployees(employees);
-      clearMessage();
-    } catch (error) {
-      if (requestId !== dashboardRequestId) {
-        return;
-      }
-      console.error("YEMZY PAY dashboard error:", error);
-      if (elements.statValues) {
-        elements.statValues.forEach((element) => {
-          element.textContent = "—";
-        });
-      }
-      if (elements.employeeSection) {
-        elements.employeeSection.hidden = true;
-      }
-      if (elements.employeeList) elements.employeeList.replaceChildren();
-      showMessage(
-        error.message ||
-        "Something went wrong while loading your dashboard.",
-        true
-      );
-    }
-  }
-
-  let previousBodyOverflow = "";
+ if(!businessId)return;
+ const requestId=++dashboardRequestId;showLoadingValues();showMessage("Loading your business information...");
+ try{
+  const selectedBusiness=businesses.find(b=>b.business_id===businessId);if(!selectedBusiness)throw new Error("This business is not available to your account.");
+  const employeeRpc=selectedBusiness.member_role==="owner"?"list_employees_owner":"list_employees_safe";
+  const [employeeResult,entitlementResult,notificationResult]=await Promise.all([
+   supabase.rpc(employeeRpc,{p_business_id:businessId}),
+   supabase.rpc("get_business_entitlements",{p_business_id:businessId}),
+   supabase.rpc("get_my_unread_notification_count",{p_business_id:businessId})
+  ]);
+  if(requestId!==dashboardRequestId)return;
+  if(entitlementResult.error||!entitlementResult.data?.plan_code)throw new Error("We couldn't confirm this business subscription. Refresh and try again.");
+  if(employeeResult.error||!Array.isArray(employeeResult.data))throw new Error("We couldn't load employees for this business.");
+  const employees=employeeResult.data.filter(e=>e.business_id===businessId&&typeof e.full_name==="string"&&e.full_name.trim()&&(e.status==="active"||e.status==="inactive"));
+  const ent=entitlementResult.data,plan=String(ent.plan_code).toLowerCase(),features=ent.features||{};
+  if(!["free","starter","professional","business"].includes(plan))throw new Error("This subscription plan is not supported on the dashboard.");
+  const selectedIsOwner=selectedBusiness.member_role==="owner",verified=selectedBusiness.verification_status==="verified";
+  const cfg=features["payroll.bulk_workspace"]?.config||{},overviewTier=String(cfg.business_overview||"none");
+  const canFetchOverview=plan!=="free"&&!!features["payroll.bulk_workspace"]?.enabled&&["basic","full","advanced"].includes(overviewTier)&&selectedIsOwner;
+  const requests=[
+   plan==="free"?Promise.resolve({data:null,error:null}):supabase.rpc("get_employee_summary",{p_business_id:businessId}),
+   canFetchOverview?supabase.rpc("get_business_financial_overview",{p_business_id:businessId,p_days:30}):Promise.resolve({data:null,error:null}),
+   features["team.user_seats"]?.enabled&&selectedIsOwner?supabase.rpc("get_business_team_seat_usage",{p_business_id:businessId}):Promise.resolve({data:null,error:null}),
+   (features["business.branches"]?.enabled||features["business.departments"]?.enabled)?supabase.rpc("get_business_structure",{p_business_id:businessId}):Promise.resolve({data:null,error:null}),
+   verified?supabase.rpc("get_payroll_history",{p_business_id:businessId,p_limit:20,p_offset:0}):Promise.resolve({data:[],error:null}),
+   (["professional","business"].includes(plan)&&features["payroll.approval_workflows"]?.enabled&&selectedIsOwner&&verified)?supabase.rpc("get_payroll_approval_inbox",{p_business_id:businessId,p_limit:100}):Promise.resolve({data:[],error:null})
+  ];
+  const [summaryR,overviewR,seatsR,structureR,payrollR,approvalsR]=await Promise.all(requests);
+  if(requestId!==dashboardRequestId)return;
+  const extras={overviewData:overviewR.error?null:overviewR.data,seatUsage:seatsR.error?null:seatsR.data,structure:structureR.error?null:structureR.data,payrollRows:Array.isArray(payrollR.data)?payrollR.data:[],approvalInbox:Array.isArray(approvalsR.data)?approvalsR.data:[]};
+  renderTierDashboard(plan,selectedBusiness,employees,summaryR.error?null:summaryR.data,ent,extras);
+  await loadDashboardBranding(businessId,selectedBusiness);
+  const canTools=!!features["team.user_seats"]?.enabled||!!features["employees.bulk_import_export"]?.enabled||!!features["reports.executive_intelligence"]?.enabled||!!features["security.audit_trails"]?.enabled||canFetchOverview;
+  const toolsLink=document.getElementById("drawerBusinessTools");if(toolsLink)toolsLink.hidden=!canTools;
+  if(elements.notificationCountBadge){const n=Number(notificationResult.data||0);elements.notificationCountBadge.hidden=!!notificationResult.error||!Number.isFinite(n)||n<1;elements.notificationCountBadge.textContent=n>99?"99+":String(n)}
+  clearMessage();
+ }catch(error){if(requestId!==dashboardRequestId)return;console.error("YEMZY PAY dashboard error:",error);showMessage(error.message||"Something went wrong while loading your dashboard.",true)}
+}
+let previousBodyOverflow = "";
   let drawerInertState = null;
 
   function makeBackgroundInert(targets) {
