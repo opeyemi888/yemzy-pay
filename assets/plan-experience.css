@@ -317,3 +317,62 @@ html[data-plan="professional"][data-theme="light"] body:not(.subscription-page) 
 html[data-plan="business"][data-theme="light"] body:not(.subscription-page) .tier-head .tier-kicker {
   color:#77591F!important;
 }
+
+
+/* Shared typography and contrast pass — Free, Starter, Professional and Business,
+   in both appearance modes. Keep deliberate dark hero and sidebar surfaces intact. */
+html[data-plan] body:not(.subscription-page) {
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+html[data-plan] body:not(.subscription-page) :is(
+  .page-heading h1,.page-intro h1,.settings-hero h1,.section-title,
+  .panel-title,.card-title,.form-title,.table-title,.tier-head h1
+) {
+  color:var(--yp-heading)!important;
+  line-height:1.2;
+  letter-spacing:-.025em;
+}
+html[data-plan] body:not(.subscription-page) :is(
+  p,li,dd,dt,.description,.section-description,.panel-subtitle,
+  .field-help,.field-hint,.form-hint,.helper-text,.empty-description,
+  .updated,.meta-text,.copyright,.muted,.subtitle,.sub,.hint
+) {
+  color:var(--yp-muted)!important;
+  opacity:1!important;
+  line-height:1.55;
+}
+html[data-plan] body:not(.subscription-page) :is(label,.field-label,.form-label,legend,th) {
+  color:var(--yp-ink)!important;
+  opacity:1!important;
+  font-weight:650;
+}
+html[data-plan] body:not(.subscription-page) :is(input,select,textarea,option) {
+  color:var(--yp-ink)!important;
+  border-color:var(--yp-line)!important;
+  font-size:14px;
+}
+html[data-plan] body:not(.subscription-page) :is(input,textarea)::placeholder {
+  color:var(--yp-muted)!important;
+  opacity:1!important;
+}
+html[data-plan] body:not(.subscription-page) :is(
+  .stat-label,.metric-label,.metric-note,.field-help,.field-hint,
+  .form-hint,.panel-subtitle,.updated,.meta-text
+) { font-size:11px; }
+html[data-plan] body:not(.subscription-page) :is(
+  .table-wrap,.table-responsive,.data-table-wrap
+) { color:var(--yp-ink); }
+html[data-plan][data-theme="dark"] body:not(.subscription-page) :is(
+  .page-heading h1,.page-intro h1,.settings-hero h1,.section-title,
+  .panel-title,.card-title,.form-title,.table-title,.tier-head h1
+) { color:var(--yp-heading)!important; }
+html[data-plan][data-theme="dark"] body:not(.subscription-page) :is(
+  p,li,dd,dt,.description,.section-description,.panel-subtitle,
+  .field-help,.field-hint,.form-hint,.helper-text,.empty-description,
+  .updated,.meta-text,.copyright,.muted,.subtitle,.sub,.hint
+) { color:var(--yp-muted)!important; }
+html[data-plan] body:not(.subscription-page) :is(a,button,input,select,textarea):focus-visible {
+  outline:3px solid var(--yp-focus,rgba(15,157,117,.3))!important;
+  outline-offset:3px!important;
+}
