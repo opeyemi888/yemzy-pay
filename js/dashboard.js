@@ -113,29 +113,23 @@
   }
 
   function showMessage(message, isError = false) {
-    let messageElement = document.getElementById(
-      "dashboard-status-message"
-    );
+    let messageElement = document.getElementById("dashboard-status-message");
     if (!messageElement) {
       messageElement = document.createElement("p");
       messageElement.id = "dashboard-status-message";
+      messageElement.className = "dashboard-status-message";
       messageElement.setAttribute("role", "status");
       messageElement.setAttribute("aria-live", "polite");
-      Object.assign(messageElement.style, {
-        padding: "12px",
-        marginBottom: "14px",
-        borderRadius: "10px",
-        fontSize: "13px",
-        lineHeight: "1.5"
-      });
-      const stats = document.querySelector(".stats-grid");
-      if (stats?.parentNode) {
-        stats.parentNode.insertBefore(messageElement, stats);
+      const content = document.getElementById("dashboard-content");
+      const dashboard = document.getElementById("dashboard");
+      if (content?.parentNode) {
+        content.parentNode.insertBefore(messageElement, content);
+      } else if (dashboard) {
+        dashboard.appendChild(messageElement);
       }
     }
     messageElement.textContent = message;
-    messageElement.style.background = isError ? "#FFF1F1" : "#F4F7FA";
-    messageElement.style.color = isError ? "#C62828" : "#263445";
+    messageElement.classList.toggle("error", !!isError);
     messageElement.hidden = !message;
   }
 
@@ -912,8 +906,9 @@ async function loadDashboardBranding(businessId, selectedBusiness) {
     const selected=businesses.find(item=>item.business_id===selectedBusinessId);
     const button=document.getElementById("dashboardChooseLogo");
     const input=document.getElementById("dashboardCompanyLogoFile");
-    if(!file||dashboardLogoBusy||selected?.member_role!=="owner")return;
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){if(input)input.value="";return;}
+    if(!file||dashboardLogoBusy)return;
+    if(selected?.member_role!=="owner"){showMessage("Only the business owner can update the company logo.",true);return;}
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){showMessage("Choose a PNG, JPG or WebP logo under 2 MB.",true);if(input)input.value="";return;}
     dashboardLogoBusy=true;if(button)button.disabled=true;
     const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
     const path=selectedBusinessId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+ext;
@@ -926,13 +921,15 @@ async function loadDashboardBranding(businessId, selectedBusiness) {
       await loadDashboardBranding(selectedBusinessId,selected);
       if(previous&&previous!==path){const {error}=await supabase.storage.from("yemzy-business-logos").remove([previous]);if(error)console.warn("Previous logo cleanup failed.",error);}
       const menu=document.getElementById("dashboardLogoMenu");if(menu)menu.hidden=true;
-    }catch(error){console.error("Dashboard logo upload failed:",error);}
+      showMessage("Company logo updated successfully.");
+    }catch(error){console.error("Dashboard logo upload failed:",error);showMessage("We couldn’t upload the company logo. Please try again.",true);}
     finally{dashboardLogoBusy=false;if(button)button.disabled=false;if(input)input.value="";}
   }
   async function removeDashboardCompanyLogo(){
     const button=document.getElementById("dashboardRemoveLogo");
     const selected=businesses.find(item=>item.business_id===selectedBusinessId);
-    if(!dashboardLogoPath||dashboardLogoBusy||selected?.member_role!=="owner")return;
+    if(!dashboardLogoPath||dashboardLogoBusy)return;
+    if(selected?.member_role!=="owner"){showMessage("Only the business owner can remove the company logo.",true);return;}
     dashboardLogoBusy=true;if(button)button.disabled=true;
     try{
       const old=dashboardLogoPath;
