@@ -497,6 +497,7 @@
               <svg class="icon icon-sm"><use href="#i-plus"/></svg>
               Add Employee
             </button>
+            <a class="filter-button" id="branchManagementButton" href="./branches.html" hidden style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:0 13px;font-weight:600;color:var(--navy)">Manage Branches</a>
             <div class="bulk-tools" id="bulkTools" hidden>
               <a class="filter-button" href="./bulk-registration.html" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:600;color:var(--navy)">Bulk Registration</a>
               <button class="filter-button" id="exportEmployeesButton" type="button">Export CSV</button>
@@ -928,6 +929,8 @@
         departmentDirectoryEnabled=!error&&["professional","business"].includes(directoryPlan)&&features["business.departments"]?.enabled===true&&
           (selectedBusiness.member_role==="owner"||permissionKeys.has("employees.view")||permissionKeys.has("employees.manage"));
         branchDirectoryEnabled=departmentDirectoryEnabled&&directoryPlan==="business"&&features["business.branches"]?.enabled===true;
+        const branchManagementButton=document.getElementById("branchManagementButton");
+        if(branchManagementButton)branchManagementButton.hidden=!(branchDirectoryEnabled&&(selectedBusiness.member_role==="owner"||permissionKeys.has("branches.manage")));
         if((previousDirectoryPlan!==directoryPlan||previousBranchDirectoryEnabled!==branchDirectoryEnabled)&&window.YemzyEmployeeDirectory?.invalidate)window.YemzyEmployeeDirectory.invalidate();
         if(departmentDirectoryEnabled&&(selectedBusiness.member_role==="owner"||permissionKeys.has("departments.manage"))){
           const {error:syncError}=await supabase.rpc("sync_employee_department_folders",{p_business_id:selectedBusiness.business_id});
