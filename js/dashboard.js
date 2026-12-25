@@ -827,7 +827,7 @@
  const logo='<div class="dashboard-company-identity" id="dashboardCompanyIdentity"><div class="dashboard-company-identity-main"><button class="dashboard-company-logo-frame" id="dashboardChooseLogo" type="button" aria-label="Company logo options" aria-haspopup="menu" aria-expanded="false"><img id="dashboardCompanyLogo" alt="Company logo" hidden><span class="dashboard-logo-placeholder" id="dashboardLogoPlaceholder" aria-hidden="true">Y</span></button><span class="dashboard-company-copy"><strong id="dashboardCompanyName">Your business</strong></span></div>'+(selectedBusiness?.member_role==="owner"?'<input id="dashboardCompanyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="dashboard-logo-menu" id="dashboardLogoMenu" role="menu" hidden><button id="dashboardChangeLogo" type="button" role="menuitem">Add / change logo</button><button id="dashboardRemoveLogo" type="button" role="menuitem" hidden>Remove logo</button></div>':'')+'</div>';
  const verification=selectedBusiness?.verification_status==="verified"?"":'<section class="dashboard-verify"><strong>Business verification is incomplete</strong><p>Complete verification before payroll approval and release. Draft access follows your permissions.</p><a href="settings.html#business-verification">Review verification →</a></section>';
  const cards=['<article class="tier-kpi"><span class="tier-kpi-label">Active employees</span><strong class="tier-kpi-value">'+active.toLocaleString("en-NG")+' <small>/ '+limit.toLocaleString("en-NG")+'</small></strong><span class="tier-kpi-note">'+Math.max(0,limit-active)+' employee spaces remaining</span></article>'];
- if(free){cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Estimated next payroll</span><strong class="tier-kpi-value">Not scheduled</strong><span class="tier-kpi-note">Set pay schedules to see an estimate</span></article>','<article class="tier-kpi"><span class="tier-kpi-label">Payroll draft progress</span><strong class="tier-kpi-value">One employee at a time</strong><span class="tier-kpi-note">Continue individual payroll preparation</span></article>')}
+ if(free){cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Estimated next payroll</span><strong class="tier-kpi-value tier-kpi-money">'+(extras.nextPayroll?esc(money(extras.nextPayroll.amount_kobo)):"Not scheduled")+'</strong><span class="tier-kpi-note">'+(extras.nextPayroll?esc(extras.nextPayroll.employee_count+" employees · "+date(extras.nextPayroll.payday_date)):"Set pay schedules to see an estimate")+'</span></article>','<article class="tier-kpi"><span class="tier-kpi-label">Payroll draft progress</span><strong class="tier-kpi-value">One employee at a time</strong><span class="tier-kpi-note">Continue individual payroll preparation</span></article>')}
  else{const latest=runs[0];if(starter)cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Bulk payroll draft status</span><strong class="tier-kpi-value">'+esc(latest?.status||"No active draft")+'</strong><span class="tier-kpi-note">Combined payroll for active employees</span></article>');cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Monthly salary estimate</span><strong class="tier-kpi-value tier-kpi-money">'+esc(money(summary?.monthly_salary_kobo))+'</strong><span class="tier-kpi-note">Active employee salary records</span></article>');if(features["team.user_seats"]?.enabled&&seatLimit)cards.push('<article class="tier-kpi"><span class="tier-kpi-label">Team seats used</span><strong class="tier-kpi-value">'+seatUsed+' / '+seatLimit+'</strong><span class="tier-kpi-note">Owner and additional members</span></article>')}
  let overview="";
  if(free)overview='<section class="dashboard-lock-card"><span class="dashboard-lock-symbol" aria-hidden="true">🔒</span><div><strong>Business Overview</strong><p>Business performance summaries and insights are included with Starter and higher plans.</p></div><span class="dashboard-starter-pill">Starter</span><a class="dashboard-unlock-button" href="subscription.html?source=locked-feature&amp;feature=business-overview">Unlock with Starter</a></section>';
@@ -978,7 +978,19 @@ async function loadDashboardBranding(businessId, selectedBusiness) {
     }
   }
 
-  async function loadBusinessDashboard(businessId) {
+  async function getFreeNextPayrollEstimate(businessId) {
+ const start=new Date(),end=new Date(start.getTime()+30*86400000);
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const {data,error}=await supabase.rpc("get_payroll_schedule",{p_business_id:businessId,p_from_date:iso(start),p_to_date:iso(end)});
+ if(error)throw error;
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length)return null;
+ const next=[...rows].sort((a,b)=>String(a.payday_date).localeCompare(String(b.payday_date)))[0].payday_date;
+ const due=rows.filter(row=>String(row.payday_date)===String(next));
+ return {payday_date:next,employee_count:due.length,amount_kobo:due.reduce((sum,row)=>sum+Number(row.salary_kobo||0),0)};
+}
+
+async function loadBusinessDashboard(businessId) {
  if(!businessId)return;
  const requestId=++dashboardRequestId;showLoadingValues();showMessage("Loading your business information...");
  try{
@@ -999,10 +1011,11 @@ async function loadDashboardBranding(businessId, selectedBusiness) {
    features["team.user_seats"]?.enabled&&owner?supabase.rpc("get_business_team_seat_usage",{p_business_id:businessId}):Promise.resolve({data:null,error:null}),
    (features["business.branches"]?.enabled||features["business.departments"]?.enabled)?supabase.rpc("get_business_structure",{p_business_id:businessId}):Promise.resolve({data:null,error:null}),
    verified?supabase.rpc("get_payroll_history",{p_business_id:businessId,p_limit:20,p_offset:0}):Promise.resolve({data:[],error:null}),
+   (plan==="free"&&owner&&verified)?getFreeNextPayrollEstimate(businessId).then(data=>({data,error:null})).catch(error=>({data:null,error})):Promise.resolve({data:null,error:null}),
    (["professional","business"].includes(plan)&&features["payroll.approval_workflows"]?.enabled&&owner&&verified)?supabase.rpc("get_payroll_approval_inbox",{p_business_id:businessId,p_limit:100}):Promise.resolve({data:[],error:null})
   ];
-  const [summaryR,overviewR,seatsR,structureR,payrollR,approvalR]=await Promise.all(requests);if(requestId!==dashboardRequestId)return;
-  const extras={overviewData:overviewR.error?null:overviewR.data,seatUsage:seatsR.error?null:seatsR.data,structure:structureR.error?null:structureR.data,payrollRows:Array.isArray(payrollR.data)?payrollR.data:[],approvalInbox:Array.isArray(approvalR.data)?approvalR.data:[]};
+  const [summaryR,overviewR,seatsR,structureR,payrollR,nextR,approvalR]=await Promise.all(requests);if(requestId!==dashboardRequestId)return;
+  const extras={overviewData:overviewR.error?null:overviewR.data,seatUsage:seatsR.error?null:seatsR.data,structure:structureR.error?null:structureR.data,payrollRows:Array.isArray(payrollR.data)?payrollR.data:[],approvalInbox:Array.isArray(approvalR.data)?approvalR.data:[],nextPayroll:nextR.data||null};
   renderTierDashboard(plan,selectedBusiness,employees,summaryR.error?null:summaryR.data,ent,extras);
   await loadDashboardBranding(businessId,selectedBusiness);
   const canTools=!!features["team.user_seats"]?.enabled||!!features["employees.bulk_import_export"]?.enabled||!!features["reports.executive_intelligence"]?.enabled||!!features["security.audit_trails"]?.enabled||canOverview;
