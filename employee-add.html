@@ -173,7 +173,7 @@
         <h2 class="card-heading" id="employmentHeading">Employment Information</h2>
         <div class="field"><label for="jobTitle">Job Title</label><input type="text" id="jobTitle" name="job_title" placeholder="e.g. Sales Associate" maxlength="120"></div>
         <div class="field"><label for="department">Department</label><input type="text" id="department" name="department" placeholder="e.g. Sales" maxlength="120"></div>
-        <div class="field" id="branchField" hidden><label for="branchSelect">Branch</label><select id="branchSelect" name="branch_id"><option value="">Unassigned branch</option></select><p class="field-hint">Choose the employee’s primary branch. Branch assignment is available on Business/Enterprise.</p></div>
+        <div class="field" id="branchField" hidden><label for="branchSelect">Branch</label><input type="text" id="branchSelect" name="branch_name" list="branchOptions" maxlength="120" autocomplete="off" placeholder="e.g. Ikeja Branch"><datalist id="branchOptions"></datalist><p class="field-hint">Type an existing branch or enter a new branch name. New names are saved as branches for this business.</p><p class="field-error" id="branchError"></p></div>
         <div class="field"><div class="employment-type-row"><label for="employmentType">Employment Type<span class="required">*</span></label><select id="employmentType" name="employment_type" required><option value="full-time" selected>Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract</option></select></div><p class="field-error" id="employmentTypeError"></p></div>
         <div class="field"><label for="startDate">Employment Start Date</label><input type="date" id="startDate" name="start_date"><p class="field-hint">Optional. Leave blank if the start date is not yet available.</p></div>
     </section>
@@ -331,6 +331,8 @@
       let canManageSalary = false;
       let canManageBankDetails = false;
       let canViewEmployees = false;
+      let canCreateBranch = false;
+      let availableBranches = [];
       function showToast(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove("show"), 5000); }
       function setError(input, errorId, message) { const error = document.getElementById(errorId); if (!error) return; input.setAttribute("aria-invalid", "true"); error.textContent = message; error.classList.add("visible"); }
       function clearError(input, errorId) { const error = document.getElementById(errorId); if (!error) return; input.removeAttribute("aria-invalid"); error.textContent = ""; error.classList.remove("visible"); }
@@ -385,6 +387,7 @@
         canViewEmployees = selectedRole === "owner";
         let permissionKeys = new Set();
         let canAssignBranch = selectedRole === "owner";
+        canCreateBranch = selectedRole === "owner";
         if (!canRegister) {
           const {data: permissions, error: permissionError} = await supabase.rpc("get_my_business_permissions",{p_business_id:selectedId});
           if (permissionError) throw permissionError;
@@ -394,6 +397,7 @@
           canManageBankDetails = permissionKeys.has("employees.bank_details.manage");
           canViewEmployees = permissionKeys.has("employees.view") || permissionKeys.has("employees.manage");
           canAssignBranch = permissionKeys.has("employees.move");
+          canCreateBranch = permissionKeys.has("branches.manage");
         }
         if (!canRegister) {
           setError(businessSelect, "businessError", "Your business owner must grant you employee registration permission before you can add employees.");
@@ -425,13 +429,43 @@
         const branchEnabled=canAssignBranch&&planCode==="business"&&entitlements?.features?.["business.branches"]?.enabled===true;
         branchField.hidden=!branchEnabled;
         branchSelect.disabled=!branchEnabled;
-        branchSelect.replaceChildren(new Option("Unassigned branch",""));
+        availableBranches=[];
+        document.getElementById("branchOptions").replaceChildren();
         if(branchEnabled){
           const {data: structure,error: structureError}=await supabase.rpc("get_business_structure",{p_business_id:selectedId});
           if(structureError)throw structureError;
-          (structure?.branches||[]).filter(branch=>branch.status==="active"&&!branch.archived_at).forEach(branch=>branchSelect.add(new Option(branch.name,branch.id)));
+          availableBranches=(structure?.branches||[]).filter(item=>item.status==="active"&&!item.archived_at);
+          availableBranches.forEach(item=>document.getElementById("branchOptions").appendChild(new Option(item.name,item.name)));
         }
         saveButton.disabled = false;
+      }
+      async function resolveBranchId() {
+        const branchName=branchSelect.value.trim();
+        clearError(branchSelect,"branchError");
+        if(!branchName)return null;
+        if(branchName.length<2||branchName.length>120){
+          setError(branchSelect,"branchError","Branch name must contain between 2 and 120 characters.");
+          throw new Error("Please enter a valid branch name.");
+        }
+        const existing=availableBranches.find(item=>String(item.name||"").trim().toLocaleLowerCase()===branchName.toLocaleLowerCase());
+        if(existing)return existing.id;
+        if(!canCreateBranch){
+          setError(branchSelect,"branchError","This branch does not exist yet. Ask the business owner or a branch manager to create it first.");
+          throw new Error("This branch does not exist yet. Ask the business owner to create it first.");
+        }
+        const {data,error}=await supabase.rpc("create_business_branch",{
+          p_business_id:businessSelect.value,
+          p_name:branchName,
+          p_branch_code:null,p_email:null,p_phone:null,p_address:null,p_city:null,p_state:null
+        });
+        if(error){
+          setError(branchSelect,"branchError",error.message||"Could not create this branch.");
+          throw error;
+        }
+        const createdId=typeof data==="string"?data:(data?.id||data?.branch_id);
+        if(!createdId)throw new Error("The branch was created but its ID could not be confirmed. Please refresh before retrying.");
+        availableBranches.push({id:createdId,name:branchName,status:"active"});
+        return createdId;
       }
       function parseSalaryToKobo(salaryValue) {
         const normalized = salaryValue.replace(/,/g, "").trim();
@@ -563,6 +597,7 @@
         return "Could not save the employee. Please check the form and try again.";
       }
       salaryAmount.addEventListener("input", () => { formatSalaryInput(); clearError(salaryAmount, "salaryError"); });
+      branchSelect.addEventListener("input", () => clearError(branchSelect,"branchError"));
       fullName.addEventListener("input", () => clearError(fullName, "fullNameError"));
       email.addEventListener("input", () => clearError(email, "emailError"));
       phone.addEventListener("input", () => clearError(phone, "phoneError"));
@@ -592,6 +627,9 @@
         const selectedFrequency = canManageSalary ? payFrequency.value : "monthly";
         const customValue = canManageSalary && selectedFrequency === "custom" ? Number(customIntervalValue.value) : null;
         const customUnit = canManageSalary && selectedFrequency === "custom" ? customIntervalUnit.value : null;
+        let resolvedBranchId = null;
+        try { if (!branchField.hidden) resolvedBranchId = await resolveBranchId(); }
+        catch (branchError) { showToast(branchError.message || "Please check the branch name."); isSubmitting=false; saveButton.disabled=false; saveButton.textContent=originalSaveText; return; }
         isSubmitting = true;
         saveButton.disabled = true;
         const originalSaveText = saveButton.textContent;
@@ -605,7 +643,7 @@
             p_phone: phone.value.trim() ? phone.value.trim() : null,
             p_job_title: jobTitle.value.trim() ? jobTitle.value.trim() : null,
             p_department_name: department.value.trim() ? department.value.trim() : null,
-            p_branch_id: branchSelect.value || null,
+            p_branch_id: resolvedBranchId,
             p_employment_type: employmentType.value,
             p_salary_kobo: Number(salaryKoboBig),
             p_pay_frequency: selectedFrequency,
