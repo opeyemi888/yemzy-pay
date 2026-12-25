@@ -1,0 +1,35 @@
+/* Consistent YEMZY PAY mobile bottom navigation for payroll sub-pages. */
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .mobile-bottom-nav{
+    position:fixed;inset:auto 0 0;z-index:60;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    align-items:center;gap:2px;
+    min-height:66px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    border:1px solid var(--pay-border,#DCE4ED);border-bottom:0;
+    background:rgba(255,255,255,.97);
+    box-shadow:0 -6px 22px rgba(20,43,74,.09);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+  }
+  .mobile-bottom-nav a{
+    min-width:0;min-height:52px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;
+    color:#53647D;text-decoration:none;font-size:10px;font-weight:650;
+    line-height:1.2;-webkit-tap-highlight-color:transparent
+  }
+  .mobile-bottom-nav a svg{
+    display:block;width:21px;height:21px;flex:0 0 21px;
+    fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round
+  }
+  .mobile-bottom-nav a.active{color:#0F9D75;font-weight:800}
+  .mobile-bottom-nav a:focus-visible{outline:2px solid #0F9D75;outline-offset:2px;border-radius:8px}
+}
+html[data-theme="dark"] .mobile-bottom-nav{
+  background:rgba(15,29,47,.97);border-color:#30445D;
+  box-shadow:0 -6px 22px rgba(0,0,0,.25)
+}
+html[data-theme="dark"] .mobile-bottom-nav a{color:#A9B8CA}
+html[data-theme="dark"] .mobile-bottom-nav a.active{color:#55C99A}
+@media(prefers-reduced-motion:reduce){.mobile-bottom-nav *{transition:none!important}}
