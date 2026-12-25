@@ -174,23 +174,16 @@
   }
 
   function clearUserScopedCache() {
-    const keys = [
-      SELECTED_BUSINESS_KEY,
-      "yemzy_pay_last_plan",
-      "yemzy_pay_last_user_id"
-    ];
     try {
-      keys.forEach(key => localStorage.removeItem(key));
-      Object.keys(localStorage).forEach(key => {
-        if (/^yemzy_pay_(?:appearance|last_plan|business_setup_skipped|theme_onboarding_pending):/.test(key)) {
-          localStorage.removeItem(key);
-        }
-      });
+      localStorage.removeItem(SELECTED_BUSINESS_KEY);
+      localStorage.removeItem("yemzy_pay_last_plan");
+      localStorage.removeItem("yemzy_pay_last_user_id");
       sessionStorage.removeItem(RETURN_PATH_KEY);
     } catch (_) {}
   }
 
   let observedUserId = null;
+  try { observedUserId = localStorage.getItem("yemzy_pay_last_user_id"); } catch (_) {}
   try {
     getSupabaseClient().auth.onAuthStateChange((event, session) => {
       const nextUserId = session && session.user ? session.user.id : null;
@@ -267,6 +260,7 @@
   window.YemzyAuth = Object.freeze({
     getSupabaseClient,
     getSession,
+    signInWithGoogle,
     requireAuth,
     logout,
     isReauthRequired,
