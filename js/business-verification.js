@@ -9,7 +9,8 @@
   const sendButton=document.getElementById("sendBusinessVerification");
   const formMessage=document.getElementById("verificationFormMessage");
   const choices=[...document.querySelectorAll("[data-verification-type]")];
-  let supabase=null,businessId=null,business=null,selectedType=null,busy=false;\n  const forcedType=app?.dataset.verificationPageType||null;
+  let supabase=null,businessId=null,business=null,selectedType=null,busy=false;
+  const forcedType=app?.dataset.verificationPageType||null;
   const $=id=>document.getElementById(id);
   function message(target,title,body,kind){
     if(!target)return;
@@ -104,10 +105,11 @@
           choices.forEach(button=>button.disabled=true);form.hidden=true;
         }
       }
-      choices.forEach(button=>button.addEventListener("click",()=>choose(button.dataset.verificationType)));
-      $("cancelBusinessVerification").addEventListener("click",()=>{form.hidden=true;selectedType=null;choices.forEach(button=>{button.disabled=false;button.setAttribute("aria-pressed","false");});});
+      choices.forEach(button=>button.addEventListener("click",()=>{const type=button.dataset.verificationType;window.location.href=type==="cac_registered"?"cac-business-verification.html":"non-cac-business-verification.html";}));
+      $("cancelBusinessVerification").addEventListener("click",()=>{if(forcedType){window.location.href="business-verification.html";return;}form.hidden=true;selectedType=null;choices.forEach(button=>{button.disabled=false;button.setAttribute("aria-pressed","false");});});
       if(profile.verification_status==="verified"){choices.forEach(button=>button.disabled=true);form.hidden=true;}
-      if(profile.verification_status==="pending"&&!latest){choices.forEach(button=>button.disabled=true);form.hidden=true;const note=$("verificationSubmittedNote");note.hidden=false;note.textContent="This business already has a verification submission awaiting review. The previous submission was made before the detailed application form became available. Please contact YEMZY support if you need help.";}\n      if(forcedType && profile.verification_status!=="verified" && !(latest && ["pending","under_review","verified"].includes(latest.status))){choose(forcedType);}
+      if(profile.verification_status==="pending"&&!latest){choices.forEach(button=>button.disabled=true);form.hidden=true;const note=$("verificationSubmittedNote");note.hidden=false;note.textContent="This business already has a verification submission awaiting review. The previous submission was made before the detailed application form became available. Please contact YEMZY support if you need help.";}
+      if(forcedType && profile.verification_status!=="verified" && !(latest && ["pending","under_review","verified"].includes(latest.status))){choose(forcedType);}
     }catch(error){console.error("Business verification initialisation failed:",error);message($("businessVerificationMessage"),"Verification unavailable",error.message||"Please refresh and try again.","error");}
   }
   form.addEventListener("submit",async event=>{
