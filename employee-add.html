@@ -627,13 +627,13 @@
         const selectedFrequency = canManageSalary ? payFrequency.value : "monthly";
         const customValue = canManageSalary && selectedFrequency === "custom" ? Number(customIntervalValue.value) : null;
         const customUnit = canManageSalary && selectedFrequency === "custom" ? customIntervalUnit.value : null;
+        const originalSaveText = saveButton.textContent;
+        isSubmitting = true;
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
         let resolvedBranchId = null;
         try { if (!branchField.hidden) resolvedBranchId = await resolveBranchId(); }
         catch (branchError) { showToast(branchError.message || "Please check the branch name."); isSubmitting=false; saveButton.disabled=false; saveButton.textContent=originalSaveText; return; }
-        isSubmitting = true;
-        saveButton.disabled = true;
-        const originalSaveText = saveButton.textContent;
-        saveButton.textContent = "Saving...";
         let uncertain = false;
         try {
           const { data, error } = await supabase.rpc("create_employee_with_structure", {
