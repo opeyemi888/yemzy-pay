@@ -64,6 +64,7 @@ if(!keys.has("employees.view")&&!keys.has("employees.manage")){state("Additional
 const {data:entitlements,error:entitlementError}=await supabase.rpc("get_business_entitlements",{p_business_id:selected.business_id});
 if(entitlementError||!entitlements?.features)throw new Error("We couldn't confirm which Business Overview features this subscription includes.");
 const overviewTier=entitlements.features["payroll.bulk_workspace"]?.config?.business_overview||"none";
+analytics.dataset.overviewTier=overviewTier;
 if(overviewTier==="none"){financeLink.hidden=true;state("Business Overview isn't included","Business Overview and Business Finances are available on Starter, Professional and Business/Enterprise plans.");return;}
 const ninetyDayButton=document.querySelector('[data-chart-days="90"]');
 if(ninetyDayButton)ninetyDayButton.hidden=overviewTier==="basic";
