@@ -26,6 +26,9 @@
   let activeBusinessId = null;
   let isOwner = false;
   let saving = false;
+  let activePlanCode = "free";
+  let currentLogoPath = null;
+  let uploadingLogo = false;
 
   function showMessage(target, heading, message, type) {
     if (!target) return;
@@ -110,6 +113,7 @@
       const { data, error } = await supabase.rpc("get_business_entitlements", { p_business_id: activeBusinessId });
       if (error) throw error;
       if (!data || !data.plan_code || !data.features) throw new Error("The current subscription details are incomplete.");
+      activePlanCode = String(data.plan_code || "free").toLowerCase();
       const features = data.features;
       const employeeLimit = features["workforce.employee_limit"]?.limit;
       const additionalSeatLimit = features["team.user_seats"]?.limit;
@@ -131,6 +135,155 @@
       setState(targets.state, "Unavailable", true);
       showMessage(targets.message, "Subscription unavailable", error && error.message ? error.message : "We couldn't load this business's subscription. Refresh and try again.", "error");
       [targets.name,targets.status,targets.employees,targets.seats,targets.history,targets.drafts].forEach(input => { if(input) input.value = "Unavailable"; });
+    }
+  }
+
+  function companyInitials(value) {
+    return String(value || "Business").trim().split(/\\s+/).slice(0,2).map(part => part.charAt(0).toUpperCase()).join("") || "B";
+  }
+
+  function renderCompanyLogo(path) {
+    currentLogoPath = path || null;
+    const preview = document.getElementById("companyLogoPreview");
+    const fallback = document.getElementById("companyLogoFallback");
+    const remove = document.getElementById("removeCompanyLogo");
+    const name = activeBusiness?.name || fields.name?.value || "Your business";
+    const nameNode = document.getElementById("companyLogoBusinessName");
+    if (nameNode) nameNode.textContent = name;
+    if (fallback) fallback.textContent = companyInitials(name);
+    if (preview) {
+      if (path) {
+        const { data } = supabase.storage.from("yemzy-business-logos").getPublicUrl(path);
+        preview.src = data.publicUrl;
+        preview.hidden = false;
+        if (fallback) fallback.hidden = true;
+      } else {
+        preview.removeAttribute("src");
+        preview.hidden = true;
+        if (fallback) fallback.hidden = false;
+      }
+    }
+    if (remove) remove.hidden = !path || activePlanCode === "free";
+  }
+
+  async function loadCompanyBranding() {
+    const state = document.getElementById("companyBrandingState");
+    const controls = document.getElementById("companyBrandingControls");
+    const locked = document.getElementById("companyBrandingLocked");
+    const note = document.getElementById("companyLogoPlanNote");
+    const statusNote = document.getElementById("companyBrandingPlanNote");
+    const choose = document.getElementById("chooseCompanyLogo");
+    if (!state || !activeBusinessId || !supabase) return;
+    try {
+      const { data, error } = await supabase.from("business_branding")
+        .select("logo_path").eq("business_id", activeBusinessId).maybeSingle();
+      if (error) throw error;
+      renderCompanyLogo(data?.logo_path || null);
+      const canUpload = isOwner && ["starter","professional","business"].includes(activePlanCode);
+      if (controls) controls.hidden = !canUpload;
+      if (locked) locked.hidden = canUpload;
+      if (choose) choose.disabled = !canUpload;
+      if (note) note.textContent = activePlanCode === "starter"
+        ? "Starter includes basic logo storage in Settings. Dashboard company identity is available on Professional and Business/Enterprise."
+        : activePlanCode === "professional" || activePlanCode === "business"
+          ? "Your company name and uploaded logo appear together in the dashboard. YEMZY PAY branding remains separate and unchanged."
+          : "Company logo upload is available from Starter.";
+      if (statusNote) statusNote.textContent = activePlanCode === "starter"
+        ? "Basic company logo. This does not replace the YEMZY PAY logo or appear as the dashboard brand."
+        : "Your company name remains the official name saved in Business Information. Your uploaded logo never replaces YEMZY PAY's own logo.";
+      setState(state, canUpload ? (data?.logo_path ? "Logo saved" : "No logo yet") : "Plan upgrade");
+    } catch (error) {
+      console.error("YEMZY PAY company branding load failed:", error);
+      setState(state, "Unavailable", true);
+      showMessage(document.getElementById("companyBrandingMessage"), "Branding unavailable",
+        error?.message || "We couldn't load the company logo settings. Please refresh and try again.", "error");
+      if (controls) controls.hidden = true;
+      if (locked) locked.hidden = false;
+    }
+  }
+
+  async function uploadCompanyLogo(file) {
+    if (!file || uploadingLogo || !isOwner || !activeBusinessId) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      showMessage(document.getElementById("companyBrandingMessage"), "Unsupported image",
+        "Choose a JPG, PNG or WebP image from your gallery.", "error");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showMessage(document.getElementById("companyBrandingMessage"), "Image is too large",
+        "Choose an image no larger than 2 MB.", "error");
+      return;
+    }
+    if (!["starter","professional","business"].includes(activePlanCode)) {
+      showMessage(document.getElementById("companyBrandingMessage"), "Upgrade required",
+        "Company logo upload is available from Starter.", "error");
+      return;
+    }
+    const button = document.getElementById("chooseCompanyLogo");
+    const fileInput = document.getElementById("companyLogoFile");
+    const state = document.getElementById("companyBrandingState");
+    const ext = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+    const path = activeBusinessId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2,10) + "." + ext;
+    uploadingLogo = true;
+    if (button) { button.disabled = true; button.textContent = "Uploading logo…"; }
+    setState(state, "Uploading…");
+    try {
+      const { error: uploadError } = await supabase.storage.from("yemzy-business-logos").upload(path, file, {
+        cacheControl: "31536000", upsert: false, contentType: file.type
+      });
+      if (uploadError) throw uploadError;
+      const { error: saveError } = await supabase.from("business_branding").upsert({
+        business_id: activeBusinessId, logo_path: path, updated_at: new Date().toISOString()
+      }, { onConflict: "business_id" });
+      if (saveError) {
+        await supabase.storage.from("yemzy-business-logos").remove([path]);
+        throw saveError;
+      }
+      const previousPath = currentLogoPath;
+      renderCompanyLogo(path);
+      if (previousPath && previousPath !== path) {
+        const { error: removeError } = await supabase.storage.from("yemzy-business-logos").remove([previousPath]);
+        if (removeError) console.warn("YEMZY PAY: Previous company logo cleanup was unsuccessful.", removeError);
+      }
+      setState(state, "Logo saved");
+      showMessage(document.getElementById("companyBrandingMessage"), "Company logo saved",
+        activePlanCode === "starter"
+          ? "Your basic company logo is saved. Dashboard company identity is available on Professional and Business/Enterprise."
+          : "Your company name and logo are ready to appear together on the dashboard. YEMZY PAY branding remains unchanged.", "success");
+    } catch (error) {
+      console.error("YEMZY PAY company logo upload failed:", error);
+      setState(state, "Upload failed", true);
+      showMessage(document.getElementById("companyBrandingMessage"), "Couldn't save company logo",
+        error?.message || "Please try another image or check your connection.", "error");
+    } finally {
+      uploadingLogo = false;
+      if (button) { button.disabled = false; button.textContent = "Choose logo from gallery"; }
+      if (fileInput) fileInput.value = "";
+    }
+  }
+
+  async function removeCompanyLogo() {
+    if (!currentLogoPath || uploadingLogo || !isOwner || !activeBusinessId) return;
+    const button = document.getElementById("removeCompanyLogo");
+    if (button) { button.disabled = true; button.textContent = "Removing…"; }
+    try {
+      const oldPath = currentLogoPath;
+      const { error: saveError } = await supabase.from("business_branding")
+        .update({ logo_path: null, updated_at: new Date().toISOString() })
+        .eq("business_id", activeBusinessId);
+      if (saveError) throw saveError;
+      renderCompanyLogo(null);
+      const { error: removeError } = await supabase.storage.from("yemzy-business-logos").remove([oldPath]);
+      if (removeError) console.warn("YEMZY PAY: Logo record cleared but old image cleanup failed.", removeError);
+      setState(document.getElementById("companyBrandingState"), "No logo yet");
+      showMessage(document.getElementById("companyBrandingMessage"), "Company logo removed",
+        "The company logo has been removed. YEMZY PAY's own logo was not changed.", "success");
+    } catch (error) {
+      console.error("YEMZY PAY company logo removal failed:", error);
+      showMessage(document.getElementById("companyBrandingMessage"), "Couldn't remove logo",
+        error?.message || "Please try again.", "error");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "Remove company logo"; }
     }
   }
 
@@ -176,6 +329,7 @@
     setState(infoState, "Connected");
     showMessage(infoMessage, "Business profile loaded", "You are viewing the details for your currently selected business.", "success");
     renderVerification(data.verification_status);
+    await loadCompanyBranding();
   }
 
   if (sections.length) {
@@ -260,6 +414,18 @@
       saveButton.textContent = "Save business details";
     }
   });
+
+  const chooseCompanyLogo = document.getElementById("chooseCompanyLogo");
+  const companyLogoFile = document.getElementById("companyLogoFile");
+  const removeCompanyLogoButton = document.getElementById("removeCompanyLogo");
+  if (chooseCompanyLogo && companyLogoFile) {
+    chooseCompanyLogo.addEventListener("click", () => companyLogoFile.click());
+    companyLogoFile.addEventListener("change", () => {
+      const file = companyLogoFile.files && companyLogoFile.files[0];
+      if (file) uploadCompanyLogo(file);
+    });
+  }
+  if (removeCompanyLogoButton) removeCompanyLogoButton.addEventListener("click", removeCompanyLogo);
 
   if (verifyButton) verifyButton.addEventListener("click", async () => {
     if (!supabase || !activeBusinessId || !isOwner || verifyButton.disabled) return;
