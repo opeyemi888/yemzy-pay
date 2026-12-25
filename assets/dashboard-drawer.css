@@ -187,3 +187,14 @@ html body aside.side-menu#sideMenu .logout-button{
   color:#B4232B!important;-webkit-text-fill-color:#B4232B!important;
 }
 html body aside.side-menu#sideMenu .logout-button .drawer-item-icon{color:#B4232B!important}
+
+
+/* Dashboard drawer contrast and avoid repeating the YEMZY logo already shown in the workspace header. */
+#sideMenu .drawer-brand-tile{display:none!important}
+#sideMenu .drawer-brand{gap:0!important}
+#sideMenu .drawer-brand strong{color:#FFFFFF!important;font-size:18px!important;letter-spacing:.02em}
+#sideMenu .drawer-brand small{color:#DCE5EF!important}
+#sideMenu .drawer-section h2{color:#C9D5E3!important}
+#sideMenu .drawer-item:not(.active):not(:disabled){color:#F1F5FA!important}
+#sideMenu .drawer-item:not(.active):not(:disabled) .drawer-item-icon{color:#E5EDF6!important;stroke:currentColor!important}
+#sideMenu .drawer-item:not(.active):not(:disabled):hover{background:rgba(255,255,255,.12)!important;color:#FFFFFF!important}
