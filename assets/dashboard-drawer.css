@@ -49,3 +49,55 @@ html[data-theme="dark"] .side-menu .logout-button{background:#351F29!important;b
 .side-menu :is(a,button):focus-visible{outline:3px solid var(--drawer-accent)!important;outline-offset:3px!important}
 @media(max-width:360px){.side-menu{padding-left:14px!important;padding-right:14px!important}.side-menu .drawer-item{font-size:12.5px!important}.side-menu .drawer-section h2{font-size:9px!important}}
 @media(prefers-reduced-motion:reduce){.side-menu *{transition:none!important}}
+
+
+/* Business plan drawer: explicit high-contrast brand and navigation text. */
+html[data-plan="business"][data-theme="light"] body .side-menu {
+  --drawer-bg:#FFFFFF;--drawer-text:#172B43;--drawer-muted:#53657A;
+  --drawer-hover:#F4F0E7;--drawer-line:#D9D1C1;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-brand strong,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item,
+html[data-plan="business"][data-theme="light"] body .side-menu .business-switcher,
+html[data-plan="business"][data-theme="light"] body .side-menu .business-switcher .business-name,
+html[data-plan="business"][data-theme="light"] body .side-menu .business-option,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-close {
+  color:#172B43!important;-webkit-text-fill-color:#172B43!important;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-brand small,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-section h2,
+html[data-plan="business"][data-theme="light"] body .side-menu .business-menu-message {
+  color:#53657A!important;-webkit-text-fill-color:#53657A!important;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item-icon,
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-chevron {
+  color:#6F5527!important;stroke:currentColor!important;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item.active {
+  background:#F3EAD6!important;border-color:#D7C18F!important;
+  color:#634817!important;-webkit-text-fill-color:#634817!important;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .drawer-item.active .drawer-item-icon {
+  color:#634817!important;
+}
+html[data-plan="business"][data-theme="light"] body .side-menu .business-option[aria-current="true"] {
+  background:#F3EAD6!important;border-color:#D7C18F!important;
+  color:#634817!important;-webkit-text-fill-color:#634817!important;
+}
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-brand strong,
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item,
+html[data-plan="business"][data-theme="dark"] body .side-menu .business-switcher,
+html[data-plan="business"][data-theme="dark"] body .side-menu .business-switcher .business-name,
+html[data-plan="business"][data-theme="dark"] body .side-menu .business-option,
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-close {
+  color:#F5F1E8!important;-webkit-text-fill-color:#F5F1E8!important;
+}
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-brand small,
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-section h2,
+html[data-plan="business"][data-theme="dark"] body .side-menu .business-menu-message {
+  color:#B9C4D2!important;-webkit-text-fill-color:#B9C4D2!important;
+}
+html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item.active,
+html[data-plan="business"][data-theme="dark"] body .side-menu .business-option[aria-current="true"] {
+  color:#FFE7B0!important;-webkit-text-fill-color:#FFE7B0!important;
+}
