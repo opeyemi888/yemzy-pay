@@ -21,14 +21,44 @@
     strong.textContent=title;p.textContent=body;target.append(strong,p);
   }
   function field(label,name,type,required,placeholder,options){
-    const wrap=document.createElement("label");wrap.textContent=label;
+    const wrap=document.createElement("label");wrap.className="verification-field";
+    const caption=document.createElement("span");caption.className="verification-field-label";caption.textContent=label;wrap.append(caption);
     let input;
     if(type==="select"){
-      input=document.createElement("select");
+      input=document.createElement("select");input.className="verification-native-select";input.name=name;input.required=!!required;
       const first=document.createElement("option");first.value="";first.textContent="Select an option";input.append(first);
       options.forEach(value=>{const o=document.createElement("option");o.value=value;o.textContent=value;input.append(o);});
-    }else{input=document.createElement("input");input.type=type||"text";}
-    input.name=name;input.maxLength=type==="date"?10:250;input.required=!!required;
+      const picker=document.createElement("div");picker.className="modern-select";
+      const trigger=document.createElement("button");trigger.type="button";trigger.className="modern-select-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+      const valueText=document.createElement("span");valueText.textContent=placeholder||"Select an option";
+      const chevron=document.createElement("span");chevron.className="modern-select-chevron";chevron.setAttribute("aria-hidden","true");chevron.textContent="⌄";
+      trigger.append(valueText,chevron);
+      const menu=document.createElement("div");menu.className="modern-select-menu";menu.setAttribute("role","listbox");menu.hidden=true;
+      options.forEach(value=>{
+        const option=document.createElement("button");option.type="button";option.className="modern-select-option";option.setAttribute("role","option");option.setAttribute("aria-selected","false");option.textContent=value;
+        option.addEventListener("click",()=>{
+          input.value=value;input.dispatchEvent(new Event("change",{bubbles:true}));valueText.textContent=value;
+          menu.querySelectorAll(".modern-select-option").forEach(item=>item.setAttribute("aria-selected",String(item===option)));
+          menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus();
+        });
+        menu.append(option);
+      });
+      trigger.addEventListener("click",()=>{
+        const open=menu.hidden;menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));
+      });
+      trigger.addEventListener("keydown",event=>{
+        if(event.key==="Escape"){menu.hidden=true;trigger.setAttribute("aria-expanded","false");}
+        if(event.key==="ArrowDown"){event.preventDefault();menu.hidden=false;trigger.setAttribute("aria-expanded","true");menu.querySelector(".modern-select-option")?.focus();}
+      });
+      menu.addEventListener("keydown",event=>{
+        const items=[...menu.querySelectorAll(".modern-select-option")],index=items.indexOf(document.activeElement);
+        if(event.key==="Escape"){menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus();}
+        if(event.key==="ArrowDown"){event.preventDefault();items[Math.min(index+1,items.length-1)]?.focus();}
+        if(event.key==="ArrowUp"){event.preventDefault();items[Math.max(index-1,0)]?.focus();}
+      });
+      picker.append(trigger,menu);wrap.append(input,picker);input.maxLength=250;return wrap;
+    }
+    input=document.createElement("input");input.type=type||"text";input.name=name;input.maxLength=type==="date"?10:250;input.required=!!required;
     if(placeholder)input.placeholder=placeholder;
     wrap.append(input);return wrap;
   }
