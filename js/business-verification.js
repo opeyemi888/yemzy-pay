@@ -106,7 +106,7 @@
       }
       choices.forEach(button=>button.addEventListener("click",()=>choose(button.dataset.verificationType)));
       $("cancelBusinessVerification").addEventListener("click",()=>{form.hidden=true;selectedType=null;choices.forEach(button=>{button.disabled=false;button.setAttribute("aria-pressed","false");});});
-      if(profile.verification_status==="verified"){choices.forEach(button=>button.disabled=true);form.hidden=true;}
+      if(profile.verification_status==="verified"){choices.forEach(button=>button.disabled=true);form.hidden=true;}\n      if(profile.verification_status==="pending"&&!latest){choices.forEach(button=>button.disabled=true);form.hidden=true;const note=$("verificationSubmittedNote");note.hidden=false;note.textContent="This business already has a verification submission awaiting review. The previous submission was made before the detailed application form became available. Please contact YEMZY support if you need help.";}
     }catch(error){console.error("Business verification initialisation failed:",error);message($("businessVerificationMessage"),"Verification unavailable",error.message||"Please refresh and try again.","error");}
   }
   form.addEventListener("submit",async event=>{
