@@ -62,6 +62,24 @@
     if(placeholder)input.placeholder=placeholder;
     wrap.append(input);return wrap;
   }
+  function enhanceExistingSelect(input){
+    if(!input||input.dataset.modernized==="true")return;
+    input.dataset.modernized="true";input.classList.add("verification-native-select");
+    const picker=document.createElement("div");picker.className="modern-select";
+    const trigger=document.createElement("button");trigger.type="button";trigger.className="modern-select-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+    const current=input.options[input.selectedIndex];const valueText=document.createElement("span");valueText.textContent=current&&current.value?current.textContent:"Select an option";
+    const chevron=document.createElement("span");chevron.className="modern-select-chevron";chevron.setAttribute("aria-hidden","true");chevron.textContent="⌄";trigger.append(valueText,chevron);
+    const menu=document.createElement("div");menu.className="modern-select-menu";menu.setAttribute("role","listbox");menu.hidden=true;
+    [...input.options].filter(option=>option.value).forEach(optionData=>{
+      const option=document.createElement("button");option.type="button";option.className="modern-select-option";option.setAttribute("role","option");option.setAttribute("aria-selected",String(optionData.value===input.value));option.textContent=optionData.textContent;
+      option.addEventListener("click",()=>{input.value=optionData.value;input.dispatchEvent(new Event("change",{bubbles:true}));valueText.textContent=optionData.textContent;menu.querySelectorAll(".modern-select-option").forEach(item=>item.setAttribute("aria-selected",String(item===option)));menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus();});
+      menu.append(option);
+    });
+    trigger.addEventListener("click",()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));});
+    trigger.addEventListener("keydown",event=>{if(event.key==="Escape"){menu.hidden=true;trigger.setAttribute("aria-expanded","false");}if(event.key==="ArrowDown"){event.preventDefault();menu.hidden=false;trigger.setAttribute("aria-expanded","true");menu.querySelector("button")?.focus();}});
+    menu.addEventListener("keydown",event=>{const items=[...menu.querySelectorAll("button")],index=items.indexOf(document.activeElement);if(event.key==="Escape"){menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus();}if(event.key==="ArrowDown"){event.preventDefault();items[Math.min(index+1,items.length-1)]?.focus();}if(event.key==="ArrowUp"){event.preventDefault();items[Math.max(index-1,0)]?.focus();}});
+    input.insertAdjacentElement("afterend",picker);picker.append(trigger,menu);
+  }
   function addDocument(label,kind,required,description){
     const wrap=document.createElement("label");wrap.className="verification-document";
     const title=document.createElement("strong"),hint=document.createElement("small"),input=document.createElement("input");
@@ -129,6 +147,7 @@
       const {data:applications,error:applicationError}=await supabase.from("business_verification_applications").select("id,application_type,status,review_notes,submitted_at").eq("business_id",businessId).order("submitted_at",{ascending:false}).limit(1);
       if(applicationError)throw applicationError;
       const latest=applications&&applications[0];
+      form.querySelectorAll("select:not(.verification-native-select)").forEach(enhanceExistingSelect);
       if(latest){
         const note=$("verificationSubmittedNote");note.hidden=false;
         note.textContent="Latest application: "+latest.application_type.replace("_"," ")+" · "+latest.status.replaceAll("_"," ")+" · "+statusText(latest.status)+(latest.review_notes?" Reviewer feedback: "+latest.review_notes:"");
