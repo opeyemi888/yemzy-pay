@@ -43,7 +43,7 @@
     hidden=false;
     overlay.classList.remove("yp-transition-leaving");
     overlay.style.display="grid";
-    window.setTimeout(function(){location.assign(anchor.href);},reduced?80:1450);
+    window.setTimeout(function(){location.assign(anchor.href);},reduced?80:100);
   },true);
   window.addEventListener("pageshow",function(event){
     if(event.persisted){
