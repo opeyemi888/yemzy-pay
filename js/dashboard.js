@@ -823,7 +823,7 @@
     points.forEach(p=>{p.x=x(p.index);p.y=y(p.value)});
     let path="M "+points[0].x+" "+points[0].y;
     for(let i=0;i<points.length-1;i++){const a=points[i],b=points[i+1],dx=(b.x-a.x)/3;path+=" C "+(a.x+dx)+" "+a.y+" "+(b.x-dx)+" "+b.y+" "+b.x+" "+b.y;}
-    const zero=y(0),last=points[points.length-1],tone=running>0?"#0F9D75":running<0?"#C62828":"#64748B";
+    const zero=y(0),last=points[points.length-1],planCode=document.documentElement.dataset.plan,brandTone=planCode==="professional"?"#0A75A8":planCode==="starter"?"#0F9D75":planCode==="business"?"#B9944E":"#64748B",tone=running<0?"#C62828":brandTone;
     const area=points.length>1?'<path d="'+path+' L '+right+' '+zero+' L '+left+' '+zero+' Z" fill="'+tone+'" opacity=".09"/>':"";
     const labels=[...new Set([0,Math.floor((points.length-1)/2),points.length-1])].map(i=>{const d=new Date(String(points[i].item.date)+"T00:00:00");return '<span>'+(!Number.isNaN(d.getTime())?d.toLocaleDateString("en-NG",{day:"numeric",month:"short"}):"")+'</span>'}).join("");
     const grid=[0,.5,1].map(t=>'<line x1="'+left+'" y1="'+(top+t*h)+'" x2="'+right+'" y2="'+(top+t*h)+'" stroke="var(--yp-line,#E2E8F0)" stroke-dasharray="3 5"/>').join("");
