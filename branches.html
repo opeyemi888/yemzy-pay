@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142B4A"><title>Branch Management | YEMZY PAY</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./js/auth.js"></script>
+<script>(function(){try{var id=localStorage.getItem("yemzy_pay_last_user_id");var v=id?localStorage.getItem("yemzy_pay_appearance:"+id):null;document.documentElement.setAttribute("data-theme",v==="dark"?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="./assets/appearance.css"><link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/plan-experience.css"><link rel="stylesheet" href="./assets/responsive-foundation.css"><link rel="stylesheet" href="./assets/app-navigation.css">
+<style>
+:root{--navy:#142B4A;--green:#0F9D75;--bg:#F4F7FA;--text:#263445;--muted:#64748B;--border:#E2E8F0;--red:#C62828}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:26px 18px 100px}.back{border:0;background:none;color:var(--navy);font-weight:600;padding:5px 0 18px}
+h1{font-size:25px;color:var(--navy);margin:0}.intro{color:var(--muted);font-size:13px;margin:5px 0 20px}
+.toolbar,.branch-card,.unassigned-card{background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px}
+.toolbar{padding:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar strong{color:var(--navy);font-size:13px}.toolbar small{display:block;color:var(--muted);font-size:11px}
+button,input,select{font:inherit}.primary,.secondary,.danger{min-height:40px;border-radius:8px;padding:0 13px;font-size:12px;font-weight:600;cursor:pointer}
+.primary{border:1px solid var(--green);background:var(--green);color:white}.secondary{border:1px solid var(--border);background:var(--surface,#fff);color:var(--navy)}.danger{border:1px solid #F2C7C5;background:#FFF5F4;color:var(--red)}
+.branch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.branch-card,.unassigned-card{padding:16px;min-width:0}.branch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.branch-title{font-size:15px;font-weight:700;color:var(--navy);overflow-wrap:anywhere}.branch-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.branch-count{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
+.branch-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.branch-actions button{min-height:34px}
+.unassigned-card{grid-column:1/-1;border-style:dashed;background:rgba(100,116,139,.035)}
+.unassigned-card .branch-title{color:var(--text)}
+.batch-panel{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--border)}
+.batch-panel select{min-height:39px;min-width:190px;flex:1;border:1px solid var(--border);border-radius:8px;padding:0 10px;background:var(--surface,#fff);color:var(--text);font-size:12px}
+.employee-list{display:grid;gap:8px;margin-top:12px}.employee-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface,#fff);min-width:0}
+.employee-row input{width:17px;height:17px;accent-color:var(--green);flex-shrink:0}.employee-copy{min-width:0;flex:1}.employee-copy strong{display:block;color:var(--navy);font-size:12px;overflow-wrap:anywhere}.employee-copy small{display:block;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+.empty{color:var(--muted);font-size:12px;padding:14px 0}.status{font-size:11px;color:var(--muted);min-height:18px;margin-top:8px}
+.modal{width:min(440px,calc(100% - 28px));border:1px solid var(--border);border-radius:14px;padding:20px;background:var(--surface,#fff);color:var(--text);box-shadow:0 18px 50px #142b4a25}
+.modal::backdrop{background:#0f1c2d80}.modal h2{font-size:17px;color:var(--navy);margin:0 0 14px}.modal label{display:block;font-size:11px;font-weight:600;color:var(--navy);margin:11px 0 5px}
+.modal input{width:100%;height:42px;border:1px solid var(--border);border-radius:8px;padding:0 10px;background:var(--surface,#fff);color:var(--text);font-size:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}.error{color:var(--red);font-size:11px;min-height:18px}
+.loading{background:var(--surface,#fff);border:1px solid var(--border);border-radius:12px;padding:20px;color:var(--muted)}
+@media(max-width:650px){main{padding:19px 13px 90px}.branch-grid{grid-template-columns:1fr}.unassigned-card{grid-column:auto}.branch-card,.unassigned-card{padding:14px}.toolbar{align-items:flex-start}.batch-panel{align-items:stretch}.batch-panel select{min-width:100%}}
+</style>
+<script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script><script src="./js/plan-appearance.js" defer></script>
+</head>
+<body>
+<main>
+<button class="back" id="backButton" type="button">← Back to Employees</button>
+<h1>Branch Management</h1><p class="intro">Manage branch names and move employees between branches from one place.</p>
+<div id="status" class="loading">Loading your branches…</div>
+<section id="workspace" hidden>
+<div class="toolbar"><div><strong id="branchSummary">Your branches</strong><small>Renaming a branch keeps its employees assigned automatically.</small></div><button class="primary" id="addBranch" type="button">＋ Add branch</button></div>
+<div class="branch-grid" id="branchGrid"></div>
+<p class="status" id="pageStatus" role="status" aria-live="polite"></p>
+</section>
+</main>
+<dialog class="modal" id="branchDialog">
+<form id="branchForm">
+<h2 id="dialogTitle">Add branch</h2>
+<label for="branchName">Branch name</label><input id="branchName" maxlength="120" required placeholder="e.g. Ikeja Branch">
+<label for="branchCode">Branch code <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="branchCode" maxlength="40">
+<label for="branchCity">City <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="branchCity" maxlength="100">
+<div class="error" id="dialogError" role="alert"></div>
+<div class="modal-actions"><button class="secondary" type="button" id="cancelDialog">Cancel</button><button class="primary" type="submit" id="saveBranch">Save branch</button></div>
+</form>
+</dialog>
+<script>
+(()=>{"use strict";
+const auth=window.YemzyAuth,supabase=auth?.getSupabaseClient?.(),$=id=>document.getElementById(id);
+let business=null,branches=[],employees=[],canManageBranches=false,canMoveEmployees=false,canEditEmployees=false,editingBranch=null;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const status=(m,error=false)=>{$("pageStatus").textContent=m||"";$("pageStatus").style.color=error?"var(--red)":"var(--muted)";};
+function employeesFor(branchId){return employees.filter(e=>(e.primary_branch_id||null)===(branchId||null));}
+function employeeRow(e){return '<label class="employee-row"><input type="checkbox" class="employee-check" value="'+esc(e.id)+'"><span class="employee-copy"><strong>'+esc(e.full_name||"Employee")+'</strong><small>'+esc(e.job_title||"Employee")+' · '+esc(e.department||"No department")+'</small></span></label>';}
+function renderGroup(branch){
+ const list=employeesFor(branch.id),id=branch.id;
+ return '<article class="branch-card"><div class="branch-head"><div><div class="branch-title">'+esc(branch.name)+'</div><div class="branch-meta">'+esc(branch.city||"Branch location not set")+'</div></div><span class="branch-count">'+list.length+' employee'+(list.length===1?"":"s")+'</span></div>'+
+ (list.length?'<div class="employee-list">'+list.map(employeeRow).join("")+'</div>':'<div class="empty">No employees are currently assigned to this branch.</div>')+
+ (canMoveEmployees&&list.length?batchControls(id):"")+
+ (canManageBranches?'<div class="branch-actions"><button class="secondary" type="button" data-edit-branch="'+esc(id)+'">Edit branch</button><button class="danger" type="button" data-archive-branch="'+esc(id)+'">Archive branch</button></div>':"")+'</article>';
+}
+function batchControls(currentId){return '<div class="batch-panel"><select class="batch-target" aria-label="Move selected employees to"><option value="">Choose destination branch</option>'+branches.filter(b=>b.id!==currentId).map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join("")+'<option value="__unassigned__">Unassigned branch</option></select><button class="primary batch-move" type="button">Move selected</button></div>';}
+function render(){
+ $("branchSummary").textContent=branches.length+" active branch"+(branches.length===1?"":"es")+" · "+employees.length+" employees";
+ const unassigned=employeesFor(null);
+ const virtual='<article class="unassigned-card"><div class="branch-head"><div><div class="branch-title">Unassigned branch</div><div class="branch-meta">Employees without a branch assignment. Select several and move them together.</div></div><span class="branch-count">'+unassigned.length+' employee'+(unassigned.length===1?"":"s")+'</span></div>'+
+ (unassigned.length?'<div class="employee-list">'+unassigned.map(employeeRow).join("")+'</div>':'<div class="empty">No employees are currently unassigned.</div>')+
+ (canMoveEmployees&&unassigned.length?batchControls(null):"")+'</article>';
+ $("branchGrid").innerHTML=virtual+branches.map(renderGroup).join("");
+ $("branchGrid").querySelectorAll("[data-edit-branch]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.editBranch)));
+ $("branchGrid").querySelectorAll("[data-archive-branch]").forEach(b=>b.addEventListener("click",()=>archiveBranch(b.dataset.archiveBranch)));
+ $("branchGrid").querySelectorAll(".batch-move").forEach(b=>b.addEventListener("click",()=>moveSelected(b)));
+}
+function openEdit(id){editingBranch=branches.find(b=>b.id===id);if(!editingBranch)return;$("dialogTitle").textContent="Edit branch";$("branchName").value=editingBranch.name||"";$("branchCode").value=editingBranch.branch_code||"";$("branchCity").value=editingBranch.city||"";$("dialogError").textContent="";$("branchDialog").showModal();}
+function openCreate(){editingBranch=null;$("dialogTitle").textContent="Add branch";$("branchName").value="";$("branchCode").value="";$("branchCity").value="";$("dialogError").textContent="";$("branchDialog").showModal();}
+async function saveBranch(event){
+ event.preventDefault();const name=$("branchName").value.trim();if(name.length<2){$("dialogError").textContent="Enter a branch name with at least 2 characters.";return;}
+ const button=$("saveBranch");button.disabled=true;button.textContent="Saving…";
+ try{
+  let result;
+  if(editingBranch)result=await supabase.rpc("rename_business_branch",{p_business_id:business.business_id,p_branch_id:editingBranch.id,p_name:name,p_branch_code:$("branchCode").value.trim()||null,p_email:editingBranch.email||null,p_phone:editingBranch.phone||null,p_address:editingBranch.address||null,p_city:$("branchCity").value.trim()||null,p_state:editingBranch.state||null});
+  else result=await supabase.rpc("create_business_branch",{p_business_id:business.business_id,p_name:name,p_branch_code:$("branchCode").value.trim()||null,p_city:$("branchCity").value.trim()||null});
+  if(result.error)throw result.error;
+  $("branchDialog").close();await reload();status(editingBranch?"Branch updated. Employee assignments were preserved.":"Branch created.");
+ }catch(e){$("dialogError").textContent=e.message||"Branch could not be saved.";}
+ finally{button.disabled=false;button.textContent="Save branch";}
+}
+async function archiveBranch(id){
+ const b=branches.find(x=>x.id===id);if(!b)return;
+ if(!confirm("Archive "+b.name+"? Employees assigned to it will become Unassigned. This does not delete employee records."))return;
+ status("Archiving branch…");
+ const {error}=await supabase.rpc("archive_business_branch",{p_business_id:business.business_id,p_branch_id:id});
+ if(error){status(error.message||"Branch could not be archived.",true);return;}
+ await reload();status("Branch archived. Its employees are now in Unassigned branch.");
+}
+async function moveSelected(button){
+ const card=button.closest("article"),ids=[...card.querySelectorAll(".employee-check:checked")].map(x=>x.value),target=card.querySelector(".batch-target")?.value;
+ if(!ids.length){status("Select at least one employee first.",true);return;}
+ if(!target){status("Choose a destination branch.",true);return;}
+ const branchId=target==="__unassigned__"?null:target;
+ if(!confirm("Move "+ids.length+" selected employee"+(ids.length===1?"":"s")+" to "+(branchId?branches.find(b=>b.id===branchId)?.name:"Unassigned branch")+"?"))return;
+ button.disabled=true;button.textContent="Moving…";status("Updating employee branch assignments…");
+ let moved=0,errors=[];
+ for(const id of ids){
+  const e=employees.find(x=>x.id===id);if(!e)continue;
+  const {error}=await supabase.rpc("update_employee_directory_details",{p_business_id:business.business_id,p_employee_id:e.id,p_full_name:e.full_name,p_email:e.email||null,p_phone:e.phone||null,p_job_title:e.job_title||null,p_department_name:e.department||null,p_branch_id:branchId,p_employment_type:e.employment_type||"full-time",p_start_date:e.start_date||null});
+  if(error)errors.push((e.full_name||"Employee")+": "+error.message);else moved++;
+ }
+ await reload();
+ if(errors.length)status(moved+" employee(s) moved. "+errors.length+" could not be moved: "+errors.slice(0,2).join(" · "),true);
+ else status(moved+" employee(s) moved successfully.");
+}
+async function reload(){
+ const [structureResult,employeeResult]=await Promise.all([
+  supabase.rpc("get_business_structure",{p_business_id:business.business_id}),
+  supabase.rpc("list_employee_directory",{p_business_id:business.business_id,p_include_archived:false})
+ ]);
+ if(structureResult.error)throw structureResult.error;if(employeeResult.error)throw employeeResult.error;
+ branches=(structureResult.data?.branches||[]).filter(b=>b.status==="active"&&!b.archived_at);
+ employees=Array.isArray(employeeResult.data)?employeeResult.data:[];
+ render();
+}
+async function init(){
+ if(!auth||!supabase)throw new Error("The app could not initialize. Refresh and try again.");
+ const guard=await auth.requireAuth();if(guard===false||guard===null)return;
+ const {data:user,error}=await supabase.auth.getUser();if(error||!user?.user)throw new Error("Please sign in again.");
+ const {data:businesses,error:businessError}=await supabase.rpc("get_my_businesses");if(businessError)throw businessError;
+ const list=Array.isArray(businesses)?businesses:[],saved=localStorage.getItem("yemzy_pay_selected_business_id");
+ business=list.find(b=>b.business_id===saved)||list[0];if(!business)throw new Error("No selected business was found.");
+ const [{data:entitlements,error:entitlementError},{data:perms,error:permissionError}]=await Promise.all([
+  supabase.rpc("get_business_entitlements",{p_business_id:business.business_id}),
+  supabase.rpc("get_my_business_permissions",{p_business_id:business.business_id})
+ ]);
+ if(entitlementError)throw entitlementError;if(permissionError)throw permissionError;
+ const plan=entitlements?.plan_code||entitlements?.plan?.code||"";
+ const features=entitlements?.features||{},keys=new Set((perms||[]).map(p=>p.permission_key));
+ if(plan!=="business"||features["business.branches"]?.enabled!==true)throw new Error("Branch management is available on the Business plan.");
+ canManageBranches=business.member_role==="owner"||keys.has("branches.manage");
+ canMoveEmployees=business.member_role==="owner"||keys.has("employees.move");
+ canEditEmployees=business.member_role==="owner"||keys.has("employees.edit")||keys.has("employees.manage");
+ if(!canManageBranches&&!canMoveEmployees)throw new Error("Your team permissions do not allow branch management.");
+ if(!canEditEmployees&&canMoveEmployees)throw new Error("You need employee edit/manage permission as well as employee move permission to reassign employees.");
+ $("addBranch").hidden=!canManageBranches;
+ await reload();$("status").hidden=true;$("workspace").hidden=false;
+}
+$("addBranch").addEventListener("click",openCreate);$("branchForm").addEventListener("submit",saveBranch);$("cancelDialog").addEventListener("click",()=>$("branchDialog").close());
+$("backButton").addEventListener("click",()=>location.href="employees.html");
+init().catch(e=>{$("status").className="loading";$("status").textContent=e.message||"Branch management could not be loaded.";});
+})();
+</script>
+<script>if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));</script>
+</body></html>
