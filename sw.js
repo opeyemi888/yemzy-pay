@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "yemzy-pay-pwa-v141";
+const CACHE_NAME = "yemzy-pay-pwa-v142";
 const CORE_ASSETS = [
   "./",
   "./index.html",
