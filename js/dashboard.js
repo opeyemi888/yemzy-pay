@@ -1003,6 +1003,9 @@
         supabase.rpc("get_my_unread_notification_count",{p_business_id:businessId})
       ]);
       if(requestId!==dashboardRequestId)return;
+      if(entitlementResult.error || !entitlementResult.data || !entitlementResult.data.plan_code) {
+        throw new Error("We couldn't confirm this business subscription yet. Your dashboard is paused to avoid showing the wrong plan. Please refresh or try again.");
+      }
       if(employeeResult.error)throw new Error("We couldn't load employees for this business. Please try again.");
       if(!Array.isArray(employeeResult.data))throw new Error("The employee information returned was invalid.");
       const employees=employeeResult.data.filter(employee=>employee.business_id===businessId&&typeof employee.full_name==="string"&&employee.full_name.trim().length>0&&(employee.status==="active"||employee.status==="inactive"));
