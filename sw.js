@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "yemzy-pay-pwa-v155";
+const CACHE_NAME = "yemzy-pay-pwa-v156";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -66,6 +66,7 @@ const CORE_ASSETS = [
   "./assets/yemzy-logo.svg",
   "./assets/yemzy-logo-dark.svg",
   "./settings.html",
+  "./business-settings.html",
   "./business-verification.html",
   "./cac-business-verification.html",
   "./non-cac-business-verification.html",
