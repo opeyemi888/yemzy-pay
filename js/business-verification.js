@@ -9,6 +9,7 @@
   const sendButton=document.getElementById("sendBusinessVerification");
   const formMessage=document.getElementById("verificationFormMessage");
   const choices=[...document.querySelectorAll("[data-verification-type]")];
+  if(!app||!form)return;
   let supabase=null,businessId=null,business=null,selectedType=null,busy=false;
   const forcedType=app?.dataset.verificationPageType||null;
   const $=id=>document.getElementById(id);
