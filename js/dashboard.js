@@ -931,24 +931,41 @@
   }
 
   async function uploadDashboardCompanyLogo(file) {
-    const selected=businesses.find(item=>item.business_id===selectedBusinessId), status=document.getElementById("dashboardBrandStatus"), button=document.getElementById("dashboardChooseLogo"), input=document.getElementById("dashboardCompanyLogoFile");
+    const selected=businesses.find(item=>item.business_id===selectedBusinessId);
+    const button=document.getElementById("dashboardChooseLogo");
+    const input=document.getElementById("dashboardCompanyLogoFile");
     if(!file||dashboardLogoBusy||selected?.member_role!=="owner")return;
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){if(status)status.textContent="Choose a JPG, PNG or WebP image.";return;}
-    if(file.size>2*1024*1024){if(status)status.textContent="Your logo must be 2 MB or smaller.";return;}
-    dashboardLogoBusy=true;if(button){button.disabled=true;button.textContent="Uploading…";}if(status)status.textContent="Uploading your company logo…";
-    const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp", path=selectedBusinessId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+ext;
-    try{const {error:uploadError}=await supabase.storage.from("yemzy-business-logos").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});if(uploadError)throw uploadError;
-      const {error:saveError}=await supabase.from("business_branding").upsert({business_id:selectedBusinessId,logo_path:path,updated_at:new Date().toISOString()},{onConflict:"business_id"});if(saveError){await supabase.storage.from("yemzy-business-logos").remove([path]);throw saveError;}
-      const previous=dashboardLogoPath;await loadDashboardBranding(selectedBusinessId,selected);if(previous&&previous!==path){const {error}=await supabase.storage.from("yemzy-business-logos").remove([previous]);if(error)console.warn("Previous logo cleanup failed.",error);}if(status)status.textContent="Company logo saved and displayed on your dashboard."; 
-    }catch(error){console.error("Dashboard logo upload failed:",error);if(status)status.textContent=error?.message||"We could not save your logo. Please try again.";}
-    finally{dashboardLogoBusy=false;if(button){button.disabled=false;button.innerHTML=dashboardLogoPath?'↻ <span>Change logo</span>':'＋ <span>Upload logo</span>';}if(input)input.value="";}
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){if(input)input.value="";return;}
+    dashboardLogoBusy=true;if(button)button.disabled=true;
+    const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+    const path=selectedBusinessId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+ext;
+    try{
+      const {error:uploadError}=await supabase.storage.from("yemzy-business-logos").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+      if(uploadError)throw uploadError;
+      const {error:saveError}=await supabase.from("business_branding").upsert({business_id:selectedBusinessId,logo_path:path,updated_at:new Date().toISOString()},{onConflict:"business_id"});
+      if(saveError){await supabase.storage.from("yemzy-business-logos").remove([path]);throw saveError;}
+      const previous=dashboardLogoPath;
+      await loadDashboardBranding(selectedBusinessId,selected);
+      if(previous&&previous!==path){const {error}=await supabase.storage.from("yemzy-business-logos").remove([previous]);if(error)console.warn("Previous logo cleanup failed.",error);}
+      const menu=document.getElementById("dashboardLogoMenu");if(menu)menu.hidden=true;
+    }catch(error){console.error("Dashboard logo upload failed:",error);}
+    finally{dashboardLogoBusy=false;if(button)button.disabled=false;if(input)input.value="";}
   }
   async function removeDashboardCompanyLogo(){
-    const status=document.getElementById("dashboardBrandStatus"),button=document.getElementById("dashboardRemoveLogo"),selected=businesses.find(item=>item.business_id===selectedBusinessId);
-    if(!dashboardLogoPath||dashboardLogoBusy||selected?.member_role!=="owner")return;dashboardLogoBusy=true;if(button){button.disabled=true;button.textContent="Removing…";}
-    try{const old=dashboardLogoPath;const {error}=await supabase.from("business_branding").update({logo_path:null,updated_at:new Date().toISOString()}).eq("business_id",selectedBusinessId);if(error)throw error;dashboardLogoPath=null;await loadDashboardBranding(selectedBusinessId,selected);const {error:cleanup}=await supabase.storage.from("yemzy-business-logos").remove([old]);if(cleanup)console.warn("Logo image cleanup failed.",cleanup);if(status)status.textContent="Company logo removed. Your business name remains visible."; 
-    }catch(error){console.error("Dashboard logo removal failed:",error);if(status)status.textContent=error?.message||"We could not remove your logo.";}
-    finally{dashboardLogoBusy=false;if(button){button.disabled=false;button.textContent="Remove";}}
+    const button=document.getElementById("dashboardRemoveLogo");
+    const selected=businesses.find(item=>item.business_id===selectedBusinessId);
+    if(!dashboardLogoPath||dashboardLogoBusy||selected?.member_role!=="owner")return;
+    dashboardLogoBusy=true;if(button)button.disabled=true;
+    try{
+      const old=dashboardLogoPath;
+      const {error}=await supabase.from("business_branding").update({logo_path:null,updated_at:new Date().toISOString()}).eq("business_id",selectedBusinessId);
+      if(error)throw error;
+      dashboardLogoPath=null;
+      await loadDashboardBranding(selectedBusinessId,selected);
+      const {error:cleanup}=await supabase.storage.from("yemzy-business-logos").remove([old]);
+      if(cleanup)console.warn("Logo image cleanup failed.",cleanup);
+    }catch(error){console.error("Dashboard logo removal failed:",error);}
+    finally{dashboardLogoBusy=false;if(button)button.disabled=false;}
   }
   async function loadRecentPayroll(businessId) {
     const target = document.getElementById("dashboardRecentPayroll");
