@@ -232,3 +232,10 @@ html[data-plan="free"] #dashboard-content .tier-action.primary{background:#47556
 @media(max-width:640px){.dashboard-verify{grid-template-columns:1fr}.dashboard-verify a{white-space:normal}}
 html[data-plan="free"] .dashboard-summary-section .tier-kpi{border-color:#DCE3EA}
 html[data-plan="free"] .dashboard-summary-section .tier-kpi-label{color:#64748B}
+
+
+/* Dashboard feedback stays visible outside the replaceable dashboard content root. */
+.dashboard-status-message{margin:0 0 14px;padding:12px 14px;border:1px solid #DCE4ED;border-radius:12px;background:#F4F7FA;color:#263445;font-size:13px;line-height:1.5;font-weight:600}
+.dashboard-status-message.error{border-color:#F0C7CB;background:#FFF1F1;color:#B4232B}
+html[data-theme="dark"] .dashboard-status-message{border-color:#30445D;background:#142238;color:#E7EEF8}
+html[data-theme="dark"] .dashboard-status-message.error{border-color:#66323D;background:#351F29;color:#FFB8B8}
