@@ -98,3 +98,8 @@ html[data-theme="dark"] .finance-kpi.net.negative .finance-kpi-value { color:#FF
 @media(prefers-reduced-motion:reduce) {
   body:has(.page) *, body:has(.page) *::before, body:has(.page) *::after { transition:none!important; animation:none!important; }
 }
+/* Business name is supporting context beneath the Overview heading, not a heading. */
+body:has(.page) .intro .business-name {
+  color:var(--biz-muted)!important;
+  -webkit-text-fill-color:var(--biz-muted)!important;
+}
