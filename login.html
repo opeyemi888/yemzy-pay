@@ -217,12 +217,13 @@ window.addEventListener("message", async (event) => {
 function showOAuthError() {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("error_code") || params.get("error");
-  if (!code) return;
+  if (!code) return false;
   const description = (params.get("error_description") || "").toLowerCase();
   const message = description.includes("access_denied") || code === "access_denied"
     ? "Google sign-in was cancelled. You can try again whenever you're ready."
     : "Google sign-in could not be completed. Please try again.";
   auth.showMsg(messageElement, message, "error");
+  return true;
 }
 
 googleButton.addEventListener("click", async () => {
