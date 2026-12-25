@@ -67,7 +67,7 @@
     const page = location.pathname.split("/").pop() || "";
     // The billing page and bulk-import workspace are deliberately protected
     // from this shared presentation rollout.
-    if (/^(subscription|bulk-registration|bulk-registration-workspace|bulk-import-reports|dev-admin-bootstrap|dev-business-plan-assignment|dev-plan-entitlements)\\.html$/i.test(page)) return;
+    if (/^(subscription|bulk-registration|bulk-registration-workspace|bulk-import-reports|dev-admin-bootstrap|dev-business-plan-assignment|dev-plan-entitlements)\.html$/i.test(page)) return;
     if (document.querySelector('link[data-yp-visual-foundation]')) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
