@@ -156,6 +156,54 @@
     window.location.replace("./login.html");
   }
 
+  async function signInWithGoogle() {
+    const client = getSupabaseClient();
+    const current = new URL(window.location.href);
+    const loginUrl = new URL("./login.html", current);
+    const returnTo = current.searchParams.get("returnTo");
+    if (returnTo) loginUrl.searchParams.set("returnTo", returnTo);
+
+    return client.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: loginUrl.toString(),
+        queryParams: { prompt: "select_account" },
+        scopes: "openid email profile"
+      }
+    });
+  }
+
+  function clearUserScopedCache() {
+    const keys = [
+      SELECTED_BUSINESS_KEY,
+      "yemzy_pay_last_plan",
+      "yemzy_pay_last_user_id"
+    ];
+    try {
+      keys.forEach(key => localStorage.removeItem(key));
+      Object.keys(localStorage).forEach(key => {
+        if (/^yemzy_pay_(?:appearance|last_plan|business_setup_skipped|theme_onboarding_pending):/.test(key)) {
+          localStorage.removeItem(key);
+        }
+      });
+      sessionStorage.removeItem(RETURN_PATH_KEY);
+    } catch (_) {}
+  }
+
+  let observedUserId = null;
+  try {
+    getSupabaseClient().auth.onAuthStateChange((event, session) => {
+      const nextUserId = session && session.user ? session.user.id : null;
+      if (observedUserId && nextUserId && observedUserId !== nextUserId) {
+        clearUserScopedCache();
+      }
+      if (event === "SIGNED_OUT") clearUserScopedCache();
+      observedUserId = nextUserId;
+    });
+  } catch (error) {
+    console.warn("Auth state cache listener could not start:", error);
+  }
+
   function isPublicAuthPage() {
     const path = window.location.pathname;
     return /\/(?:index|maintenance|login|register|forgot-password|reset-password)\.html$/i.test(path);
