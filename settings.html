@@ -114,7 +114,7 @@
         <button class="verification-choice" type="button" data-verification-type="cac_registered" aria-pressed="false"><strong>CAC Registered Business</strong><span>For businesses registered with Nigeria's Corporate Affairs Commission. Submit your CAC registration details and certificate for review.</span><small>Examples: Business Name, Limited Company, LLP and other CAC registration types.</small></button>
         <button class="verification-choice" type="button" data-verification-type="non_cac" aria-pressed="false"><strong>Non-CAC Business</strong><span>For a genuinely operating business that has not registered with CAC. Submit owner identity and at least two types of supporting business evidence.</span><small>CAC registration is not required for this application category.</small></button>
       </div>
-      <form id="businessVerificationForm" class="verification-form" hidden>
+      <button id="submitBusinessVerification" type="button" hidden disabled aria-hidden="true" tabindex="-1"></button>\n      <form id="businessVerificationForm" class="verification-form" hidden>
         <input type="hidden" id="verificationType" name="application_type">
         <div class="verification-profile-note" id="verificationProfileNote"></div>
         <div id="verificationBusinessFields" class="verification-field-grid"></div>
