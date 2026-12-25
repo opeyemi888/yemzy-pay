@@ -273,6 +273,15 @@ googleButton.addEventListener("click", async () => {
       await routeAuthenticatedUser();
       return;
     }
+    if (isOAuthPopup && !session) {
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({ type: "YEMZY_GOOGLE_AUTH_ERROR" }, window.location.origin);
+          window.close();
+          return;
+        }
+      } catch (_) {}
+    }
     if (session) {
       googleButton.disabled = true;
       googleButton.innerHTML = '<span>Checking your account...</span>';
