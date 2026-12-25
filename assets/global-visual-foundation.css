@@ -149,3 +149,18 @@ html[data-plan="professional"] .dashboard-shell .dashboard-action.primary{backgr
  .dashboard-kpi{padding:12px}
  .dashboard-overview-link{align-items:flex-start;flex-direction:column}
 }
+
+/* Company identity settings — never replaces the YEMZY PAY platform mark. */
+.company-branding-preview{display:flex;align-items:center;gap:13px;padding:14px;margin:0 0 14px;border:1px solid var(--yp-line);border-radius:13px;background:var(--yp-surface-alt)}
+.company-branding-preview-frame{width:64px;height:64px;display:grid;place-items:center;flex-shrink:0;overflow:hidden;border:1px solid var(--yp-line);border-radius:12px;background:var(--yp-surface)}
+.company-branding-preview-frame img{width:100%;height:100%;object-fit:contain;padding:5px}
+.company-branding-preview-frame img[hidden]{display:none}
+.company-branding-preview-frame span{color:var(--yp-accent-strong);font-size:22px;font-weight:850}
+.company-branding-preview-copy{min-width:0}
+.company-branding-preview-copy strong,.company-branding-preview-copy small{display:block}
+.company-branding-preview-copy strong{color:var(--yp-heading);font-size:14px;overflow-wrap:anywhere}
+.company-branding-preview-copy small{margin-top:4px;color:var(--yp-muted);font-size:11px;line-height:1.45}
+#companyBrandingControls,#companyBrandingLocked{display:grid;gap:10px;justify-items:start}
+#companyBrandingControls[hidden],#companyBrandingLocked[hidden]{display:none}
+#companyLogoFile{display:none!important}
+#removeCompanyLogo{min-height:42px}
