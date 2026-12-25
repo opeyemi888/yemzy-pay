@@ -822,7 +822,7 @@
       workspace.className = "tier-workspace dashboard-shell";
       root.appendChild(workspace);
     }
-    root.classList.add("tier-dashboard-active");document.documentElement.dataset.plan=plan;renderDashboardDailyQuote();
+    root.classList.add("tier-dashboard-active");document.documentElement.dataset.plan=plan;
     if (elements.verificationNotice) elements.verificationNotice.hidden = true;
     ["#businessOverviewCard", ".stats-grid", ".main-grid"].forEach(selector => {
       const node = root.querySelector(selector);
