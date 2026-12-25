@@ -844,12 +844,12 @@
     const hasOverview = Boolean(
       overviewFeature?.enabled && overviewConfig.business_overview && overviewConfig.business_overview !== "none"
     );
-    const canBrandDashboard = ["professional","business"].includes(plan) && selectedBusiness?.member_role === "owner";
-    const companyIdentityMarkup = ["professional","business"].includes(plan) ? (
+    const canBrandDashboard = selectedBusiness?.member_role === "owner";
+    const companyIdentityMarkup = (
       '<div class="dashboard-branding-row"><section class="dashboard-company-identity" id="dashboardCompanyIdentity"><div class="dashboard-company-identity-main"><button class="dashboard-company-logo-frame" id="dashboardChooseLogo" type="button" aria-label="Company logo settings"><img id="dashboardCompanyLogo" alt="Company logo" hidden><span id="dashboardCompanyInitials">B</span><span class="dashboard-logo-edit-mark">✎</span></button><span class="dashboard-company-copy"><span class="dashboard-company-kicker">BUSINESS IDENTITY</span><strong id="dashboardCompanyName">Your business</strong><small>Company workspace</small></span></div>'+
       (canBrandDashboard ? '<input id="dashboardCompanyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="dashboard-logo-menu" id="dashboardLogoMenu" hidden><button id="dashboardChangeLogo" type="button">Change logo</button><button id="dashboardRemoveLogo" type="button">Remove logo</button></div>' : '')+
       '<a class="dashboard-brand-settings" href="settings.html#company-branding">Brand settings</a></section><aside class="dashboard-daily-quote"><span class="dashboard-quote-kicker">A THOUGHT FOR TODAY</span><p id="dashboardDailyQuote"></p><small>YEMZY PAY</small></aside></div>'
-    ) : "";
+    );
     const overviewMarkup = hasOverview
       ? '<a class="dashboard-overview-link" href="business-overview.html"><span><strong>Business Overview</strong><small>Open your business summary and dedicated analytics.</small></span><span class="dashboard-overview-action">View overview →</span></a>'
       : '<a class="dashboard-overview-link is-locked" href="subscription.html?source=locked-feature&amp;feature=business-overview" aria-label="Business Overview locked. View subscription plans."><span><strong>Business Overview <span class="dashboard-lock" aria-hidden="true">🔒</span></strong><small>Available on an eligible plan. View plans to unlock this area.</small></span><span class="dashboard-overview-action">View plans →</span></a>';
