@@ -82,6 +82,26 @@
     </form>
   </div>
 </details>
+<details class="settings-feature" id="company-branding" data-search="company logo branding business identity upload gallery">
+  <summary><span><strong>Company Branding</strong><small>Choose the logo used to identify your business in supported areas.</small></span><span class="detail-state" id="companyBrandingState">Loading…</span></summary>
+  <div class="detail-content">
+    <div class="company-branding-preview">
+      <span class="company-branding-preview-frame"><img id="companyLogoPreview" alt="Company logo preview" hidden><span id="companyLogoFallback" aria-hidden="true">B</span></span>
+      <span class="company-branding-preview-copy"><strong id="companyLogoBusinessName">Your business</strong><small id="companyLogoPlanNote">Loading your branding options…</small></span>
+    </div>
+    <div class="info-banner" id="companyBrandingMessage" role="status"><strong>Company logo</strong><p>Choose a logo image from your device gallery. PNG, JPG and WebP are supported, up to 2 MB.</p></div>
+    <div id="companyBrandingControls" hidden>
+      <input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button class="settings-primary-action" id="chooseCompanyLogo" type="button">Choose logo from gallery</button>
+      <button class="danger-action" id="removeCompanyLogo" type="button" hidden>Remove company logo</button>
+      <p class="detail-note" id="companyBrandingPlanNote">Your company name remains the official name saved in Business Information. Your uploaded logo never replaces YEMZY PAY's own logo.</p>
+    </div>
+    <div id="companyBrandingLocked" hidden>
+      <p class="detail-note">Company logo upload is available from Starter. Upgrade to unlock company identity options.</p>
+      <a class="settings-primary-action" href="subscription.html?source=locked-feature&amp;feature=company-branding">View plans</a>
+    </div>
+  </div>
+</details>
 <details class="settings-feature" id="business-verification" data-search="verification status verify submit review payroll access documents">
   <summary><span><strong>Business Verification</strong><small>See your current verification status and submit for review.</small></span><span class="detail-state" id="businessVerificationState">Loading…</span></summary>
   <div class="detail-content">
@@ -219,7 +239,7 @@
   </nav>
 
   <script src="./js/auth.js"></script>
-  <script src="./js/settings.js?v=20261219-role-access-3"></script>
+  <script src="./js/settings.js?v=20261225-company-branding-1"></script>
   <script>
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", {scope:"./"}).catch(error => console.warn("YEMZY PAY offline support could not be registered:", error)));
   </script>
