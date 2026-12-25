@@ -902,12 +902,11 @@
     if (!identity || !businessId) return;
     const name = selectedBusiness?.business_name || selectedBusiness?.name || "Business";
     const nameNode = document.getElementById("dashboardCompanyName");
-    const initialsNode = document.getElementById("dashboardCompanyInitials");
+    const placeholderNode = document.getElementById("dashboardLogoPlaceholder");
     const logoNode = document.getElementById("dashboardCompanyLogo");
     if (nameNode) nameNode.textContent = name;
-    if (initialsNode) initialsNode.textContent = getInitials(name) || "B";
     if (logoNode) { logoNode.hidden = true; logoNode.removeAttribute("src"); }
-    if (initialsNode) initialsNode.hidden = false;
+    if (placeholderNode) placeholderNode.hidden = false;
     dashboardLogoPath = null;
     const removeButton = document.getElementById("dashboardRemoveLogo");
     if (removeButton) removeButton.hidden = true;
@@ -920,7 +919,7 @@
         logoNode.src = publicData.publicUrl;
         logoNode.hidden = false;
         dashboardLogoPath = data.logo_path;
-        if (initialsNode) initialsNode.hidden = true;
+        if (placeholderNode) placeholderNode.hidden = true;
         if (removeButton) removeButton.hidden = false;
       }
     } catch (error) {
