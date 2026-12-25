@@ -982,7 +982,8 @@
         document.documentElement.dataset.plan = activePlan;
         document.documentElement.dataset.planSource = "server";
       }
-      renderTierDashboard(activePlan, selectedBusiness, employees, summary, entitlementResult.data);\n      await loadRecentPayroll(businessId);
+      renderTierDashboard(activePlan, selectedBusiness, employees, summary, entitlementResult.data);
+      await loadRecentPayroll(businessId);
       const features=entitlementResult.data?.features||{};
       const overviewConfig=features["payroll.bulk_workspace"]?.config||{};
       const hasOverview=!entitlementResult.error&&!!overviewConfig.business_overview&&overviewConfig.business_overview!=="none";
