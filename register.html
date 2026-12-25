@@ -25,6 +25,7 @@ a{color:inherit;text-decoration:none}
 .btn-primary{color:#fff;background:#0F9D75}
 .btn-primary:hover{background:#0C7F5F}
 .btn:disabled{opacity:.6;cursor:not-allowed}
+.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:12px 18px;background:#fff;color:#263445;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;cursor:pointer}.google-btn:hover{background:#F8FAFC;border-color:#94A3B8}.google-btn:disabled{opacity:.65;cursor:wait}.google-mark{font-weight:800;font-size:1.1rem;color:#4285F4}.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#94A3B8;font-size:.8rem}.auth-divider:before,.auth-divider:after{content:'';height:1px;flex:1;background:#E2E8F0}
 .site-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #E2E8F0}
 .navbar{display:flex;align-items:center;justify-content:space-between;min-height:72px}
 .nav-actions{display:flex;align-items:center;gap:18px}
@@ -101,76 +102,12 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 
       <div id="msg" class="msg" role="alert" aria-live="polite"></div>
 
-      <form id="registerForm" novalidate>
-
-        <div class="form-group">
-          <label for="name">Full name</label>
-          <input
-            type="text"
-            id="name"
-            placeholder="Your full name"
-            autocomplete="name"
-            required
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="email">Email address</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="you@company.com"
-            autocomplete="email"
-            inputmode="email"
-            required
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <div class="pass-wrap">
-            <input
-              type="password"
-              id="password"
-              placeholder="Create a password"
-              autocomplete="new-password"
-              required
-            >
-            <button
-              type="button"
-              class="toggle-btn"
-              id="togglePass"
-              aria-label="Show password"
-              aria-pressed="false"
-            >Show</button>
-          </div>
-        </div>
-
-        <div class="strength" aria-live="polite">
-          <div class="strength-bar">
-            <div class="strength-fill" id="strengthFill"></div>
-          </div>
-          <p class="strength-text" id="strengthText">Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.</p>
-        </div>
-
-        <div class="form-group">
-          <label for="confirmPassword">Confirm password</label>
-          <input
-            type="password"
-            id="confirmPassword"
-            placeholder="Re-enter your password"
-            autocomplete="new-password"
-            required
-          >
-        </div>
-
-        <button
-          type="submit"
-          id="registerBtn"
-          class="btn btn-primary auth-submit"
-        >Create Account</button>
-
-      </form>
+      <button type="button" id="googleRegisterBtn" class="google-btn">
+        <span class="google-mark" aria-hidden="true">G</span>
+        <span>Continue with Google</span>
+      </button>
+      <div class="auth-divider"><span>Secure sign-up</span></div>
+      <p style="margin:0;text-align:center;color:#64748B;font-size:.88rem;">Your Google account's verified email will be used for your YEMZY PAY account.</p>
 
       <p class="auth-footer-text">
         Already have an account?
@@ -199,290 +136,64 @@ input:focus{border-color:#0F9D75;box-shadow:0 0 0 3px rgba(15,157,117,.12)}
 
 const auth = window.YemzyAuth;
 const messageElement = document.getElementById("msg");
-const registerForm = document.getElementById("registerForm");
-const registerButton = document.getElementById("registerBtn");
-
-const GENERIC_ERROR = "Unable to create account. Please try again.";
-
-// ----------------------------------------
-// 1. PASSWORD VISIBILITY TOGGLE
-// ----------------------------------------
-
-document.getElementById("togglePass").addEventListener("click", function () {
-  const passwordInput = document.getElementById("password");
-  const isHidden = passwordInput.type === "password";
-
-  passwordInput.type = isHidden ? "text" : "password";
-  this.textContent = isHidden ? "Hide" : "Show";
-
-  this.setAttribute(
-    "aria-label",
-    isHidden ? "Hide password" : "Show password"
-  );
-
-  this.setAttribute("aria-pressed", String(isHidden));
-});
-
-// ----------------------------------------
-// 2. PASSWORD STRENGTH METER
-// ----------------------------------------
-
-document.getElementById("password").addEventListener("input", function () {
-  const password = this.value;
-  const fill = document.getElementById("strengthFill");
-  const text = document.getElementById("strengthText");
-  const meter = document.querySelector(".strength");
-
-  let score = 0;
-
-  if (password.length >= 8) score++;
-  if (/[A-Za-z]/.test(password)) score++;
-  if (/[0-9]/.test(password)) score++;
-
-  if (
-    (/[A-Z]/.test(password) && /[a-z]/.test(password)) ||
-    /[^A-Za-z0-9]/.test(password)
-  ) {
-    score++;
-  }
-
-  meter.setAttribute("aria-valuenow", String(score));
-
-  if (password.length === 0) {
-    fill.style.width = "0%";
-    fill.style.background = "#E11D48";
-    text.textContent =
-      "Use at least 8 characters, including letters and numbers. Strength is an estimate; Supabase enforces the actual password policy.";
-  } else if (score <= 1) {
-    fill.style.width = "25%";
-    fill.style.background = "#E11D48";
-    text.textContent = "Weak password (estimate).";
-  } else if (score === 2) {
-    fill.style.width = "50%";
-    fill.style.background = "#F59E0B";
-    text.textContent = "Fair password (estimate).";
-  } else if (score === 3) {
-    fill.style.width = "75%";
-    fill.style.background = "#0F9D75";
-    text.textContent = "Good password (estimate).";
-  } else {
-    fill.style.width = "100%";
-    fill.style.background = "#0F9D75";
-    text.textContent = "Strong password (estimate).";
-  }
-});
-
-// ----------------------------------------
-// 3. SMART AUTHENTICATED USER REDIRECT
-// ----------------------------------------
+const googleButton = document.getElementById("googleRegisterBtn");
 
 async function routeAuthenticatedUser() {
-  const client = auth.getSupabaseClient();
+  const session = await auth.getSession();
+  if (!session || !session.user) throw new Error("SESSION_NOT_FOUND");
+  try { localStorage.setItem("yemzy_pay_last_user_id", session.user.id); } catch (_) {}
 
-  const { data, error } = await client.rpc("get_my_businesses");
+  const { data, error } = await auth.getSupabaseClient().rpc("get_my_businesses");
+  if (error || !Array.isArray(data)) throw new Error("BUSINESS_LOOKUP_FAILED");
 
-  if (error) {
-    console.error("Business lookup failed.", error);
-    throw new Error("BUSINESS_LOOKUP_FAILED");
-  }
-
-  if (!Array.isArray(data)) {
-    throw new Error("INVALID_BUSINESS_RESPONSE");
-  }
-
-  if (data.length > 0) {
-    if (typeof auth.markInternalNavigation === "function") auth.markInternalNavigation("dashboard.html");
-    window.location.replace("dashboard.html");
-  } else {
-    window.location.replace("setup.html");
-  }
+  const pending = session.user.user_metadata?.business_setup_status === "pending";
+  const skipped = localStorage.getItem("yemzy_pay_business_setup_skipped:" + session.user.id) === "1";
+  window.location.replace(data.length === 0 || (pending && !skipped) ? "setup.html" : "dashboard.html");
 }
 
-// ----------------------------------------
-// 4. CHECK EXISTING SESSION
-// ----------------------------------------
-
-(async function checkExistingSession() {
-  if (!auth) {
-    console.error("Authentication module is unavailable.");
-    return;
-  }
-
+googleButton.addEventListener("click", async () => {
+  if (!auth || googleButton.disabled) return;
+  googleButton.disabled = true;
+  googleButton.innerHTML = '<span class="google-mark" aria-hidden="true">G</span><span>Connecting to Google...</span>';
   try {
-    const session = await auth.getSession();
-
-    if (session) {
-      registerButton.disabled = true;
-      registerButton.textContent = "Checking account...";
-
-      await routeAuthenticatedUser();
-    }
+    const { error } = await auth.signInWithGoogle();
+    if (error) throw error;
   } catch (error) {
-    console.error("Unable to route existing session.", error);
-
-    auth.showMsg(
-      messageElement,
-      "We couldn't verify your business setup. Please open the login page and try again.",
-      "error"
-    );
-
-    registerButton.disabled = true;
+    console.error("Google sign-up could not start:", error);
+    auth.showMsg(messageElement, auth.getAuthErrorMessage(error), "error");
+    googleButton.disabled = false;
+    googleButton.innerHTML = '<span class="google-mark" aria-hidden="true">G</span><span>Continue with Google</span>';
   }
-})();
+});
 
-// ----------------------------------------
-// 5. REGISTRATION FORM
-// ----------------------------------------
-
-registerForm.addEventListener("submit", async function (event) {
-  event.preventDefault();
-
-  if (registerButton.disabled) return;
-
+(async function initializeAuthPage() {
   if (!auth) {
-    messageElement.textContent =
-      "System is temporarily unavailable. Please try again later.";
+    messageElement.textContent = "Sign-up is temporarily unavailable. Please try again later.";
     messageElement.className = "msg msg-error";
     return;
   }
-
-  const name = document.getElementById("name").value.trim();
-  const email = document.getElementById("email")
-    .value.trim().toLowerCase();
-  const password = document.getElementById("password").value;
-  const confirmPassword =
-    document.getElementById("confirmPassword").value;
-
-  if (!name) {
-    auth.showMsg(messageElement, "Please enter your full name.", "error");
-    return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("error") || params.has("error_code")) {
+    const code = params.get("error_code") || params.get("error");
+    auth.showMsg(messageElement, code === "access_denied"
+      ? "Google sign-in was cancelled. You can try again whenever you're ready."
+      : "Google sign-in could not be completed. Please try again.", "error");
   }
-
-  if (!auth.isValidEmail(email)) {
-    auth.showMsg(
-      messageElement,
-      "Please enter a valid email address.",
-      "error"
-    );
-    return;
-  }
-
-  if (!auth.isStrongPassword(password)) {
-    auth.showMsg(
-      messageElement,
-      "Password must be at least 8 characters and contain letters and numbers.",
-      "error"
-    );
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    auth.showMsg(
-      messageElement,
-      "Passwords do not match. Please try again.",
-      "error"
-    );
-    return;
-  }
-
-  registerButton.disabled = true;
-  registerButton.textContent = "Creating account...";
-
-  let accountCreated = false;
-
   try {
-    const client = auth.getSupabaseClient();
-
-    const { data, error } = await client.auth.signUp({
-      email: email,
-      password: password,
-      options: {
-        emailRedirectTo:
-          "https://opeyemi888.github.io/yemzy-pay/dev/setup.html",
-        data: {
-          full_name: name,
-          business_setup_status: "pending"
-        }
-      }
-    });
-
-    if (error) {
-      const errorCode = String(error.code || "").toLowerCase();
-      const errorMessage = String(error.message || "").toLowerCase();
-
-      const isEmailRateLimit =
-        errorCode === "over_email_send_rate_limit" ||
-        errorMessage.includes("email rate limit exceeded") ||
-        errorMessage.includes("over_email_send_rate_limit");
-
-      const userMessage = isEmailRateLimit
-        ? auth.getAuthErrorMessage(error)
-        : GENERIC_ERROR;
-
-      auth.showMsg(messageElement, userMessage, "error");
-
-      registerButton.disabled = false;
-      registerButton.textContent = "Create Account";
-      return;
-    }
-
-    accountCreated = true;
-
-    // Only a newly registered account receives the one-time theme choice.
-    if (data && data.user && data.user.id) {
-      try {
-        localStorage.setItem("yemzy_pay_last_user_id", data.user.id);
-        localStorage.setItem(
-          "yemzy_pay_theme_onboarding_pending:" + data.user.id,
-          "1"
-        );
-      } catch (_) {}
-    }
-
-    if (data && data.session) {
-      auth.showMsg(
-        messageElement,
-        "Account created successfully. Checking your business setup...",
-        "success"
-      );
-
+    const session = await auth.getSession();
+    if (session) {
+      googleButton.disabled = true;
+      googleButton.innerHTML = "<span>Checking your account...</span>";
       await routeAuthenticatedUser();
-      return;
     }
-
-    // Email confirmation is required.
-    auth.showMsg(
-      messageElement,
-      "If registration can be completed, you will receive an email with the next steps. Please check your inbox and spam folder. You can then log in.",
-      "success"
-    );
-
-    registerButton.disabled = false;
-    registerButton.textContent = "Create Account";
-
   } catch (error) {
-    console.error("Registration or business lookup failed.");
-
-    if (accountCreated) {
-      auth.showMsg(
-        messageElement,
-        "Your account was created, but we couldn't verify your business setup. Please open the login page to continue.",
-        "error"
-      );
-
-      registerButton.disabled = true;
-      registerButton.textContent = "Account created";
-      return;
-    }
-
-    auth.showMsg(messageElement, GENERIC_ERROR, "error");
-
-    registerButton.disabled = false;
-    registerButton.textContent = "Create Account";
+    console.error("Session or business lookup failed:", error);
+    auth.showMsg(messageElement, "We couldn't verify your account right now. Please try again.", "error");
+    googleButton.disabled = false;
+    googleButton.innerHTML = '<span class="google-mark" aria-hidden="true">G</span><span>Continue with Google</span>';
   }
-});
+})();
 </script>
-
 
 <script>
 if ("serviceWorker" in navigator) {
