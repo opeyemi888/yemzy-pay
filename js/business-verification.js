@@ -1,6 +1,6 @@
 (function(){
   "use strict";
-  const BUCKET="yemzy-business-documents";
+  const BUCKET="yemzy-verification-documents";
   const app=document.getElementById("businessVerificationApp");
   const form=document.getElementById("businessVerificationForm");
   const businessFields=document.getElementById("verificationBusinessFields");
