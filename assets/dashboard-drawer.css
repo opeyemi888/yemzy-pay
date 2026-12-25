@@ -136,3 +136,54 @@ html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item.activ
 html[data-plan="business"][data-theme="dark"] body .side-menu .drawer-item.active .drawer-label * {
   color:#FFE7B0!important;-webkit-text-fill-color:#FFE7B0!important;
 }
+
+
+/* RESTORE: keep the dashboard hamburger drawer on its original navy surface.
+   This avoids plan/theme cascade conflicts and guarantees readable labels. */
+html body aside.side-menu#sideMenu{
+  background:linear-gradient(155deg,#142B4A 0%,#101F3B 100%)!important;
+  color:#F8FAFC!important;
+  border-right:1px solid rgba(255,255,255,.14)!important;
+}
+html body aside.side-menu#sideMenu :is(.drawer-brand strong,.drawer-item,.drawer-item .drawer-label,.drawer-item .drawer-label *, .drawer-close,.business-switcher,.business-switcher *, .business-option,.business-menu-message,.drawer-section h2){
+  color:#F1F5F9!important;
+  -webkit-text-fill-color:#F1F5F9!important;
+}
+html body aside.side-menu#sideMenu .drawer-section h2{color:#B8C8DC!important;-webkit-text-fill-color:#B8C8DC!important}
+html body aside.side-menu#sideMenu .drawer-brand small{color:#C5D0DF!important;-webkit-text-fill-color:#C5D0DF!important}
+html body aside.side-menu#sideMenu .drawer-item-icon,
+html body aside.side-menu#sideMenu .drawer-chevron{color:#C5D0DF!important;stroke:currentColor!important}
+html body aside.side-menu#sideMenu .drawer-item.active{
+  background:#0F9D75!important;border-color:#36B88F!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important;
+}
+html body aside.side-menu#sideMenu .drawer-item.active .drawer-label,
+html body aside.side-menu#sideMenu .drawer-item.active .drawer-label *,
+html body aside.side-menu#sideMenu .drawer-item.active .drawer-item-icon{
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+html body aside.side-menu#sideMenu .business-switcher,
+html body aside.side-menu#sideMenu .business-option{
+  background:rgba(255,255,255,.08)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+}
+html body aside.side-menu#sideMenu .business-option[aria-current="true"]{
+  background:rgba(15,157,117,.24)!important;border-color:#5EE8B5!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+html body aside.side-menu#sideMenu .coming-soon-label{
+  background:#29415F!important;border:1px solid #49617E!important;
+  color:#E5EDF6!important;-webkit-text-fill-color:#E5EDF6!important;
+}
+html body aside.side-menu#sideMenu .drawer-brand-tile{
+  background:#1B2D45!important;border:1px solid #40536A!important;
+}
+html body aside.side-menu#sideMenu .drawer-close{
+  background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;
+}
+html body aside.side-menu#sideMenu .logout-button{
+  background:#FFF3F3!important;border:1px solid #F0C7CB!important;
+  color:#B4232B!important;-webkit-text-fill-color:#B4232B!important;
+}
+html body aside.side-menu#sideMenu .logout-button .drawer-item-icon{color:#B4232B!important}
