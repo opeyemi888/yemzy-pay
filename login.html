@@ -144,9 +144,9 @@ function getSafeAppReturnTarget() {
   try {
     const target = new URL(raw, window.location.origin);
     const base = new URL("./", window.location.href).pathname;
-    const blocked = /\\/(?:login|register|forgot-password|reset-password)\\.html$/i;
+    const blocked = /\/(?:login|register|forgot-password|reset-password)\.html$/i;
     if (target.origin !== window.location.origin || !target.pathname.startsWith(base) || blocked.test(target.pathname)) return null;
-    if (/\\/team-invitation\\.html$/i.test(target.pathname)) {
+    if (/\/team-invitation\.html$/i.test(target.pathname)) {
       const token = target.searchParams.get("token");
       if (!token || !/^[a-f0-9]{64}$/i.test(token)) return null;
     }
