@@ -846,9 +846,9 @@
     );
     const canBrandDashboard = selectedBusiness?.member_role === "owner";
     const companyIdentityMarkup = (
-      '<section class="dashboard-branding-hero" id="dashboardCompanyIdentity"><div class="dashboard-branding-visual"><img id="dashboardDailyImage" alt="" loading="lazy"><div class="dashboard-branding-visual-shade"></div></div><div class="dashboard-company-identity"><div class="dashboard-company-identity-main"><button class="dashboard-company-logo-frame" id="dashboardChooseLogo" type="button" aria-label="Company logo settings"><img id="dashboardCompanyLogo" alt="Company logo" hidden><span id="dashboardCompanyInitials">B</span><span class="dashboard-logo-edit-mark">✎</span></button><span class="dashboard-company-copy"><span class="dashboard-company-kicker">YOUR BUSINESS</span><strong id="dashboardCompanyName">Your business</strong><small>Business workspace</small></span></div><a class="dashboard-brand-settings" href="settings.html#company-branding">Brand settings ↗</a></div>'+
-      (canBrandDashboard ? '<input id="dashboardCompanyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="dashboard-logo-menu" id="dashboardLogoMenu" hidden><button id="dashboardChangeLogo" type="button">Change logo</button><button id="dashboardRemoveLogo" type="button">Remove logo</button></div>' : '')+
-      '<div class="dashboard-daily-quote"><span class="dashboard-quote-kicker">A THOUGHT FOR TODAY</span><p id="dashboardDailyQuote"></p><small id="dashboardQuoteMeaning"></small></div></section>'
+      '<section class="dashboard-branding-hero" id="dashboardCompanyIdentity"><div class="dashboard-branding-visual"><img id="dashboardDailyImage" alt="" loading="lazy"><div class="dashboard-branding-visual-shade"></div></div><div class="dashboard-company-identity"><div class="dashboard-company-identity-main"><button class="dashboard-company-logo-frame" id="dashboardChooseLogo" type="button" aria-label="Open company logo options" aria-haspopup="menu" aria-expanded="false"><img id="dashboardCompanyLogo" alt="Company logo" hidden><span class="dashboard-logo-placeholder" id="dashboardLogoPlaceholder" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 7c-7 0-13 5.7-13 12.8 0 8.8 8.4 17.6 13 21.2 4.6-3.6 13-12.4 13-21.2C37 12.7 31 7 24 7Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M17 27c5.8-.2 10.7-4.4 13.2-11.1M17.2 27.2c.2-4.1 2.2-7.1 5.6-9.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></button><span class="dashboard-company-copy"><strong id="dashboardCompanyName">Your business</strong><a class="dashboard-brand-settings" href="settings.html#company-branding">Brand settings</a></span></div>'+
+      (canBrandDashboard ? '<input id="dashboardCompanyLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="dashboard-logo-menu" id="dashboardLogoMenu" role="menu" hidden><button id="dashboardChangeLogo" type="button" role="menuitem">Add logo</button><button id="dashboardRemoveLogo" type="button" role="menuitem" hidden>Remove logo</button></div>' : '')+
+      '</div><div class="dashboard-daily-quote"><span class="dashboard-quote-kicker">A THOUGHT FOR TODAY</span><p id="dashboardDailyQuote"></p><small id="dashboardQuoteMeaning"></small></div></section>'
     );
     const overviewMarkup = hasOverview
       ? '<a class="dashboard-overview-link" href="business-overview.html"><span><strong>Business Overview</strong><small>Open your business summary and dedicated analytics.</small></span><span class="dashboard-overview-action">View overview →</span></a>'
@@ -922,12 +922,14 @@
         dashboardLogoPath = data.logo_path;
         if (initialsNode) initialsNode.hidden = true;
         if (removeButton) removeButton.hidden = false;
-        const uploadButton = document.getElementById("dashboardChooseLogo");
-        if (uploadButton) uploadButton.innerHTML = '↻ <span>Change logo</span>';
       }
     } catch (error) {
       console.warn("YEMZY PAY: Company dashboard branding could not be loaded.", error);
-      // Keep the business-name and initials fallback visible.
+      // Keep the neutral non-human brand placeholder visible.
+    } finally {
+      const addButton = document.getElementById("dashboardChangeLogo");
+      if (addButton) addButton.textContent = dashboardLogoPath ? "Change logo" : "Add logo";
+      if (removeButton) removeButton.hidden = !dashboardLogoPath;
     }
   }
 
@@ -1207,7 +1209,7 @@
       window.location.hash = "payroll-locked";
     }, true);
 
-    document.addEventListener("click",event=>{if(event.target.closest("#dashboardChooseLogo")){const menu=document.getElementById("dashboardLogoMenu");if(menu&&dashboardLogoPath)menu.hidden=!menu.hidden;else document.getElementById("dashboardCompanyLogoFile")?.click();}else if(event.target.closest("#dashboardChangeLogo")){document.getElementById("dashboardLogoMenu").hidden=true;document.getElementById("dashboardCompanyLogoFile")?.click();}else if(event.target.closest("#dashboardRemoveLogo")){document.getElementById("dashboardLogoMenu").hidden=true;removeDashboardCompanyLogo();}else if(!event.target.closest("#dashboardLogoMenu")){const menu=document.getElementById("dashboardLogoMenu");if(menu)menu.hidden=true;}});
+    document.addEventListener("click",event=>{const logoButton=event.target.closest("#dashboardChooseLogo");const menu=document.getElementById("dashboardLogoMenu");if(logoButton&&menu){menu.hidden=!menu.hidden;logoButton.setAttribute("aria-expanded",String(!menu.hidden));}else if(event.target.closest("#dashboardChangeLogo")){if(menu)menu.hidden=true;document.getElementById("dashboardChooseLogo")?.setAttribute("aria-expanded","false");document.getElementById("dashboardCompanyLogoFile")?.click();}else if(event.target.closest("#dashboardRemoveLogo")){if(menu)menu.hidden=true;document.getElementById("dashboardChooseLogo")?.setAttribute("aria-expanded","false");removeDashboardCompanyLogo();}else if(!event.target.closest("#dashboardLogoMenu")){if(menu)menu.hidden=true;document.getElementById("dashboardChooseLogo")?.setAttribute("aria-expanded","false");}});
     document.addEventListener("change",event=>{if(event.target?.id==="dashboardCompanyLogoFile")uploadDashboardCompanyLogo(event.target.files?.[0]);});
     elements.menuToggle?.addEventListener("click", () => {
       if (elements.sideMenu && !elements.sideMenu.hidden) closeDrawer();
