@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./assets/responsive-foundation.css">
 <link rel="stylesheet" href="./assets/page-transition.css?v=20261225-transition-1">
 <script src="./assets/page-transition.js?v=20261225-transition-1"></script>
+<link rel="stylesheet" href="./assets/payroll-mobile-nav.css?v=20261225-1">
 </head>
 <body>
   <div class="payroll-app">
@@ -74,7 +75,12 @@
     </main>
   </div>
   <div class="mobile-overlay" id="mobileOverlay" hidden></div>
-  <nav class="mobile-bottom-nav" aria-label="Main navigation"><a href="dashboard.html"><span>⌂</span>Home</a><a href="employees.html"><span>♙</span>Employees</a><a href="payroll.html" class="active"><span>▣</span>Payroll</a><a href="settings.html"><span>⚙</span>Settings</a></nav>
+  <nav class="mobile-bottom-nav" aria-label="Main navigation">
+  <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+  <a href="employees.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5.5 5.5 0 0 1 4.5 5.5"/></svg><span>Employees</span></a>
+  <a href="payroll.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h4M7 17h7"/></svg><span>Payroll</span></a>
+  <a href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.8-1.8 3.1-2.1-.4a8 8 0 0 1-1.5.9l-.8 2h-3.6l-.8-2a8 8 0 0 1-1.5-.9l-2.1.4-1.8-3.1 1.1-1.8a8 8 0 0 1 0-1.8l-1.1-1.8 1.8-3.1 2.1.4a8 8 0 0 1 1.5-.9l.8-2h3.6l.8 2a8 8 0 0 1 1.5.9l2.1-.4 1.8 3.1-1.1 1.8a8 8 0 0 1 0 1.8z"/></svg><span>Settings</span></a>
+</nav>
   <script src="./js/payroll-detail.js?v=20261224-owner-review-submit-1" defer></script>
   <script src="./js/plan-appearance.js" defer></script>
 </body>
