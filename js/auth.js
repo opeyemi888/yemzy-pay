@@ -35,7 +35,8 @@
     }
     supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
+      SUPABASE_PUBLISHABLE_KEY,
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
     );
     return supabaseClient;
   }
@@ -217,6 +218,11 @@
     // including pages whose feature script has no separate guard.
     requireAuth();
   }
+
+  // Re-check protected pages restored from the browser back/forward cache.
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && !isPublicAuthPage()) requireAuth();
+  });
 
   function isDeveloperEmail(email) {
     return typeof email === "string" && DEVELOPER_EMAILS.has(email.trim().toLowerCase());
