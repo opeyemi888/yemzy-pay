@@ -105,3 +105,55 @@ html[data-plan="professional"] .tier-workspace .tier-link.primary:active {
   opacity: 1 !important;
   text-decoration: none !important;
 }
+
+
+/* Unified one-dashboard composition: shared layout, plan-specific tools and data. */
+.tier-workspace{display:block!important}
+#dashboard-content{min-width:0;width:100%}
+.dashboard-company-identity{display:flex;align-items:center;margin:0 0 14px;padding:0;border:0;background:transparent;box-shadow:none}
+.dashboard-company-identity-main{display:flex;align-items:center;gap:12px}
+.dashboard-company-logo-frame{width:46px;height:46px;min-width:46px;border-radius:50%;overflow:hidden}
+.dashboard-company-copy strong{font-size:clamp(16px,2vw,21px);color:var(--yp-heading)}
+.dashboard-shell-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 16px}
+.dashboard-shell-heading h1{font-size:clamp(25px,3vw,34px);line-height:1.12;color:var(--yp-heading)}
+.dashboard-shell-heading p{font-size:12px;line-height:1.5;color:var(--yp-muted);margin-top:5px}
+.dashboard-verify{display:flex;flex-wrap:wrap;gap:7px 14px;align-items:center;margin:0 0 15px;padding:13px 15px;border:1px solid #E7C79D;border-radius:13px;background:#FFF8ED;color:#744416}
+.dashboard-verify strong{font-size:12px}.dashboard-verify p{flex:1 1 220px;font-size:11px;line-height:1.45}.dashboard-verify a{font-size:11px;font-weight:800}
+html[data-theme="dark"] .dashboard-verify{background:#352719;border-color:#79502C;color:#FFE0B8}
+.dashboard-quick-panel{margin-bottom:15px}.dashboard-quick-actions{display:flex;flex-wrap:wrap;gap:9px}
+.tier-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid var(--yp-line);border-radius:11px;background:var(--yp-surface-alt);color:var(--yp-heading);font-size:11px;font-weight:800}
+.tier-action.primary{background:var(--yp-accent);border-color:var(--yp-accent);color:#fff}
+.dashboard-summary-section{margin:0 0 15px}.dashboard-summary-section .tier-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.dashboard-summary-section .tier-kpi{min-width:0;padding:15px}
+.tier-kpi-value{overflow-wrap:normal;word-break:keep-all}
+.tier-kpi-value small{font-size:.55em;white-space:nowrap;color:var(--yp-muted)}
+.tier-kpi-money{font-size:clamp(14px,1.5vw,20px)!important;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.dashboard-lock-card{display:flex;align-items:center;flex-wrap:wrap;gap:11px;margin:0 0 15px;padding:16px;border:1px solid var(--yp-line);border-radius:15px;background:var(--yp-surface)}
+.dashboard-lock-card>div{flex:1 1 170px;min-width:0}.dashboard-lock-card strong{font-size:14px;color:var(--yp-heading)}
+.dashboard-lock-card p{font-size:11px;line-height:1.45;color:var(--yp-muted);margin-top:4px}
+.dashboard-lock-symbol{font-size:21px}.dashboard-starter-pill{padding:5px 9px;border-radius:99px;background:#E5F3E9;color:#176B4B;font-size:10px;font-weight:850}
+.dashboard-unlock-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 13px;border-radius:10px;background:var(--yp-accent);color:white;font-size:11px;font-weight:850;white-space:nowrap}
+.dashboard-overview-panel{margin-bottom:15px}
+.dashboard-overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.dashboard-overview-metrics article{min-width:0;padding:11px;border:1px solid var(--yp-line);border-radius:11px;background:var(--yp-surface-alt)}
+.dashboard-overview-metrics small{display:block;color:var(--yp-muted);font-size:10px}
+.dashboard-overview-metrics strong{display:block;margin-top:6px;color:var(--yp-heading);font-size:clamp(13px,1.35vw,18px);white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.dashboard-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:15px}
+.dashboard-status-grid>.tier-panel{margin:0}
+.dashboard-attention-list{padding-left:17px;color:var(--yp-heading);font-size:11px;line-height:1.6}
+.dashboard-attention-list li+li{margin-top:8px}.dashboard-attention-list a{font-weight:800;color:var(--yp-accent-strong)}
+.dashboard-pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dashboard-pipeline>div{padding:10px 5px;text-align:center;border:1px solid var(--yp-line);border-radius:10px;background:var(--yp-surface-alt)}
+.dashboard-pipeline strong{display:block;font-size:20px;color:var(--yp-heading)}.dashboard-pipeline small{font-size:10px;color:var(--yp-muted)}
+.dashboard-compact-list{margin-top:13px;padding-top:11px;border-top:1px solid var(--yp-line)}
+.dashboard-compact-list>strong{display:block;margin-bottom:7px;font-size:11px;color:var(--yp-heading)}
+.dashboard-compact-list>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:11px;color:var(--yp-muted)}
+.dashboard-recent-panel{margin-top:0}.dashboard-recent-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--yp-line)}
+.dashboard-recent-row>div{min-width:0}.dashboard-recent-row strong{font-size:12px;color:var(--yp-heading)}
+.dashboard-recent-row small{display:block;margin-top:4px;color:var(--yp-muted);font-size:10px;line-height:1.4}
+.dashboard-recent-row .dashboard-recent-amount{white-space:nowrap;word-break:keep-all;font-variant-numeric:tabular-nums;font-size:12px}
+.dashboard-recent-row>span{font-size:10px;color:var(--yp-muted);text-transform:capitalize}.dashboard-recent-row>a{justify-self:end;font-size:10px;font-weight:800;color:var(--yp-accent-strong)}
+@media(min-width:900px){.dashboard-summary-section .tier-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.dashboard-status-grid{grid-template-columns:1fr}.dashboard-summary-section .tier-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-overview-metrics{grid-template-columns:1fr}.dashboard-recent-row{grid-template-columns:minmax(0,1fr)}.dashboard-recent-row>a{justify-self:start}.dashboard-lock-card{align-items:flex-start}.dashboard-unlock-button{width:100%}}
+@media(prefers-reduced-motion:no-preference){#dashboard-content>.tier-panel,#dashboard-content>.dashboard-status-grid,#dashboard-content>.dashboard-summary-section{animation:dashboard-in .18s ease-out both}@keyframes dashboard-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){#dashboard-content *{animation:none!important;transition:none!important}}
