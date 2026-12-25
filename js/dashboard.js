@@ -820,6 +820,7 @@
       root.appendChild(workspace);
     }
     root.classList.add("tier-dashboard-active");
+    if (elements.verificationNotice) elements.verificationNotice.hidden = true;
     ["#businessOverviewCard", ".stats-grid", ".main-grid"].forEach(selector => {
       const node = root.querySelector(selector);
       if (node) node.hidden = true;
