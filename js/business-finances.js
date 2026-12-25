@@ -20,7 +20,31 @@ function renderTransactions(rows){list.replaceChildren();if(!rows.length){const 
 rows.forEach(tx=>{const card=document.createElement("article");card.className="transaction";const top=document.createElement("div");top.className="tx-top";const left=document.createElement("div");const title=document.createElement("div");title.className="tx-title";title.textContent=(tx.transaction_type==="income"?"Income · ":"Expense · ")+tx.category;const meta=document.createElement("div");meta.className="tx-meta";meta.textContent=dateText(tx.transaction_date)+" · "+(methods[tx.payment_method]||"Other")+(tx.description?" · "+tx.description:"");left.append(title,meta);const right=document.createElement("div");right.style.textAlign="right";const amount=document.createElement("div");amount.className="amount "+tx.transaction_type;amount.textContent=(tx.transaction_type==="income"?"+":"−")+naira(tx.amount_kobo);const status=document.createElement("span");status.className="status"+(tx.status==="voided"?" voided":"");status.textContent=tx.status==="voided"?"Voided":"Recorded";right.append(amount,status);top.append(left,right);card.append(top);
 const actions=document.createElement("div");actions.className="tx-actions";if(tx.status==="completed"){const edit=document.createElement("button");edit.type="button";edit.textContent="Edit details";edit.addEventListener("click",()=>beginEdit(tx));const voidBtn=document.createElement("button");voidBtn.type="button";voidBtn.className="void";voidBtn.textContent="Void record";voidBtn.addEventListener("click",()=>voidTransaction(tx));actions.append(edit,voidBtn);card.append(actions);}else if(tx.status==="voided"){const correct=document.createElement("button");correct.type="button";correct.textContent="Record corrected transaction";correct.addEventListener("click",()=>beginCorrection(tx));actions.append(correct);card.append(actions);}
 list.append(card);});}
-async function loadData(){list.innerHTML='<div class="empty">Loading your records…</div>';const days=Number($("range").value)||30;const {data,error}=await supabase.rpc("get_business_financial_overview",{p_business_id:businessId,p_days:days});if(error||!data)throw new Error("We couldn't load the transaction history. Please try again.");renderTransactions(Array.isArray(data.transactions)?data.transactions:[]);}
+function renderSummary(data){
+const summary=data.summary||{};
+const income=Number(summary.total_income_kobo||0),expenses=Number(summary.total_expenses_kobo||0),net=Number(summary.net_kobo||0),count=Number(summary.transaction_count||0);
+$("financeIncome").textContent=naira(income);
+$("financeExpenses").textContent=naira(expenses);
+$("financeNet").textContent=(net>0?"+":net<0?"−":"")+naira(Math.abs(net));
+$("financeNetLabel").textContent=net>0?"Net surplus":net<0?"Net deficit":"Break-even";
+$("financeNetCard").classList.toggle("positive",net>0);
+$("financeNetCard").classList.toggle("negative",net<0);
+$("financeCount").textContent=new Intl.NumberFormat("en-NG").format(count);
+const days=Number(data.days||$("range").value||30);
+const notes=document.querySelectorAll(".finance-kpi-note");
+notes[0].textContent="Completed income · last "+days+" days";
+notes[1].textContent="Completed expenses · last "+days+" days";
+notes[2].textContent="Income minus expenses · last "+days+" days";
+notes[3].textContent="Records in last "+days+" days";
+}
+async function loadData(){
+list.innerHTML='<div class="empty">Loading your records…</div>';
+const days=Number($("range").value)||30;
+const {data,error}=await supabase.rpc("get_business_financial_overview",{p_business_id:businessId,p_days:days});
+if(error||!data)throw new Error("We couldn't load the transaction history. Please try again.");
+renderSummary(data);
+renderTransactions(Array.isArray(data.transactions)?data.transactions:[]);
+}
 async function voidTransaction(tx){const reason=window.prompt("Why are you voiding this transaction? Enter at least 10 characters. If you need to correct it, you can record a new transaction afterwards.");if(reason===null)return;if(reason.trim().length<10){showError("Please enter a reason of at least 10 characters.");return;}if(!window.confirm("Void this record? It will remain in your history but will no longer count in the graphs and totals."))return;try{const {error}=await supabase.rpc("void_business_transaction",{p_business_id:businessId,p_transaction_id:tx.id,p_reason:reason.trim()});if(error)throw error;clearError();await loadData();}catch(e){showError(e.message||"We couldn't void this transaction.");}}
 form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;clearError();let amount;try{amount=toKobo($("amount").value);}catch(err){showError(err.message);return;}
 const payload={p_business_id:businessId,p_transaction_type:$("type").value,p_amount_kobo:amount,p_payment_method:$("method").value,p_category:$("category").value.trim(),p_transaction_date:$("date").value,p_description:$("description").value.trim()||null};
@@ -33,6 +57,7 @@ async function init(){$("date").value=localToday();try{const session=await auth.
 const {data:entitlements,error:planError}=await supabase.rpc("get_business_entitlements",{p_business_id:businessId});
 if(planError||!entitlements?.features)throw new Error("The subscription's Business Finances access could not be confirmed.");
 const overviewTier=entitlements.features["payroll.bulk_workspace"]?.config?.business_overview||"none";
+document.documentElement.dataset.overviewTier=overviewTier;
 if(overviewTier==="none")throw new Error("Business Finances are not included in this subscription. Upgrade to Starter or above to access them.");
 if(overviewTier==="basic"){const option=$("range").querySelector('option[value="90"]');if(option)option.disabled=true;if($("range").value==="90")$("range").value="30";}
 $("businessName").textContent=selected.business_name+" · Owner access";await loadData();}catch(e){showError(e.message||"Unable to open Business Finances.");list.innerHTML='<div class="empty">Your financial records could not be loaded.</div>';}}
