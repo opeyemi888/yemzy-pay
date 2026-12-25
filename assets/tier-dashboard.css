@@ -218,3 +218,17 @@ html[data-theme="dark"] .dashboard-verify{background:#352719;border-color:#79502
 .dashboard-profit-axis{display:flex;justify-content:space-between;gap:8px;color:var(--yp-muted);font-size:10px}
 .dashboard-profit-empty{margin:12px 0;padding:16px;border:1px dashed var(--yp-line);border-radius:12px;background:var(--yp-surface-alt);color:var(--yp-muted);font-size:12px;line-height:1.5}
 @media(max-width:700px){.dashboard-profit-graph{padding:11px 10px 8px}.dashboard-profit-graph svg{height:112px}.dashboard-profit-graph-head strong{font-size:13px}}
+
+
+/* Dashboard review corrections: compact, readable and plan-specific. */
+html[data-plan="free"] #dashboard-content{--yp-accent:#64748B;--yp-accent-strong:#475569;--yp-accent-soft:#F1F5F9}
+html[data-plan="free"] #dashboard-content .tier-action.primary{background:#475569!important;border-color:#475569!important;color:#fff!important}
+.dashboard-over-limit{color:#A33A32!important;font-weight:700}
+.dashboard-attention-empty{margin:0!important;padding:2px 0!important;line-height:1.35!important}
+.dashboard-verify{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:15px 18px}
+.dashboard-verify strong{font-size:14px;line-height:1.35}
+.dashboard-verify p{font-size:13px;line-height:1.5;min-width:0}
+.dashboard-verify a{font-size:12px;white-space:nowrap}
+@media(max-width:640px){.dashboard-verify{grid-template-columns:1fr}.dashboard-verify a{white-space:normal}}
+html[data-plan="free"] .dashboard-summary-section .tier-kpi{border-color:#DCE3EA}
+html[data-plan="free"] .dashboard-summary-section .tier-kpi-label{color:#64748B}
