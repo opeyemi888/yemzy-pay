@@ -20,7 +20,7 @@ async function init(){
  const list=Array.isArray(businesses)?businesses:[];if(!list.length){location.replace("dashboard.html");return;}
  const scoped=KEY+":"+session.user.id;const saved=localStorage.getItem(scoped)||localStorage.getItem(KEY);
  business=list.find(x=>x.business_id===saved)||list[0];localStorage.setItem(scoped,business.business_id);localStorage.setItem(KEY,business.business_id);
- if(business.member_role!=="owner"){const r=await db.rpc("get_my_business_permissions",{p_business_id:business.business_id});if(r.error)throw r.error;permissions=new Set((r.data||[]).map(x=>x.permission_key));if((!permissions.has("payroll.view")&&!permissions.has("payroll.prepare"))||!permissions.has("salary.view")){document.querySelector(".salary-calc-content").innerHTML='<div class="calc-empty">You need Payroll viewing and salary viewing permissions to use the Salary Calculator.</div>';return;}}
+ if(business.member_role!=="owner"){const r=await db.rpc("get_my_business_permissions",{p_business_id:business.business_id});if(r.error)throw r.error;permissions=new Set((r.data||[]).map(x=>x.permission_key));if((!permissions.has("payroll.view")&&!permissions.has("payroll.prepare"))||!permissions.has("salary.view")){document.querySelector(".salary-calc-content").innerHTML='<div class="calc-empty">Your role needs Payroll view or Payroll prepare, plus Salary view, to use the Salary Calculator.</div>';return;}}
  bind();setDefaultPeriod();await loadEmployees();await loadHistory();
 }
 function bind(){
