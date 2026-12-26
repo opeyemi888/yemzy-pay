@@ -194,18 +194,28 @@
   async function signInWithGoogle() {
     const client = getSupabaseClient();
     const current = new URL(window.location.href);
-    const loginUrl = new URL("./login.html", current);
     const returnTo = current.searchParams.get("returnTo");
-    if (returnTo) loginUrl.searchParams.set("returnTo", returnTo);
+    const isInstalledApp =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
 
-    // Use the current browsing tab for the complete OAuth round trip.
-    // On Android, a newly opened auxiliary window can be handed to an
-    // installed WebAPK when Google redirects back to an in-scope URL.
-    // Same-tab navigation preserves the user's Chrome browsing context.
+    // Installed YEMZY PAY keeps its OAuth return inside its own PWA scope.
+    // A normal website tab returns through the sibling callback page, which
+    // is deliberately outside /dev/ so Android cannot route that callback
+    // straight into the development WebAPK.
+    const callbackUrl = isInstalledApp
+      ? new URL("./login.html", current)
+      : new URL("../auth-callback.html", current);
+
+    if (returnTo) callbackUrl.searchParams.set("returnTo", returnTo);
+    if (!isInstalledApp) {
+      callbackUrl.searchParams.set("next", current.pathname);
+    }
+
     return await client.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: loginUrl.toString(),
+        redirectTo: callbackUrl.toString(),
         queryParams: { prompt: "select_account" },
         scopes: "openid email profile"
       }
