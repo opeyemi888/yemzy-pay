@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const PAGE_SIZE=50,KEY="yemzy_pay_selected_business_id";
-let db=null,business=null,session=null,permissions=new Set(),employees=[],page=0,total=0,branches=[],departments=[],selected=null,pendingResult=null,drafts=[];
+let db=null,business=null,session=null,permissions=new Set(),employees=[],page=0,total=0,branches=[],departments=[],selected=null,pendingResult=null,drafts=[],pendingApplyCalculation=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=k=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(k||0)/100);
 function toast(s){const t=$("noticeToast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3600);}
@@ -37,7 +37,7 @@ function bind(){
  $("prorationForm").addEventListener("submit",calculate);
  $("saveCalculation").addEventListener("click",saveCalculation);
  $("discardCalculation").addEventListener("click",()=>{$("calculationResult").hidden=true;pendingResult=null;});
- $("refreshHistory").addEventListener("click",loadHistory);
+ $("refreshHistory").addEventListener("click",loadHistory);$("cancelDraftApply").addEventListener("click",()=>{$("applyDraftDialog").close();pendingApplyCalculation=null;});$("confirmDraftApply").addEventListener("click",confirmApplyCalculation);
 }
 function debounce(fn,ms){let t;return()=>{clearTimeout(t);t=setTimeout(fn,ms);};}
 function setDefaultPeriod(){const now=new Date();$("periodStart").value=dateLocal(new Date(now.getFullYear(),now.getMonth(),1));$("periodEnd").value=dateLocal(new Date(now.getFullYear(),now.getMonth()+1,0));}
@@ -106,13 +106,21 @@ async function applyCalculation(calc){
   const {data,error}=await db.rpc("list_salary_proration_drafts",{p_business_id:business.business_id,p_limit:100});if(error)throw error;
   drafts=(Array.isArray(data)?data:[]).filter(r=>r.status==="draft"&&r.period_start===calc.period_start&&r.period_end===calc.period_end);
   if(!drafts.length){toast("No editable payroll draft matches this calculation period. Create or open a draft for the same period first.");return;}
-  const choices=drafts.map((d,i)=>(i+1)+". "+d.period_start+" – "+d.period_end+" · "+d.pay_frequency+" · "+d.id.slice(0,8)).join("\n");
-  const answer=window.prompt("Choose a matching payroll draft by number:\n"+choices,"1");if(answer===null)return;
-  const index=Number(answer)-1;if(!Number.isInteger(index)||!drafts[index]){toast("Choose a valid draft number.");return;}
-  if(!window.confirm("Apply "+money(calc.result_salary_kobo)+" as this employee's payroll base salary in the selected draft? Registered Fixed Salary will remain unchanged."))return;
-  const {error:applyError}=await db.rpc("apply_salary_proration_to_payroll_draft",{p_business_id:business.business_id,p_calculation_id:calc.id,p_payroll_run_id:drafts[index].id});if(applyError)throw applyError;
-  toast("Calculation applied to the payroll draft. Review the draft before approval.");await loadHistory();
- }catch(e){toast(e.message||"Could not apply this calculation.");}
+  pendingApplyCalculation=calc;
+  const picker=$("draftPicker");picker.replaceChildren();
+  drafts.forEach((d,i)=>picker.add(new Option(d.period_start+" – "+d.period_end+" · "+d.pay_frequency+" · Draft "+(i+1),d.id)));
+  $("applyDraftMessage").textContent="Applying "+money(calc.result_salary_kobo)+" for "+calc.employee_name_snapshot+". Registered Fixed Salary will not change.";
+  $("confirmDraftApply").disabled=false;$("applyDraftDialog").showModal();
+ }catch(e){toast(e.message||"Could not load matching payroll drafts.");}
+}
+async function confirmApplyCalculation(){
+ if(!pendingApplyCalculation)return;
+ const runId=$("draftPicker").value;if(!runId){$("applyDraftMessage").textContent="Select a payroll draft first.";return;}
+ $("confirmDraftApply").disabled=true;$("applyDraftMessage").textContent="Applying calculation to the payroll draft…";
+ try{
+  const {error}=await db.rpc("apply_salary_proration_to_payroll_draft",{p_business_id:business.business_id,p_calculation_id:pendingApplyCalculation.id,p_payroll_run_id:runId});if(error)throw error;
+  $("applyDraftDialog").close();pendingApplyCalculation=null;toast("Calculation applied. Review the payroll draft before approval.");await loadHistory();
+ }catch(e){$("applyDraftMessage").textContent=e.message||"Could not apply this calculation.";$("confirmDraftApply").disabled=false;}
 }
 document.addEventListener("DOMContentLoaded",()=>init().catch(e=>{console.error("Salary calculator init failed:",e);$("employeeList").innerHTML='<div class="calc-empty">We could not open the Salary Calculator. Refresh and try again.</div>';toast(e.message||"Could not load Salary Calculator.");}));
 })();
