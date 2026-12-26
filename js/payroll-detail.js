@@ -198,7 +198,7 @@ function renderItems(pageData,r){
   }
   const grid=document.createElement("div");grid.className="detail-amount-grid";
   const inputs={};
-  [["Fixed salary",item.base_salary_kobo],["Allowances",item.allowances_kobo],["Deductions",item.deductions_kobo],["Net pay",item.net_pay_kobo]].forEach(([label,val])=>{
+  [["Payroll base salary",item.base_salary_kobo],["Allowances",item.allowances_kobo],["Deductions",item.deductions_kobo],["Net pay",item.net_pay_kobo]].forEach(([label,val])=>{
    const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.value=(Number(val)/100).toFixed(2);
    if(label==="Net pay")input.disabled=true;else if(r.status!=="draft")input.disabled=true;
    inputs[label]=input;wrap.append(input);grid.append(wrap);
@@ -206,15 +206,17 @@ function renderItems(pageData,r){
   card.append(grid);
   if(r.status==="draft"&&can("payroll.edit_amounts")){card.append(button("Save salary changes","secondary-button detail-save-item",async()=>{
    try{error("");const payload={p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,
-    p_base_salary_kobo:parseKobo(inputs["Fixed salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
+    p_base_salary_kobo:parseKobo(inputs["Payroll base salary"].value),p_allowances_kobo:parseKobo(inputs.Allowances.value),p_deductions_kobo:parseKobo(inputs.Deductions.value)};
     const oldBase=Number(item.base_salary_kobo||0),newBase=payload.p_base_salary_kobo;
     const requiresReason=oldBase===0?newBase>0:Math.abs(newBase-oldBase)/oldBase>=0.20;
     let reason=null;
-    if(requiresReason){reason=prompt("This changes the employee's fixed salary by 20% or more. Enter the reason for this payroll-only adjustment (at least 10 characters).");if(reason===null)return;reason=reason.trim();if(reason.length<10)throw new Error("A reason of at least 10 characters is required for a salary change of 20% or more.");}
+    if(requiresReason){reason=prompt("This changes the payroll base salary for this payroll by 20% or more. Enter the reason for this payroll-only adjustment (at least 10 characters).");if(reason===null)return;reason=reason.trim();if(reason.length<10)throw new Error("A reason of at least 10 characters is required for a salary change of 20% or more.");}
     await rpc("update_payroll_draft_item_amounts_with_version",{...payload,p_expected_version:Number(detail.run.version),p_reason:reason});await load();
    }catch(e){error(e.message||"Could not save salary changes.");}
   }));}
   const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+String(item.payment_status||"unpaid").replaceAll("_"," ");card.append(paid);
+  if(item.fixed_salary_changed_since_snapshot){const salaryWarning=document.createElement("div");salaryWarning.className="payment-history";salaryWarning.textContent="Employee Fixed Salary changed after this payroll draft was created. Original snapshot: "+money(item.fixed_salary_snapshot_kobo)+" · Current registered salary: "+money(item.current_fixed_salary_kobo)+". The payroll base amount has not changed automatically.";card.append(salaryWarning);}
+  else if(item.fixed_salary_snapshot_source==="legacy_base_salary_assumed"){const salaryWarning=document.createElement("div");salaryWarning.className="payment-history";salaryWarning.textContent="This older payroll has no verifiable Fixed Salary history at creation. The saved payroll base amount was used as the best available snapshot.";card.append(salaryWarning);}
   if(["changed","not_snapshotted","missing"].includes(item.bank_details_snapshot_status)&&["approved","processing","partially_paid","paid"].includes(r.status)){const bankWarning=document.createElement("div");bankWarning.className="payment-history";bankWarning.textContent=item.bank_details_snapshot_status==="changed"?"Employee bank details changed after this payroll draft was created. Verify the current details in the employee record before making or recording payment.":"This payroll item has no saved bank-details version. Verify the current details in the employee record before making or recording payment.";card.append(bankWarning);}
   if(item.payments?.length){const hist=document.createElement("div");hist.className="payment-history";hist.textContent="Confirmed: "+item.payments.map(p=>dateLabel(p.payment_date)+" · "+money(p.amount_kobo)+" · "+p.payment_method+(p.payment_reference?" · Ref "+p.payment_reference:"")+(p.reversal?" · REVERSED in YEMZY PAY: "+money(p.reversal.amount_kobo)+" · "+p.reversal.reason:"")).join(" | ");card.append(hist);}
   if(isOwner&&!sandbox&&business.verification_status==="verified"&&["processing","partially_paid","paid"].includes(r.status)){(item.payments||[]).filter(p=>!p.reversal).forEach(payment=>{const reverse=button("Reverse payment record","danger-button",()=>{reverse.disabled=true;const form=document.createElement("div");form.className="payment-entry";const note=document.createElement("div");note.className="payment-history";note.textContent="This corrects the YEMZY PAY record only. It does not reverse or refund the bank transfer.";const reason=field("Correction reason","text");reason.input.placeholder="Explain why this payment record is incorrect";reason.input.minLength=10;reason.input.maxLength=500;const cancel=button("Keep payment record","secondary-button",()=>{form.remove();reverse.disabled=false;});const save=button("Confirm reversal","danger-button",async()=>{const text=reason.input.value.trim();if(text.length<10){error("Please provide a correction reason of at least 10 characters.");return;}const idKey=paymentReversalKey(payment.id);save.disabled=true;save.textContent="Reversing…";try{await rpc("reverse_payroll_payment",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,p_payment_id:payment.id,p_reason:text,p_idempotency_key:idKey});localStorage.removeItem(idKey);await load();}catch(e){error(e.message||"Could not reverse this payment record.");save.disabled=false;save.textContent="Confirm reversal";}});form.append(note,reason.wrap,cancel,save);card.append(form);});card.append(reverse);});}
@@ -372,7 +374,7 @@ function renderAudit(rows){
   const snap=row.before_data?.payroll_item_snapshot;
   if(snap){
    const detail=document.createElement("small");detail.className="detail-audit-snapshot";
-   detail.textContent=[snap.employee_name_snapshot||"Employee", "Fixed "+money(snap.base_salary_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)].join(" · ");
+   detail.textContent=[snap.employee_name_snapshot||"Employee", "Payroll base "+money(snap.base_salary_kobo),"Registered fixed "+money(snap.fixed_salary_snapshot_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)].join(" · ");
    box.append(detail);
   }
   if(row.action==="salary_change_reason"&&row.before_data&&row.after_data){
