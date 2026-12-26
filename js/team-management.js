@@ -7,7 +7,7 @@
   const state = {
     supabase:null,businessId:null,userId:null,isOwner:false,canManage:false,
     canManagePermissions:false,canUseBranches:false,canUseDepartments:false,
-    branches:[],departments:[],permissions:[],seatLimit:null,usedSeats:0,activeMember:null
+    branches:[],departments:[],permissions:[],roles:[],seatLimit:null,usedSeats:0,activeMember:null
   };
 
   function message(text,type){
@@ -453,6 +453,21 @@
       host.appendChild(card);
     });
   }
+  function updateInviteScopeFields(){
+    const role=state.roles.find(item=>item.id===el("teamInviteRole").value);
+    const scope=role?role.scope:"business";
+    el("teamInviteBranchField").hidden=scope!=="branch";
+    el("teamInviteDepartmentField").hidden=scope!=="department";
+  }
+  function populateInviteRoleChoices(){
+    const roleSelect=el("teamInviteRole");roleSelect.replaceChildren();addOption(roleSelect,"","Choose a role");
+    state.roles.forEach(role=>addOption(roleSelect,role.id,role.name+" · "+String(role.scope||"business").replace(/\b\w/g,c=>c.toUpperCase())));
+    const branch=el("teamInviteBranch");branch.replaceChildren();addOption(branch,"","Choose a branch");
+    state.branches.forEach(item=>addOption(branch,item.id,item.name));
+    const department=el("teamInviteDepartment");department.replaceChildren();addOption(department,"","Choose a department");
+    state.departments.forEach(item=>addOption(department,item.id,item.name));
+    roleSelect.disabled=state.roles.length===0;updateInviteScopeFields();
+  }
   function renderSeatSummary(data){
     const card=el("teamSeatCard");if(!card)return;
     const limit=data.seat_limit==null?null:Number(data.seat_limit);
@@ -479,7 +494,7 @@
     message("Team information is up to date.","success");
   }
   async function revokeInvitation(id){
-    if(!window.confirm("Revoke this invitation? Its private link will stop working."))return;
+    if(!window.confirm("Withdraw this pending team invitation?"))return;
     try{
       const {error}=await state.supabase.rpc("revoke_business_invitation",{
         p_business_id:state.businessId,p_invitation_id:id,p_reason:"Revoked by business owner or authorised team manager"
@@ -494,31 +509,28 @@
     const displayName=el("teamInviteDisplayName").value.trim().replace(/\s+/g," ");
     const email=el("teamInviteEmail").value.trim().toLowerCase();
     const phone=el("teamInvitePhone").value.trim();
+    const roleId=el("teamInviteRole").value||null;
+    const role=state.roles.find(item=>item.id===roleId);
+    const branchId=role&&role.scope==="branch"?(el("teamInviteBranch").value||null):null;
+    const departmentId=role&&role.scope==="department"?(el("teamInviteDepartment").value||null):null;
     if(fullName.length<2)return message("Enter the person's full name.","error");
     if(displayName.length<2)return message("Enter a team name or position.","error");
     if(!phone)return message("A phone number is required.","error");
-    const button=el("teamInviteSubmit");button.disabled=true;button.textContent="Creating invitation…";
+    if(!role)return message("Choose the role this person is being invited to perform.","error");
+    if(role.scope==="branch"&&!branchId)return message("Choose the branch for this role.","error");
+    if(role.scope==="department"&&!departmentId)return message("Choose the department for this role.","error");
+    const button=el("teamInviteSubmit");button.disabled=true;button.textContent="Sending invitation…";
     try{
       const {data,error}=await state.supabase.rpc("invite_business_member_v2",{
-        p_business_id:state.businessId,p_email:email,p_role_id:null,p_branch_id:null,
-        p_department_id:null,p_display_name:displayName,p_full_name:fullName,p_phone_number:phone
+        p_business_id:state.businessId,p_email:email,p_role_id:roleId,p_branch_id:branchId,
+        p_department_id:departmentId,p_display_name:displayName,p_full_name:fullName,p_phone_number:phone
       });
       if(error)throw error;
-      const url=new URL("./team-invitation.html",window.location.href);
-      url.searchParams.set("token",data.invitation_token);
-      el("teamInviteUrl").value=url.href;
-      el("teamInviteExpiry").textContent="Expires: "+new Date(data.expires_at).toLocaleString();
-      el("teamInviteLink").hidden=false;
-      el("teamInviteForm").reset();
-      message("Invitation created. Copy the private link and share it only with the invited email address.","success");
+      el("teamInviteForm").reset();updateInviteScopeFields();
+      message("Invitation sent to the registered YEMZY PAY account. It will appear after sign-in and in Notifications.","success");
       await refresh();
-    }catch(error){message(error.message||"We couldn't create the invitation.","error");}
-    finally{button.disabled=state.seatLimit!==null&&state.usedSeats>=state.seatLimit;button.textContent="Create invitation";}
-  }
-  async function copyInvitation(){
-    const input=el("teamInviteUrl");
-    try{await navigator.clipboard.writeText(input.value);message("Invitation link copied. Share it only with the invited person.","success");}
-    catch(_){input.focus();input.select();const copied=document.execCommand("copy");message(copied?"Invitation link copied.":"Select and copy the invitation link manually.",copied?"success":"error");}
+    }catch(error){message(error.message||"We couldn't send the invitation.","error");}
+    finally{button.disabled=state.seatLimit!==null&&state.usedSeats>=state.seatLimit;button.textContent="Send invitation";}
   }
   async function init(){
     try{
@@ -545,16 +557,18 @@
       state.canManagePermissions=state.isOwner||keys.has("roles.manage");
       const canView=state.isOwner||state.canManage||state.canManagePermissions||keys.has("team.view");
       if(!canView){section.hidden=true;return;}
-      if(state.canManagePermissions){
+      if(state.canManagePermissions||state.canManage){
         const {data:options,error:optionsError}=await state.supabase.rpc("get_business_team_options",{p_business_id:state.businessId});
         if(optionsError)throw optionsError;
         state.permissions=options.permissions||[];
+        state.roles=options.roles||[];
         state.branches=options.branches||[];
         state.departments=options.departments||[];
         const branchScopeOption=el("teamAccessScope").querySelector('option[value="branch"]');
         const departmentScopeOption=el("teamAccessScope").querySelector('option[value="department"]');
         if(branchScopeOption)branchScopeOption.disabled=!state.canUseBranches||state.branches.length===0;
         if(departmentScopeOption)departmentScopeOption.disabled=!state.canUseDepartments||state.departments.length===0;
+        populateInviteRoleChoices();
       }
       el("teamInvitePanel").hidden=!state.canManage;
       el("teamInvitationsPanel").hidden=!state.canManage;
@@ -567,7 +581,7 @@
         el("teamInviteForm").scrollIntoView({behavior:"smooth",block:"center"});
       });
       el("teamInviteCancel").addEventListener("click",()=>{el("teamInvitePanel").hidden=true;});
-      el("teamCopyInvite").addEventListener("click",copyInvitation);
+      el("teamInviteRole").addEventListener("change",updateInviteScopeFields);
       el("teamRefresh").addEventListener("click",()=>refresh().catch(error=>message(error.message,"error")));
       el("teamAccessBack").addEventListener("click",closeAccessEditor);
       el("teamAccessScope").addEventListener("change",()=>{updateScopeFields();renderResponsibilityAnalysis();});
