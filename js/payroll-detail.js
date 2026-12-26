@@ -380,7 +380,7 @@ function renderAudit(rows){
   if(row.action==="salary_change_reason"&&row.before_data&&row.after_data){
    const change=document.createElement("small");change.className="detail-audit-snapshot";
    const pct=row.after_data.change_percent==null?"new salary":Number(row.after_data.change_percent).toFixed(2)+"% change";
-   change.textContent="Fixed salary: "+money(row.before_data.base_salary_kobo)+" → "+money(row.after_data.base_salary_kobo)+" · "+pct;
+   change.textContent="Payroll base salary: "+money(row.before_data.base_salary_kobo)+" → "+money(row.after_data.base_salary_kobo)+" · "+pct;
    box.append(change);
   }
  });
