@@ -59,6 +59,11 @@ jobs:
             --exclude='.github' \
             development-site/ public/dev/
 
+          # Publish the development browser OAuth callback at the project root.
+          # This URL is outside the /dev/ PWA scope; production app files remain
+          # sourced exclusively from the untouched main branch.
+          cp development-site/auth-callback.html public/auth-callback.html
+
           touch public/.nojekyll
 
       - name: Upload website artifact
