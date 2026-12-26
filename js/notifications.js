@@ -24,7 +24,7 @@ async function refreshTeamInvitations(){
   const reject=document.createElement("button");reject.textContent="Reject";reject.className="read-button";
   const respond=async(decision,button)=>{button.disabled=true;try{
    const {data:result,error:responseError}=await supabase.rpc("respond_to_business_invitation_v1",{p_invitation_id:invite.invitation_id,p_decision:decision});if(responseError)throw responseError;
-   if(result?.status==="accepted"){try{localStorage.setItem(KEY+":"+window.currentUserId,invite.business_id);localStorage.setItem(KEY,invite.business_id);}catch(_){}}
+   if(result?.status==="accepted"){try{localStorage.setItem(KEY+":"+window.currentUserId,invite.business_id);localStorage.setItem(KEY,invite.business_id);}catch(_){}window.location.reload();return;}
    await refreshTeamInvitations();await refresh();
   }catch(e){button.disabled=false;message(e.message||"Could not respond to this invitation.",true);}};
   accept.addEventListener("click",()=>respond("accepted",accept));reject.addEventListener("click",()=>respond("rejected",reject));
