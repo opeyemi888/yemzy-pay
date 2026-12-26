@@ -81,6 +81,7 @@ function calculate(event){
   }
   const result=roundDiv(numerator,denominator);if(result>9007199254740991n)throw new Error("Calculated amount exceeds the supported safe amount range.");
   pendingResult={business_id:business.business_id,employee_id:selected.id,calculation_type:type,period_start:start,period_end:end,inputs,result_details:{...details,holidays:[...holidays],method:"scheduled_working_days"},result_salary_kobo:Number(result)};
+  $("saveCalculation").disabled=false;$("saveCalculation").textContent="Save calculation";
   $("resultAmount").textContent=money(Number(result));$("resultSubtitle").textContent=selected.full_name+" · "+start+" to "+end;
   $("resultBreakdown").innerHTML='<div><span>Scheduled working days</span><strong>'+scheduled.length+'</strong></div><div><span>Eligible day equivalents</span><strong>'+eligible+'</strong></div><div><span>Calculation method</span><strong>Scheduled days</strong></div>';
   $("calculationResult").hidden=false;$("saveMessage").textContent="";$("calculationResult").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -102,7 +103,7 @@ async function loadHistory(){
 function labelType(t){return ({joining_mid_period:"Joined mid-period",leaving_mid_period:"Left mid-period",unpaid_absence:"Unpaid absence",half_day:"Half-day absence",salary_change:"Salary changed mid-period"})[t]||t;}
 async function applyCalculation(calc){
  try{
-  const {data,error}=await db.rpc("get_payroll_history",{p_business_id:business.business_id,p_limit:100,p_offset:0});if(error)throw error;
+  const {data,error}=await db.rpc("list_salary_proration_drafts",{p_business_id:business.business_id,p_limit:100});if(error)throw error;
   drafts=(Array.isArray(data)?data:[]).filter(r=>r.status==="draft"&&r.period_start===calc.period_start&&r.period_end===calc.period_end);
   if(!drafts.length){toast("No editable payroll draft matches this calculation period. Create or open a draft for the same period first.");return;}
   const choices=drafts.map((d,i)=>(i+1)+". "+d.period_start+" – "+d.period_end+" · "+d.pay_frequency+" · "+d.id.slice(0,8)).join("\n");
