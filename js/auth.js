@@ -166,6 +166,60 @@
     }
   }
 
+  let invitationPromptUserId = null;
+  let invitationPromptInFlight = false;
+  function dismissedInvitationIds(userId) {
+    try { return new Set(JSON.parse(sessionStorage.getItem("yemzy_team_invite_dismissed:" + userId) || "[]")); } catch (_) { return new Set(); }
+  }
+  function saveDismissedInvitationIds(userId, ids) {
+    try { sessionStorage.setItem("yemzy_team_invite_dismissed:" + userId, JSON.stringify(Array.from(ids))); } catch (_) {}
+  }
+  async function showPendingTeamInvitationPrompt(session) {
+    const user=session&&session.user;
+    if(!user||!user.id||invitationPromptInFlight||invitationPromptUserId===user.id)return;
+    invitationPromptInFlight=true;invitationPromptUserId=user.id;
+    try{
+      const client=getSupabaseClient();
+      const {data,error}=await client.rpc("get_my_pending_business_invitations");
+      if(error)throw error;
+      const dismissed=dismissedInvitationIds(user.id);
+      const pending=(Array.isArray(data)?data:[]).filter(item=>!dismissed.has(item.invitation_id));
+      if(!pending.length||!document.body)return;
+      const overlay=document.createElement("div");overlay.setAttribute("role","presentation");
+      overlay.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(8,20,36,.68);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";
+      const panel=document.createElement("section");panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","yemzyTeamInviteTitle");
+      panel.style.cssText="width:min(520px,100%);max-height:min(88vh,760px);overflow:auto;background:var(--surface,#fff);color:var(--text,#263445);border:1px solid #dce5ee;border-radius:20px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.28);font-family:Inter,system-ui,sans-serif";
+      const title=document.createElement("h2");title.id="yemzyTeamInviteTitle";title.textContent="You have a team invitation";title.style.cssText="margin:0 0 6px;font-size:22px;color:var(--heading,#142B4A)";
+      const intro=document.createElement("p");intro.textContent="A business has invited you to join its YEMZY PAY team. Review the details below.";intro.style.cssText="margin:0 0 16px;line-height:1.5;color:var(--muted,#64748b)";
+      const list=document.createElement("div");list.style.cssText="display:grid;gap:12px";
+      const later=document.createElement("button");later.type="button";later.textContent="Not now — keep it in Notifications";later.style.cssText="width:100%;margin-top:16px;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:transparent;color:inherit;font-weight:700";
+      const close=()=>overlay.remove();
+      pending.forEach(invite=>{
+        const card=document.createElement("article");card.style.cssText="border:1px solid #dce5ee;border-radius:14px;padding:15px;display:grid;gap:8px";
+        const business=document.createElement("strong");business.textContent=invite.business_name||"YEMZY PAY business";business.style.cssText="font-size:17px;color:var(--heading,#142B4A)";
+        const detail=document.createElement("p");detail.textContent="Invited by "+(invite.inviter_name||"Business owner")+" · "+(invite.display_name||"Team member");detail.style.cssText="margin:0;line-height:1.45";
+        const role=document.createElement("p");role.textContent="Assigned role: "+(invite.role_name||"Role to be confirmed")+(invite.branch_name?" · "+invite.branch_name:"")+(invite.department_name?" · "+invite.department_name:"");role.style.cssText="margin:0;color:var(--muted,#64748b);font-size:14px";
+        const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px";
+        const respond=async(decision,button)=>{
+          button.disabled=true;
+          try{
+            const {data:result,error:responseError}=await client.rpc("respond_to_business_invitation_v1",{p_invitation_id:invite.invitation_id,p_decision:decision});
+            if(responseError)throw responseError;
+            if(result&&result.status==="accepted"){try{localStorage.setItem("yemzy_pay_selected_business_id:"+user.id,invite.business_id);localStorage.setItem("yemzy_pay_selected_business_id",invite.business_id);}catch(_){}}
+            dismissed.add(invite.invitation_id);saveDismissedInvitationIds(user.id,dismissed);card.remove();
+            if(!list.children.length)close();
+          }catch(e){button.disabled=false;button.textContent=decision==="accepted"?"Try accepting again":"Try declining again";console.warn("YEMZY PAY invitation response failed:",e);}
+        };
+        const accept=document.createElement("button");accept.type="button";accept.textContent="Accept invitation";accept.style.cssText="flex:1;min-width:130px;border:0;border-radius:10px;padding:12px;background:#0F9D75;color:#fff;font-weight:700";accept.addEventListener("click",()=>respond("accepted",accept));
+        const reject=document.createElement("button");reject.type="button";reject.textContent="Reject";reject.style.cssText="border:1px solid #d7a3a3;border-radius:10px;padding:12px;background:transparent;color:#a12d2d;font-weight:700";reject.addEventListener("click",()=>respond("rejected",reject));
+        actions.append(accept,reject);card.append(business,detail,role,actions);list.appendChild(card);
+      });
+      later.addEventListener("click",()=>{pending.forEach(item=>dismissed.add(item.invitation_id));saveDismissedInvitationIds(user.id,dismissed);close();});
+      panel.append(title,intro,list,later);overlay.appendChild(panel);document.body.appendChild(overlay);
+    }catch(error){console.warn("YEMZY PAY team invitations could not be checked:",error);}
+    finally{invitationPromptInFlight=false;}
+  }
+
   async function requireAuth() {
     try {
       if (!(await checkBackgroundSession())) return null;
@@ -174,6 +228,7 @@
         redirectToPublicLanding();
         return null;
       }
+      showPendingTeamInvitationPrompt(session).catch(error => console.warn("Team invitation prompt failed:", error));
       return session;
     } catch (error) {
       // A network/storage read failure is not proof that the user signed out.
