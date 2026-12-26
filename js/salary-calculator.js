@@ -98,7 +98,7 @@ async function loadHistory(){
  if(error){$("historyList").innerHTML='<div class="calc-empty">Could not load calculation history.</div>';return;}
  const rows=data?.rows||[];if(!rows.length){$("historyList").innerHTML='<div class="calc-empty">No saved calculations yet. Your completed calculations will appear here.</div>';return;}
  $("historyList").innerHTML=rows.map(x=>'<article class="calc-history-row"><div class="calc-history-main"><strong>'+esc(x.employee_name_snapshot)+' · '+esc(labelType(x.calculation_type))+'</strong><small>'+esc(x.period_start)+' to '+esc(x.period_end)+' · '+esc(new Date(x.created_at).toLocaleString("en-NG"))+' · '+Number(x.applied_count||0)+' application(s)</small></div><span class="calc-history-amount">'+money(x.result_salary_kobo)+'</span><button type="button" data-apply="'+esc(x.id)+'">Apply to draft</button></article>').join("");
- $("historyList").querySelectorAll("[data-apply]").forEach(btn=>btn.addEventListener("click",()=>applyCalculation(rows.find(x=>x.id===btn.dataset.apply))));
+ const canApply=business.member_role==="owner"||permissions.has("payroll.edit_amounts");$("historyList").querySelectorAll("[data-apply]").forEach(btn=>{if(!canApply){btn.remove();return;}btn.addEventListener("click",()=>applyCalculation(rows.find(x=>x.id===btn.dataset.apply)));});
 }
 function labelType(t){return ({joining_mid_period:"Joined mid-period",leaving_mid_period:"Left mid-period",unpaid_absence:"Unpaid absence",half_day:"Half-day absence",salary_change:"Salary changed mid-period"})[t]||t;}
 async function applyCalculation(calc){
