@@ -197,37 +197,19 @@
     const loginUrl = new URL("./login.html", current);
     const returnTo = current.searchParams.get("returnTo");
     if (returnTo) loginUrl.searchParams.set("returnTo", returnTo);
-    loginUrl.searchParams.set("oauth_popup", "1");
 
-    // Keep the OAuth callback in an auxiliary browser context. Chrome does
-    // not capture auxiliary-window navigations into an installed PWA.
-    const popup = window.open("about:blank", "yemzy-pay-google-auth", "popup,width=520,height=680");
-    if (!popup) {
-      const error = new Error("Allow pop-ups for YEMZY PAY to continue Google sign-in in Chrome.");
-      error.code = "popup_blocked";
-      return { data: null, error };
-    }
-
-    try {
-      const { data, error } = await client.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: loginUrl.toString(),
-          queryParams: { prompt: "select_account" },
-          scopes: "openid email profile",
-          skipBrowserRedirect: true
-        }
-      });
-      if (error || !data || !data.url) {
-        try { popup.close(); } catch (_) {}
-        return { data: null, error: error || new Error("Google did not return an authorization URL.") };
+    // Use the current browsing tab for the complete OAuth round trip.
+    // On Android, a newly opened auxiliary window can be handed to an
+    // installed WebAPK when Google redirects back to an in-scope URL.
+    // Same-tab navigation preserves the user's Chrome browsing context.
+    return await client.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: loginUrl.toString(),
+        queryParams: { prompt: "select_account" },
+        scopes: "openid email profile"
       }
-      popup.location.replace(data.url);
-      return { data: { popup }, error: null };
-    } catch (error) {
-      try { popup.close(); } catch (_) {}
-      return { data: null, error };
-    }
+    });
   }
 
   function clearUserScopedCache() {
