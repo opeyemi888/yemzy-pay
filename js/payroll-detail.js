@@ -294,7 +294,7 @@ async function confirmForRelease(){
  }catch(e){
   error(e.message||"Could not confirm payroll for release.");
   actionButtons.forEach(b=>b.disabled=false);
- }finally{busy=false;}
+ }finally{actionButtons.forEach(b=>{if(b.isConnected)b.disabled=false;});busy=false;}
 }
 async function submit(){if(busy)return;try{error("");busy=true;const result=await rpc("submit_payroll_for_approval",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not submit payroll.");}finally{busy=false;}}
 function requestPayrollPin(setup){
