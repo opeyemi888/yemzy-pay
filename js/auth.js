@@ -192,6 +192,7 @@
       const title=document.createElement("h2");title.id="yemzyTeamInviteTitle";title.textContent="You have a team invitation";title.style.cssText="margin:0 0 6px;font-size:22px;color:var(--heading,#142B4A)";
       const intro=document.createElement("p");intro.textContent="A business has invited you to join its YEMZY PAY team. Review the details below.";intro.style.cssText="margin:0 0 16px;line-height:1.5;color:var(--muted,#64748b)";
       const list=document.createElement("div");list.style.cssText="display:grid;gap:12px";
+      let acceptedAny=false;
       const later=document.createElement("button");later.type="button";later.textContent="Not now — keep it in Notifications";later.style.cssText="width:100%;margin-top:16px;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:transparent;color:inherit;font-weight:700";
       const close=()=>overlay.remove();
       pending.forEach(invite=>{
@@ -205,16 +206,16 @@
           try{
             const {data:result,error:responseError}=await client.rpc("respond_to_business_invitation_v1",{p_invitation_id:invite.invitation_id,p_decision:decision});
             if(responseError)throw responseError;
-            if(result&&result.status==="accepted"){try{localStorage.setItem("yemzy_pay_selected_business_id:"+user.id,invite.business_id);localStorage.setItem("yemzy_pay_selected_business_id",invite.business_id);}catch(_){}}
+            if(result&&result.status==="accepted"){acceptedAny=true;try{localStorage.setItem("yemzy_pay_selected_business_id:"+user.id,invite.business_id);localStorage.setItem("yemzy_pay_selected_business_id",invite.business_id);}catch(_){}}
             dismissed.add(invite.invitation_id);saveDismissedInvitationIds(user.id,dismissed);card.remove();
-            if(!list.children.length)close();
+            if(!list.children.length){close();if(acceptedAny)window.location.reload();}
           }catch(e){button.disabled=false;button.textContent=decision==="accepted"?"Try accepting again":"Try declining again";console.warn("YEMZY PAY invitation response failed:",e);}
         };
         const accept=document.createElement("button");accept.type="button";accept.textContent="Accept invitation";accept.style.cssText="flex:1;min-width:130px;border:0;border-radius:10px;padding:12px;background:#0F9D75;color:#fff;font-weight:700";accept.addEventListener("click",()=>respond("accepted",accept));
         const reject=document.createElement("button");reject.type="button";reject.textContent="Reject";reject.style.cssText="border:1px solid #d7a3a3;border-radius:10px;padding:12px;background:transparent;color:#a12d2d;font-weight:700";reject.addEventListener("click",()=>respond("rejected",reject));
         actions.append(accept,reject);card.append(business,detail,role,actions);list.appendChild(card);
       });
-      later.addEventListener("click",()=>{pending.forEach(item=>dismissed.add(item.invitation_id));saveDismissedInvitationIds(user.id,dismissed);close();});
+      later.addEventListener("click",()=>{pending.forEach(item=>dismissed.add(item.invitation_id));saveDismissedInvitationIds(user.id,dismissed);close();if(acceptedAny)window.location.reload();});
       panel.append(title,intro,list,later);overlay.appendChild(panel);document.body.appendChild(overlay);
     }catch(error){console.warn("YEMZY PAY team invitations could not be checked:",error);}
     finally{invitationPromptInFlight=false;}
