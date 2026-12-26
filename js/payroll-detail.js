@@ -260,6 +260,7 @@ function renderItems(pageData,r){
 function field(label,type){const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;wrap.append(input);return {wrap,input};}
 function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
 function paymentReversalKey(paymentId){const key="yemzy_pay_payment_reversal_key:"+business.business_id+":"+runId+":"+paymentId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
+function approvalKey(kind){const key="yemzy_payroll_approval_key:"+business.business_id+":"+runId+":"+kind;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
 async function confirmForRelease(){
  if(busy)return;
  busy=true;
@@ -279,13 +280,16 @@ async function confirmForRelease(){
    throw new Error("The payroll review snapshot is unavailable. Reload the payroll and try again.");
   }
   error("Verifying PIN and confirming the reviewed payroll…");
-  const result=await rpc("confirm_payroll_for_release",{
+  const idKey=approvalKey("direct");
+  const result=await rpc("confirm_payroll_for_release_idempotent",{
    p_business_id:business.business_id,
    p_payroll_run_id:runId,
    p_pin:credentials.pin,
    p_expected_version:expectedVersion,
-   p_expected_total_kobo:expectedTotal
+   p_expected_total_kobo:expectedTotal,
+   p_idempotency_key:idKey
   });
+  if(result?.status==="approved")localStorage.removeItem("yemzy_payroll_approval_key:"+business.business_id+":"+runId+":direct");
   if(["pin_invalid","pin_locked","pin_setup_required"].includes(result?.status)){
    throw new Error(result.message||"Payroll PIN verification failed.");
   }
@@ -340,10 +344,12 @@ async function review(decision){
  actionButtons.forEach(b=>b.disabled=true);
  try{
   error(decision==="approve"?"Verifying PIN and approving payroll…":"Returning payroll to the preparer…");
-  const result=await rpc("review_payroll",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason,p_pin:pin});
+  const idKey=approvalKey(decision);
+  const result=await rpc("review_payroll_idempotent",{p_business_id:business.business_id,p_payroll_run_id:runId,p_decision:decision,p_reason:reason,p_pin:pin,p_idempotency_key:idKey});
   if(result?.status==="pin_invalid"||result?.status==="pin_locked"||result?.status==="pin_setup_required")throw new Error(result.message||"Payroll PIN verification failed.");
   const expected=decision==="approve"?"approved":"draft";
   if(result?.status!==expected)throw new Error(result?.message||"The payroll review did not complete. Current status: "+String(result?.status||"unknown")+".");
+  localStorage.removeItem("yemzy_payroll_approval_key:"+business.business_id+":"+runId+":"+decision);
   await load();
   error(result.message||(decision==="approve"?"Payroll approved and locked successfully. The preparer has been notified.":"Payroll returned to the preparer. They have been notified."));
  }catch(e){
