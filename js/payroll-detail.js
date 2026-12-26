@@ -150,10 +150,11 @@ function renderActions(r){
  }
  else if(r.status==="approved"){
   if(can("payroll.release")){desc.textContent="Release this approved payroll for manual payment recording. YEMZY PAY does not transfer funds.";box.append(button("Release for payment","primary-button",release));}
+  if(isOwner)box.append(button("Cancel before payment","danger-button",cancelDraft));
   else desc.textContent="This payroll is approved. Your role does not include permission to release it.";
  }
- else if(["processing","partially_paid"].includes(r.status)){desc.textContent=can("payroll.record_payment")?"Record confirmed payments against each employee. Only confirmed payments count as paid.":"You can view payment progress, but your role does not include payment-recording permission.";}
- else if(r.status==="paid"){desc.textContent="All payroll items have been fully paid and recorded.";}
+ else if(["processing","partially_paid"].includes(r.status)){desc.textContent=can("payroll.record_payment")?"Record confirmed payments against each employee. Only confirmed payments count as paid.":"You can view payment progress, but your role does not include payment-recording permission.";if(r.status==="processing"&&isOwner)box.append(button("Cancel before payment","danger-button",cancelDraft));}
+ else if(r.status==="paid"){desc.textContent="All payroll items are settled. Any zero-net items are marked no payment due."; }
  else if(r.status==="rejected"){desc.textContent=can("payroll.prepare")?"This payroll was rejected. You may cancel it and prepare a revised draft.":"This payroll was rejected. Your role does not include permission to revise it.";}
  else {desc.textContent="No further actions are available for this payroll.";}
 }
@@ -213,8 +214,9 @@ function renderItems(pageData,r){
     await rpc("update_payroll_draft_item_amounts_with_version",{...payload,p_expected_version:Number(detail.run.version),p_reason:reason});await load();
    }catch(e){error(e.message||"Could not save salary changes.");}
   }));}
-  const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+item.payment_status;card.append(paid);
-  if(item.payments?.length){const hist=document.createElement("div");hist.className="payment-history";hist.textContent="Confirmed: "+item.payments.map(p=>dateLabel(p.payment_date)+" · "+money(p.amount_kobo)+" · "+p.payment_method+(p.payment_reference?" · Ref "+p.payment_reference:"")).join(" | ");card.append(hist);}
+  const paid=document.createElement("div");paid.className="payment-progress";paid.textContent="Paid "+money(item.amount_paid_kobo)+" · Remaining "+money(item.net_pay_kobo-item.amount_paid_kobo)+" · "+String(item.payment_status||"unpaid").replaceAll("_"," ");card.append(paid);
+  if(item.payments?.length){const hist=document.createElement("div");hist.className="payment-history";hist.textContent="Confirmed: "+item.payments.map(p=>dateLabel(p.payment_date)+" · "+money(p.amount_kobo)+" · "+p.payment_method+(p.payment_reference?" · Ref "+p.payment_reference:"")+(p.reversal?" · REVERSED in YEMZY PAY: "+money(p.reversal.amount_kobo)+" · "+p.reversal.reason:"")).join(" | ");card.append(hist);}
+  if(isOwner&&!sandbox&&business.verification_status==="verified"&&["processing","partially_paid","paid"].includes(r.status)){(item.payments||[]).filter(p=>!p.reversal).forEach(payment=>{const reverse=button("Reverse payment record","danger-button",async()=>{if(!confirm("This corrects the YEMZY PAY record only. It does not reverse or refund the bank transfer. Continue?"))return;const reason=prompt("Why are you reversing this payment record? Enter at least 10 characters.");if(reason===null)return;if(reason.trim().length<10){error("Please provide a correction reason of at least 10 characters.");return;}const idKey=paymentReversalKey(payment.id);reverse.disabled=true;try{await rpc("reverse_payroll_payment",{p_business_id:business.business_id,p_payroll_run_id:runId,p_payroll_item_id:item.id,p_payment_id:payment.id,p_reason:reason.trim(),p_idempotency_key:idKey});localStorage.removeItem(idKey);await load();}catch(e){error(e.message||"Could not reverse this payment record.");reverse.disabled=false;}});card.append(reverse);});}
   if(item.payment_failures?.length){const hist=document.createElement("div");hist.className="payment-history payment-failure-history";hist.textContent="Failed attempts: "+item.payment_failures.map(p=>dateLabel(p.attempt_date)+" · "+money(p.attempted_amount_kobo)+" · "+p.payment_method+" · "+p.failure_reason).join(" | ");card.append(hist);}
   if(["processing","partially_paid"].includes(r.status)&&!sandbox&&business.verification_status==="verified"&&can("payroll.record_payment")&&item.amount_paid_kobo<item.net_pay_kobo){
    const form=document.createElement("div");form.className="payment-entry";
@@ -257,6 +259,7 @@ function renderItems(pageData,r){
 }
 function field(label,type){const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;wrap.append(input);return {wrap,input};}
 function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
+function paymentReversalKey(paymentId){const key="yemzy_pay_payment_reversal_key:"+business.business_id+":"+runId+":"+paymentId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
 async function confirmForRelease(){
  if(busy)return;
  busy=true;
@@ -349,7 +352,7 @@ async function review(decision){
  }finally{busy=false;}
 }
 async function release(){if(!confirm("Release this approved payroll for manual payment recording? YEMZY PAY will not transfer funds."))return;try{error("");const result=await rpc("release_payroll_for_payment",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not release payroll.");}}
-async function cancelDraft(){const reason=prompt("Why are you cancelling this draft? Please provide at least 10 characters.");if(reason===null)return;try{error("");await rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:runId,p_reason:reason});await load();}catch(e){error(e.message||"Could not cancel payroll.");}}
+async function cancelDraft(){const reason=prompt("Why are you cancelling this payroll? Please provide at least 10 characters.");if(reason===null)return;try{error("");await rpc("cancel_payroll_draft",{p_business_id:business.business_id,p_payroll_run_id:runId,p_reason:reason});await load();}catch(e){error(e.message||"Could not cancel payroll.");}}
 function renderAudit(rows){
  const box=$("auditList");box.replaceChildren();
  if(!rows.length){box.textContent="No activity recorded.";return;}
