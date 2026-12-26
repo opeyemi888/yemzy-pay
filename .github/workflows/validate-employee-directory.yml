@@ -12,6 +12,8 @@ on:
       - "bulk-registration.html"
       - "bulk-registration-workspace.html"
       - "payroll.html"
+      - "salary-calculator.html"
+      - "js/salary-calculator.js"
       - "payroll-history.html"
       - "payroll-detail.html"
       - "create-payroll.html"
@@ -58,12 +60,13 @@ jobs:
           node --check js/bulk-registration.js
           node --check js/bulk-registration-workspace.js
           node --check js/team-management.js
+          node --check js/salary-calculator.js
 
       - name: Check inline employee page scripts
         run: |
           python - <<'PY'
           import pathlib, re, subprocess, tempfile
-          for html_name in ("employees.html", "employee-add.html", "employee-profile.html", "team-management.html", "bulk-registration.html", "bulk-registration-workspace.html", "payroll.html", "payroll-history.html", "payroll-detail.html", "create-payroll.html", "bulk-registration.html"):
+          for html_name in ("employees.html", "employee-add.html", "employee-profile.html", "team-management.html", "bulk-registration.html", "bulk-registration-workspace.html", "payroll.html", "payroll-history.html", "payroll-detail.html", "create-payroll.html", "bulk-registration.html", "salary-calculator.html"):
               source = pathlib.Path(html_name).read_text(encoding="utf-8")
               scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', source, flags=re.I)
               for index, script in enumerate(scripts, 1):
