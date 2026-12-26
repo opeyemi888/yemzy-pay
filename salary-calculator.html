@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#142B4A">
+  <meta name="description" content="Calculate employee salary proration using scheduled working days.">
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/yemzy-app-icon.svg" type="image/svg+xml">
+  <script>(function(){try{var id=localStorage.getItem("yemzy_pay_last_user_id");var value=id?localStorage.getItem("yemzy_pay_appearance:"+id):null;var theme=value==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);document.documentElement.style.colorScheme=theme;}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="stylesheet" href="./assets/appearance.css"><link rel="stylesheet" href="./assets/payroll.css"><link rel="stylesheet" href="./assets/plan-themes.css"><link rel="stylesheet" href="./assets/plan-experience.css"><link rel="stylesheet" href="./assets/responsive-foundation.css"><link rel="stylesheet" href="./assets/payroll-mobile-nav.css"><link rel="stylesheet" href="./assets/salary-calculator.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./js/auth.js"></script><script src="./js/appearance.js" defer></script><script src="./js/premium.js" defer></script>
+  <link rel="stylesheet" href="./assets/page-transition.css?v=20261225-transition-1"><script src="./assets/page-transition.js?v=20261225-transition-1"></script>
+  <title>Salary Calculator | YEMZY PAY</title>
+</head>
+<body>
+<div class="payroll-app">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="sidebar-brand" href="dashboard.html"><span class="brand-mark"><img src="./assets/yemzy-logo-dark.svg" alt="YEMZY"></span><span><strong>YEMZY PAY</strong><small>Business made simple.</small></span></a>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
+      <a class="nav-link" href="employees.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1zM17 11a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 4 5v2h-3"/></svg><span>Employees</span></a>
+      <a class="nav-link active" href="payroll.html" aria-current="page"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9h19M15 14h3"/></svg><span>Payroll</span></a>
+      <a class="nav-link" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 2.4-2.4 2.4-2.4-1.4-.1-.1a7.8 7.8 0 0 1-2 .8l-.1.1-.4 2.7H10l-.4-2.7-.1-.1a7.8 7.8 0 0 1-2-.8l-.1.1L5 19.9l-2.4-2.4L4 15.1l.1-.1a7.8 7.8 0 0 1-.8-2l-.1-.1L.5 12.5v-3l2.7-.4.1-.1a7.8 7.8 0 0 1 .8-2L4 6.9 2.6 4.5 5 2.1l2.4 2.4"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer"><span class="footer-avatar">YP</span><span><strong>Business workspace</strong><small>Secure payroll management</small></span></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="mobile-brand" href="dashboard.html"><img src="./assets/yemzy-logo.svg" data-theme-logo data-light-src="./assets/yemzy-logo.svg" data-dark-src="./assets/yemzy-logo-dark.svg" alt="YEMZY"><strong>YEMZY PAY</strong></a><div class="topbar-page-title">Salary Calculator</div><div class="topbar-actions"><a class="profile-chip" href="settings.html"><span class="profile-avatar">YP</span><span><strong>Business workspace</strong><small>Account settings</small></span></a></div></header>
+    <div class="page-content salary-calc-content">
+      <section class="page-intro salary-calc-intro"><div><span class="eyebrow">PAYROLL TOOL</span><h1>Salary Proration Calculator</h1><p>Calculate an employee's earned salary when their working period or pay changes. Uses their registered working-day schedule.</p></div><a class="secondary-button" href="payroll.html">← Back to Payroll</a></section>
+      <section class="calc-policy-note"><strong>Calculation policy: Scheduled working days</strong><span>YEMZY PAY counts only the employee's scheduled working days. Public holidays can be excluded below. The registered Fixed Salary is never changed.</span></section>
+      <section class="calc-directory panel">
+        <div class="calc-section-heading"><div><h2>Choose an employee</h2><p>Search employees you are permitted to view across accessible branches and departments.</p></div><span id="employeeCount" class="calc-count">Loading…</span></div>
+        <div class="calc-filters"><input id="employeeSearch" type="search" placeholder="Search employee, job title, department or branch" aria-label="Search employees"><select id="branchFilter" aria-label="Filter by branch"><option value="">All accessible branches</option></select><select id="departmentFilter" aria-label="Filter by department"><option value="">All accessible departments</option></select></div>
+        <div id="employeeList" class="calc-employee-list"><div class="calc-loading">Loading employees…</div></div>
+        <div class="calc-pagination"><button id="previousPage" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="nextPage" type="button" disabled>Next</button></div>
+      </section>
+      <section id="calculatorWorkspace" class="panel calc-workspace" hidden>
+        <div class="calc-section-heading"><div><span class="eyebrow">SELECTED EMPLOYEE</span><h2 id="selectedEmployeeName">Employee</h2><p id="selectedEmployeeMeta"></p></div><button type="button" class="secondary-button" id="changeEmployee">Change employee</button></div>
+        <div class="calc-salary-strip"><div><span>Registered Fixed Salary</span><strong id="fixedSalaryValue">—</strong></div><div><span>Pay frequency</span><strong id="payFrequencyValue">—</strong></div><div><span>Working days</span><strong id="workingDaysValue">—</strong></div></div>
+        <form id="prorationForm" novalidate>
+          <div class="calc-form-grid">
+            <label>Payroll period starts<input id="periodStart" type="date" required></label>
+            <label>Payroll period ends<input id="periodEnd" type="date" required></label>
+            <label class="full">Calculation situation<select id="calculationType"><option value="joining_mid_period">Employee joined during the period</option><option value="leaving_mid_period">Employee left during the period</option><option value="unpaid_absence">Unpaid absence</option><option value="half_day">Half-day absence</option><option value="salary_change">Salary changed during the period</option></select></label>
+            <label id="effectiveDateField">Effective date<input id="effectiveDate" type="date"></label>
+            <label id="previousSalaryField" hidden>Previous monthly / period salary (₦)<input id="previousSalary" inputmode="decimal" placeholder="e.g. 100000.00"></label>
+            <label id="unpaidDatesField" class="full" hidden>Unpaid absence dates<textarea id="unpaidDates" rows="2" placeholder="YYYY-MM-DD, one date per line"></textarea></label>
+            <label id="holidayDatesField" class="full">Public holidays / non-working dates (optional)<textarea id="holidayDates" rows="2" placeholder="YYYY-MM-DD, one date per line"></textarea></label>
+          </div>
+          <p class="calc-form-hint" id="scenarioHint">The employee's registered start date is prefilled. Confirm it before calculating.</p>
+          <div class="calc-actions"><button type="submit" class="primary-button" id="calculateButton">Calculate salary</button></div>
+          <p id="calculationError" class="calc-error" role="alert"></p>
+        </form>
+        <section id="calculationResult" class="calc-result" hidden aria-live="polite">
+          <div class="calc-result-top"><div><span class="eyebrow">CALCULATION RESULT</span><h3 id="resultAmount">—</h3><p id="resultSubtitle"></p></div><span class="calc-result-icon">✓</span></div>
+          <div class="calc-breakdown" id="resultBreakdown"></div>
+          <p class="calc-result-warning">This is a reviewed payroll calculation, not a change to the employee's Registered Fixed Salary. Save it to history before applying it to a matching payroll draft.</p>
+          <div class="calc-actions"><button type="button" class="primary-button" id="saveCalculation">Save calculation</button><button type="button" class="secondary-button" id="discardCalculation">Discard result</button></div>
+          <p id="saveMessage" class="calc-form-hint" role="status"></p>
+        </section>
+      </section>
+      <section class="panel calc-history">
+        <div class="calc-section-heading"><div><h2>Calculation history</h2><p>Saved calculations for employees you can access.</p></div><button type="button" class="secondary-button" id="refreshHistory">Refresh</button></div>
+        <div id="historyList" class="calc-history-list"><div class="calc-loading">Loading saved calculations…</div></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay" hidden></div>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
+  <a class="nav-item" href="employees.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Employees</span></a>
+  <a class="nav-item active" href="payroll.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2"/></svg><span>Payroll</span></a>
+  <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg><span>Settings</span></a>
+</nav>
+<div class="notice-toast" id="noticeToast" role="status" aria-live="polite"></div>
+<script src="./js/salary-calculator.js?v=1" defer></script><script src="./js/plan-appearance.js" defer></script>
+</body></html>
