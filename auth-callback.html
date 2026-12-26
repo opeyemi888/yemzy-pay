@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#142B4A">
+  <title>Completing sign-in | YEMZY PAY</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#F4F7FA;color:#263445;font-family:Arial,Helvetica,sans-serif}
+    main{width:min(100%,420px);padding:32px 24px;text-align:center;background:#fff;border:1px solid #E2E8F0;border-radius:16px}
+    h1{margin:0 0 10px;color:#142B4A;font-size:1.35rem}
+    p{margin:0;color:#64748B;line-height:1.6}
+    .mark{width:38px;height:38px;margin:0 auto 18px;border:4px solid #E2E8F0;border-top-color:#0F9D75;border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #error{display:none;margin-top:16px;color:#B91C1C}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true"></div>
+    <h1>Securing your YEMZY PAY sign-in</h1>
+    <p id="status" role="status" aria-live="polite">Please wait while we verify your Google account.</p>
+    <p id="error"></p>
+  </main>
+  <script>
+    (async function () {
+      "use strict";
+      const status = document.getElementById("status");
+      const errorBox = document.getElementById("error");
+      const params = new URLSearchParams(window.location.search);
+      const appPrefix = "/yemzy-pay/dev/";
+
+      function showError(message) {
+        status.textContent = "We couldn't complete sign-in.";
+        errorBox.textContent = message;
+        errorBox.style.display = "block";
+        document.querySelector(".mark").style.display = "none";
+      }
+
+      try {
+        const client = window.supabase.createClient(
+          "https://ufvgojmafmmwgfuohxph.supabase.co",
+          "sb_publishable_YQsPwqtX1uoPExxo3kY0fw_Sp7HHMxy",
+          { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+        );
+
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        if (!data.session || !data.session.user) {
+          const providerError = params.get("error_description") || params.get("error");
+          throw new Error(providerError || "No active sign-in session was returned. Please try again.");
+        }
+
+        let target;
+        const requestedNext = params.get("next") || appPrefix + "login.html";
+        try {
+          target = new URL(requestedNext, window.location.origin);
+        } catch (_) {
+          target = new URL(appPrefix + "login.html", window.location.origin);
+        }
+        if (target.origin !== window.location.origin ||
+            !target.pathname.startsWith(appPrefix) ||
+            !/\/(?:login|register)\.html$/i.test(target.pathname)) {
+          target = new URL(appPrefix + "login.html", window.location.origin);
+        }
+
+        const returnTo = params.get("returnTo");
+        if (returnTo) {
+          try {
+            const safeReturn = new URL(returnTo, window.location.origin);
+            if (safeReturn.origin === window.location.origin &&
+                safeReturn.pathname.startsWith(appPrefix)) {
+              target.searchParams.set("returnTo", safeReturn.pathname + safeReturn.search + safeReturn.hash);
+            }
+          } catch (_) {}
+        }
+
+        status.textContent = "Sign-in verified. Opening your YEMZY PAY workspace…";
+        window.location.replace(target.toString());
+      } catch (error) {
+        console.error("YEMZY PAY browser OAuth callback failed:", error);
+        showError(error && error.message ? error.message : "Please return to YEMZY PAY and try again.");
+      }
+    })();
+  </script>
+</body>
+</html>
