@@ -257,7 +257,45 @@ function renderItems(pageData,r){
 }
 function field(label,type){const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;wrap.append(input);return {wrap,input};}
 function paymentKey(itemId,kind="confirmed"){const key="yemzy_pay_payment_key:"+kind+":"+business.business_id+":"+runId+":"+itemId;let value=localStorage.getItem(key);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(key,value);}return value;}
-async function confirmForRelease(){if(busy)return;busy=true;error("");try{const result=await rpc("confirm_payroll_for_release",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not confirm payroll for release.");}finally{busy=false;}}
+async function confirmForRelease(){
+ if(busy)return;
+ busy=true;
+ const actionButtons=Array.from($("runActions").querySelectorAll("button"));
+ actionButtons.forEach(b=>b.disabled=true);
+ try{
+  error("");
+  const pinStatus=await rpc("get_payroll_approval_pin_status",{p_business_id:business.business_id});
+  const credentials=await requestPayrollPin(!pinStatus?.configured);
+  if(!credentials)return;
+  if(!pinStatus?.configured){
+   await rpc("set_payroll_approval_pin",{p_business_id:business.business_id,p_pin:credentials.pin,p_confirm_pin:credentials.confirm});
+  }
+  const expectedVersion=Number(detail?.run?.version);
+  const expectedTotal=Number(detail?.run?.total_obligation_kobo);
+  if(!Number.isSafeInteger(expectedVersion)||!Number.isSafeInteger(expectedTotal)){
+   throw new Error("The payroll review snapshot is unavailable. Reload the payroll and try again.");
+  }
+  error("Verifying PIN and confirming the reviewed payroll…");
+  const result=await rpc("confirm_payroll_for_release",{
+   p_business_id:business.business_id,
+   p_payroll_run_id:runId,
+   p_pin:credentials.pin,
+   p_expected_version:expectedVersion,
+   p_expected_total_kobo:expectedTotal
+  });
+  if(["pin_invalid","pin_locked","pin_setup_required"].includes(result?.status)){
+   throw new Error(result.message||"Payroll PIN verification failed.");
+  }
+  if(result?.status!=="approved"){
+   throw new Error(result?.message||"Payroll confirmation did not complete.");
+  }
+  await load();
+  error(result.message||"Payroll approved and locked. You may now release it for manual payment recording.");
+ }catch(e){
+  error(e.message||"Could not confirm payroll for release.");
+  actionButtons.forEach(b=>b.disabled=false);
+ }finally{busy=false;}
+}
 async function submit(){if(busy)return;try{error("");busy=true;const result=await rpc("submit_payroll_for_approval",{p_business_id:business.business_id,p_payroll_run_id:runId});await load();if(result?.message)error(result.message);}catch(e){error(e.message||"Could not submit payroll.");}finally{busy=false;}}
 function requestPayrollPin(setup){
  return new Promise(resolve=>{
