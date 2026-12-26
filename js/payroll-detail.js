@@ -374,7 +374,7 @@ function renderAudit(rows){
   const snap=row.before_data?.payroll_item_snapshot;
   if(snap){
    const detail=document.createElement("small");detail.className="detail-audit-snapshot";
-   detail.textContent=[snap.employee_name_snapshot||"Employee", "Payroll base "+money(snap.base_salary_kobo),"Registered fixed "+money(snap.fixed_salary_snapshot_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)].join(" · ");
+   const details=[snap.employee_name_snapshot||"Employee","Payroll base "+money(snap.base_salary_kobo),"Allowances "+money(snap.allowances_kobo),"Deductions "+money(snap.deductions_kobo),"Net "+money(snap.net_pay_kobo),"Period "+dateLabel(snap.pay_period_start_snapshot)+" – "+dateLabel(snap.pay_period_end_snapshot)];if(snap.fixed_salary_snapshot_kobo!=null)details.splice(2,0,"Registered fixed "+money(snap.fixed_salary_snapshot_kobo));detail.textContent=details.join(" · ");
    box.append(detail);
   }
   if(row.action==="salary_change_reason"&&row.before_data&&row.after_data){
