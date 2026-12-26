@@ -26,6 +26,7 @@ function empty(title,description){$("scheduleGroups").innerHTML='<div class="sch
 function scheduleText(e){if(e.pay_frequency==="custom")return "every "+String(e.custom_interval_value||1)+" "+String(e.custom_interval_unit||"interval");return String(e.pay_frequency||"pay").replaceAll("_"," ")+" schedule";}
 function renderPlanNote(){const note=$("payrollPlanNote");if(!note)return;if(draftMode==="per_employee")note.textContent="Free creates a separate editable payroll draft for each employee. Create each employee's draft individually; no combined payroll draft is created.";else note.textContent="One combined editable payroll draft is prepared for all eligible active employees by default. You may deselect employees and provide one reason for the exclusions. Saved pay schedules and pay periods are preserved where configured. No money moves automatically.";}
 function toKobo(v){const raw=String(v??"").trim();if(!/^\d+(?:\.\d{1,2})?$/.test(raw))throw new Error("Enter a valid amount with no more than two decimal places.");const [whole,fraction=""]=raw.split(".");const kobo=BigInt(whole)*100n+BigInt((fraction+"00").slice(0,2));if(kobo>BigInt(Number.MAX_SAFE_INTEGER))throw new Error("Amount is too large.");return Number(kobo);}
+function creationKey(kind,scope){const storageKey="yemzy_payroll_create_key:"+business.business_id+":"+kind+":"+scope;let value=localStorage.getItem(storageKey);if(!value){value=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Date.now().toString(36);localStorage.setItem(storageKey,value);}return {storageKey,value};}
 function payValues(e){return payrollAdjustments.get(e.employee_id)||{base_salary_kobo:Number(e.salary_kobo||0),allowances_kobo:0,deductions_kobo:0,reason:null};}
 function netFor(e){const v=payValues(e);return v.base_salary_kobo+v.allowances_kobo-v.deductions_kobo;}
 function openPayEditor(e){
@@ -118,7 +119,7 @@ async function loadCandidatePage(page){
 async function createIndividualDraft(employee,button){
  if(busy)return;const start=employee.suggested_period_start||$("payrollWindowStart").value,end=employee.suggested_period_end||$("payrollWindowEnd").value;if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}
  busy=true;button.disabled=true;button.textContent="Creating individual draft…";error("");
- try{let rpc,payload;if(employee.schedule_configured){rpc="create_scheduled_payroll_draft";payload={p_business_id:business.business_id,p_employee_id:employee.employee_id,p_period_start:start,p_period_end:end,p_pay_frequency:employee.pay_frequency,p_custom_interval_value:employee.pay_frequency==="custom"?employee.custom_interval_value:null,p_custom_interval_unit:employee.pay_frequency==="custom"?employee.custom_interval_unit:null};}else{rpc="create_payroll_draft";payload={p_business_id:business.business_id,p_period_start:start,p_period_end:end,p_pay_frequency:employee.pay_frequency,p_custom_interval_value:employee.pay_frequency==="custom"?employee.custom_interval_value:null,p_custom_interval_unit:employee.pay_frequency==="custom"?employee.custom_interval_unit:null,p_employee_ids:[employee.employee_id]};}const {data,error:e}=await supabase.rpc(rpc,payload);if(e)throw e;if(!data)throw new Error("The individual payroll draft was not created.");location.href="payroll-detail.html?run="+encodeURIComponent(data);}
+ try{const request=creationKey(employee.schedule_configured?"scheduled":"individual",employee.employee_id+":"+start+":"+end);let rpc,payload;if(employee.schedule_configured){rpc="create_scheduled_payroll_draft_idempotent";payload={p_business_id:business.business_id,p_employee_ids:[employee.employee_id],p_period_start:start,p_period_end:end,p_pay_frequency:employee.pay_frequency,p_custom_interval_value:employee.pay_frequency==="custom"?employee.custom_interval_value:null,p_custom_interval_unit:employee.pay_frequency==="custom"?employee.custom_interval_unit:null,p_idempotency_key:request.value};}else{rpc="create_payroll_draft_idempotent";payload={p_business_id:business.business_id,p_period_start:start,p_period_end:end,p_pay_frequency:employee.pay_frequency,p_custom_interval_value:employee.pay_frequency==="custom"?employee.custom_interval_value:null,p_custom_interval_unit:employee.pay_frequency==="custom"?employee.custom_interval_unit:null,p_employee_ids:[employee.employee_id],p_idempotency_key:request.value};}const {data,error:e}=await supabase.rpc(rpc,payload);if(e)throw e;if(!data)throw new Error("The individual payroll draft was not created.");localStorage.removeItem(request.storageKey);location.href="payroll-detail.html?run="+encodeURIComponent(data);}
  catch(e){error(e.message||"Could not create the individual payroll draft.");busy=false;button.disabled=!!employee.already_in_open_payroll;button.textContent="Create individual draft";}
 }
 async function createDraft(button){
@@ -138,17 +139,20 @@ async function createDraft(button){
  if(!start||!end||end<start){error("Choose a valid payroll review window.");return;}
  busy=true;button.disabled=true;button.textContent="Creating combined draft…";error("");
  try{
-  const {data,error:e}=await supabase.rpc("create_unified_payroll_draft_with_selection",{
+  const request=creationKey("combined",start+":"+end);
+  const {data,error:e}=await supabase.rpc("create_unified_payroll_draft_with_selection_idempotent",{
    p_business_id:business.business_id,
    p_window_start:start,
    p_window_end:end,
    p_employee_ids:ids,
    p_excluded_employee_ids:excluded,
    p_exclusion_reason:reason,
-   p_item_adjustments:Object.fromEntries(ids.filter(id=>payrollAdjustments.has(id)).map(id=>{const v=payrollAdjustments.get(id);return [id,{base_salary_kobo:v.base_salary_kobo,allowances_kobo:v.allowances_kobo,deductions_kobo:v.deductions_kobo,reason:v.reason}];}))
+   p_item_adjustments:Object.fromEntries(ids.filter(id=>payrollAdjustments.has(id)).map(id=>{const v=payrollAdjustments.get(id);return [id,{base_salary_kobo:v.base_salary_kobo,allowances_kobo:v.allowances_kobo,deductions_kobo:v.deductions_kobo,reason:v.reason}];})),
+   p_idempotency_key:request.value
   });
   if(e)throw e;
   if(!data)throw new Error("The combined payroll draft was not created.");
+  localStorage.removeItem(request.storageKey);
   location.href="payroll-detail.html?run="+encodeURIComponent(data);
  }catch(e){
   error(e.message||"Could not create the combined payroll draft.");
