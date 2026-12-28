@@ -344,7 +344,7 @@
       <h2 id="account-menu-heading">ACCOUNT &amp; SUPPORT</h2>
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My Account / Profile</span><span class="coming-soon-label">Coming soon</span></button>
       <a class="drawer-item notification-drawer-link" href="notifications.html"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>Notifications</span><span class="drawer-count" id="notificationCountBadge" hidden></span></a>
-      <a class="drawer-item" id="founderSupportInboxLink" href="support-inbox.html" hidden><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Support Inbox</span></a>
+      <a class="drawer-item" id="founderSupportInboxLink" href="support-inbox.html" style="display:none"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Support Inbox</span></a>
       <a class="drawer-item" href="support.html"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.8 1.4-1.8 3"/><path d="M12 17h.01"/></svg>Help &amp; Support</span></a>
       <button class="drawer-item" type="button" disabled aria-disabled="true"><span class="drawer-label"><svg class="drawer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>About YEMZY PAY</span><span class="coming-soon-label">Coming soon</span></button>
     </section>
@@ -409,7 +409,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const result = await client.rpc("get_support_inbox", { p_status: null });
     if (!result.error) {
       const link = document.getElementById("founderSupportInboxLink");
-      if (link) link.hidden = false;
+      if (link) link.style.display = "flex";
     }
   } catch (_) {}
 });
