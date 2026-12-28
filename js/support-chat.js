@@ -1,0 +1,71 @@
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+let supabase=null,requestId="",channel=null,pollHandle=null,loading=false,lastMessageId=null;
+function notice(text,error){const el=$("chatNotice");el.hidden=!text;el.textContent=text||"";el.classList.toggle("error",!!error);}
+function pretty(v){return String(v||"").replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());}
+function date(v){const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});}
+function render(messages){
+ const root=$("messageList"),wasNearBottom=root.scrollHeight-root.scrollTop-root.clientHeight<90;
+ root.replaceChildren();
+ if(!messages.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No messages yet. Send your first message below.";root.append(p);return;}
+ messages.forEach(m=>{
+  const wrap=document.createElement("article");wrap.className="message "+(m.sender_role==="support"?"from-support":"from-customer");
+  const label=document.createElement("div");label.className="message-author";label.textContent=m.sender_name|| (m.sender_role==="support"?"YEMZY PAY Support":"You");
+  const body=document.createElement("p");body.textContent=m.message;
+  const time=document.createElement("time");time.textContent=date(m.created_at);
+  wrap.append(label,body,time);root.append(wrap);
+ });
+ if(wasNearBottom||!lastMessageId)root.scrollTop=root.scrollHeight;
+ lastMessageId=messages[messages.length-1]?.id||lastMessageId;
+}
+async function refresh(silent){
+ if(loading)return;loading=true;
+ try{
+  const {data,error}=await supabase.rpc("get_support_conversation_messages",{p_request_id:requestId});
+  if(error)throw error;
+  render(Array.isArray(data)?data:[]);
+  $("connectionState").textContent="Live updates enabled";
+ }catch(e){if(!silent)notice(e.message||"Could not load this conversation.",true);$("connectionState").textContent="Reconnecting…";}
+ finally{loading=false;}
+}
+function connect(){
+ try{
+  channel=supabase.channel("support-chat-"+requestId)
+   .on("postgres_changes",{event:"INSERT",schema:"private",table:"support_conversation_messages",filter:"request_id=eq."+requestId},()=>refresh(true))
+   .subscribe(status=>{$("connectionState").textContent=status==="SUBSCRIBED"?"Live updates enabled":"Reconnecting…";});
+ }catch(e){$("connectionState").textContent="Checking for new messages";}
+ pollHandle=window.setInterval(()=>refresh(true),8000);
+}
+async function send(event){
+ event.preventDefault();const input=$("messageInput"),button=$("sendMessage"),value=input.value.trim();if(!value||button.disabled)return;
+ button.disabled=true;button.textContent="Sending…";notice("");
+ try{
+  const {error}=await supabase.rpc("send_support_message",{p_request_id:requestId,p_message:value});if(error)throw error;
+  input.value="";await refresh(true);
+ }catch(e){notice(e.message||"Your message could not be sent. Please try again.",true);}
+ finally{button.disabled=false;button.textContent="Send message";input.focus();}
+}
+async function init(){
+ requestId=new URLSearchParams(location.search).get("id")||"";
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId))throw new Error("This support conversation link is invalid.");
+ const auth=window.YemzyAuth;if(!auth)throw new Error("Authentication is unavailable.");const session=await auth.requireAuth();if(!session)return;
+ supabase=auth.getSupabaseClient();
+ // This RPC enforces customer ownership or founder-only support access.
+ const {data,error}=await supabase.rpc("get_support_conversation_messages",{p_request_id:requestId});if(error)throw error;
+ const msgs=Array.isArray(data)?data:[];
+ if(!msgs.length)throw new Error("This conversation has no messages yet.");
+ render(msgs);
+ // Load safe ticket metadata through the customer's own request list or founder inbox.
+ const inbox=await supabase.rpc("get_support_inbox",{p_status:null});
+ if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);}}
+ if($("chatSubject").textContent==="Loading conversation…"){
+  const {data:businesses}=await supabase.rpc("get_my_businesses");
+  const rows=Array.isArray(businesses)?businesses:[];
+  for(const b of rows){const r=await supabase.rpc("get_my_plan_support_requests",{p_business_id:b.business_id});if(!r.error){const t=(r.data?.requests||[]).find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+date(t.created_at);$("chatStatus").textContent=pretty(t.status);break;}}}
+ }
+ $("messageForm").addEventListener("submit",send);connect();
+}
+window.addEventListener("pagehide",()=>{if(pollHandle)clearInterval(pollHandle);if(channel&&supabase)supabase.removeChannel(channel);});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>init().catch(e=>notice(e.message||"Could not open this conversation.",true)),{once:true});else init().catch(e=>notice(e.message||"Could not open this conversation.",true));
+})();
