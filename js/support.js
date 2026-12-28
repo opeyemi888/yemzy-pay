@@ -95,7 +95,9 @@ async function startLiveChat(){
 }
 async function init(){
  const auth=window.YemzyAuth;if(!auth)throw new Error("Authentication is unavailable. Reload this page.");
- const session=await auth.requireAuth();if(!session)return;supabase=auth.getSupabaseClient();
+ const session=await auth.requireAuth();
+ if(!session)throw new Error("We couldn't verify your sign-in session. Please sign in again, then reopen Help & Support.");
+ supabase=auth.getSupabaseClient();
  const {data:businesses,error}=await supabase.rpc("get_my_businesses");if(error)throw error;
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
  business=Array.isArray(businesses)?businesses.find(x=>x.business_id===saved)||businesses[0]:null;
