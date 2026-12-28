@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
 let supabase=null,business=null,supportData=null;
-function message(text,isError=false){const el=$("supportMessage");el.textContent=text||"";el.classList.toggle("error",!!isError);}
+function message(text,isError=false){const el=$("supportMessage");el.textContent=text||"";el.classList.toggle("hidden",!text);el.classList.toggle("error",!!isError);el.classList.toggle("success",!!text&&!isError);if(text)el.scrollIntoView({behavior:"smooth",block:"center"});}
 function pretty(value){return String(value||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
 function planLabel(code){return code==="business"||code==="enterprise"?"Business/Enterprise":pretty(code||"standard")+" plan";}
 function date(value){const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});}
@@ -68,11 +68,11 @@ async function submit(event){
   const ticket=(supportData?.requests||[]).find(item=>item.id===requestId);
   const reference=ticket?.support_reference||"your new ticket";
   if(emailData?.support_notification_status==="sent"&&emailData?.customer_ack_status==="sent"){
-   message("Your request "+reference+" has been received. A confirmation has been emailed to you.");
+   message("Thank you for contacting YEMZY PAY. Your request "+reference+" has been received successfully. Please be patient while our support team reviews it. We aim to respond as soon as possible; response times may vary depending on the nature and volume of requests. A confirmation has also been sent to your email.");
   }else if(emailData?.support_notification_status==="sent"){
-   message("Your request "+reference+" is safely recorded and YEMZY PAY has been notified. Customer email confirmation is not available yet.");
+   message("Your request "+reference+" has been received and saved successfully. Please be patient while our support team reviews it. We have been notified, but the email acknowledgement could not be delivered this time.");
   }else{
-   message("Your request "+reference+" is safely recorded. Email notifications are not configured yet; your request has not been lost.");
+   message("Your request "+reference+" has been saved successfully. Please be patient while our support team reviews it. Email notification is delayed, but your request has not been lost.");
   }
   if(emailError)console.warn("Support email delivery is pending:",emailError);
  }catch(e){message(e.message||"Could not submit your support request.",true);}
