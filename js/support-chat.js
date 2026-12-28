@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 let supabase=null,requestId="",channel=null,pollHandle=null,loading=false,lastMessageId=null;
 function notice(text,error){const el=$("chatNotice");el.hidden=!text;el.textContent=text||"";el.classList.toggle("error",!!error);}
-function pretty(v){return String(v||"").replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());}
+function pretty(v){return String(v||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
 function date(v){const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});}
 function render(messages){
  const root=$("messageList"),wasNearBottom=root.scrollHeight-root.scrollTop-root.clientHeight<90;
