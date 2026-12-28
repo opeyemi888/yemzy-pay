@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id),KEY="yemzy_pay_selected_business_id";
 let supabase=null,business=null,supportData=null;
 function message(text,isError=false){const el=$("supportMessage");el.textContent=text||"";el.classList.toggle("error",!!isError);}
 function pretty(value){return String(value||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
+function planLabel(code){return code==="business"||code==="enterprise"?"Business/Enterprise":pretty(code||"standard")+" plan";}
 function date(value){const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});}
 function renderEnterprise(workspace){
  const box=$("enterpriseDetails");if(!workspace){box.classList.add("hidden");return;}
@@ -21,23 +22,59 @@ function renderEnterprise(workspace){
 function renderRequests(requests){
  const root=$("supportRequests");root.replaceChildren();
  if(!requests?.length){const p=document.createElement("p");p.className="status";p.textContent="No support requests have been submitted for this business yet.";root.append(p);return;}
- requests.forEach(item=>{const card=document.createElement("article");card.className="ticket";const head=document.createElement("div");head.className="ticket-head";const title=document.createElement("strong");title.textContent=item.subject;const status=document.createElement("span");status.className="tier";status.textContent=pretty(item.status);head.append(title,status);const category=document.createElement("small");category.textContent=pretty(item.category)+" · "+pretty(item.priority)+" priority · "+date(item.created_at);const desc=document.createElement("p");desc.textContent=item.description;card.append(head,category,desc);if(item.resolution_summary){const resolution=document.createElement("p");resolution.className="status";resolution.textContent="Resolution: "+item.resolution_summary;card.append(resolution);}root.append(card);});
+ requests.forEach(item=>{
+  const card=document.createElement("article");card.className="ticket";
+  const head=document.createElement("div");head.className="ticket-head";
+  const title=document.createElement("strong");title.textContent=item.subject;
+  const status=document.createElement("span");status.className="tier";status.textContent=pretty(item.status);
+  head.append(title,status);
+  const category=document.createElement("small");
+  category.textContent=(item.support_reference||"Support request")+" · "+planLabel(item.plan_code)+" · "+pretty(item.priority)+" priority · "+date(item.created_at);
+  const desc=document.createElement("p");desc.textContent=item.description;
+  card.append(head,category,desc);
+  if(item.resolution_summary){const resolution=document.createElement("p");resolution.className="status";resolution.textContent="Resolution: "+item.resolution_summary;card.append(resolution);}
+  root.append(card);
+ });
 }
 async function refresh(){
  const {data,error}=await supabase.rpc("get_my_plan_support_requests",{p_business_id:business.business_id});
  if(error)throw error;supportData=data;
- const level=data.support_level||"standard";
- $("supportTier").textContent=pretty(level);
- $("supportDescription").textContent=level==="dedicated_account_management"?"Dedicated account management, onboarding, training and migration assistance are included. No response-time guarantee is implied here.":level==="high_priority"?"High-priority support is included for Professional businesses.": "Standard support is included. Priority support is available on Professional and Business/Enterprise.";
- $("supportFormPanel").classList.toggle("hidden",!["high_priority","dedicated_account_management"].includes(level));
- renderEnterprise(data.enterprise_workspace);
+ const level=data.support_level||"standard",plan=data.plan_code||"free";
+ $("supportTier").textContent=planLabel(plan)+" · "+pretty(level)+" support";
+ $("supportDescription").textContent=plan==="business"
+  ?"Business/Enterprise includes dedicated account management and the highest support priority."
+  :plan==="professional"
+   ?"Professional requests receive high priority. You can submit a request whenever you need help."
+   :"Standard support is available to Free and Starter customers. You can submit a request whenever you need help.";
+ $("supportFormPanel").classList.remove("hidden");
+ renderEnterprise(plan==="business"?data.enterprise_workspace:null);
  renderRequests(data.requests||[]);
 }
 async function submit(event){
  event.preventDefault();const button=$("submitSupport");button.disabled=true;message("Submitting your request…");
  try{
-  const {error}=await supabase.rpc("create_plan_support_request",{p_business_id:business.business_id,p_category:$("supportCategory").value,p_subject:$("supportSubject").value.trim(),p_description:$("supportRequestDescription").value.trim()});
-  if(error)throw error;$("supportForm").reset();await refresh();message("Your support request has been submitted and recorded.");
+  const {data:requestId,error}=await supabase.rpc("create_plan_support_request",{
+   p_business_id:business.business_id,p_category:$("supportCategory").value,
+   p_subject:$("supportSubject").value.trim(),p_description:$("supportRequestDescription").value.trim()
+  });
+  if(error)throw error;
+  let emailData=null,emailError=null;
+  try{
+   const result=await supabase.functions.invoke("send-support-notifications",{body:{request_id:requestId}});
+   emailData=result.data;emailError=result.error;
+  }catch(error){emailError=error;}
+  $("supportForm").reset();
+  await refresh();
+  const ticket=(supportData?.requests||[]).find(item=>item.id===requestId);
+  const reference=ticket?.support_reference||"your new ticket";
+  if(emailData?.support_notification_status==="sent"&&emailData?.customer_ack_status==="sent"){
+   message("Your request "+reference+" has been received. A confirmation has been emailed to you.");
+  }else if(emailData?.support_notification_status==="sent"){
+   message("Your request "+reference+" is safely recorded and YEMZY PAY has been notified. Customer email confirmation is not available yet.");
+  }else{
+   message("Your request "+reference+" is safely recorded. Email notifications are not configured yet; your request has not been lost.");
+  }
+  if(emailError)console.warn("Support email delivery is pending:",emailError);
  }catch(e){message(e.message||"Could not submit your support request.",true);}
  finally{button.disabled=false;}
 }
@@ -51,5 +88,6 @@ async function init(){
  $("businessLabel").textContent="Support for "+business.business_name;
  $("supportForm").addEventListener("submit",submit);await refresh();
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>init().catch(e=>message(e.message||"Could not load support.",true)),{once:true});else init().catch(e=>message(e.message||"Could not load support.",true));
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>init().catch(e=>message(e.message||"Could not load support.",true)),{once:true});
+else init().catch(e=>message(e.message||"Could not load support.",true));
 })();
