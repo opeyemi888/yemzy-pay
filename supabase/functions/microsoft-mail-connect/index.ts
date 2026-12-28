@@ -28,6 +28,15 @@ Deno.serve(async(req:Request)=>{
  const {data,error}=await supabase.auth.getUser();
  if(error||!data.user) return json({error:"Your session is invalid. Sign in again."},401);
  if(!allowedAdmins.has((data.user.email??"").toLowerCase())) return json({error:"Only the YEMZY PAY founder can connect the support mailbox."},403);
+ const requestBody=await req.json().catch(()=>({}));
+ if(requestBody?.action==="status"){
+  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if(!serviceKey)return json({error:"Support mailbox status is unavailable."},503);
+  const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:status,error:statusError}=await admin.rpc("get_support_mail_connection_status");
+  if(statusError)return json({error:"Could not read support mailbox status."},500);
+  return json(status??{connected:false,mailbox_email:"yemzycare@outlook.com"});
+ }
  const stateSecret=clientSecret;
  const payload=base64url(new TextEncoder().encode(JSON.stringify({uid:data.user.id,iat:Date.now(),nonce:crypto.randomUUID()})));
  const signature=await sign(payload,stateSecret);
