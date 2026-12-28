@@ -1,7 +1,7 @@
 (function(){
 "use strict";const $=id=>document.getElementById(id);let supabase=null,refreshTimer=null;
 function notice(text,error){const el=$("inboxNotice");el.hidden=!text;el.textContent=text||"";el.classList.toggle("error",!!error);}
-function pretty(v){return String(v||"").replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());}
+function pretty(v){return String(v||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
 function date(v){const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});}
 function render(items){
  const root=$("inboxList");root.replaceChildren();
