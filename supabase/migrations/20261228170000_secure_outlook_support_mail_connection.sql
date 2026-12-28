@@ -22,12 +22,16 @@ BEGIN
     RAISE EXCEPTION 'Invalid support mailbox credentials' USING errcode='22023';
   END IF;
   SELECT vault_secret_id INTO v_old_secret_id FROM private.support_mail_oauth_connection WHERE id=true;
-  SELECT (vault.create_secret(p_refresh_token,'yemzy_pay_support_mail_refresh_token','OAuth refresh token for yemzycare@outlook.com')) INTO v_secret_id;
+  IF v_old_secret_id IS NULL THEN
+    v_secret_id := vault.create_secret(p_refresh_token,'yemzy_pay_support_mail_refresh_token','OAuth refresh token for yemzycare@outlook.com',NULL);
+  ELSE
+    PERFORM vault.update_secret(v_old_secret_id,p_refresh_token,'yemzy_pay_support_mail_refresh_token','OAuth refresh token for yemzycare@outlook.com',NULL);
+    v_secret_id := v_old_secret_id;
+  END IF;
   INSERT INTO private.support_mail_oauth_connection(id,vault_secret_id,mailbox_email,connected_at,updated_at)
   VALUES(true,v_secret_id,'yemzycare@outlook.com',now(),now())
   ON CONFLICT(id) DO UPDATE SET vault_secret_id=excluded.vault_secret_id,
     mailbox_email=excluded.mailbox_email,connected_at=now(),updated_at=now();
-  IF v_old_secret_id IS NOT NULL THEN PERFORM vault.delete_secret(v_old_secret_id); END IF;
   RETURN true;
 END;
 $function$;
