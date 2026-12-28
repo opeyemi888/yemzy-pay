@@ -31,7 +31,7 @@ function renderRequests(requests){
   const category=document.createElement("small");
   category.textContent=(item.support_reference||"Support request")+" · "+planLabel(item.plan_code)+" · "+pretty(item.priority)+" priority · "+date(item.created_at);
   const desc=document.createElement("p");desc.textContent=item.description;
-  card.append(head,category,desc);
+  card.append(head,category,desc);\n  const open=document.createElement("a");open.className="support-conversation-link";open.href="support-chat.html?id="+encodeURIComponent(item.id);open.textContent="Open conversation";card.append(open);
   if(item.resolution_summary){const resolution=document.createElement("p");resolution.className="status";resolution.textContent="Resolution: "+item.resolution_summary;card.append(resolution);}
   root.append(card);
  });
@@ -86,7 +86,7 @@ async function init(){
  business=Array.isArray(businesses)?businesses.find(x=>x.business_id===saved)||businesses[0]:null;
  if(!business)throw new Error("No business is linked to this account.");
  $("businessLabel").textContent="Support for "+business.business_name;
- $("supportForm").addEventListener("submit",submit);await refresh();
+ $("supportForm").addEventListener("submit",submit);await refresh();\n const inbox=await supabase.rpc("get_support_inbox",{p_status:null});if(!inbox.error){const link=$("supportInboxLink");if(link)link.classList.remove("hidden");}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>init().catch(e=>message(e.message||"Could not load support.",true)),{once:true});
 else init().catch(e=>message(e.message||"Could not load support.",true));
