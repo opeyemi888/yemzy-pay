@@ -41,8 +41,8 @@ async function send(event){
  event.preventDefault();const input=$("messageInput"),button=$("sendMessage"),value=input.value.trim();if(!value||button.disabled)return;
  button.disabled=true;button.textContent="Sending…";notice("");
  try{
-  const {error}=await supabase.rpc("send_support_message",{p_request_id:requestId,p_message:value});if(error)throw error;
-  input.value="";await refresh(true);
+  const {data:messageId,error}=await supabase.rpc("send_support_message",{p_request_id:requestId,p_message:value});if(error)throw error;
+  input.value="";await refresh(true);\n  const {error:mailError}=await supabase.functions.invoke("send-support-message-notification",{body:{message_id:messageId}});if(mailError)console.warn("Support message was saved, but email notification was not delivered:",mailError);
  }catch(e){notice(e.message||"Your message could not be sent. Please try again.",true);}
  finally{button.disabled=false;button.textContent="Send message";input.focus();}
 }
