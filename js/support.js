@@ -78,9 +78,31 @@ async function submit(event){
  }catch(e){message(e.message||"Could not submit your support request.",true);}
  finally{button.disabled=false;}
 }
+async function setupMailboxConnection(session){
+ const email=String(session?.user?.email||"").toLowerCase();
+ if(!["opeyemirufai884@gmail.com","rufaimuhammed234@gmail.com"].includes(email))return;
+ const panel=$("supportMailboxPanel");panel.classList.remove("hidden");
+ const status=$("mailboxStatus"),button=$("connectOutlookButton");
+ try{
+  const {data,error}=await supabase.functions.invoke("microsoft-mail-connect",{body:{action:"status"}});
+  if(error)throw error;
+  status.textContent=data?.connected
+   ?"Connected: "+(data.mailbox_email||"yemzycare@outlook.com")+". Support notifications and customer acknowledgements will use Outlook."
+   :"Not connected yet. Connect yemzycare@outlook.com to enable automatic emails.";
+  button.textContent=data?.connected?"Reconnect Outlook mailbox":"Connect Outlook mailbox";
+ }catch(error){status.textContent="Outlook connection status is not available yet.";}
+ button.addEventListener("click",async()=>{
+  button.disabled=true;status.textContent="Opening Microsoft sign-in…";
+  try{
+   const {data,error}=await supabase.functions.invoke("microsoft-mail-connect",{body:{action:"start"}});
+   if(error||!data?.authorization_url)throw error||new Error(data?.error||"Could not start Microsoft sign-in.");
+   window.location.assign(data.authorization_url);
+  }catch(error){status.textContent=error.message||"Could not start Outlook connection.";button.disabled=false;}
+ });
+}
 async function init(){
  const auth=window.YemzyAuth;if(!auth)throw new Error("Authentication is unavailable. Reload this page.");
- const session=await auth.requireAuth();if(!session)return;supabase=auth.getSupabaseClient();
+ const session=await auth.requireAuth();if(!session)return;supabase=auth.getSupabaseClient();await setupMailboxConnection(session);
  const {data:businesses,error}=await supabase.rpc("get_my_businesses");if(error)throw error;
  const scoped=session.user?.id?KEY+":"+session.user.id:null,saved=(scoped&&localStorage.getItem(scoped))||localStorage.getItem(KEY);
  business=Array.isArray(businesses)?businesses.find(x=>x.business_id===saved)||businesses[0]:null;
