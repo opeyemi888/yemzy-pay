@@ -31,7 +31,7 @@ function renderRequests(requests){
   const category=document.createElement("small");
   category.textContent=(item.support_reference||"Support request")+" · "+planLabel(item.plan_code)+" · "+pretty(item.priority)+" priority · "+date(item.created_at);
   const desc=document.createElement("p");desc.textContent=item.description;
-  card.append(head,category,desc);\n  const open=document.createElement("a");open.className="support-conversation-link";open.href="support-chat.html?id="+encodeURIComponent(item.id);open.textContent="Open conversation";card.append(open);
+  card.append(head,category,desc);\n  if(Number(item.unread_count||0)>0){const unread=document.createElement("small");unread.className="support-unread";unread.textContent=item.unread_count+" new support repl"+(Number(item.unread_count)===1?"y":"ies");card.append(unread);}\n  const open=document.createElement("a");open.className="support-conversation-link";open.href="support-chat.html?id="+encodeURIComponent(item.id);open.textContent="Open conversation";card.append(open);
   if(item.resolution_summary){const resolution=document.createElement("p");resolution.className="status";resolution.textContent="Resolution: "+item.resolution_summary;card.append(resolution);}
   root.append(card);
  });
@@ -78,6 +78,19 @@ async function submit(event){
  }catch(e){message(e.message||"Could not submit your support request.",true);}
  finally{button.disabled=false;}
 }
+async function startLiveChat(){
+ const button=$("startLiveChat");if(!button||button.disabled)return;button.disabled=true;button.textContent="Opening secure chat…";message("Creating your private live chat…");
+ try{
+  const {data:requestId,error}=await supabase.rpc("create_plan_support_request",{
+   p_business_id:business.business_id,p_category:"technical_support",
+   p_subject:"Live chat with YEMZY PAY Support",
+   p_description:"I would like to start a live chat with YEMZY PAY Support."
+  });
+  if(error)throw error;
+  try{await supabase.functions.invoke("send-support-notifications",{body:{request_id:requestId}});}catch(e){console.warn("Live chat email notification pending:",e);}
+  window.location.href="support-chat.html?id="+encodeURIComponent(requestId);
+ }catch(e){message(e.message||"Could not start a live chat. Please try again.",true);button.disabled=false;button.textContent="Start a live chat";}
+}
 async function init(){
  const auth=window.YemzyAuth;if(!auth)throw new Error("Authentication is unavailable. Reload this page.");
  const session=await auth.requireAuth();if(!session)return;supabase=auth.getSupabaseClient();
@@ -86,7 +99,7 @@ async function init(){
  business=Array.isArray(businesses)?businesses.find(x=>x.business_id===saved)||businesses[0]:null;
  if(!business)throw new Error("No business is linked to this account.");
  $("businessLabel").textContent="Support for "+business.business_name;
- $("supportForm").addEventListener("submit",submit);await refresh();\n const inbox=await supabase.rpc("get_support_inbox",{p_status:null});if(!inbox.error){const link=$("supportInboxLink");if(link)link.classList.remove("hidden");}
+ $("supportForm").addEventListener("submit",submit);$("startLiveChat").addEventListener("click",startLiveChat);await refresh();$("supportChatPanel").classList.remove("hidden");\n const inbox=await supabase.rpc("get_support_inbox",{p_status:null});if(!inbox.error){const link=$("supportInboxLink");if(link)link.classList.remove("hidden");}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>init().catch(e=>message(e.message||"Could not load support.",true)),{once:true});
 else init().catch(e=>message(e.message||"Could not load support.",true));
