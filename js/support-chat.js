@@ -58,7 +58,7 @@ async function init(){
  render(msgs);
  // Load safe ticket metadata through the customer's own request list or founder inbox.
  const inbox=await supabase.rpc("get_support_inbox",{p_status:null});
- if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);}}
+ if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);const control=$("resolveConversation");control.hidden=false;control.textContent=t.status==="resolved"||t.status==="closed"?"Reopen conversation":"Mark resolved";control.addEventListener("click",async()=>{control.disabled=true;try{const next=t.status==="resolved"||t.status==="closed"?"open":"resolved";const {error}=await supabase.rpc("set_support_conversation_status",{p_request_id:requestId,p_status:next});if(error)throw error;t.status=next;$("chatStatus").textContent=pretty(next);control.textContent=next==="resolved"?"Reopen conversation":"Mark resolved";notice(next==="resolved"?"Conversation marked as resolved.":"Conversation reopened.");}catch(e){notice(e.message||"Could not update conversation status.",true);}finally{control.disabled=false;}});}}
  if($("chatSubject").textContent==="Loading conversation…"){
   const {data:businesses}=await supabase.rpc("get_my_businesses");
   const rows=Array.isArray(businesses)?businesses:[];
