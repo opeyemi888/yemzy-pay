@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
     }
     const model = String(settings.model || "openai/gpt-oss-120b");
 
-    // Keep headroom below Groq's published free-tier limits (8 RPM / 90 RPD).
+    // Conservative safety caps: 8 RPM, 90 RPD, 7k TPM and 180k TPD, below Groq's published free-tier quotas.
     const minuteStart = new Date(Date.now() - 60_000).toISOString();
     const dayStart = new Date(Date.now() - 86_400_000).toISOString();
     const [minuteUsage, dailyUsage, minuteTokenRows, dailyTokenRows] = await Promise.all([
