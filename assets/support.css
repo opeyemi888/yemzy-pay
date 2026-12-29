@@ -36,3 +36,24 @@ html[data-theme="dark"] .support-footer{color:#AFC0D2!important}
  .support-hero>p{font-size:14px}
  .panel h2{font-size:19px}
 }
+
+/* Support page uses the signed-in plan palette without sacrificing text contrast. */
+.support-brand-logos{width:58px;height:48px;display:grid;place-items:center;flex:0 0 58px}
+.support-brand-logos .support-brand-logo{grid-area:1/1;width:100%;height:100%;object-fit:contain}
+.support-brand-logos .dark-logo{display:none}
+html[data-theme="dark"] .support-brand-logos .light-logo{display:none}
+html[data-theme="dark"] .support-brand-logos .dark-logo{display:block}
+html[data-plan] body .support-hero{background:var(--yp-hero,linear-gradient(112deg,#142B4A 0%,#1A4560 68%,#08795F 135%))!important}
+html[data-plan] body .support-submit,
+html[data-plan] body .support-conversation-link{background:var(--yp-button-accent-strong,var(--yp-accent-strong,var(--yp-accent)))!important;border-color:var(--yp-button-accent-strong,var(--yp-accent-strong,var(--yp-accent)))!important;color:var(--yp-button-text,#fff)!important;-webkit-text-fill-color:var(--yp-button-text,#fff)!important}
+html[data-plan] body .support-eyebrow,
+html[data-plan] body .section-kicker{color:var(--yp-accent-strong,var(--yp-accent))!important}
+html[data-plan] body .support-hero .support-eyebrow{color:#BDF3DE!important}
+html[data-plan] body .panel{background:var(--yp-surface,#fff)!important;border-color:var(--yp-line,#DCE5EE)!important;color:var(--yp-ink,#263445)!important}
+html[data-plan] body .panel h2{color:var(--yp-heading,#142B4A)!important}
+html[data-plan] body :is(.muted,.status,.field-hint,.ticket p,.ticket small){color:var(--yp-muted,#53657C)!important}
+html[data-plan][data-theme="dark"] body :is(.support-topbar,.panel,.ticket){background:var(--yp-surface,#142238)!important;border-color:var(--yp-line,#293B52)!important}
+html[data-plan][data-theme="dark"] body :is(.support-brand,.panel h2,.ticket-head strong,.info strong){color:var(--yp-heading,#E5EDF6)!important}
+html[data-plan][data-theme="dark"] body :is(.muted,.status,.field-hint,.ticket p,.ticket small,.support-brand small){color:var(--yp-muted,#B5C3D3)!important}
+html[data-plan][data-theme="dark"] body :is(input,select,textarea){background:var(--yp-surface-alt,#0E1B2D)!important;border-color:var(--yp-line,#344961)!important;color:var(--yp-ink,#E5EDF6)!important}
+@media(max-width:650px){.support-brand-logos{width:48px;height:42px;flex-basis:48px}}
