@@ -94,3 +94,23 @@ html[data-theme="dark"] .inbox-confirm-actions button:not(.inbox-confirm-delete)
  .inbox-confirm-actions{display:grid;grid-template-columns:1fr 1fr}
  .inbox-confirm-actions button{width:100%}
 }
+
+/* Consistent official YEMZY logo on customer and founder support pages */
+.chat-brand-logos{width:48px;height:42px;display:grid;place-items:center;flex:0 0 48px}
+.chat-brand-logo{grid-area:1/1;display:block;width:100%;height:100%;object-fit:contain}
+.chat-brand-logo.dark-logo{display:none}
+html[data-theme="dark"] .chat-brand-logo.light-logo{display:none}
+html[data-theme="dark"] .chat-brand-logo.dark-logo{display:block}
+.chat-brand{gap:12px;min-height:48px}
+.chat-brand>span:last-child{font-size:15px;line-height:1.25;letter-spacing:.01em}
+.chat-brand small{font-size:11px;line-height:1.4;font-weight:700}
+html[data-theme="dark"] .chat-brand small{color:#C2D0E0}
+html[data-plan] body :is(.chat-heading h1,.inbox-hero h1,.inbox-toolbar h2,.chat-brand){color:var(--yp-heading,var(--sc-navy))}
+html[data-plan] body :is(.chat-heading p,.inbox-hero p,.inbox-toolbar p,.chat-brand small,.chat-footnote){color:var(--yp-muted,var(--sc-muted))}
+html[data-plan] body .inbox-hero{background:var(--yp-hero,linear-gradient(112deg,#142B4A,#1A4560 72%,#08795F))}
+html[data-plan] body .inbox-chat-row{color:var(--yp-ink,var(--sc-ink))}
+html[data-plan] body .inbox-chat-first strong{color:var(--yp-heading,var(--sc-navy))}
+html[data-plan] body .inbox-chat-subject,html[data-plan] body .inbox-business-name,html[data-plan] body .inbox-chat-third{color:var(--yp-muted,var(--sc-muted))}
+html[data-plan][data-theme="dark"] body .inbox-chat-row.has-unread{background:var(--yp-accent-soft,#12372F)}
+html[data-plan][data-theme="dark"] body .inbox-chat-row.has-unread .inbox-chat-first strong,
+html[data-plan][data-theme="dark"] body .inbox-chat-row.has-unread .inbox-chat-subject{color:var(--yp-heading,#E5EDF6)}
