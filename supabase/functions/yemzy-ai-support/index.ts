@@ -63,6 +63,13 @@ Deno.serve(async (req: Request) => {
     if (lastMessage.sender_role !== "customer") {
       return json({ error: "YEMZY AI only responds after a customer message." }, 409);
     }
+    const sourceMessageId = String(lastMessage.id || "");
+    if (!uuid.test(sourceMessageId)) return json({ error: "The customer message could not be verified." }, 409);
+    const { data: handoff, error: handoffError } = await userClient.rpc(
+      "get_support_ai_handoff", { p_request_id: requestId },
+    );
+    if (handoffError) throw new Error("Support conversation state could not be verified.");
+    if (handoff === true) return json({ error: "A human support teammate has taken over this conversation." }, 409);
 
     const { data: settings, error: settingsError } = await userClient.rpc("get_yemzy_ai_runtime_settings");
     if (settingsError || !settings?.ai_enabled) {
@@ -172,8 +179,18 @@ Deno.serve(async (req: Request) => {
       return json({ error: "The response could not be safely finalised. Please contact human support." }, 503);
     }
 
+    const { data: savedReplyId, error: saveError } = await serviceClient.rpc(
+      "save_yemzy_ai_support_reply",
+      { p_request_id: requestId, p_source_message_id: sourceMessageId, p_message: reply },
+    );
+    if (saveError || !savedReplyId) {
+      console.error("YEMZY AI reply persistence failed", saveError?.message || "No message id");
+      return json({ error: "The reply could not be safely saved. Human support remains available." }, 503);
+    }
+
     return json({
       reply,
+      message_id: savedReplyId,
       provider: "groq",
       model,
       knowledge_sources: (Array.isArray(knowledge) ? knowledge : []).map((doc: any) => ({
