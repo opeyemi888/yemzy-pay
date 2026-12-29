@@ -87,7 +87,7 @@ async function startLiveChat(){
    p_business_id:business.business_id
   });
   if(error)throw error;
-  try{await supabase.functions.invoke("send-support-notifications",{body:{request_id:requestId}});}catch(e){console.warn("Live chat email notification pending:",e);}
+  try{if(!hadConversation)await supabase.functions.invoke("send-support-notifications",{body:{request_id:requestId}});}catch(e){console.warn("Live chat email notification pending:",e);}
   window.location.href="support-chat.html?id="+encodeURIComponent(requestId);
  }catch(e){message(e.message||"Could not start a live chat. Please try again.",true);button.disabled=false;button.textContent="Start a live chat";}
 }
