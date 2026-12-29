@@ -22,6 +22,24 @@ function render(items){
  });
 }
 async function refresh(){const status=$("statusFilter").value||null;const {data,error}=await supabase.rpc("get_support_inbox",{p_status:status});if(error)throw error;render(Array.isArray(data)?data:[]);}
+async function refreshAiControl(){
+ const button=$("aiToggle"),label=$("aiStatus");
+ const {data,error}=await supabase.rpc("get_yemzy_ai_runtime_settings");
+ if(error)throw error;
+ const enabled=data?.ai_enabled===true;
+ label.textContent=enabled?"AI is ON · Groq · "+(data.model||""):"AI is OFF · Human support remains available";
+ button.textContent=enabled?"Turn AI OFF":"Turn AI ON";
+ button.dataset.enabled=enabled?"true":"false";button.disabled=false;
+}
+async function toggleAi(){
+ const button=$("aiToggle"),next=button.dataset.enabled!=="true";
+ button.disabled=true;button.textContent="Updating…";
+ try{const {data,error}=await supabase.rpc("set_yemzy_ai_enabled",{p_enabled:next});if(error)throw error;
+ $("aiStatus").textContent=data?.ai_enabled?"AI is ON · Groq · "+(data.model||""):"AI is OFF · Human support remains available";
+ button.dataset.enabled=data?.ai_enabled?"true":"false";button.textContent=data?.ai_enabled?"Turn AI OFF":"Turn AI ON";
+ }catch(e){notice(e.message||"Could not update YEMZY AI.",true);await refreshAiControl();}
+ finally{button.disabled=false;}
+}
 async function init(){
  const auth=window.YemzyAuth;if(!auth)throw new Error("Authentication is unavailable.");const session=await auth.requireAuth();if(!session)return;supabase=auth.getSupabaseClient();
  // The database RPC is the authorization boundary; client visibility is not trusted.
