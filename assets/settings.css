@@ -149,3 +149,17 @@ html[data-theme="dark"] body .business-tool-links .settings-secondary-action{bac
 .team-workspace-page{padding:16px}
 .team-workspace-page .team-content{display:grid}
 @media(max-width:600px){.team-settings-entry{padding:15px}.team-settings-entry .detail-state{display:none}}
+
+
+/* Owner Security PIN */
+.owner-security-content h3{margin:18px 0 9px;color:var(--settings-navy);font-size:13px;font-weight:850}
+.owner-pin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.owner-pin-form label{display:grid;gap:6px;color:var(--settings-muted);font-size:11px;font-weight:750}
+.owner-pin-form input{width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--settings-border);border-radius:10px;background:var(--settings-surface);color:var(--settings-text);font:inherit;letter-spacing:2px;outline:none}
+.owner-pin-form input:focus{border-color:var(--settings-green);box-shadow:0 0 0 3px rgba(15,157,117,.12)}
+.owner-pin-form button{grid-column:1/-1;justify-self:start}
+.owner-pin-forgot{margin:8px 0 0;min-height:39px;padding:9px 13px;border:1px solid var(--settings-border);border-radius:10px;background:var(--settings-surface);color:var(--settings-navy);font-size:11px;font-weight:800;cursor:pointer}
+.owner-pin-security-note{margin-top:18px}
+html[data-theme="dark"] body .owner-pin-form input{background:#0E1B2D;border-color:#344961;color:#E5EDF6}
+html[data-theme="dark"] body .owner-pin-forgot{background:#142238;border-color:#344961;color:#E5EDF6}
+@media(max-width:600px){.owner-pin-form{grid-template-columns:1fr}.owner-pin-form button{width:100%}}
