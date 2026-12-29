@@ -83,6 +83,7 @@ async function submit(event){
 async function startLiveChat(){
  const button=$("startLiveChat");if(!button||button.disabled)return;button.disabled=true;button.textContent="Opening your chat…";message("Opening your private support conversation…");
  try{
+  const hadConversation=(supportData?.requests||[]).some(item=>item.subject==="Live chat with YEMZY PAY Support"&&item.status!=="closed");
   const {data:requestId,error}=await supabase.rpc("get_or_create_live_support_conversation",{
    p_business_id:business.business_id
   });
