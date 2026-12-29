@@ -28,3 +28,37 @@ html[data-theme="dark"] .inbox-chat-first time,html[data-theme="dark"] .inbox-ch
 html[data-theme="dark"] .inbox-avatar{background:#263B54;color:#E5EDF6}
 html[data-theme="dark"] .inbox-toolbar input{background:#0E1B2D;border-color:#344961;color:#E5EDF6}
 @media(max-width:620px){.inbox-chat-row{padding:12px;min-height:76px}.inbox-avatar{width:42px;height:42px;flex-basis:42px}.inbox-toolbar input,.inbox-toolbar select{width:100%;flex-basis:100%}}
+
+/* Founder inbox: clean chat list, pagination, account labels and row actions */
+.inbox-chat-row{position:relative;gap:12px}
+.inbox-plan-line{display:flex;align-items:center;gap:8px;min-width:0;margin-top:3px}
+.inbox-business-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sc-muted);font-size:11px;font-weight:750}
+.inbox-plan-badge{display:inline-flex;align-items:center;flex:0 0 auto;padding:3px 7px;border-radius:999px;background:#EAF1F8;color:#294B6A;font-size:9px;font-weight:900;text-transform:capitalize}
+.inbox-open-link{flex:0 0 auto;padding:8px 10px;border-radius:8px;background:#EDF5F2;color:#087B5A;text-decoration:none;font-size:10px;font-weight:900}
+.inbox-row-menu{position:relative;flex:0 0 auto}
+.inbox-row-menu summary{width:32px;height:34px;display:grid;place-items:center;list-style:none;border:1px solid var(--sc-line);border-radius:8px;color:var(--sc-muted);font-size:20px;cursor:pointer}
+.inbox-row-menu summary::-webkit-details-marker{display:none}
+.inbox-row-menu-items{position:absolute;z-index:5;right:0;top:38px;min-width:132px;padding:5px;display:grid;gap:3px;border:1px solid var(--sc-line);border-radius:10px;background:#fff;box-shadow:0 10px 24px #142B4A20}
+.inbox-action{padding:9px 10px;border:0;border-radius:7px;background:transparent;color:var(--sc-ink);text-align:left;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.inbox-action:hover{background:#F1F5F9}
+.inbox-action.danger{color:#B42318}
+.inbox-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 3px;color:var(--sc-muted);font-size:11px}
+.inbox-pagination button{min-height:38px;padding:0 15px;border:1px solid var(--sc-line);border-radius:9px;background:#fff;color:var(--sc-navy);font-size:11px;font-weight:850;cursor:pointer}
+.inbox-pagination button[hidden]{display:none}
+.chat-customer-profile{margin:-2px 0 16px;padding:15px 17px;border:1px solid var(--sc-line);border-radius:13px;background:#fff}
+.chat-customer-profile[hidden]{display:none}
+.profile-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:var(--sc-navy);font-size:13px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-grid div{min-width:0}
+.profile-grid small,.profile-grid strong{display:block}
+.profile-grid small{margin-bottom:4px;color:var(--sc-muted);font-size:10px}
+.profile-grid strong{overflow-wrap:anywhere;color:var(--sc-ink);font-size:11px;line-height:1.45}
+html[data-theme="dark"] .inbox-plan-badge{background:#263B54;color:#D9E7F5}
+html[data-theme="dark"] .inbox-open-link{background:#123B32;color:#8FE0C2}
+html[data-theme="dark"] .inbox-row-menu summary,html[data-theme="dark"] .inbox-pagination button{background:#0E1B2D;border-color:#344961;color:#E5EDF6}
+html[data-theme="dark"] .inbox-row-menu-items,html[data-theme="dark"] .chat-customer-profile{background:#142238;border-color:#293B52}
+html[data-theme="dark"] .inbox-action{color:#E5EDF6}
+html[data-theme="dark"] .inbox-action:hover{background:#20354F}
+html[data-theme="dark"] .profile-heading,html[data-theme="dark"] .profile-grid strong{color:#E5EDF6}
+html[data-theme="dark"] .profile-grid small{color:#B5C3D3}
+@media(max-width:620px){.inbox-open-link{padding:7px 8px;font-size:9px}.inbox-chat-row{gap:8px}.inbox-row-menu summary{width:28px}.profile-grid{grid-template-columns:1fr}.inbox-pagination{padding:12px 1px}}
