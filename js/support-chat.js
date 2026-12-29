@@ -10,8 +10,8 @@ function render(messages){
  root.replaceChildren();
  if(!messages.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No messages yet. Send your first message below.";root.append(p);return;}
  messages.forEach(m=>{
-  const wrap=document.createElement("article");wrap.className="message "+(m.sender_role==="support"?"from-support":"from-customer");
-  const label=document.createElement("div");label.className="message-author";label.textContent=m.sender_name|| (m.sender_role==="support"?"YEMZY PAY Support":"You");
+  const wrap=document.createElement("article");wrap.className="message "+(m.sender_role==="support"?"from-support":m.sender_role==="ai"?"from-ai":"from-customer");
+  const label=document.createElement("div");label.className="message-author";label.textContent=m.sender_name|| (m.sender_role==="support"?"YEMZY PAY Support":m.sender_role==="ai"?"YEMZY AI":"You");
   const body=document.createElement("p");body.textContent=m.message;
   const time=document.createElement("time");time.textContent=date(m.created_at);
   wrap.append(label,body,time);root.append(wrap);
@@ -44,6 +44,9 @@ async function send(event){
   const {data:messageId,error}=await supabase.rpc("send_support_message",{p_request_id:requestId,p_message:value});if(error)throw error;
   input.value="";await refresh(true);
   const {error:mailError}=await supabase.functions.invoke("send-support-message-notification",{body:{message_id:messageId}});if(mailError)console.warn("Support message was saved, but email notification was not delivered:",mailError);
+  const {data:aiData,error:aiError}=await supabase.functions.invoke("yemzy-ai-support",{body:{request_id:requestId}});
+  if(!aiError&&aiData?.message_id){await refresh(true);}
+  else if(aiError)console.info("Automated support did not reply; the conversation remains available to human support.",aiError);
  }catch(e){notice(e.message||"Your message could not be sent. Please try again.",true);}
  finally{button.disabled=false;button.textContent="Send message";input.focus();}
 }
@@ -59,7 +62,13 @@ async function init(){
  render(msgs);
  // Load safe ticket metadata through the customer's own request list or founder inbox.
  const inbox=await supabase.rpc("get_support_inbox",{p_status:null});
- if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);const control=$("resolveConversation");control.hidden=false;control.textContent=t.status==="resolved"||t.status==="closed"?"Reopen conversation":"Mark resolved";control.addEventListener("click",async()=>{control.disabled=true;try{const next=t.status==="resolved"||t.status==="closed"?"open":"resolved";const {error}=await supabase.rpc("set_support_conversation_status",{p_request_id:requestId,p_status:next});if(error)throw error;t.status=next;$("chatStatus").textContent=pretty(next);control.textContent=next==="resolved"?"Reopen conversation":"Mark resolved";notice(next==="resolved"?"Conversation marked as resolved.":"Conversation reopened.");}catch(e){notice(e.message||"Could not update conversation status.",true);}finally{control.disabled=false;}});}}
+ if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);const control=$("resolveConversation");control.hidden=false;control.textContent=t.status==="resolved"||t.status==="closed"?"Reopen conversation":"Mark resolved";
+  const handoffButton=document.createElement("button");handoffButton.type="button";handoffButton.className="resolve-button";handoffButton.id="aiHandoffButton";handoffButton.textContent="Checking AI…";control.before(handoffButton);
+  const handoffState=await supabase.rpc("get_support_ai_handoff",{p_request_id:requestId});
+  let aiHandedOff=handoffState.data===true;
+  handoffButton.textContent=aiHandedOff?"Resume AI replies":"Take over from AI";
+  handoffButton.addEventListener("click",async()=>{handoffButton.disabled=true;try{const next=!aiHandedOff;const {error}=await supabase.rpc("set_support_ai_handoff",{p_request_id:requestId,p_handoff:next});if(error)throw error;aiHandedOff=next;handoffButton.textContent=next?"Resume AI replies":"Take over from AI";notice(next?"Human takeover enabled. YEMZY AI will stop replying in this conversation.":"AI replies may resume when enabled globally and a customer sends a new message.");}catch(e){notice(e.message||"Could not update AI handoff.",true);}finally{handoffButton.disabled=false;}});
+  control.addEventListener("click",async()=>{control.disabled=true;try{const next=t.status==="resolved"||t.status==="closed"?"open":"resolved";const {error}=await supabase.rpc("set_support_conversation_status",{p_request_id:requestId,p_status:next});if(error)throw error;t.status=next;$("chatStatus").textContent=pretty(next);control.textContent=next==="resolved"?"Reopen conversation":"Mark resolved";notice(next==="resolved"?"Conversation marked as resolved.":"Conversation reopened.");}catch(e){notice(e.message||"Could not update conversation status.",true);}finally{control.disabled=false;}});}}
  if($("chatSubject").textContent==="Loading conversation…"){
   const {data:businesses}=await supabase.rpc("get_my_businesses");
   const rows=Array.isArray(businesses)?businesses:[];
