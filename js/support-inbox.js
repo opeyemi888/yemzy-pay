@@ -3,6 +3,23 @@
 const $=id=>document.getElementById(id);
 let supabase=null,refreshTimer=null,allItems=[],trashItems=[],displayLimit=5,currentView="";
 function notice(text,error){const el=$("inboxNotice");el.hidden=!text;el.textContent=text||"";el.classList.toggle("error",!!error);}
+function confirmAction(message,actionLabel){
+ const dialog=$("inboxConfirmDialog");
+ if(!dialog||typeof dialog.showModal!=="function")return Promise.resolve(window.confirm(message));
+ $("inboxConfirmText").textContent=message;
+ $("inboxConfirmAccept").textContent=actionLabel||"Continue";
+ $("inboxConfirmAccept").classList.toggle("is-danger",actionLabel==="Delete");
+ return new Promise(resolve=>{
+  const finish=value=>{dialog.close();resolve(value);};
+  const accept=$("inboxConfirmAccept"),cancel=$("inboxConfirmCancel");
+  const yes=()=>finish(true),no=()=>finish(false);
+  accept.addEventListener("click",yes,{once:true});
+  cancel.addEventListener("click",no,{once:true});
+  dialog.addEventListener("cancel",event=>{event.preventDefault();no();},{once:true});
+  dialog.addEventListener("click",event=>{if(event.target===dialog)no();},{once:true});
+  dialog.showModal();
+ });
+}
 function pretty(v){return String(v||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
 function shortDate(v){const d=new Date(v);if(Number.isNaN(d.getTime()))return "";return d.toLocaleString("en-NG",{hour:"numeric",minute:"2-digit",day:"numeric",month:"short"});}
 function planName(v){return v?pretty(v):"Plan unavailable";}
@@ -42,11 +59,11 @@ function render(){
   const summary=document.createElement("summary");summary.textContent="⋯";summary.setAttribute("aria-label","Conversation actions");actions.append(summary);
   const menu=document.createElement("span");menu.className="inbox-row-menu-items";
   if(isTrash){
-   menu.append(makeButton("Restore",async()=>{if(!confirm("Restore this conversation to the inbox?"))return;try{await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:false});await refresh();}catch(e){notice(e.message||"Could not restore conversation.",true);}}));
+   menu.append(makeButton("Restore",async()=>{if(!await confirmAction("Restore this conversation to the inbox?","Restore"))return;try{await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:false});await refresh();}catch(e){notice(e.message||"Could not restore conversation.",true);}}));
   }else{
    menu.append(makeButton(currentView==="archived"?"Unarchive":"Archive",async()=>{try{await runAction("set_support_conversation_archive",{p_request_id:t.id,p_archived:currentView!=="archived"});await refresh();}catch(e){notice(e.message||"Could not update conversation.",true);}}));
    menu.append(makeButton("Mark as unread",async()=>{try{await runAction("set_support_conversation_unread",{p_request_id:t.id});await refresh();}catch(e){notice(e.message||"Could not mark conversation unread.",true);}}));
-   menu.append(makeButton("Delete",async()=>{if(!confirm("Move this conversation to Trash? It will be permanently deleted after 30 days."))return;try{await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:true});await refresh();}catch(e){notice(e.message||"Could not move conversation to Trash.",true);}},"danger"));
+   menu.append(makeButton("Delete",async()=>{if(!await confirmAction("Move this conversation to Trash? It will remain in Trash for 30 days before permanent deletion.","Delete"))return;try{await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:true});await refresh();}catch(e){notice(e.message||"Could not move conversation to Trash.",true);}},"danger"));
   }
   actions.append(menu);row.append(avatar,body,open,actions);root.append(row);
  });
