@@ -18,8 +18,17 @@ Deno.serve(async (req: Request) => {
   if (!authorization.startsWith("Bearer ")) return json({ error: "Authentication required." }, 401);
 
   const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const readDefaultKey = (name: string) => {
+    try {
+      const parsed = JSON.parse(Deno.env.get(name) || "{}");
+      return typeof parsed?.default === "string" ? parsed.default : "";
+    } catch {
+      return "";
+    }
+  };
+  const anonKey = readDefaultKey("SUPABASE_PUBLISHABLE_KEYS") ||
+    Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const serviceKey = readDefaultKey("SUPABASE_SECRET_KEYS") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const groqKey = Deno.env.get("GROQ_API_KEY");
   if (!url || !anonKey || !serviceKey || !groqKey) {
     return json({ error: "YEMZY AI is not fully configured. Please contact human support." }, 503);
