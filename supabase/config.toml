@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.webhook-delivery-worker]
 verify_jwt = true
+
+[functions.owner-security-pin-recovery]
+verify_jwt = true
