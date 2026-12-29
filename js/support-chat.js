@@ -64,7 +64,7 @@ async function init(){
  const inbox=await supabase.rpc("get_support_inbox",{p_status:null});
  let ticket=!inbox.error&&Array.isArray(inbox.data)?inbox.data.find(x=>x.id===requestId):null;
  if(!ticket){const trash=await supabase.rpc("get_support_trash");if(!trash.error&&Array.isArray(trash.data))ticket=trash.data.find(x=>x.id===requestId)||null;}
- if(ticket){const t=ticket;$("chatBrandLink").href="support-inbox.html";$("chatBackLink").href="support-inbox.html";$("chatBackLink").textContent="Back to inbox";$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);
+ if(ticket){const t=ticket;$("chatBrandLink").href="support-inbox.html";$("chatBrandSub").textContent="Founder workspace";$("chatBackLink").href="support-inbox.html";$("chatBackLink").textContent="Back to inbox";$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);
   const profile=$("chatCustomerProfile");profile.hidden=false;
   $("profileBusinessName").textContent=t.business_name||"Business profile";
   $("profilePlan").textContent=t.plan_code?pretty(t.plan_code):"Plan unavailable";
