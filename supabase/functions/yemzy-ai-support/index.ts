@@ -64,16 +64,26 @@ Deno.serve(async (req: Request) => {
     // Keep headroom below Groq's published free-tier limits (8 RPM / 90 RPD).
     const minuteStart = new Date(Date.now() - 60_000).toISOString();
     const dayStart = new Date(Date.now() - 86_400_000).toISOString();
-    const [minuteUsage, dailyUsage] = await Promise.all([
+    const [minuteUsage, dailyUsage, minuteTokenRows, dailyTokenRows] = await Promise.all([
       serviceClient.from("yemzy_ai_usage_events").select("id", { count: "exact", head: true })
+        .gte("created_at", minuteStart).neq("status", "rate_limited"),
+      serviceClient.from("yemzy_ai_usage_events").select("id", { count: "exact", head: true })
+        .gte("created_at", dayStart).neq("status", "rate_limited"),
+      serviceClient.from("yemzy_ai_usage_events").select("prompt_tokens,completion_tokens")
         .gte("created_at", minuteStart).eq("status", "success"),
-      serviceClient.from("yemzy_ai_usage_events").select("id", { count: "exact", head: true })
+      serviceClient.from("yemzy_ai_usage_events").select("prompt_tokens,completion_tokens")
         .gte("created_at", dayStart).eq("status", "success"),
     ]);
-    if (minuteUsage.error || dailyUsage.error) {
+    if (minuteUsage.error || dailyUsage.error || minuteTokenRows.error || dailyTokenRows.error) {
       return json({ error: "YEMZY AI usage protection is temporarily unavailable. Human support remains available." }, 503);
     }
-    if ((minuteUsage.count ?? 0) >= 8 || (dailyUsage.count ?? 0) >= 90) {
+    const tokenTotal = (rows: any[] | null) => (rows || []).reduce(
+      (sum, row) => sum + Number(row.prompt_tokens || 0) + Number(row.completion_tokens || 0), 0,
+    );
+    const minuteTokens = tokenTotal(minuteTokenRows.data);
+    const dailyTokens = tokenTotal(dailyTokenRows.data);
+    if ((minuteUsage.count ?? 0) >= 8 || (dailyUsage.count ?? 0) >= 90 ||
+        minuteTokens >= 7_000 || dailyTokens >= 180_000) {
       await serviceClient.from("yemzy_ai_usage_events").insert({
         user_id: user.id, conversation_id: requestId, provider: "groq", model,
         status: "rate_limited", error_code: "local_free_tier_safety_limit",
