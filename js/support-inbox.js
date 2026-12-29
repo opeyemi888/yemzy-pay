@@ -42,10 +42,11 @@ function render(){
   const summary=document.createElement("summary");summary.textContent="⋯";summary.setAttribute("aria-label","Conversation actions");actions.append(summary);
   const menu=document.createElement("span");menu.className="inbox-row-menu-items";
   if(isTrash){
-   menu.append(makeButton("Restore",async()=>{if(!confirm("Restore this conversation to the inbox?"))return;await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:false});await refresh();}));
+   menu.append(makeButton("Restore",async()=>{if(!confirm("Restore this conversation to the inbox?"))return;try{await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:false});await refresh();}catch(e){notice(e.message||"Could not restore conversation.",true);}}));
   }else{
-   menu.append(makeButton("Archive",async()=>{await runAction("set_support_conversation_archive",{p_request_id:t.id,p_archived:true});await refresh();}));
-   menu.append(makeButton("Delete",async()=>{if(!confirm("Move this conversation to Trash? It will be permanently deleted after 30 days."))return;await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:true});await refresh();},"danger"));
+   menu.append(makeButton(currentView==="archived"?"Unarchive":"Archive",async()=>{try{await runAction("set_support_conversation_archive",{p_request_id:t.id,p_archived:currentView!=="archived"});await refresh();}catch(e){notice(e.message||"Could not update conversation.",true);}}));
+   menu.append(makeButton("Mark as unread",async()=>{try{await runAction("set_support_conversation_unread",{p_request_id:t.id});await refresh();}catch(e){notice(e.message||"Could not mark conversation unread.",true);}}));
+   menu.append(makeButton("Delete",async()=>{if(!confirm("Move this conversation to Trash? It will be permanently deleted after 30 days."))return;try{await runAction("set_support_conversation_deleted",{p_request_id:t.id,p_deleted:true});await refresh();}catch(e){notice(e.message||"Could not move conversation to Trash.",true);}},"danger"));
   }
   actions.append(menu);row.append(avatar,body,open,actions);root.append(row);
  });
