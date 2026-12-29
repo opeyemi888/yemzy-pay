@@ -5,7 +5,7 @@ let supabase=null,refreshTimer=null,allItems=[],trashItems=[],displayLimit=5,cur
 function notice(text,error){const el=$("inboxNotice");el.hidden=!text;el.textContent=text||"";el.classList.toggle("error",!!error);}
 function pretty(v){return String(v||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
 function shortDate(v){const d=new Date(v);if(Number.isNaN(d.getTime()))return "";return d.toLocaleString("en-NG",{hour:"numeric",minute:"2-digit",day:"numeric",month:"short"});}
-function planName(v){return pretty(v||"Free");}
+function planName(v){return v?pretty(v):"Plan unavailable";}
 function makeButton(label,action,kind){const b=document.createElement("button");b.type="button";b.className="inbox-action "+(kind||"");b.textContent=label;b.addEventListener("click",action);return b;}
 function render(){
  const root=$("inboxList"),q=($("conversationSearch")?.value||"").trim().toLowerCase();
