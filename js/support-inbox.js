@@ -10,13 +10,12 @@ function confirmAction(message,actionLabel){
  $("inboxConfirmAccept").textContent=actionLabel||"Continue";
  $("inboxConfirmAccept").classList.toggle("is-danger",actionLabel==="Delete");
  return new Promise(resolve=>{
-  const finish=value=>{dialog.close();resolve(value);};
-  const accept=$("inboxConfirmAccept"),cancel=$("inboxConfirmCancel");
-  const yes=()=>finish(true),no=()=>finish(false);
-  accept.addEventListener("click",yes,{once:true});
-  cancel.addEventListener("click",no,{once:true});
-  dialog.addEventListener("cancel",event=>{event.preventDefault();no();},{once:true});
-  dialog.addEventListener("click",event=>{if(event.target===dialog)no();},{once:true});
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;dialog.close();resolve(value);};
+  $("inboxConfirmAccept").onclick=()=>finish(true);
+  $("inboxConfirmCancel").onclick=()=>finish(false);
+  dialog.oncancel=event=>{event.preventDefault();finish(false);};
+  dialog.onclick=event=>{if(event.target===dialog)finish(false);};
   dialog.showModal();
  });
 }
