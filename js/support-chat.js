@@ -62,7 +62,17 @@ async function init(){
  render(msgs);
  // Load safe ticket metadata through the customer's own request list or founder inbox.
  const inbox=await supabase.rpc("get_support_inbox",{p_status:null});
- if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);const control=$("resolveConversation");control.hidden=false;control.textContent=t.status==="resolved"||t.status==="closed"?"Reopen conversation":"Mark resolved";
+ if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);
+  const profile=$("chatCustomerProfile");profile.hidden=false;
+  $("profileBusinessName").textContent=t.business_name||"Business profile";
+  $("profilePlan").textContent=pretty(t.plan_code||"free");
+  $("profileCustomer").textContent=t.customer_name||"Customer";
+  $("profileEmail").textContent=t.customer_email||"Not provided";
+  $("profilePhone").textContent=t.business_phone||"Not provided";
+  $("profileAddress").textContent=t.business_address||"Not provided";
+  $("profileIndustry").textContent=t.business_industry||"Not provided";
+  $("profileSize").textContent=t.business_size||"Not provided";
+  const control=$("resolveConversation");control.hidden=false;control.textContent=t.status==="resolved"||t.status==="closed"?"Reopen conversation":"Mark resolved";
   const handoffButton=document.createElement("button");handoffButton.type="button";handoffButton.className="resolve-button";handoffButton.id="aiHandoffButton";handoffButton.textContent="Checking AI…";control.before(handoffButton);
   const handoffState=await supabase.rpc("get_support_ai_handoff",{p_request_id:requestId});
   let aiHandedOff=handoffState.data===true;
