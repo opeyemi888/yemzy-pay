@@ -462,6 +462,16 @@
 
     activeBusinessId = selected.business_id;
     isOwner = selected.member_role === "owner";
+    const ownerSecurityPage = document.getElementById("owner-security-section");
+    if (ownerSecurityPage) {
+      if (!isOwner) {
+        showMessage(document.getElementById("ownerPinStatus"), "Owner access required",
+          "Only the owner of this business can view or manage its security PIN.", "error");
+        return;
+      }
+      await loadOwnerSecurityPinSettings();
+      return;
+    }
     await loadSubscriptionSettings();
     const businessSection = document.getElementById("business-section");
     if (businessSection) businessSection.hidden = !isOwner;
