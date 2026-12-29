@@ -66,6 +66,55 @@
     <span aria-hidden="true">→</span>
   </a>
 </section>
+
+<details class="settings-section" id="owner-security-section" data-section-search="owner security pin payroll approval employee sensitive settings forgot recovery change pin" hidden>
+  <summary class="section-summary">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+    <span class="section-summary-copy"><strong>Owner Security PIN</strong><small>Protect sensitive business actions with one owner-only six-digit PIN.</small></span>
+    <span class="detail-state" id="ownerPinState">Checking…</span>
+    <svg class="section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="section-content owner-security-content">
+    <div class="info-banner" id="ownerPinStatus" role="status"><strong>Checking security settings</strong><p>Loading the PIN status for this business…</p></div>
+    <div id="ownerPinSetupPanel" hidden>
+      <h3>Create Owner Security PIN</h3>
+      <p class="detail-note">Create one six-digit PIN for owner-authorised actions. Keep it private and do not share it with team members.</p>
+      <form id="ownerPinSetupForm" class="owner-pin-form">
+        <label>New six-digit PIN<input id="ownerPinSetupNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" required></label>
+        <label>Confirm PIN<input id="ownerPinSetupConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" required></label>
+        <button class="settings-primary-action" type="submit">Create security PIN</button>
+      </form>
+    </div>
+    <div id="ownerPinManagePanel" hidden>
+      <h3>Change your PIN</h3>
+      <form id="ownerPinChangeForm" class="owner-pin-form">
+        <label>Current PIN<input id="ownerPinCurrent" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" pattern="[0-9]{6}" required></label>
+        <label>New six-digit PIN<input id="ownerPinNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" required></label>
+        <label>Confirm new PIN<input id="ownerPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" required></label>
+        <button class="settings-primary-action" type="submit">Update security PIN</button>
+      </form>
+      <button class="settings-secondary-action owner-pin-forgot" id="ownerPinForgot" type="button">Forgot PIN?</button>
+    </div>
+    <div id="ownerPinRecoveryPanel" hidden>
+      <h3>Recover Owner Security PIN</h3>
+      <p class="detail-note">We'll send a one-time six-digit code to the owner's verified account email. No recovery link is used.</p>
+      <div id="ownerPinRecoveryStart">
+        <button class="settings-primary-action" id="ownerPinSendCode" type="button">Email me a recovery code</button>
+      </div>
+      <div id="ownerPinRecoveryVerify" hidden>
+        <div class="info-banner" id="ownerPinRecoveryMessage" role="status"><strong>Recovery code sent</strong><p>Enter the code from your email.</p></div>
+        <form id="ownerPinRecoveryForm" class="owner-pin-form">
+          <label>One-time email code<input id="ownerPinRecoveryCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+          <label>New six-digit PIN<input id="ownerPinRecoveryNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" required></label>
+          <label>Confirm new PIN<input id="ownerPinRecoveryConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" required></label>
+          <button class="settings-primary-action" type="submit">Verify code &amp; reset PIN</button>
+        </form>
+      </div>
+      <button class="settings-secondary-action owner-pin-forgot" id="ownerPinRecoveryCancel" type="button">Back to PIN settings</button>
+    </div>
+    <p class="detail-note owner-pin-security-note">After an email-verified PIN reset, sensitive actions remain blocked for 30 minutes. Recovery codes expire after 10 minutes, are single-use and are limited to prevent abuse.</p>
+  </div>
+</details>
 <details class="settings-section" id="business-tools-section" data-section-search="business tools import approvals bulk registration saved error reports workforce analytics audit reports team permissions support">
   <summary class="section-summary">
     <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span>
