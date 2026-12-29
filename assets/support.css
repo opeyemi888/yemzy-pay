@@ -57,3 +57,41 @@ html[data-plan][data-theme="dark"] body :is(.support-brand,.panel h2,.ticket-hea
 html[data-plan][data-theme="dark"] body :is(.muted,.status,.field-hint,.ticket p,.ticket small,.support-brand small){color:var(--yp-muted,#B5C3D3)!important}
 html[data-plan][data-theme="dark"] body :is(input,select,textarea){background:var(--yp-surface-alt,#0E1B2D)!important;border-color:var(--yp-line,#344961)!important;color:var(--yp-ink,#E5EDF6)!important}
 @media(max-width:650px){.support-brand-logos{width:48px;height:42px;flex-basis:48px}}
+
+/* Customer business-support identity: always readable over every plan hero. */
+html[data-plan] body .support-hero .support-business{
+ position:relative;
+ z-index:2;
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ min-height:42px;
+ max-width:100%;
+ padding:10px 15px;
+ border:1px solid rgba(255,255,255,.9)!important;
+ border-radius:11px;
+ background:#FFFFFF!important;
+ color:#142B4A!important;
+ -webkit-text-fill-color:#142B4A!important;
+ box-shadow:0 5px 16px rgba(4,20,38,.18);
+ font-size:13px;
+ font-weight:850;
+ line-height:1.45;
+ overflow-wrap:anywhere;
+}
+html[data-plan][data-theme="dark"] body .support-hero .support-business{
+ border-color:#49617B!important;
+ background:#0D1B2D!important;
+ color:#F4F8FC!important;
+ -webkit-text-fill-color:#F4F8FC!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.28);
+}
+@media(max-width:650px){
+ html[data-plan] body .support-hero .support-business{
+  width:fit-content;
+  max-width:100%;
+  min-height:40px;
+  padding:9px 13px;
+  font-size:13px;
+ }
+}
