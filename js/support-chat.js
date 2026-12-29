@@ -65,7 +65,7 @@ async function init(){
  if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatBrandLink").href="support-inbox.html";$("chatBackLink").href="support-inbox.html";$("chatBackLink").textContent="Back to inbox";$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);
   const profile=$("chatCustomerProfile");profile.hidden=false;
   $("profileBusinessName").textContent=t.business_name||"Business profile";
-  $("profilePlan").textContent=pretty(t.plan_code||"free");
+  $("profilePlan").textContent=t.plan_code?pretty(t.plan_code):"Plan unavailable";
   $("profileCustomer").textContent=t.customer_name||"Customer";
   $("profileEmail").textContent=t.customer_email||"Not provided";
   $("profilePhone").textContent=t.business_phone||"Not provided";
