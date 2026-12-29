@@ -9,7 +9,7 @@ function render(){
  const root=$("inboxList"),q=($("conversationSearch")?.value||"").trim().toLowerCase();
  root.replaceChildren();
  const items=allItems.filter(t=>[t.customer_name,t.customer_email,t.subject,t.business_name,t.support_reference].join(" ").toLowerCase().includes(q))
- .sort((a,b)=>Number(b.unread_count||0>0)-Number(a.unread_count||0>0)||new Date(b.updated_at)-new Date(a.updated_at));
+ .sort((a,b)=>Number(Number(b.unread_count||0)>0)-Number(Number(a.unread_count||0)>0)||new Date(b.updated_at)-new Date(a.updated_at));
  const unread=allItems.reduce((n,x)=>n+Number(x.unread_count||0),0);
  $("totalCount").textContent=allItems.length+" conversation"+(allItems.length===1?"":"s");
  $("unreadCount").textContent=unread+" unread customer message"+(unread===1?"":"s");
