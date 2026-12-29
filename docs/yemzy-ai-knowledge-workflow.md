@@ -18,7 +18,7 @@ YEMZY AI uses the published documents in the private Supabase knowledge store. I
 - `category`: product area.
 - `content`: verified instructions and limitations.
 - `status`: `draft`, `published`, or `retired`.
-- `version`: incremented when the document is updated.
+- `version`: incremented when the document is updated. Every version's content, status and author are retained in the private version-history table and can be reviewed by the founder.
 
 Only published documents are searchable by the AI. Draft and retired documents are excluded.
 
