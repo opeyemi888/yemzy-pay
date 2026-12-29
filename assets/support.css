@@ -95,3 +95,85 @@ html[data-plan][data-theme="dark"] body .support-hero .support-business{
   font-size:13px;
  }
 }
+
+/* Final customer support text-contrast pass: plan accents must not wash out copy. */
+html[data-plan] body .support-page,
+html[data-plan] body .support-page p,
+html[data-plan] body .support-page label,
+html[data-plan] body .support-page .ticket,
+html[data-plan] body .support-page .ticket p,
+html[data-plan] body .support-page .status,
+html[data-plan] body .support-page .field-hint,
+html[data-plan] body .support-page .muted,
+html[data-plan] body .support-page .info small,
+html[data-plan] body .support-page .info strong,
+html[data-plan] body .support-page .ticket small {
+  color: #34465C !important;
+  -webkit-text-fill-color: #34465C !important;
+}
+html[data-plan] body .support-page .panel h2,
+html[data-plan] body .support-page .ticket-head strong {
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+}
+html[data-plan] body .support-page .section-kicker {
+  color: #087B5A !important;
+  -webkit-text-fill-color: #087B5A !important;
+}
+html[data-plan] body .support-hero .support-eyebrow {
+  color: #C7F9E5 !important;
+  -webkit-text-fill-color: #C7F9E5 !important;
+}
+html[data-plan] body .support-hero > p {
+  color: #F0F5FA !important;
+  -webkit-text-fill-color: #F0F5FA !important;
+}
+html[data-plan] body .support-topbar .support-brand,
+html[data-plan] body .support-topbar .support-brand small,
+html[data-plan] body .support-topbar .support-back {
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+}
+html[data-plan] body .support-topbar .support-brand small {
+  color: #52647B !important;
+  -webkit-text-fill-color: #52647B !important;
+}
+html[data-plan][data-theme="dark"] body .support-page,
+html[data-plan][data-theme="dark"] body .support-page p,
+html[data-plan][data-theme="dark"] body .support-page label,
+html[data-plan][data-theme="dark"] body .support-page .ticket,
+html[data-plan][data-theme="dark"] body .support-page .ticket p,
+html[data-plan][data-theme="dark"] body .support-page .status,
+html[data-plan][data-theme="dark"] body .support-page .field-hint,
+html[data-plan][data-theme="dark"] body .support-page .muted,
+html[data-plan][data-theme="dark"] body .support-page .info small,
+html[data-plan][data-theme="dark"] body .support-page .info strong,
+html[data-plan][data-theme="dark"] body .support-page .ticket small {
+  color: #D2DCE8 !important;
+  -webkit-text-fill-color: #D2DCE8 !important;
+}
+html[data-plan][data-theme="dark"] body .support-page .panel h2,
+html[data-plan][data-theme="dark"] body .support-page .ticket-head strong,
+html[data-plan][data-theme="dark"] body .support-topbar .support-brand,
+html[data-plan][data-theme="dark"] body .support-topbar .support-back {
+  color: #F0F5FA !important;
+  -webkit-text-fill-color: #F0F5FA !important;
+}
+html[data-plan][data-theme="dark"] body .support-page .section-kicker,
+html[data-plan][data-theme="dark"] body .support-topbar .support-brand small {
+  color: #8CE6C5 !important;
+  -webkit-text-fill-color: #8CE6C5 !important;
+}
+html[data-plan][data-theme="dark"] body .support-topbar .support-back {
+  background: #142238 !important;
+  border-color: #49617B !important;
+}
+html[data-plan][data-theme="dark"] body .support-page :is(input,select,textarea) {
+  color: #F0F5FA !important;
+  -webkit-text-fill-color: #F0F5FA !important;
+}
+html[data-plan][data-theme="dark"] body .support-page :is(input,textarea)::placeholder {
+  color: #AEBED0 !important;
+  -webkit-text-fill-color: #AEBED0 !important;
+}
+
