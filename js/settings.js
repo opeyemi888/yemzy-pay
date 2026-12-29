@@ -287,6 +287,164 @@
     }
   }
 
+
+  async function loadOwnerSecurityPinSettings() {
+    const section = document.getElementById("owner-security-section");
+    if (!section || !isOwner || !supabase || !activeBusinessId) return;
+    section.hidden = false;
+    const status = document.getElementById("ownerPinStatus");
+    const state = document.getElementById("ownerPinState");
+    const setup = document.getElementById("ownerPinSetupPanel");
+    const manage = document.getElementById("ownerPinManagePanel");
+    const recovery = document.getElementById("ownerPinRecoveryPanel");
+    try {
+      const { data, error } = await supabase.rpc("get_payroll_approval_pin_status", { p_business_id: activeBusinessId });
+      if (error) throw error;
+      const configured = Boolean(data?.configured);
+      if (setup) setup.hidden = configured;
+      if (manage) manage.hidden = !configured;
+      if (recovery) recovery.hidden = true;
+      setState(state, configured ? "PIN active" : "Setup required", !configured);
+      const blockedUntil = data?.sensitive_actions_blocked_until ? new Date(data.sensitive_actions_blocked_until) : null;
+      if (blockedUntil && blockedUntil.getTime() > Date.now()) {
+        showMessage(status, "Temporary security hold active",
+          "Sensitive actions are blocked until " + blockedUntil.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) + ". This 30-minute hold follows an email-verified PIN reset.", "error");
+      } else if (configured) {
+        showMessage(status, "Owner Security PIN is active",
+          "Your existing payroll approval PIN is now the shared Owner Security PIN for this business. Team members cannot view or reset it.", "success");
+      } else {
+        showMessage(status, "Create your Owner Security PIN",
+          "This will also serve as your payroll approval PIN. Only the business owner can create or manage it.", "info");
+      }
+    } catch (error) {
+      console.error("YEMZY PAY Owner Security PIN status failed:", error);
+      setState(state, "Unavailable", true);
+      showMessage(status, "Security settings unavailable", error?.message || "Refresh the page and try again.", "error");
+    }
+  }
+
+  function setPinPanelMessage(heading, message, type) {
+    showMessage(document.getElementById("ownerPinStatus"), heading, message, type);
+  }
+
+  const ownerPinSetupForm = document.getElementById("ownerPinSetupForm");
+  if (ownerPinSetupForm) ownerPinSetupForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!supabase || !activeBusinessId || !isOwner) return;
+    const pin = document.getElementById("ownerPinSetupNew").value;
+    const confirmPin = document.getElementById("ownerPinSetupConfirm").value;
+    const button = ownerPinSetupForm.querySelector('button[type="submit"]');
+    button.disabled = true; button.textContent = "Creating securely…";
+    try {
+      const { error } = await supabase.rpc("set_payroll_approval_pin", {
+        p_business_id: activeBusinessId, p_pin: pin, p_confirm_pin: confirmPin
+      });
+      if (error) throw error;
+      ownerPinSetupForm.reset();
+      setPinPanelMessage("Owner Security PIN created", "Your existing payroll approval workflow now uses this shared Owner Security PIN.", "success");
+      await loadOwnerSecurityPinSettings();
+    } catch (error) {
+      setPinPanelMessage("PIN not created", error?.message || "Check the PIN and try again.", "error");
+    } finally {
+      button.disabled = false; button.textContent = "Create security PIN";
+    }
+  });
+
+  const ownerPinChangeForm = document.getElementById("ownerPinChangeForm");
+  if (ownerPinChangeForm) ownerPinChangeForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!supabase || !activeBusinessId || !isOwner) return;
+    const button = ownerPinChangeForm.querySelector('button[type="submit"]');
+    button.disabled = true; button.textContent = "Updating securely…";
+    try {
+      const { data, error } = await supabase.rpc("change_owner_security_pin", {
+        p_business_id: activeBusinessId,
+        p_current_pin: document.getElementById("ownerPinCurrent").value,
+        p_new_pin: document.getElementById("ownerPinNew").value,
+        p_confirm_pin: document.getElementById("ownerPinConfirm").value
+      });
+      if (error) throw error;
+      if (data?.status === "pin_invalid") throw new Error(data.message || "The current PIN is incorrect.");
+      if (data?.status === "pin_locked") throw new Error("PIN attempts are temporarily locked. Try again later.");
+      if (data?.status !== "updated") throw new Error("The PIN could not be updated.");
+      ownerPinChangeForm.reset();
+      setPinPanelMessage("Owner Security PIN updated", "Your new PIN is active. No recovery hold is applied when changing the PIN with the current PIN.", "success");
+      await loadOwnerSecurityPinSettings();
+    } catch (error) {
+      setPinPanelMessage("PIN not updated", error?.message || "Please try again.", "error");
+    } finally {
+      button.disabled = false; button.textContent = "Update security PIN";
+    }
+  });
+
+  const ownerPinForgot = document.getElementById("ownerPinForgot");
+  const ownerPinRecoveryPanel = document.getElementById("ownerPinRecoveryPanel");
+  if (ownerPinForgot && ownerPinRecoveryPanel) ownerPinForgot.addEventListener("click", () => {
+    ownerPinRecoveryPanel.hidden = false;
+    document.getElementById("ownerPinRecoveryStart").hidden = false;
+    document.getElementById("ownerPinRecoveryVerify").hidden = true;
+  });
+  const ownerPinRecoveryCancel = document.getElementById("ownerPinRecoveryCancel");
+  if (ownerPinRecoveryCancel && ownerPinRecoveryPanel) ownerPinRecoveryCancel.addEventListener("click", () => {
+    ownerPinRecoveryPanel.hidden = true;
+    document.getElementById("ownerPinRecoveryForm")?.reset();
+  });
+
+  const ownerPinSendCode = document.getElementById("ownerPinSendCode");
+  if (ownerPinSendCode) ownerPinSendCode.addEventListener("click", async () => {
+    if (!supabase || !activeBusinessId || !isOwner) return;
+    ownerPinSendCode.disabled = true; ownerPinSendCode.textContent = "Sending code…";
+    try {
+      const { data, error } = await supabase.functions.invoke("owner-security-pin-recovery", {
+        body: { action: "start", business_id: activeBusinessId }
+      });
+      if (error) throw error;
+      if (data?.status !== "sent") throw new Error(data?.message || (data?.status === "cooldown"
+        ? "Please wait before requesting another code."
+        : data?.status === "rate_limited" ? "Too many recovery emails. Try again later."
+        : "Recovery code could not be sent."));
+      document.getElementById("ownerPinRecoveryStart").hidden = true;
+      document.getElementById("ownerPinRecoveryVerify").hidden = false;
+      showMessage(document.getElementById("ownerPinRecoveryMessage"), "Recovery code sent",
+        "A one-time code was sent to " + (data.destination || "your registered email") + ". It expires in 10 minutes.", "success");
+    } catch (error) {
+      showMessage(document.getElementById("ownerPinRecoveryMessage"), "Couldn't send recovery code",
+        error?.message || "Please try again shortly.", "error");
+      document.getElementById("ownerPinRecoveryVerify").hidden = false;
+    } finally {
+      ownerPinSendCode.disabled = false; ownerPinSendCode.textContent = "Email me a recovery code";
+    }
+  });
+
+  const ownerPinRecoveryForm = document.getElementById("ownerPinRecoveryForm");
+  if (ownerPinRecoveryForm) ownerPinRecoveryForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!supabase || !activeBusinessId || !isOwner) return;
+    const button = ownerPinRecoveryForm.querySelector('button[type="submit"]');
+    button.disabled = true; button.textContent = "Verifying securely…";
+    try {
+      const { data, error } = await supabase.functions.invoke("owner-security-pin-recovery", {
+        body: {
+          action: "complete", business_id: activeBusinessId,
+          code: document.getElementById("ownerPinRecoveryCode").value,
+          new_pin: document.getElementById("ownerPinRecoveryNew").value,
+          confirm_pin: document.getElementById("ownerPinRecoveryConfirm").value
+        }
+      });
+      if (error) throw error;
+      if (data?.status !== "reset") throw new Error(data?.message || "The recovery code could not be verified.");
+      ownerPinRecoveryForm.reset();
+      ownerPinRecoveryPanel.hidden = true;
+      setPinPanelMessage("PIN reset successfully", "Sensitive actions are now blocked for 30 minutes. Your new Owner Security PIN is active, and the recovery code cannot be reused.", "success");
+      await loadOwnerSecurityPinSettings();
+    } catch (error) {
+      showMessage(document.getElementById("ownerPinRecoveryMessage"), "PIN reset unsuccessful",
+        error?.message || "Check the code and try again.", "error");
+    } finally {
+      button.disabled = false; button.textContent = "Verify code & reset PIN";
+    }
+  });
+
   async function loadBusinessSettings() {
     const auth = window.YemzyAuth;
     if (!auth || typeof auth.requireAuth !== "function" || typeof auth.getSupabaseClient !== "function") {
@@ -330,6 +488,7 @@
     showMessage(infoMessage, "Business profile loaded", "You are viewing the details for your currently selected business.", "success");
     renderVerification(data.verification_status);
     await loadCompanyBranding();
+    await loadOwnerSecurityPinSettings();
   }
 
   if (sections.length) {
