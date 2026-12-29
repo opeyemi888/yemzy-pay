@@ -62,7 +62,7 @@ async function submit(event){
   if(error)throw error;
   let emailData=null,emailError=null;
   try{
-   const result=await supabase.functions.invoke("send-support-notifications",{body:{request_id:requestId}});
+   const result=// Existing conversations are reused; only first-time requests need the initial notification.\n   const {data:messages}=await supabase.rpc("get_support_conversation_messages",{p_request_id:requestId});\n   if(Array.isArray(messages)&&messages.length===1){await supabase.functions.invoke("send-support-notifications",{body:{request_id:requestId}});}
    emailData=result.data;emailError=result.error;
   }catch(error){emailError=error;}
   $("supportForm").reset();
@@ -81,12 +81,10 @@ async function submit(event){
  finally{button.disabled=false;}
 }
 async function startLiveChat(){
- const button=$("startLiveChat");if(!button||button.disabled)return;button.disabled=true;button.textContent="Opening secure chat…";message("Creating your private live chat…");
+ const button=$("startLiveChat");if(!button||button.disabled)return;button.disabled=true;button.textContent="Opening your chat…";message("Opening your private support conversation…");
  try{
-  const {data:requestId,error}=await supabase.rpc("create_plan_support_request",{
-   p_business_id:business.business_id,p_category:"technical_support",
-   p_subject:"Live chat with YEMZY PAY Support",
-   p_description:"I would like to start a live chat with YEMZY PAY Support."
+  const {data:requestId,error}=await supabase.rpc("get_or_create_live_support_conversation",{
+   p_business_id:business.business_id
   });
   if(error)throw error;
   try{await supabase.functions.invoke("send-support-notifications",{body:{request_id:requestId}});}catch(e){console.warn("Live chat email notification pending:",e);}
