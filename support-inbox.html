@@ -14,5 +14,16 @@
 <section id="inboxList" class="inbox-list" aria-live="polite"><p class="empty-state">Loading conversations…</p></section>
 <div class="inbox-pagination"><span id="visibleCount" aria-live="polite"></span><button id="seeMore" type="button" hidden>See more</button></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/auth.js"></script><script src="js/support-inbox.js?v=20261229-whatsapp-inbox-4"></script><script src="./js/plan-appearance.js" defer></script>
+<dialog id="inboxConfirmDialog" class="inbox-confirm-dialog" aria-labelledby="inboxConfirmTitle" aria-describedby="inboxConfirmText">
+ <form method="dialog" class="inbox-confirm-card">
+  <span class="inbox-confirm-icon" aria-hidden="true">!</span>
+  <h2 id="inboxConfirmTitle">Confirm action</h2>
+  <p id="inboxConfirmText">Are you sure you want to continue?</p>
+  <div class="inbox-confirm-actions">
+   <button type="button" class="inbox-confirm-cancel" id="inboxConfirmCancel">Cancel</button>
+   <button type="button" class="inbox-confirm-delete" id="inboxConfirmAccept">Continue</button>
+  </div>
+ </form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/auth.js"></script><script src="js/support-inbox.js?v=20261229-inbox-actions-5"></script><script src="./js/plan-appearance.js" defer></script>
 </body></html>
