@@ -62,7 +62,7 @@ async function init(){
  render(msgs);
  // Load safe ticket metadata through the customer's own request list or founder inbox.
  const inbox=await supabase.rpc("get_support_inbox",{p_status:null});
- if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);
+ if(!inbox.error&&Array.isArray(inbox.data)){const t=inbox.data.find(x=>x.id===requestId);if(t){$("chatBrandLink").href="support-inbox.html";$("chatBackLink").href="support-inbox.html";$("chatBackLink").textContent="Back to inbox";$("chatSubject").textContent=t.subject;$("chatMeta").textContent=t.support_reference+" · "+pretty(t.plan_code)+" · "+t.customer_name;$("chatStatus").textContent=pretty(t.status);
   const profile=$("chatCustomerProfile");profile.hidden=false;
   $("profileBusinessName").textContent=t.business_name||"Business profile";
   $("profilePlan").textContent=pretty(t.plan_code||"free");
