@@ -7,7 +7,6 @@
   const dialog = $("paymentInfoDialog");
   const messages = {
     bank: {
-      title: "Business bank connection",
       title: "Bank connection preview",
       body: "This bank is shown for interface planning only. YEMZY PAY cannot connect to it yet. No credentials, account details or bank authorisation are collected here, and no money can move."
     },
