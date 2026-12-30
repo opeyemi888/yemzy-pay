@@ -124,7 +124,7 @@
     </section>
 
     <section class="payments-panel" data-payment-panel="transactions" hidden>
-      <div class="payments-section-heading"><div><h2>Transactions</h2><p>Track each employee transfer separately, including retries and reversals.</p></div></div>
+      <div class="payments-section-heading"><div><h2>Transactions</h2><p>Review recorded payroll payments and failed attempts.</p></div></div>
       <div class="payments-filter-row"><label>Payment status<select id="paymentStatusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="paid">Recorded paid (manual)</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label><label>Search<input id="paymentSearch" type="search" placeholder="Employee or transaction reference"></label></div>
       <div id="paymentTransactionsList" class="payments-transaction-list"><div class="payments-empty"><strong>Loading payment records…</strong><p>Recorded payroll payments and failed attempts will appear here.</p></div></div><p class="payments-safety-note">These are payroll payment records entered into YEMZY PAY. They are not proof of a bank transfer unless separately confirmed by the bank or payment provider.</p>
     </section>
@@ -160,9 +160,9 @@
 
     <section class="payments-panel" data-payment-panel="settings" hidden>
       <div class="payments-section-heading"><div><h2>Payment settings</h2><p>Configure payment safeguards and owner notifications.</p></div></div>
-      <article class="payments-card payments-setting-row"><div><h3>Automatic retry</h3><p>Allow one controlled retry after a failed employee transfer.</p></div><span class="payments-status-pill">Backend setup required</span></article>
-      <article class="payments-card payments-setting-row"><div><h3>Owner activity notifications</h3><p>Notify the owner about important personnel actions, account changes and payment events.</p></div><span class="payments-status-pill">Backend setup required</span></article>
-      <article class="payments-card payments-setting-row"><div><h3>Suspicious payment protection</h3><p>Flag unusual beneficiaries, payment concentration and unexpected changes for review.</p></div><span class="payments-status-pill">Backend setup required</span></article>
+      <article class="payments-card payments-setting-row"><div><h3>Automatic retry</h3><p>Retry remains disabled until a live provider can confirm that a failed or uncertain transfer is safe to retry. YEMZY PAY will never blindly repeat an uncertain payment.</p></div><span class="payments-status-pill">Disabled by default</span></article>
+      <article class="payments-card payments-setting-row"><div><h3>Owner activity notifications</h3><p>Payment PIN activation, failed PIN attempts, revocations and security events notify the business owner. Existing business notifications continue to cover payroll and employee activity.</p></div><span class="payments-status-pill">Security alerts active</span></article>
+      <article class="payments-card payments-setting-row"><div><h3>Payment risk review</h3><p>Owner risk history includes bank-detail changes, payroll approvals, repeated payment failures and review flags for unusually concentrated multi-employee payrolls. Flags are prompts for review, not fraud verdicts.</p></div><span class="payments-status-pill">Review flags active</span></article>
     </section>
 
     <footer class="payments-footer">YEMZY PAY · Business made simple.</footer>
