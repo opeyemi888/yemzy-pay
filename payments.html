@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/plan-experience.css">
   <link rel="stylesheet" href="./assets/responsive-foundation.css">
   <link rel="stylesheet" href="./assets/app-navigation.css">
-  <link rel="stylesheet" href="./assets/payments.css?v=20261230-payments-foundation-3">
+  <link rel="stylesheet" href="./assets/payments.css?v=20261230-payments-foundation-4">
   <script src="./js/appearance.js" defer></script>
   <script src="./js/premium.js" defer></script>
 </head>
@@ -94,6 +94,7 @@
     <section class="payments-panel" data-payment-panel="methods" hidden>
       <div class="payments-section-heading"><div><h2>Bank &amp; payment providers</h2><p>Choose how your business will fund and send salary payments.</p></div></div>
       <div class="payments-section-heading payments-bank-heading"><div><h3>Choose a Nigerian bank</h3><p>Browse banks planned for the connection experience. These are interface previews, not live integrations.</p></div><span class="payments-status-pill">Interface only</span></div>
+      <label class="payments-bank-search">Search banks<input id="bankDirectorySearch" type="search" placeholder="Search bank name"></label>
       <div class="payments-bank-grid">        <article class="payments-bank-tile"><span class="payments-bank-mark">AB</span><div class="payments-bank-copy"><strong>Access Bank</strong><small>Connection not available yet</small></div><button class="payments-bank-view" type="button" data-select-bank="Access Bank">View</button></article>
         <article class="payments-bank-tile"><span class="payments-bank-mark">CN</span><div class="payments-bank-copy"><strong>Citibank Nigeria</strong><small>Connection not available yet</small></div><button class="payments-bank-view" type="button" data-select-bank="Citibank Nigeria">View</button></article>
         <article class="payments-bank-tile"><span class="payments-bank-mark">EN</span><div class="payments-bank-copy"><strong>Ecobank Nigeria</strong><small>Connection not available yet</small></div><button class="payments-bank-view" type="button" data-select-bank="Ecobank Nigeria">View</button></article>
@@ -119,7 +120,7 @@
         <article class="payments-method-card"><div class="payments-method-mark provider">P</div><div class="payments-method-copy"><strong>Paystack</strong><p>Provider connection preview. Funding and transfer capabilities remain subject to approved account setup and verification.</p><span>Not connected · Assessment pending</span></div><button class="payments-action secondary" type="button" data-open-payment-info="provider">View details</button></article>
         <article class="payments-method-card"><div class="payments-method-mark provider">F</div><div class="payments-method-copy"><strong>Flutterwave</strong><p>Provider connection preview. No funding source or employee payout route is enabled.</p><span>Not connected · Assessment pending</span></div><button class="payments-action secondary" type="button" data-open-payment-info="provider">View details</button></article>
       </div>
-      <p class="payments-safety-note">No bank is connected and no money can move from this page. A future connection will require secure authorisation and verified business-account ownership. Every payroll payment will still need separate authorisation.</p>
+      <p class="payments-safety-note">No bank is connected and no money can move from this page. A future connection will require secure authorisation and verified business-account ownership. Multiple connections may be saved later, but only one payment method can be active for a payment execution.</p>
     </section>
 
     <section class="payments-panel" data-payment-panel="transactions" hidden>
@@ -189,7 +190,7 @@
   </nav>
 
   <script src="./js/auth.js"></script>
-  <script src="./js/payments.js?v=20261230-payments-foundation-3" defer></script>
+  <script src="./js/payments.js?v=20261230-payments-foundation-4" defer></script>
   <script src="./js/plan-appearance.js" defer></script>
 </body>
 </html>
