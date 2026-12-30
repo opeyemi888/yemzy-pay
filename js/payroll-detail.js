@@ -149,7 +149,7 @@ function renderActions(r){
   else desc.textContent="You can view this payroll, but your role is not authorised to approve or reject it.";
  }
  else if(r.status==="approved"){
-  if(can("payroll.release")){desc.textContent="Release this approved payroll for manual payment recording. YEMZY PAY does not transfer funds.";box.append(button("Release for payment","primary-button",release));}
+  if(can("payroll.release")){desc.textContent="This payroll is approved and locked. Choose a payment method to continue; no money moves until separately authorised.";box.append(button("Choose payment method","primary-button",()=>window.location.assign("payments.html?run="+encodeURIComponent(runId))));}
   if(isOwner)box.append(button("Cancel before payment","danger-button",cancelDraft));
   else desc.textContent="This payroll is approved. Your role does not include permission to release it.";
  }
@@ -300,7 +300,8 @@ async function confirmForRelease(){
    throw new Error(result?.message||"Payroll confirmation did not complete.");
   }
   await load();
-  error(result.message||"Payroll approved and locked. You may now release it for manual payment recording.");
+  window.location.assign("payments.html?run="+encodeURIComponent(runId));
+  return;
  }catch(e){
   error(e.message||"Could not confirm payroll for release.");
   actionButtons.forEach(b=>b.disabled=false);
@@ -354,6 +355,7 @@ async function review(decision){
   if(result?.status!==expected)throw new Error(result?.message||"The payroll review did not complete. Current status: "+String(result?.status||"unknown")+".");
   localStorage.removeItem("yemzy_payroll_approval_key:"+business.business_id+":"+runId+":"+decision);
   await load();
+  if(decision==="approve"&&(isOwner||can("payroll.release"))){window.location.assign("payments.html?run="+encodeURIComponent(runId));return;}
   error(result.message||(decision==="approve"?"Payroll approved and locked successfully. The preparer has been notified.":"Payroll returned to the preparer. They have been notified."));
  }catch(e){
   error(e.message||"Could not review payroll. No approval was recorded.");
