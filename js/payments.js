@@ -22,6 +22,7 @@
   let permissionKeys = new Set();
   let activePayroll = null;
   let revokeTargetUserId = null;
+  let paymentTransactionRows = [];
 
   const money = k => new Intl.NumberFormat("en-NG", {style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k || 0) / 100);
   const dateLabel = value => value ? new Date(value + "T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}) : "—";
@@ -126,6 +127,46 @@
       if(ownStatus)ownStatus.textContent="Unavailable";
       if(feedback)feedback.textContent=error.message||"Payment access could not be loaded.";
     }
+  }
+
+  function renderPaymentTransactions(){
+    const host=$("paymentTransactionsList");if(!host)return;host.replaceChildren();
+    const status=$("paymentStatusFilter")?.value||"all";
+    const query=($("paymentSearch")?.value||"").trim().toLowerCase();
+    const filtered=paymentTransactionRows.filter(row=>{
+      const statusMatch=status==="all"||(status==="paid"&&row.status==="recorded")||(status===row.status);
+      const textMatch=!query||[row.employee_name_snapshot,row.payment_reference,row.payment_method,row.id].some(value=>String(value||"").toLowerCase().includes(query));
+      return statusMatch&&textMatch;
+    });
+    if(!filtered.length){
+      const empty=document.createElement("div");empty.className="payments-empty compact";
+      const title=document.createElement("strong");title.textContent=paymentTransactionRows.length?"No matching payment records":"No payment records yet";
+      const copy=document.createElement("p");copy.textContent=paymentTransactionRows.length?"Change the status filter or search term.":"Recorded payments and failed attempts will appear here when available.";
+      empty.append(title,copy);host.append(empty);return;
+    }
+    filtered.forEach(item=>{
+      const row=document.createElement("article");row.className="payments-transaction-row";
+      const copy=document.createElement("div");copy.className="payments-transaction-copy";
+      const name=document.createElement("strong");name.textContent=item.employee_name_snapshot||"Employee";
+      const meta=document.createElement("small");meta.textContent=(item.payment_method||"Payment method").replaceAll("_"," ")+" · "+dateLabel(item.event_date);
+      const ref=document.createElement("small");ref.textContent=item.payment_reference?"Ref: "+item.payment_reference:"No payment reference";
+      copy.append(name,meta,ref);
+      const right=document.createElement("div");right.className="payments-transaction-value";
+      const amount=document.createElement("strong");amount.textContent=money(item.amount_kobo);
+      const state=document.createElement("span");state.className="payments-status-pill";state.textContent=item.status==="failed"?"Failed attempt":"Recorded manually";
+      right.append(amount,state);row.append(copy,right);
+      if(item.reason){const reason=document.createElement("p");reason.className="payments-transaction-reason";reason.textContent=item.reason;row.append(reason);}
+      host.append(row);
+    });
+  }
+
+  async function loadPaymentTransactions(){
+    const host=$("paymentTransactionsList");if(host)host.textContent="Loading payment records…";
+    try{
+      paymentTransactionRows=await rpc("get_payment_transactions",{p_business_id:business.business_id,p_limit:150});
+      if(!Array.isArray(paymentTransactionRows))paymentTransactionRows=[];
+      renderPaymentTransactions();
+    }catch(error){if(host)host.textContent=error.message||"Payment records could not be loaded.";}
   }
 
   function renderPaymentRiskEvents(events){
@@ -244,6 +285,7 @@
     const name=tab.dataset.paymentTab;showTab(name);
     if(name==="access")loadPaymentAccess();
     if(name==="security")loadPaymentRisk();
+    if(name==="transactions")loadPaymentTransactions();
   }));
   $("paymentPinForm")?.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -310,8 +352,8 @@
     showInfo(item.title,"This approved payroll is ready for payment setup, but this connection is not live yet. No bank access or transfer will occur. Your payroll remains approved and unpaid.");
   });
   $("paymentSetupCancel")?.addEventListener("click",clearSelection);
-  $("paymentStatusFilter")?.addEventListener("change",()=>{});
-  $("paymentSearch")?.addEventListener("input",()=>{});
+  $("paymentStatusFilter")?.addEventListener("change",renderPaymentTransactions);
+  $("paymentSearch")?.addEventListener("input",renderPaymentTransactions);
 
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>init().catch(error=>showEmpty("Payments could not be loaded",error.message||"Please refresh and try again.")),{once:true});
   else init().catch(error=>showEmpty("Payments could not be loaded",error.message||"Please refresh and try again."));
