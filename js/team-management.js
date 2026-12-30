@@ -32,7 +32,7 @@
       "salary.manage":"Manage salary and compensation","payroll.view":"View payroll",
       "payroll.prepare":"Prepare payroll","payroll.submit":"Submit payroll for review",
       "payroll.approve":"Approve payroll","payroll.release":"Release payroll",
-      "payroll.record_payment":"Record payroll payments","reports.view":"View business reports",
+      "payroll.record_payment":"Record payroll payments","payments.view":"View payment activity","payments.initiate":"Authorise and initiate salary payments","payments.manage_access":"Manage team payment access","payments.manage_settings":"Manage payment settings","payments.review_risk":"Review payment security alerts","reports.view":"View business reports",
       "business.view":"View business overview","business.manage":"Manage business information",
       "team.view":"View team members","team.manage":"Manage team invitations",
       "roles.manage":"Manage team permissions","settings.manage":"Manage business settings",
