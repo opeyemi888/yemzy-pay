@@ -80,6 +80,62 @@
     });
   }
 
+  async function loadPaymentAccess() {
+    const ownStatus=$("myPaymentPinStatus");
+    const feedback=$("paymentPinFeedback");
+    try {
+      const status=await rpc("get_my_business_payment_pin_status",{p_business_id:business.business_id});
+      if(ownStatus)ownStatus.textContent=status.active?"PIN active":"PIN not set";
+      const form=$("paymentPinForm");
+      if(form){
+        const maySet=isOwner||permissionKeys.has("payments.authorise")||permissionKeys.has("payroll.record_payment");
+        form.hidden=!maySet;
+        if(!maySet&&feedback)feedback.textContent="Your account does not currently have payment authorisation permission. Ask the owner to grant it in Team & Permissions.";
+        if(status.active&&feedback)feedback.textContent="Your payment PIN is active. Saving a new PIN will replace your current one.";
+      }
+      if(isOwner){
+        $("ownerPaymentAccessCard").hidden=false;
+        const rows=await rpc("get_business_payment_access",{p_business_id:business.business_id});
+        const host=$("paymentAccessRoster");host.replaceChildren();
+        if(!Array.isArray(rows)||!rows.length){host.textContent="No team members are currently assigned to this business.";return;}
+        rows.forEach(person=>{
+          const row=document.createElement("div");row.className="payments-access-row";
+          const copy=document.createElement("div");copy.className="payments-access-copy";
+          const name=document.createElement("strong");name.textContent=person.display_name;
+          const role=document.createElement("small");role.textContent=person.role+" · "+(person.payment_authorisation_allowed?"Payment permission assigned":"No payment permission");
+          copy.append(name,role);
+          const state=document.createElement("span");state.className="payments-status-pill";state.textContent=person.pin_active?"PIN active":"PIN not set";
+          row.append(copy,state);host.append(row);
+        });
+      }else{
+        $("ownerPaymentAccessCard").hidden=true;
+      }
+    }catch(error){
+      if(ownStatus)ownStatus.textContent="Unavailable";
+      if(feedback)feedback.textContent=error.message||"Payment access could not be loaded.";
+    }
+  }
+
+  function renderPaymentRiskEvents(events){
+    const host=$("paymentRiskEvents");if(!host)return;host.replaceChildren();
+    if(!Array.isArray(events)||!events.length){host.innerHTML='<div class="payments-empty compact"><strong>No payment security events yet</strong><p>PIN activations, revocations and owner acknowledgements will appear here.</p></div>';return;}
+    events.forEach(event=>{
+      const row=document.createElement("article");row.className="payments-risk-event";
+      const title=document.createElement("strong");title.textContent=String(event.event_type||"Security event").replaceAll("_"," ");
+      const date=document.createElement("small");date.textContent=new Date(event.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});
+      const detail=document.createElement("p");
+      const meta=event.metadata||{};detail.textContent=meta.acknowledgement||meta.reason||"A protected payment security event was recorded.";
+      row.append(title,date,detail);host.append(row);
+    });
+  }
+
+  async function loadPaymentRisk(){
+    if(!isOwner)return;
+    const host=$("paymentRiskEvents");if(host)host.textContent="Loading protected security history…";
+    try{renderPaymentRiskEvents(await rpc("get_payment_security_events",{p_business_id:business.business_id,p_limit:50}));}
+    catch(error){if(host)host.textContent=error.message||"Risk history could not be loaded.";}
+  }
+
   async function loadApprovedPayrolls() {
     const host=$("approvedPayrollsList");
     if(host)showEmpty("Loading approved payrolls…","Checking the selected business workspace.");
@@ -163,11 +219,44 @@
       permissionKeys=new Set((rows||[]).map(item=>item.permission_key));
     }
     await loadApprovedPayrolls();
+    await loadPaymentAccess();
+    if(!isOwner){
+      const riskTab=document.querySelector('[data-payment-tab="security"]');
+      if(riskTab)riskTab.hidden=true;
+    }
     const runId=new URLSearchParams(window.location.search).get("run");
     if(runId)await openSetup(runId);
   }
 
-  tabs.forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.paymentTab)));
+  tabs.forEach(tab=>tab.addEventListener("click",()=>{
+    const name=tab.dataset.paymentTab;showTab(name);
+    if(name==="access")loadPaymentAccess();
+    if(name==="security")loadPaymentRisk();
+  }));
+  $("paymentPinForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const pin=$("paymentPin").value,confirm=$("confirmPaymentPin").value;
+    const feedback=$("paymentPinFeedback"),button=event.submitter;
+    if(!/^\\d{6}$/.test(pin)||pin!==confirm){feedback.textContent="Enter and confirm the same six-digit PIN.";return;}
+    button.disabled=true;feedback.textContent="Saving your PIN securely…";
+    try{
+      await rpc("set_my_business_payment_pin",{p_business_id:business.business_id,p_pin:pin,p_confirm_pin:confirm});
+      $("paymentPin").value="";$("confirmPaymentPin").value="";
+      feedback.textContent="Your payment PIN has been activated.";
+      await loadPaymentAccess();
+    }catch(error){feedback.textContent=error.message||"Payment PIN could not be saved.";}
+    finally{button.disabled=false;}
+  });
+  $("paymentRiskAckForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();const feedback=$("paymentRiskAckFeedback"),button=event.submitter;
+    button.disabled=true;feedback.textContent="Recording owner acknowledgement…";
+    try{
+      await rpc("acknowledge_payment_risk",{p_business_id:business.business_id,p_acknowledgement:$("paymentRiskAck").value});
+      $("paymentRiskAck").value="";feedback.textContent="Acknowledgement recorded in protected audit history.";await loadPaymentRisk();
+    }catch(error){feedback.textContent=error.message||"Fresh owner authentication is required before recording this acknowledgement.";}
+    finally{button.disabled=false;}
+  });
+  $("refreshPaymentRisk")?.addEventListener("click",loadPaymentRisk);
   document.querySelectorAll("[data-select-bank]").forEach(button=>{
     button.addEventListener("click",()=>{
       const bank=button.dataset.selectBank;
