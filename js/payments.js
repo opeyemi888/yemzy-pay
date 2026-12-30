@@ -87,16 +87,23 @@
     const ownStatus=$("myPaymentPinStatus");
     const feedback=$("paymentPinFeedback");
     try {
-      const status=await rpc("get_my_business_payment_pin_status",{p_business_id:business.business_id});
-      if(ownStatus)ownStatus.textContent=status.active?"PIN active":"PIN not set";
       const form=$("paymentPinForm");
-      if(form){
-        const maySet=isOwner||permissionKeys.has("payments.authorise")||permissionKeys.has("payroll.record_payment");
-        form.hidden=!maySet||status.active||status.owner_reenable_required;
-        if(!maySet&&feedback)feedback.textContent="Your account does not currently have payment authorisation permission. Ask the owner to grant it in Team & Permissions.";
-        if(status.active&&feedback)feedback.textContent="Your payment PIN is active. Contact the owner if it needs to be reset.";
-        if(status.owner_reenable_required&&feedback)feedback.textContent="Your payment PIN setup is suspended. The owner must restore your setup access before you can create a new PIN.";
-        if(!status.active&&!status.owner_reenable_required&&maySet&&feedback)feedback.textContent="Create your own six-digit payment PIN to prepare for future authorised payment actions.";
+      if(isOwner){
+        const ownerPin=await rpc("get_payroll_approval_pin_status",{p_business_id:business.business_id});
+        if(ownStatus)ownStatus.textContent=ownerPin.configured?"Owner Security PIN configured":"Owner Security PIN needed";
+        if(form)form.hidden=true;
+        if(feedback)feedback.textContent="The business owner uses the existing Owner Security PIN. Manage it in Owner Security.";
+      }else{
+        const status=await rpc("get_my_business_payment_pin_status",{p_business_id:business.business_id});
+        if(ownStatus)ownStatus.textContent=status.active?"PIN active":(status.owner_reenable_required?"PIN suspended":"PIN not set");
+        if(form){
+          const maySet=permissionKeys.has("payments.authorise")||permissionKeys.has("payroll.record_payment");
+          form.hidden=!maySet||status.active||status.owner_reenable_required;
+          if(!maySet&&feedback)feedback.textContent="Your account does not currently have payment authorisation permission. Ask the owner to grant it in Team & Permissions.";
+          if(status.active&&feedback)feedback.textContent="Your payment PIN is active. Contact the owner if it needs to be reset.";
+          if(status.owner_reenable_required&&feedback)feedback.textContent="Your payment PIN setup is suspended. The owner must restore your setup access before you can create a new PIN.";
+          if(!status.active&&!status.owner_reenable_required&&maySet&&feedback)feedback.textContent="Create your own six-digit payment PIN to prepare for future authorised payment actions.";
+        }
       }
       const canManagePaymentAccess=isOwner||permissionKeys.has("payments.manage_access");
       if(canManagePaymentAccess){
