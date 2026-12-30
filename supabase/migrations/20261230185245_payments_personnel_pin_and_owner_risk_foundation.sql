@@ -112,61 +112,6 @@ begin
  values(p_business_id,v_user,p_user_id,'personnel_payment_pin_revoked',jsonb_build_object('reason',btrim(p_reason)));
  return jsonb_build_object('revoked',true);
 end; $$;
-create or replace function public.get_business_payment_access(p_business_id uuid)
-returns jsonb language plpgsql stable security definer set search_path='' as $$
-declare v_user uuid:=auth.uid(); v_owner uuid;
-begin
- if v_user is null then raise exception 'Authentication required' using errcode='28000'; end if;
- select user_id into v_owner from public.business_members where business_id=p_business_id and role='owner' order by created_at limit 1;
- if v_owner is null or v_owner<>v_user then raise exception 'Only the business owner can view personnel payment access' using errcode='42501'; end if;
- return coalesce((select jsonb_agg(jsonb_build_object('user_id',bm.user_id,'display_name',coalesce(nullif(btrim(bm.display_name),''),nullif(btrim(pr.full_name),''),'Team member'),
-  'role',bm.role,'payment_authorisation_allowed',(private.user_has_business_permission(p_business_id,bm.user_id,'payments.authorise',null,null) or private.user_has_business_permission(p_business_id,bm.user_id,'payroll.record_payment',null,null)),
-  'pin_active',(pin.user_id is not null and pin.revoked_at is null),'pin_activated_at',pin.activated_at) order by bm.created_at)
-  from public.business_members bm left join public.profiles pr on pr.id=bm.user_id
-  left join private.business_member_payment_pins pin on pin.business_id=bm.business_id and pin.user_id=bm.user_id
-  where bm.business_id=p_business_id and bm.role<>'owner'),'[]'::jsonb);
-end; $$;
-
-create or replace function public.get_payment_security_events(p_business_id uuid,p_limit integer default 50)
-returns jsonb language plpgsql stable security definer set search_path='' as $$
-declare v_user uuid:=auth.uid();
-begin
- if v_user is null then raise exception 'Authentication required' using errcode='28000'; end if;
- if not public.is_business_owner(p_business_id) then raise exception 'Only the business owner can view Risk & Security' using errcode='42501'; end if;
- return coalesce((select jsonb_agg(jsonb_build_object('id',e.id,'event_type',e.event_type,'actor_user_id',e.actor_user_id,
-  'subject_user_id',e.subject_user_id,'metadata',e.metadata,'created_at',e.created_at) order by e.created_at desc)
-  from (select id,event_type,actor_user_id,subject_user_id,metadata,created_at from private.payment_security_audit_log
-   where business_id=p_business_id order by created_at desc limit greatest(1,least(coalesce(p_limit,50),100))) e),'[]'::jsonb);
-end; $$;
-create or replace function public.acknowledge_payment_risk(p_business_id uuid,p_acknowledgement text)
-returns jsonb language plpgsql security definer set search_path='' as $$
-declare v_user uuid:=auth.uid(); v_auth_time bigint;
-begin
- if v_user is null then raise exception 'Authentication required' using errcode='28000'; end if;
- if not public.is_business_owner(p_business_id) then raise exception 'Only the business owner can acknowledge payment risks' using errcode='42501'; end if;
- v_auth_time:=nullif(auth.jwt()->>'auth_time','')::bigint;
- if v_auth_time is null or to_timestamp(v_auth_time)<now()-interval '5 minutes' then
-  raise exception 'Fresh owner authentication is required. Sign in again before acknowledging this risk.' using errcode='42501'; end if;
- if length(btrim(coalesce(p_acknowledgement,'')))<12 or length(p_acknowledgement)>1000 then
-  raise exception 'Write an acknowledgement of at least 12 characters' using errcode='22023'; end if;
- insert into private.payment_security_audit_log(business_id,actor_user_id,event_type,metadata)
- values(p_business_id,v_user,'owner_risk_acknowledged',jsonb_build_object('acknowledgement',btrim(p_acknowledgement)));
- return jsonb_build_object('recorded',true);
-end; $$;
-create or replace function private.revoke_member_payment_pin_after_removal()
-returns trigger language plpgsql security definer set search_path='' as $$
-begin
- update private.business_member_payment_pins set revoked_at=coalesce(revoked_at,now()),updated_at=now()
-  where business_id=old.business_id and user_id=old.user_id and revoked_at is null;
- if found then
-  insert into private.payment_security_audit_log(business_id,actor_user_id,subject_user_id,event_type)
-  values(old.business_id,auth.uid(),old.user_id,'payment_access_revoked_member_removed');
- end if;
- return old;
-end; $$;
-drop trigger if exists revoke_member_payment_pin_after_removal on public.business_members;
-create trigger revoke_member_payment_pin_after_removal after delete on public.business_members
-for each row execute function private.revoke_member_payment_pin_after_removal();
 revoke all on function public.set_my_business_payment_pin(uuid,text,text) from public,anon;
 revoke all on function public.get_my_business_payment_pin_status(uuid) from public,anon;
 revoke all on function public.verify_my_business_payment_pin(uuid,text) from public,anon;
