@@ -8,7 +8,8 @@
   const messages = {
     bank: {
       title: "Business bank connection",
-      body: "The bank connection journey is being designed. A live connection will require a supported bank or approved open-banking integration, explicit business-owner consent and backend verification. No bank account is connected from this prototype."
+      title: "Bank connection preview",
+      body: "This bank is shown for interface planning only. YEMZY PAY cannot connect to it yet. No credentials, account details or bank authorisation are collected here, and no money can move."
     },
     provider: {
       title: "Payment provider connection",
@@ -167,6 +168,12 @@
   }
 
   tabs.forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.paymentTab)));
+  document.querySelectorAll("[data-select-bank]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const bank=button.dataset.selectBank;
+      showInfo(bank+" connection preview",""+bank+" is included in the planned bank directory. A secure connection is not available yet, so this is an information-only preview. Never enter your internet banking password into YEMZY PAY.");
+    });
+  });
   document.querySelectorAll("[data-open-payment-info]").forEach(button=>{
     button.addEventListener("click",()=>{
       const item=messages[button.dataset.openPaymentInfo];
