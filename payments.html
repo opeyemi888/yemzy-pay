@@ -129,18 +129,32 @@
     </section>
 
     <section class="payments-panel" data-payment-panel="access" hidden>
-      <div class="payments-section-heading"><div><h2>Payment access</h2><p>Manage which invited team members can approve payroll or initiate salary payments.</p></div></div>
-      <article class="payments-card">
-        <h3>Team permissions</h3><p>Each team member uses their own account and, when enabled, their own payment PIN. The owner's PIN is never shared.</p>
-        <a class="payments-action link-action" href="team-management.html">Manage invited team &amp; permissions</a>
+      <div class="payments-section-heading"><div><h2>Payment access</h2><p>Payment permissions remain separate from payroll preparation and approval.</p></div></div>
+      <article class="payments-card" id="myPaymentPinCard">
+        <div class="payments-section-heading"><div><h3>Your payment PIN</h3><p>Create your own six-digit PIN. It is never visible to the business owner or other team members.</p></div><span class="payments-status-pill" id="myPaymentPinStatus">Checking status…</span></div>
+        <form id="paymentPinForm" class="payments-pin-form">
+          <label>Six-digit payment PIN<input id="paymentPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required></label>
+          <label>Confirm payment PIN<input id="confirmPaymentPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required></label>
+          <button class="payments-action" type="submit">Save payment PIN</button>
+        </form>
+        <p class="payments-setup-feedback" id="paymentPinFeedback" role="status" aria-live="polite"></p>
       </article>
-      <article class="payments-card payments-warning-card"><strong>Security enforcement is being prepared</strong><p>Payment PIN setup, verification and revocation must be enforced by Supabase, not by frontend-only checks. This page will not claim a personnel PIN is active until the backend confirms it.</p></article>
+      <article class="payments-card" id="ownerPaymentAccessCard" hidden>
+        <div class="payments-section-heading"><div><h3>Team payment access</h3><p>View assigned payment authority and whether each person has activated their own PIN.</p></div><a href="team-management.html">Manage permissions</a></div>
+        <div id="paymentAccessRoster" class="payments-access-roster"><div class="payments-empty compact">Loading payment access…</div></div>
+      </article>
+      <article class="payments-card payments-warning-card"><strong>Permission boundary</strong><p>Creating a PIN does not grant payment permission. The owner must separately grant the relevant permission in Team &amp; Permissions. Removing a team member automatically revokes their business payment PIN.</p></article>
     </section>
 
     <section class="payments-panel" data-payment-panel="security" hidden>
-      <div class="payments-section-heading"><div><h2>Risk &amp; security</h2><p>Review sensitive actions, suspicious payment activity and owner risk acknowledgements.</p></div></div>
+      <div class="payments-section-heading"><div><h2>Risk &amp; security</h2><p>Owner-only payment risk register and protected security history.</p></div><span class="payments-status-pill">Owner only</span></div>
       <article class="payments-card"><h3>Owner security controls</h3><p>Review the existing Owner Security PIN and its recovery protections.</p><a class="payments-action link-action" href="owner-security-pin.html">Open Owner Security</a></article>
-      <article class="payments-card payments-warning-card"><strong>Protected audit history</strong><p>Payment permission changes, PIN lifecycle events, account changes and security incidents will be recorded in protected business audit history. No frontend control will be able to erase audit events.</p></article>
+      <article class="payments-card">
+        <h3>Risk acknowledgement</h3><p>Record that you have reviewed the current payment safeguards. Sensitive acknowledgements require a recent owner sign-in.</p>
+        <form id="paymentRiskAckForm" class="payments-risk-form"><textarea id="paymentRiskAck" rows="3" maxlength="1000" placeholder="I have reviewed the payment access and risk controls…" required></textarea><button class="payments-action" type="submit">Record acknowledgement</button></form>
+        <p id="paymentRiskAckFeedback" class="payments-setup-feedback" role="status" aria-live="polite"></p>
+      </article>
+      <article class="payments-card"><div class="payments-section-heading"><div><h3>Protected activity history</h3><p>Events are append-only. Corrections are recorded as new events.</p></div><button class="payments-text-button" id="refreshPaymentRisk" type="button">Refresh</button></div><div id="paymentRiskEvents" class="payments-risk-events"><div class="payments-empty compact">Loading security history…</div></div></article>
     </section>
 
     <section class="payments-panel" data-payment-panel="settings" hidden>
