@@ -40,10 +40,6 @@
     const button = document.getElementById(id);
     if (button) button.addEventListener("click", () => dialog && dialog.close());
   });
-  document.querySelectorAll("[data-payment-panel='overview'] [data-payment-tab]").forEach(button => {
-    button.addEventListener("click", () => showTab(button.dataset.paymentTab));
-  });
-
   if (window.YemzyAuth) {
     window.YemzyAuth.requireAuth().catch(error => console.warn("Payments session check failed:", error));
   }
