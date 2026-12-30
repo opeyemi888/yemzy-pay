@@ -36,3 +36,5 @@
 .payments-bank-search{display:grid;gap:6px;max-width:360px;margin:0 0 12px;color:var(--muted,var(--payments-muted));font-size:11px;font-weight:700}.payments-bank-search input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--payments-border);border-radius:10px;background:var(--surface,var(--payments-surface));color:var(--text,var(--payments-text));font:inherit;font-size:12px}.payments-bank-tile[hidden]{display:none!important}
 
 [data-theme="dark"] .payments-safety-note,[data-theme="dark"] .payments-warning-card{background:#252D38;border-color:#745D2E;color:#F2D38A}[data-theme="dark"] .payments-warning-card p{color:#E8D6A7}[data-theme="dark"] .payments-bank-mark{background:#26384B;color:#E1EAF5}[data-theme="dark"] .payments-method-mark{background:#26384B;color:#E1EAF5}[data-theme="dark"] .payments-method-mark.provider{background:#183B34;color:#A7E3CC}[data-theme="dark"] .payments-bank-view{border-color:#3E5B68;color:#8ED7B9}
+
+.payments-plan-note{margin:9px 0 0!important;color:var(--muted,var(--payments-muted))!important;font-size:11px!important;line-height:1.5!important}
