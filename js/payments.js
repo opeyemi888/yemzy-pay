@@ -22,6 +22,7 @@
   let permissionKeys = new Set();
   let activePayroll = null;
   let revokeTargetUserId = null;
+  let paymentPinAction = "revoke";
   let paymentTransactionRows = [];
 
   const money = k => new Intl.NumberFormat("en-NG", {style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k || 0) / 100);
@@ -91,9 +92,11 @@
       const form=$("paymentPinForm");
       if(form){
         const maySet=isOwner||permissionKeys.has("payments.authorise")||permissionKeys.has("payroll.record_payment");
-        form.hidden=!maySet;
+        form.hidden=!maySet||status.active||status.owner_reenable_required;
         if(!maySet&&feedback)feedback.textContent="Your account does not currently have payment authorisation permission. Ask the owner to grant it in Team & Permissions.";
-        if(status.active&&feedback)feedback.textContent="Your payment PIN is active. Saving a new PIN will replace your current one.";
+        if(status.active&&feedback)feedback.textContent="Your payment PIN is active. Contact the owner if it needs to be reset.";
+        if(status.owner_reenable_required&&feedback)feedback.textContent="Your payment PIN setup is suspended. The owner must restore your setup access before you can create a new PIN.";
+        if(!status.active&&!status.owner_reenable_required&&maySet&&feedback)feedback.textContent="Create your own six-digit payment PIN to prepare for future authorised payment actions.";
       }
       const canManagePaymentAccess=isOwner||permissionKeys.has("payments.manage_access");
       if(canManagePaymentAccess){
@@ -107,17 +110,22 @@
           const name=document.createElement("strong");name.textContent=person.display_name;
           const role=document.createElement("small");role.textContent=person.role+" · "+(person.payment_authorisation_allowed?"Payment permission assigned":"No payment permission");
           copy.append(name,role);
-          const state=document.createElement("span");state.className="payments-status-pill";state.textContent=person.pin_active?"PIN active":"PIN not set";
+          const state=document.createElement("span");state.className="payments-status-pill";state.textContent=person.pin_active?"PIN active":(person.pin_suspended?"PIN suspended":"PIN not set");
           row.append(copy,state);
-          if(person.pin_active&&isOwner){
-            const revoke=document.createElement("button");revoke.type="button";revoke.className="payments-bank-view";revoke.textContent="Revoke PIN";
-            revoke.addEventListener("click",()=>{
+          if(isOwner&&(person.pin_active||person.pin_suspended)){
+            const action=document.createElement("button");action.type="button";action.className="payments-bank-view";
+            paymentPinAction=person.pin_suspended?"restore":"revoke";
+            action.textContent=person.pin_suspended?"Restore setup":"Revoke PIN";
+            action.addEventListener("click",()=>{
               revokeTargetUserId=person.user_id;
+              paymentPinAction=person.pin_suspended?"restore":"revoke";
+              $("paymentRevokeTitle").textContent=paymentPinAction==="restore"?"Restore payment PIN setup":"Revoke payment PIN";
               $("paymentRevokeReason").value="";
               $("paymentRevokeFeedback").textContent="";
+              $("paymentRevokeForm").querySelector('[type="submit"]').textContent=paymentPinAction==="restore"?"Confirm restoration":"Confirm revocation";
               $("paymentRevokeDialog").showModal();
             });
-            row.append(revoke);
+            row.append(action);
           }
           host.append(row);
         });
@@ -318,8 +326,13 @@
     if(!revokeTargetUserId){feedback.textContent="Select a team member first.";return;}
     button.disabled=true;feedback.textContent="Checking owner authentication and revoking PIN…";
     try{
-      await rpc("revoke_business_member_payment_pin",{p_business_id:business.business_id,p_user_id:revokeTargetUserId,p_reason:$("paymentRevokeReason").value});
-      feedback.textContent="Payment PIN revoked.";
+      if(paymentPinAction==="restore"){
+        await rpc("restore_business_member_payment_pin_setup",{p_business_id:business.business_id,p_user_id:revokeTargetUserId,p_reason:$("paymentRevokeReason").value});
+        feedback.textContent="PIN setup restored. The team member can now create a new PIN.";
+      }else{
+        await rpc("revoke_business_member_payment_pin",{p_business_id:business.business_id,p_user_id:revokeTargetUserId,p_reason:$("paymentRevokeReason").value});
+        feedback.textContent="Payment PIN revoked.";
+      }
       revokeTargetUserId=null;
       await loadPaymentAccess();await loadPaymentRisk();
       setTimeout(()=>$("paymentRevokeDialog").close(),700);
