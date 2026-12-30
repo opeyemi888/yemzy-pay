@@ -25,7 +25,7 @@ for each row execute function private.reject_payment_audit_mutation();
 insert into public.access_permissions(permission_key,category,description) values
  ('payments.authorise','Payments','Authorise salary payment actions after payroll approval.'),
  ('payments.manage_access','Payments','Manage delegated payment access and payment PIN status.'),
- ('payments.view_risk','Payments','View payment risk and security information.')
+
 on conflict(permission_key) do update set category=excluded.category,description=excluded.description;
 create or replace function public.set_my_business_payment_pin(p_business_id uuid,p_pin text,p_confirm_pin text)
 returns jsonb language plpgsql security definer set search_path='' as $$
