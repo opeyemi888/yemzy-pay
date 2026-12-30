@@ -21,6 +21,7 @@
   let isOwner = false;
   let permissionKeys = new Set();
   let activePayroll = null;
+  let revokeTargetUserId = null;
 
   const money = k => new Intl.NumberFormat("en-NG", {style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(k || 0) / 100);
   const dateLabel = value => value ? new Date(value + "T00:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}) : "—";
@@ -105,7 +106,18 @@
           const role=document.createElement("small");role.textContent=person.role+" · "+(person.payment_authorisation_allowed?"Payment permission assigned":"No payment permission");
           copy.append(name,role);
           const state=document.createElement("span");state.className="payments-status-pill";state.textContent=person.pin_active?"PIN active":"PIN not set";
-          row.append(copy,state);host.append(row);
+          row.append(copy,state);
+          if(person.pin_active){
+            const revoke=document.createElement("button");revoke.type="button";revoke.className="payments-bank-view";revoke.textContent="Revoke PIN";
+            revoke.addEventListener("click",()=>{
+              revokeTargetUserId=person.user_id;
+              $("paymentRevokeReason").value="";
+              $("paymentRevokeFeedback").textContent="";
+              $("paymentRevokeDialog").showModal();
+            });
+            row.append(revoke);
+          }
+          host.append(row);
         });
       }else{
         $("ownerPaymentAccessCard").hidden=true;
@@ -257,6 +269,20 @@
     finally{button.disabled=false;}
   });
   $("refreshPaymentRisk")?.addEventListener("click",loadPaymentRisk);
+  ["paymentRevokeClose","paymentRevokeCancel"].forEach(id=>$(id)?.addEventListener("click",()=>$("paymentRevokeDialog").close()));
+  $("paymentRevokeForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();const button=event.submitter,feedback=$("paymentRevokeFeedback");
+    if(!revokeTargetUserId){feedback.textContent="Select a team member first.";return;}
+    button.disabled=true;feedback.textContent="Checking owner authentication and revoking PIN…";
+    try{
+      await rpc("revoke_business_member_payment_pin",{p_business_id:business.business_id,p_user_id:revokeTargetUserId,p_reason:$("paymentRevokeReason").value});
+      feedback.textContent="Payment PIN revoked.";
+      revokeTargetUserId=null;
+      await loadPaymentAccess();await loadPaymentRisk();
+      setTimeout(()=>$("paymentRevokeDialog").close(),700);
+    }catch(error){feedback.textContent=error.message||"PIN revocation failed. A recent owner sign-in may be required.";}
+    finally{button.disabled=false;}
+  });
   document.querySelectorAll("[data-select-bank]").forEach(button=>{
     button.addEventListener("click",()=>{
       const bank=button.dataset.selectBank;
