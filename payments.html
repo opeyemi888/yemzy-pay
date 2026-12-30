@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/plan-experience.css">
   <link rel="stylesheet" href="./assets/responsive-foundation.css">
   <link rel="stylesheet" href="./assets/app-navigation.css">
-  <link rel="stylesheet" href="./assets/payments.css?v=20261230-payments-foundation-1">
+  <link rel="stylesheet" href="./assets/payments.css?v=20261230-payments-foundation-2">
   <script src="./js/appearance.js" defer></script>
   <script src="./js/premium.js" defer></script>
 </head>
@@ -174,6 +174,12 @@
     <button type="button" class="payments-action" id="paymentInfoDone">Got it</button>
   </dialog>
 
+  <dialog class="payments-info-dialog" id="paymentRevokeDialog" aria-labelledby="paymentRevokeTitle">
+    <div class="payments-dialog-head"><span class="payments-dialog-icon">!</span><button type="button" class="payments-dialog-close" id="paymentRevokeClose" aria-label="Close">×</button></div>
+    <h2 id="paymentRevokeTitle">Revoke payment PIN</h2>
+    <p>This blocks the selected team member from using their business payment PIN. A recent owner sign-in is required.</p>
+    <form id="paymentRevokeForm" class="payments-risk-form"><textarea id="paymentRevokeReason" rows="3" maxlength="500" placeholder="Reason for revoking access (at least 8 characters)" required></textarea><div class="payments-setup-actions"><button class="payments-action secondary" id="paymentRevokeCancel" type="button">Cancel</button><button class="payments-action danger" type="submit">Confirm revocation</button></div><p id="paymentRevokeFeedback" class="payments-setup-feedback" role="status"></p></form>
+  </dialog>
   <nav class="payments-bottom-nav" aria-label="Main navigation">
     <a href="dashboard.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
     <a href="employees.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1zM17 11a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 4 5v2h-3"/></svg><span>Employees</span></a>
@@ -183,7 +189,7 @@
   </nav>
 
   <script src="./js/auth.js"></script>
-  <script src="./js/payments.js?v=20261230-payments-foundation-1" defer></script>
+  <script src="./js/payments.js?v=20261230-payments-foundation-2" defer></script>
   <script src="./js/plan-appearance.js" defer></script>
 </body>
 </html>
