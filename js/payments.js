@@ -346,6 +346,12 @@
     }catch(error){feedback.textContent=error.message||"PIN revocation failed. A recent owner sign-in may be required.";}
     finally{button.disabled=false;}
   });
+  $("bankDirectorySearch")?.addEventListener("input",()=>{
+    const query=$("bankDirectorySearch").value.trim().toLowerCase();
+    document.querySelectorAll(".payments-bank-tile").forEach(tile=>{
+      tile.hidden=!tile.textContent.toLowerCase().includes(query);
+    });
+  });
   document.querySelectorAll("[data-select-bank]").forEach(button=>{
     button.addEventListener("click",()=>{
       const bank=button.dataset.selectBank;
