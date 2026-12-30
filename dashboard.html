@@ -88,7 +88,7 @@
     .security-copy strong { display: block; color: var(--navy); font-size: 12px; margin-bottom: 4px; }
     .security-copy p { color: #426052; font-size: 10px; line-height: 1.4; }
     .learn-more { border: 1px solid var(--green); border-radius: 22px; padding: 8px 10px; color: #087B55; background: transparent; font-size: 10px; font-weight: 700; white-space: nowrap; }
-    .bottom-nav { position: fixed; z-index: 20; bottom: 0; left: 0; transform: none; width: 100%; max-width: 100%; min-height: 76px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 1px solid var(--border); border-bottom: 0; border-radius: 0; background: rgba(255, 255, 255, 0.98); box-shadow: 0 -5px 20px rgba(20, 43, 74, 0.08); }
+    .bottom-nav { position: fixed; z-index: 20; bottom: 0; left: 0; transform: none; width: 100%; max-width: 100%; min-height: 76px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 1px solid var(--border); border-bottom: 0; border-radius: 0; background: rgba(255, 255, 255, 0.98); box-shadow: 0 -5px 20px rgba(20, 43, 74, 0.08); }
     .nav-item { min-width: 0; min-height: 59px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #53647D; font-size: 10px; font-weight: 600; border: 0; background: transparent; cursor: pointer; position: relative; }
     .nav-item svg { width: 22px; height: 22px; }
     .nav-item.active { color: var(--green); }
@@ -285,6 +285,7 @@
     <a class="yp-nav-link active" href="dashboard.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
     <a class="yp-nav-link" href="employees.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1zM17 11a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 4 5v2h-3"/></svg><span>Employees</span></a>
     <a class="yp-nav-link" href="payroll.html"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9h19M15 14h3"/></svg><span>Payroll</span></a>
+    <a class="yp-nav-link" href="payments.html"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 15h4M16 15h1"/></svg><span>Payments</span></a>
     <a class="yp-nav-link" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 2.4-2.4 2.4-2.4-1.4-.1-.1a7.8 7.8 0 0 1-2 .8l-.1.1-.4 2.7H10l-.4-2.7-.1-.1a7.8 7.8 0 0 1-2-.8l-.1.1L5 19.9l-2.4-2.4L4 15.1l.1-.1a7.8 7.8 0 0 1-.8-2l-.1-.1L.5 12.5v-3l2.7-.4.1-.1a7.8 7.8 0 0 1 .8-2L4 6.9 2.6 4.5 5 2.1l2.4 1.4.1.1a7.8 7.8 0 0 1 2-.8l.1-.1L10 0h3l.4 2.7.1.1"/></svg><span>Settings</span></a>
   </nav>
   <div class="yp-nav-footer"><strong>YEMZY PAY</strong>Payroll. Simplified.</div>
@@ -367,6 +368,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 9h20M16 15h2M5 5V3h13"/></svg>
       <span>Payroll</span>
     </a>
+    <a class="nav-item" href="payments.html"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 15h4M16 15h1"/></svg><span>Payments</span></a>
     <a class="nav-item" href="settings.html" aria-label="Open Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8 0l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0 0-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8 0l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 0 1.8l.1.2z"/></svg>
       <span>Settings</span>
