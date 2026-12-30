@@ -124,8 +124,8 @@
 
     <section class="payments-panel" data-payment-panel="transactions" hidden>
       <div class="payments-section-heading"><div><h2>Transactions</h2><p>Track each employee transfer separately, including retries and reversals.</p></div></div>
-      <div class="payments-filter-row"><label>Payment status<select id="paymentStatusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="paid">Confirmed paid</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label><label>Search<input id="paymentSearch" type="search" placeholder="Employee or transaction reference"></label></div>
-      <div class="payments-empty"><span class="payments-empty-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h5"/></svg></span><strong>No transactions to display</strong><p>Real payment records will be loaded from the secure payment ledger when the backend integration is ready. No sample transfers are shown here.</p></div>
+      <div class="payments-filter-row"><label>Payment status<select id="paymentStatusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="paid">Recorded paid (manual)</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label><label>Search<input id="paymentSearch" type="search" placeholder="Employee or transaction reference"></label></div>
+      <div id="paymentTransactionsList" class="payments-transaction-list"><div class="payments-empty"><strong>Loading payment records…</strong><p>Recorded payroll payments and failed attempts will appear here.</p></div></div><p class="payments-safety-note">These are payroll payment records entered into YEMZY PAY. They are not proof of a bank transfer unless separately confirmed by the bank or payment provider.</p>
     </section>
 
     <section class="payments-panel" data-payment-panel="access" hidden>
