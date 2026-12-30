@@ -95,7 +95,8 @@
         if(!maySet&&feedback)feedback.textContent="Your account does not currently have payment authorisation permission. Ask the owner to grant it in Team & Permissions.";
         if(status.active&&feedback)feedback.textContent="Your payment PIN is active. Saving a new PIN will replace your current one.";
       }
-      if(isOwner){
+      const canManagePaymentAccess=isOwner||permissionKeys.has("payments.manage_access");
+      if(canManagePaymentAccess){
         $("ownerPaymentAccessCard").hidden=false;
         const rows=await rpc("get_business_payment_access",{p_business_id:business.business_id});
         const host=$("paymentAccessRoster");host.replaceChildren();
@@ -108,7 +109,7 @@
           copy.append(name,role);
           const state=document.createElement("span");state.className="payments-status-pill";state.textContent=person.pin_active?"PIN active":"PIN not set";
           row.append(copy,state);
-          if(person.pin_active){
+          if(person.pin_active&&isOwner){
             const revoke=document.createElement("button");revoke.type="button";revoke.className="payments-bank-view";revoke.textContent="Revoke PIN";
             revoke.addEventListener("click",()=>{
               revokeTargetUserId=person.user_id;
